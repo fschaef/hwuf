@@ -43,7 +43,8 @@ DESCRIPTION:
     declared        the values of MATRIX.csv that deviate stand under the
                     feature; ', text changed since' where git dates the
                     text after the row (two fixed commits); without git,
-                    one NOTE.
+                    one NOTE; under git with MATRIX.csv not committed yet,
+                    none (book D-95).
     json            '--json=<file>' twice: the same bytes; its features,
                     axes and runs.
     width           the '+G' matrix of eleven ports at COLUMNS 72 and 200;
@@ -187,6 +188,9 @@ def _in_tree(build, function):
     ground = tempfile.mkdtemp(prefix="hwuf-test-")
     root   = os.path.join(ground, "tree")
     here   = os.getcwd()
+    #  NO REPOSITORY ABOVE: hwut's TMP may stand inside one, and git would
+    #  find it -- the tree is under git only where the page makes it so.
+    os.environ["GIT_CEILING_DIRECTORIES"] = ground
     try:
         os.makedirs(root)
         build(root)
@@ -517,6 +521,13 @@ def run_declared():
         banner("no git: one NOTE")
         _page(["engine.compare.core"])
         _git(".", "init", "-q", ".")
+        #  BOOK D-95 (2026-11-30): under git, MATRIX.csv and ATTRIBUTES.conf
+        #  not committed yet. MEASURED before: "not under git".
+        _git(".", "add", "-A", "--", ".", ":!HWUT_ROOT/FEATURES/MATRIX.csv",
+             ":!HWUT_ROOT/FEATURES/ATTRIBUTES.conf")
+        _git(".", "commit", "-qm", "zero", stamp="2025-12-31T10:00:00 +0000")
+        banner("under git, MATRIX.csv not committed: no NOTE, nothing changed since")
+        _page(["engine.compare.core"])
         _git(".", "add", "-A")
         _git(".", "commit", "-qm", "one", stamp="2026-01-01T10:00:00 +0000")
         _write(".", "HWUT_ROOT/FEATURES/engine/compare/core/line_pairing.txt",

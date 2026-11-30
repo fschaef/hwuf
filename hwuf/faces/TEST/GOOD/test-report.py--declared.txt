@@ -30,6 +30,36 @@
                     reqif       REQ-0007
 status: OK
 
+--- under git, MATRIX.csv not committed: no NOTE, nothing changed since ---
+    AGGREGATE engine -- Engine     2 implemented, 1 open; 0 ok, 2 fail, 1 untested
+        state      OPEN fail
+        doc        Runs tests and judges them.
+        reqif      REQ-0001
+        AGGREGATE engine/compare -- Compare 2 implemented, 1 open; 0 ok, 2 fail, 1 untested
+            state      OPEN fail
+            doc        Decides whether an output is equivalent to its nominal.
+            reqif      REQ-0002
+            AGGREGATE engine/compare/core -- Core 2 implemented, 1 open; 0 ok, 2 fail, 1 untested
+                state      OPEN fail
+                doc        Pairs lines.
+                reqif      REQ-0003
+                [IMPLEMENTED fail] engine.compare.core.line_pairing -- Two streams are aligned line by line, see @pairing. #core
+                    reqif       REQ-0004
+                    review      approved
+                    progress    60
+                    [PASS] engine/compare/core/TEST/test-pair.sh [plain]
+                    [FAIL] engine/compare/core/TEST/test-pair.sh [gap]
+                AGGREGATE engine/compare/core/missing_side -- A line present on one side only is shown whole. 1 implemented, 0 open; 0 ok, 1 fail, 0 untested
+                    state      IMPLEMENTED fail
+                    reqif      REQ-0005
+                    [FAIL] engine/compare/core/TEST/test-pair.sh [gap]
+                    [IMPLEMENTED fail] engine.compare.core.missing_side:mark -- it is marked
+                        reqif       REQ-0006
+                        [FAIL] engine/compare/core/TEST/test-pair.sh [gap]
+                [OPEN untested]    engine.compare.core.untested -- Nobody tests it.
+                    reqif       REQ-0007
+status: OK
+
 --- the text changed after its row ---
     AGGREGATE engine -- Engine     3 implemented, 1 open; 1 ok, 2 fail, 1 untested
         state      OPEN fail

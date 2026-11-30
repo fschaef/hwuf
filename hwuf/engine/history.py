@@ -10,7 +10,8 @@ PURPOSE: "TEXT CHANGED SINCE" (spec/46-feature-tree-stage-2, 1.4; intend
 GIT IS NOT ASSUMED: hwut tries git; where the tree is not under git the
 note says, once, that this cannot be provided. A row's date is the commit
 'git blame' gives its line, a text's the last commit that touched its
-file; a line or a file changed and not committed is dated now. The text
+file; a line or a file changed and not committed -- a MATRIX.csv never
+committed too -- is dated now. The text
 of an instance of a generic member is the override's file where one
 stands, else the generic's: the file its entry names.
 ______________________________________________________________________________
@@ -51,8 +52,10 @@ def text_changed_of(tree):
     now    = int(time.time()) + 1
     matrix_path = os.path.relpath(os.path.join(record, "FEATURES",
                                                MATRIX_NAME), top)
-    blame = _git(top, ["blame", "--line-porcelain", "--", matrix_path])
-    if blame is None: return frozenset(), NOT_UNDER_GIT
+    #  A MATRIX.csv NOT YET COMMITTED is no tree outside git (book D-95):
+    #  git blames nothing in it, so every row is dated now -- the rule of
+    #  every uncommitted line.
+    blame = _git(top, ["blame", "--line-porcelain", "--", matrix_path]) or ""
     row_time_db, commit_time = {}, now
     for line in blame.splitlines():
         if line.startswith("committer-time "):
