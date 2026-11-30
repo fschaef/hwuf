@@ -1,3 +1,10 @@
+NOTE (2026-11-30): this guide came over from hwut and has its face names
+renamed (hwut.features.* -> hwuf.*). Its CONTENT is not yet revised for the
+split (spec/47): PUBLISHED.csv is gone -- the ReqIF id of HWUT_ROOT/
+feature_db.csv takes its place; '--code' is gone; '--test-to-feature', the
+label 'f/<query>' and the rewriting of links are hwut's. Sections 5, 7, 8
+and 9 still describe the state before.
+
 ==============================================================================
 HOWTO-FEATURES -- say what a tree does, and see which test runs prove it
 ==============================================================================
@@ -43,8 +50,8 @@ ______________________________________________________________________________
 3   Generic features
 4   The report
 5   Retired features, published ids, documents
-6   Asking the tree: queries and 'hwut.features.find'
-7   Declared state: ATTRIBUTES.conf, MATRIX.csv, 'hwut.features.set'
+6   Asking the tree: queries and 'hwuf.find'
+7   Declared state: ATTRIBUTES.conf, MATRIX.csv, 'hwuf.set'
 8   Renaming, moving, retiring
 9   Choosing runs by feature: the label 'f/<query>'
 10  Faults
@@ -89,7 +96,7 @@ text, so a test copied from one port into the other links correctly.
 2  THE TREE
 ______________________________________________________________________________
 
-'hwut.features.init' begins it:
+'hwuf.init' begins it:
 
     'HWUT_ROOT/FEATURES/' written
     'HWUT_ROOT/FEATURES/GENERIC_FEATURES/' written
@@ -127,7 +134,7 @@ THREE MARKS stand anywhere in a text, outside quotes and backticks:
 '[[<id>]]' a cross reference to another feature. '# Title' with a blank is
 a heading, 'a@b.org' no mark.
 
-'hwut.features.tree' prints the tree as written:
+'hwuf.tree' prints the tree as written:
 
     gateway -- The gateway forwards what reaches it.
         gateway.buses -- The buses.
@@ -159,7 +166,7 @@ A feature DERIVES from it by 'this-is-port.txt' in its directory, and gets
 its members below it -- each with an id of its own, each defined by the
 generic text:
 
-    $ hwut.features.tree --list gateway.buses.most
+    $ hwuf.tree --list gateway.buses.most
     gateway.buses.most
     gateway.buses.most.receive
     gateway.buses.most.ring
@@ -192,18 +199,18 @@ and has no sibling deriving from the same, carries the generic's name:
 'compare/this-is-compare.txt'. Twins ('sync/', 'async/', or two ports) are
 named freely.
 
-'hwut.features.tree --generic' lists the generic features and their
+'hwuf.tree --generic' lists the generic features and their
 members; '--expand' shows every member of every deriving feature.
 
 
 4  THE REPORT
 ______________________________________________________________________________
 
-'hwut.features.report' joins the tree with the links and the book --
+'hwuf.report' joins the tree with the links and the book --
 COLLAPSED: a deriving feature is one line, and below it only what it says
 itself:
 
-    $ hwut.features.report
+    $ hwuf.report
     AGGREGATE gateway -- The gateway forwards what reaches it. 6 implemented, 2 open; 5 ok, 1 fail, 2 untested
         state      OPEN fail
         AGGREGATE gateway/buses -- The buses. 4 implemented, 1 open; 3 ok, 1 fail, 1 untested
@@ -241,7 +248,7 @@ with every linked run passing. '--strict' prints its folded state in
 their place ('OPEN fail'); '--count <condition>' adds how many of them
 answer a condition (section 6):
 
-    $ hwut.features.report --count review==approved
+    $ hwuf.report --count review==approved
             (+) gateway.buses.most -- The MOST port.  +port implemented 2/3    ok 0/2
                 state      OPEN fail
                 count      review==approved 1/3
@@ -251,7 +258,7 @@ finds, EXPANDED -- generic members included --
 the features above as headers, counted over what is kept; several
 queries are a union. Under an override its promise stands:
 
-    $ hwut.features.report gateway.buses.most.receive
+    $ hwuf.report gateway.buses.most.receive
     ...
                 [IMPLEMENTED ok]   gateway.buses.most.receive -- A MOST frame is received in its slot.
                     promise     A frame is received.
@@ -260,7 +267,7 @@ queries are a union. Under an override its promise stands:
 '+<G>' PRINTS THE MATRIX of a generic feature, members x deriving
 features; '*' marks an override:
 
-    $ hwut.features.report +port
+    $ hwuf.report +port
     +port    #1    #2
     receive  ok    ok*
     send     ok    fail
@@ -327,7 +334,7 @@ The feature document links it. A requirement explains itself: only
 documents from outside are named.
 
 
-6  ASKING THE TREE: QUERIES AND 'hwut.features.find'
+6  ASKING THE TREE: QUERIES AND 'hwuf.find'
 ______________________________________________________________________________
 
 A QUERY names features by their place and their state:
@@ -352,32 +359,32 @@ labels:
                                                   above it
     <axis> <op> <value>                           section 7
 
-'==' compares; '=' only assigns, in 'hwut.features.set'. Quote a query on
+'==' compares; '=' only assigns, in 'hwuf.set'. Quote a query on
 the command line: '**[open]' is a glob to the shell.
 
-'hwut.features.find' prints the hits, one implementation id per line,
+'hwuf.find' prints the hits, one implementation id per line,
 sorted -- what a script reads; '--count' the number per top-level feature:
 
-    $ hwut.features.find '**[review==approved AND NOT ok]'
+    $ hwuf.find '**[review==approved AND NOT ok]'
     gateway.buses.most.receive
-    $ hwut.features.find '+port.receive' --count
+    $ hwuf.find '+port.receive' --count
     gateway  2
 
 A query that finds nothing prints nothing and succeeds. A plain id that
 names nothing is refused, with the nearest id: that is a misspelling.
-'hwut.features.tree', '.report', '.set' and the label 'f/' take queries
+'hwuf.tree', '.report', '.set' and the label 'f/' take queries
 alike.
 
 THE SHORTHANDS are each one call of 'report' or 'find'; '--help' prints it:
 
-    hwut.features.matrix         hwut.features.report --ods=feature-matrix.ods
-    hwut.features.open [X]       hwut.features.find '[X.]**[open]'
-    hwut.features.proof X        hwut.features.report --feature-to-test X
-    hwut.features.links          hwut.features.report --test-to-feature --directory=.
-    hwut.features.compare G      hwut.features.report +G
+    hwuf.matrix         hwuf.report --ods=feature-matrix.ods
+    hwuf.open [X]       hwuf.find '[X.]**[open]'
+    hwuf.proof X        hwuf.report --feature-to-test X
+    hwuf.links          hwut.features.report --test-to-feature --directory=.
+    hwuf.compare G      hwuf.report +G
 
 
-7  DECLARED STATE: ATTRIBUTES.conf, MATRIX.csv, 'hwut.features.set'
+7  DECLARED STATE: ATTRIBUTES.conf, MATRIX.csv, 'hwuf.set'
 ______________________________________________________________________________
 
 What a person declares of a feature -- reviewed, approved by whom, how far
@@ -402,10 +409,10 @@ FEATURES/ that defines 'less(a, b)'. A NUMBER ('number', each of 'start',
 'FEATURES/MATRIX.csv' holds the values that DEVIATE from the defaults, one
 row per feature, its full implementation id first -- a detail's
 included. One row per feature, NO INHERITANCE: a row of an aggregate says
-nothing about what stands below it. 'hwut.features.set' writes it, for
+nothing about what stands below it. 'hwuf.set' writes it, for
 every hit of a query, the rows sorted:
 
-    $ hwut.features.set 'gateway.buses.*.receive' review=approved approver=fr
+    $ hwuf.set 'gateway.buses.*.receive' review=approved approver=fr
     2 feature(s): review open -> approved
         gateway.buses.can.receive
         gateway.buses.most.receive
@@ -423,7 +430,7 @@ THE REPORT shows the values under the feature's state. Where the text
 changed after its row, by git's dates, it says so -- a declaration never
 overrides a computed state, and both stand:
 
-    $ hwut.features.report gateway.buses.most.receive
+    $ hwuf.report gateway.buses.most.receive
                 [IMPLEMENTED fail] gateway.buses.most.receive -- A MOST frame is received in its slot, the slot counted from 0.
                     promise     A frame is received.
                     review      approved, text changed since
@@ -436,13 +443,13 @@ Without git a NOTE says, once, that this cannot be provided.
 ______________________________________________________________________________
 
 A feature is created and edited as a FILE. A move by hand is possible
-('git mv'); 'hwut.features.rename' does it with everything that names
+('git mv'); 'hwuf.rename' does it with everything that names
 the feature, in one act -- every link (written out or through '$name'),
 a 'names' entry where the prefix it names moves, the keys of MATRIX.csv,
 the left side of PUBLISHED.csv (the published id stays), '[[id]]' in the
 texts, and stored queries of 'HWUT_ROOT/labels.txt':
 
-    $ hwut.features.rename gateway.forwarding.keep_order gateway.forwarding.order --dry-run
+    $ hwuf.rename gateway.forwarding.keep_order gateway.forwarding.order --dry-run
     rename gateway.forwarding.keep_order -> gateway.forwarding.order
         router/TEST/test-route.sh:7: #         burst  { features = ["gateway.forwarding.forward", "gateway.forwarding.keep_order:sender"] }  ->  #         burst  { features = ["gateway.forwarding.forward", "gateway.forwarding.order:sender"] }
         HWUT_ROOT/FEATURES/PUBLISHED.csv:3: gateway.forwarding.keep_order ; REQ-4711  ->  gateway.forwarding.order ; REQ-4711
@@ -455,28 +462,28 @@ named after it; a member '+G.m' with its file and every 'm-in-this.txt',
 in every instance. Every change is checked before the first file is
 touched: where anything is wrong, nothing is done.
 
-'hwut.features.retire' moves a feature, or a detail with its label, into
+'hwuf.retire' moves a feature, or a detail with its label, into
 RETIRED_FEATURES/; its rows of MATRIX.csv and its line of PUBLISHED.csv go
 with it, the published id is appended to the retired text, and
 '--because=<text>' the reason:
 
-    $ hwut.features.retire gateway.buses.most.ring "--because=the ring is the bus's own matter"
+    $ hwuf.retire gateway.buses.most.ring "--because=the ring is the bus's own matter"
     retire gateway.buses.most.ring -- 1 feature(s)
         moved   HWUT_ROOT/FEATURES/gateway/buses/most/ring.txt -> HWUT_ROOT/RETIRED_FEATURES/gateway/buses/most/ring.txt
         written HWUT_ROOT/RETIRED_FEATURES/gateway/buses/most/ring.txt
 
 Links stay: a link to a retired feature counts as none.
 
-AFTER A HAND EDIT, 'hwut.sanitize.propose --relations' proposes what
+AFTER A HAND EDIT, 'hwuf.sanitize.propose --relations' proposes what
 follows: a feature file a new link misses, a move to follow -- paired by
 file name or identical text --, a detail gone, a row naming nothing:
 
     $ git mv HWUT_ROOT/FEATURES/gateway/forwarding/forward.txt HWUT_ROOT/FEATURES/gateway/forwarding/relay.txt
-    $ hwut.sanitize.propose --relations -o heal.txt
+    $ hwuf.sanitize.propose --relations -o heal.txt
     ...
     rename gateway.forwarding.forward gateway.forwarding.relay
 
-A candidate that is only SIMILAR stands commented; 'hwut.sanitize.apply
+A candidate that is only SIMILAR stands commented; 'hwuf.sanitize.apply
 heal.txt' does what is left.
 
 
@@ -500,7 +507,7 @@ a retired one, a definition alone ('f/+port' -- 'f/**+port' is every
 place it holds):
 
     $ hwut.report.list -l f/gateway.forwarding.keep_ordr
-    REFUSED: 'f/gateway.forwarding.keep_ordr': 'gateway.forwarding.keep_ordr' names no feature -- did you mean 'gateway.forwarding.keep_order'? => hwut.features.tree --list
+    REFUSED: 'f/gateway.forwarding.keep_ordr': 'gateway.forwarding.keep_ordr' names no feature -- did you mean 'gateway.forwarding.keep_order'? => hwuf.tree --list
 
 
 10  FAULTS
@@ -509,7 +516,7 @@ ______________________________________________________________________________
 A tree with a fault is not read. Every fault of one reading is named
 together, each with its path and its remedy:
 
-    $ hwut.features.tree
+    $ hwuf.tree
     FAULT F-4: FEATURES/gateway/buses/most/recieve-in-this.txt: '+port' has no direct member 'recieve' -- nearest: 'receive' => name a member of the generic feature
     FAULT F-1: FEATURES/gateway/forwarding/drop-unknown.txt: no entry of a feature directory -- 'this.txt', 'this-is-<G>.txt', '<m>-in-this.txt', '<name>.txt', '<name>/' => rename it ('-' -> '_') or move it out of FEATURES/
 
@@ -540,7 +547,7 @@ first among its siblings:
     LINK ERROR  router/TEST/test-route.sh [burst]: 'gateway.forwarding.keep_ordr:sender' names no feature -- did you mean 'gateway.forwarding.keep_order:sender'?
 
 Its exit status is untouched; 'hwut.help' explains. Only
-'hwut.features.report' fails on such a link. An old id of hwut's own tree
+'hwuf.report' fails on such a link. An old id of hwut's own tree
 from before the feature tree names its new id in the message
 ('HWUT_ROOT/feature-old-to-new.csv').
 
@@ -548,22 +555,22 @@ from before the feature tree names its new id in the message
 12  REFERENCE
 ______________________________________________________________________________
 
-    hwut.features.init                       begins the tree
-    hwut.features.tree [<query>] [--expand] [--doc] [--generic] [--list]
-    hwut.features.find <query>... [--count]
-    hwut.features.set <query> <axis>=<value>... [--dry-run]
-    hwut.features.rename <old id> <new id> [--dry-run]
-    hwut.features.retire <id> [--because=<text>] [--dry-run]
-    hwut.features.report [<query> | +<G>]... [--strict]
+    hwuf.init                       begins the tree
+    hwuf.tree [<query>] [--expand] [--doc] [--generic] [--list]
+    hwuf.find <query>... [--count]
+    hwuf.set <query> <axis>=<value>... [--dry-run]
+    hwuf.rename <old id> <new id> [--dry-run]
+    hwuf.retire <id> [--because=<text>] [--dry-run]
+    hwuf.report [<query> | +<G>]... [--strict]
                          [--count <condition>] [--columns <query>]
                          [--test-to-feature] [--feature-to-test] [--code]
                          [--cov-dir=<dir>] [--html=<file>] [--ods=<file>]
                          [--json=<file>] [--cov-html=<dir>]
                          [--directory=<path>]
-    hwut.features.matrix, .open, .proof, .links, .compare   shorthands
+    hwuf.matrix, .open, .proof, .links, .compare   shorthands
     hwut.help                                explains 'NONSENSE?' and the
                                              links outside
-    hwut.sanitize.propose --relations [-o <file>]
+    hwuf.sanitize.propose --relations [-o <file>]
     <any face with a wish> -l f/<query>      the runs of features (a label)
 
     HWUT_ROOT/FEATURES/<path>.txt            a feature

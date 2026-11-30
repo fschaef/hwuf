@@ -1,0 +1,18 @@
+gateway                      OPEN fail              runs=0  counts=IMPLEMENTED:3,OPEN:1,fail:1,ok:2,untested:1  reqif=REQ-0007
+  gateway.buses                OPEN untested          runs=0  counts=IMPLEMENTED:1,OPEN:1,fail:0,ok:1,untested:1  reqif=REQ-4712
+    gateway.buses.decode         IMPLEMENTED ok         runs=1  reqif=REQ-4713
+    gateway.buses.encode         OPEN untested          runs=0  reqif=REQ-4714
+  gateway.forwarding           IMPLEMENTED fail       runs=1  counts=IMPLEMENTED:2,OPEN:0,fail:1,ok:1,untested:0  reqif=REQ-4715
+    gateway.forwarding.fwd       IMPLEMENTED fail       runs=2  reqif=REQ-4716
+    gateway.forwarding.keeporder IMPLEMENTED ok         runs=1  reqif=REQ-4711
+lonely                       IMPLEMENTED ok         runs=1  reqif=REQ-4717
+retired   old
+outside   bus/TEST/test-typo.sh 'gateway.buses.decod': names no feature -- did you mean 'gateway.buses.decode'?
+outside   bus/TEST/test-typo.sh 'old': a RETIRED feature -- no row in feature_db.csv; unlink it => hwuf.sanitize.propose
+outside   bus/TEST/test-typo.sh '+show.greet': a definition -- links name implementations
+outside   bus/TEST/test-typo.sh '$p.fwd': no 'hwut.conf' above names '$p'
+count     IMPLEMENTED:4,OPEN:1,fail:1,ok:3,untested:1
+--- asked in bus/TEST: the same features, paths from there
+./test-bus.sh
+whole view: True
+<hwut-end>

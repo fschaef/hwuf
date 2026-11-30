@@ -1,0 +1,36 @@
+
+--- a directory that does not stand ---
+    REFUSED: the directory 'nowhere' does not exist
+    usage: hwuf.report [<query> | +<G>]... [--strict] [--count <condition>] [--columns <query>] [--feature-to-test] [--html=<file>] [--ods=<file>] [--json=<file>] [--directory=<path>] [--help]
+status: REFUSED
+
+--- an unknown word ---
+    REFUSED: 'hwuf.report' does not take '--verbose'
+    usage: hwuf.report [<query> | +<G>]... [--strict] [--count <condition>] [--columns <query>] [--feature-to-test] [--html=<file>] [--ods=<file>] [--json=<file>] [--directory=<path>] [--help]
+status: REFUSED
+
+--- '--test-to-feature' is hwut's; '--code' is gone ---
+    REFUSED: '--test-to-feature' is hwut's: the links per TEST directory => hwut.features.report --test-to-feature
+status: REFUSED
+    REFUSED: '--code': the code of a feature is not reported by hwuf -- hwut offers no face for it yet
+    usage: hwuf.report [<query> | +<G>]... [--strict] [--count <condition>] [--columns <query>] [--feature-to-test] [--html=<file>] [--ods=<file>] [--json=<file>] [--directory=<path>] [--help]
+status: REFUSED
+
+--- the forest of before at the top ---
+    REFUSED: 'HWUT_ROOT/feature-forest.csv' at '<tree>' belongs to the feature forest of before: the features stand in 'HWUT_ROOT/FEATURES/' now => move its blocks there, one file per feature
+status: REFUSED
+
+--- a tree that states faults ---
+    REFUSED: FAULT F-2: FEATURES/engine: 'this.txt' beside 'this-is-nope.txt': two descriptions of one feature => keep one
+FAULT F-1: FEATURES/engine/bad-name.txt: no entry of a feature directory -- 'this.txt', 'this-is-<G>.txt', '<m>-in-this.txt', '<name>.txt', '<name>/' => rename it ('-' -> '_') or move it out of FEATURES/
+FAULT F-3: FEATURES/engine/this-is-nope.txt: '+nope' is no generic feature => write GENERIC_FEATURES/nope/this.txt
+status: REFUSED
+
+--- no FEATURES/ at the top ---
+    REFUSED: no 'HWUT_ROOT/FEATURES/' stands at '<tree>' => hwuf.init
+status: REFUSED
+
+--- a tree no 'HWUT_ROOT/setup.conf' bounds ---
+    REFUSED: no 'HWUT_ROOT/setup.conf' at or above '<tree>' (the climb ends at the transient ground 'TMP/', hwut's E-24) => 'hwut.sanitize.root <dir>' makes the directory a project
+status: REFUSED
+<hwut-end>

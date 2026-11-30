@@ -1,0 +1,61 @@
+feature gateway.buses.decod
+feature gateway.forwarding.reorder
+rename gateway.forwarding.fwd gateway.relay.fwd
+# rename gateway.buses.decod gateway.buses.encode  # similar, d=3
+# rename gateway.buses.decod gateway.buses  # similar, d=6
+retire gateway.relay.fwd:second
+unlink_feature gw/TEST/test-new.sh gateway.forwarding.fwd:second
+unlink_feature bus/TEST/test-typo.sh old  # retired
+matrix_forget gateway.gone
+== applied
+follow gateway.forwarding.fwd -> gateway.relay.fwd
+    HWUT_ROOT/FEATURES/MATRIX.csv:4: gateway.forwarding.fwd ; reviewed  ->  gateway.relay.fwd ; reviewed
+    written HWUT_ROOT/FEATURES/MATRIX.csv
+    written HWUT_ROOT/feature_db.csv
+        written gw/TEST/test-fwd.sh
+        written gw/TEST/test-names.sh
+matrix_forget gateway.gone
+    HWUT_ROOT/FEATURES/MATRIX.csv:3: - gateway.gone ; reviewed
+    written HWUT_ROOT/FEATURES/MATRIX.csv
+retire gateway.relay.fwd:second
+    HWUT_ROOT/RETIRED_FEATURES/gateway/relay/fwd.txt:1: + [second] (deleted from 'FEATURES/gateway/relay/fwd.txt' by hand)
+    written HWUT_ROOT/RETIRED_FEATURES/gateway/relay/fwd.txt
+--- gw/TEST/test-names.sh
+#! /bin/sh
+# @hwut {
+#     features = ["gateway.relay.fwd", "gateway.relay.fwd:first", "$p.keeporder"]
+# }
+echo x
+--- gw/TEST/test-new.sh
+#! /bin/sh
+# @hwut {
+#     features = ["gateway.forwarding.reorder", "gateway.forwarding.fwd:second"]
+# }
+echo x
+--- HWUT_ROOT/FEATURES/MATRIX.csv
+feature ; review
+lonely ; approved
+gateway.relay.fwd ; reviewed
+--- HWUT_ROOT/feature_db.csv
+# hwuf: written from HWUT_ROOT/FEATURES/ -- next ReqIF id: REQ-0112
+reqif_id ; (feature)
+REQ-0101 ; gateway.relay.fwd
+REQ-0102 ; gateway.relay.fwd:first
+REQ-0103 ; gateway
+REQ-0104 ; gateway.buses
+REQ-0105 ; gateway.buses.decode
+REQ-0106 ; gateway.buses.encode
+REQ-0107 ; gateway.forwarding
+REQ-0109 ; gateway.forwarding.keeporder
+REQ-0110 ; lonely
+REQ-0111 ; gateway.relay
+--- HWUT_ROOT/RETIRED_FEATURES/gateway/relay/fwd.txt
+[second] (deleted from 'FEATURES/gateway/relay/fwd.txt' by hand)
+== proposed afterwards
+feature gateway.buses.decod
+feature gateway.forwarding.reorder
+# rename gateway.buses.decod gateway.buses.encode
+# rename gateway.buses.decod gateway.buses
+# unlink_feature gw/TEST/test-new.sh gateway.forwarding.fwd:second
+unlink_feature bus/TEST/test-typo.sh old
+<hwut-end>

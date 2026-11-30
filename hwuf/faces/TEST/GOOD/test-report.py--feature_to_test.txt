@@ -1,0 +1,31 @@
+
+--- hwuf.report --feature-to-test ---
+    engine.compare.core.line_pairing   [IMPLEMENTED fail]
+        [PASS] engine/compare/core/TEST/test-pair.sh [plain]
+        [FAIL] engine/compare/core/TEST/test-pair.sh [gap]
+    engine.compare.core.missing_side   [IMPLEMENTED fail]
+        [FAIL] engine/compare/core/TEST/test-pair.sh [gap]
+    engine.compare.core.missing_side:mark   [IMPLEMENTED fail]
+        [FAIL] engine/compare/core/TEST/test-pair.sh [gap]
+    engine.compare.core.untested   [OPEN untested]
+        (no run)
+    engine.compare.never_run   [IMPLEMENTED untested]
+        [NO VERDICT] engine/compare/TEST/test-fresh.sh
+    engine.compare.whole_page   [IMPLEMENTED ok]
+        [PASS] engine/compare/TEST/test-pages.sh [small]
+        [PASS] engine/compare/TEST/test-pages.sh [large]
+    engine.plain   [OPEN untested]
+        (no run)
+    
+    OUTSIDE
+        test run, link names no row of feature_db.csv
+            engine/compare/core/TEST/test-stray.sh   'engine.compare.core.line_pairng': names no feature -- did you mean 'engine.compare.core.line_pairing'?
+            engine/compare/core/TEST/test-stray.sh   'old_pairing': a RETIRED feature -- no row in feature_db.csv; unlink it => hwuf.sanitize.propose
+            engine/compare/core/TEST/test-stray.sh   '+port.send': a definition -- links name implementations
+            engine/compare/core/TEST/test-stray.sh   '$x.core': no 'hwut.conf' above names '$x'
+status: FAULT
+
+--- beside '--test-to-feature': one view at a time ---
+    REFUSED: '--test-to-feature' is hwut's: the links per TEST directory => hwut.features.report --test-to-feature
+status: REFUSED
+<hwut-end>

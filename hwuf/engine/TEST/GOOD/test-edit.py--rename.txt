@@ -1,0 +1,89 @@
+== a singleton moved to another parent
+rename gateway.forwarding.fwd -> gateway.buses.fwd
+    HWUT_ROOT/FEATURES/MATRIX.csv:1: feature ; review ; progress  ->  feature           ; review ; progress
+    HWUT_ROOT/FEATURES/MATRIX.csv:3: gateway.forwarding.fwd ; reviewed ; 50  ->  gateway.buses.fwd ; reviewed ; 50
+    HWUT_ROOT/FEATURES/MATRIX.csv:4: lonely ; approved ;  ->  lonely            ; approved ;
+    links: hwut.features.rename --list, 3 pair(s) -- after feature_db.csv is written anew
+    move HWUT_ROOT/FEATURES/gateway/forwarding/fwd.txt -> HWUT_ROOT/FEATURES/gateway/buses/fwd.txt
+== a prefix: the 'names' entry follows
+rename gateway.forwarding -> gateway.relay
+    HWUT_ROOT/FEATURES/MATRIX.csv:1: feature ; review ; progress  ->  feature           ; review ; progress
+    HWUT_ROOT/FEATURES/MATRIX.csv:3: gateway.forwarding.fwd ; reviewed ; 50  ->  gateway.relay.fwd ; reviewed ; 50
+    HWUT_ROOT/FEATURES/MATRIX.csv:4: lonely ; approved ;  ->  lonely            ; approved ;
+    links: hwut.features.rename --list, 5 pair(s) -- after feature_db.csv is written anew
+    move HWUT_ROOT/FEATURES/gateway/forwarding -> HWUT_ROOT/FEATURES/gateway/relay
+    moved   HWUT_ROOT/FEATURES/gateway/forwarding -> HWUT_ROOT/FEATURES/gateway/relay
+    written HWUT_ROOT/FEATURES/MATRIX.csv
+    written HWUT_ROOT/feature_db.csv
+        written gw/TEST/hwut.conf
+        written gw/TEST/test-fwd.sh
+        written gw/TEST/test-order.sh
+--- gw/TEST/hwut.conf
+hwut {
+    features { names = { p = "gateway.relay" } }
+}
+--- gw/TEST/test-names.sh
+#! /bin/sh
+# @hwut {
+#     features = ["$p.fwd", "$p.fwd:first", "$p.keeporder"]
+# }
+echo x
+--- gw/TEST/test-fwd.sh
+#! /bin/sh
+# @hwut {
+#     features = ["gateway.relay.fwd"]
+#     choices = ["one", "two"]
+# }
+echo x
+--- HWUT_ROOT/FEATURES/MATRIX.csv
+feature           ; review ; progress
+# reviewed in the sprint review
+gateway.relay.fwd ; reviewed ; 50
+lonely            ; approved ;
+--- HWUT_ROOT/feature_db.csv
+# hwuf: written from HWUT_ROOT/FEATURES/ -- next ReqIF id: REQ-0111
+reqif_id ; (feature)
+REQ-0101 ; gateway.relay.fwd
+REQ-0102 ; gateway.relay.fwd:first
+REQ-0103 ; gateway
+REQ-0104 ; gateway.buses
+REQ-0105 ; gateway.buses.decode
+REQ-0106 ; gateway.buses.encode
+REQ-0107 ; gateway.relay
+REQ-0108 ; gateway.relay.fwd:second
+REQ-0109 ; gateway.relay.keeporder
+REQ-0110 ; lonely
+== a detail: its label, and the links naming it
+rename gateway.relay.fwd:first -> gateway.relay.fwd:one
+    HWUT_ROOT/FEATURES/gateway/relay/fwd.txt:3: [first] First.  ->  [one] First.
+    links: hwut.features.rename --list, 1 pair(s) -- after feature_db.csv is written anew
+    written HWUT_ROOT/FEATURES/gateway/relay/fwd.txt
+    written HWUT_ROOT/feature_db.csv
+        written gw/TEST/test-names.sh
+--- HWUT_ROOT/FEATURES/gateway/relay/fwd.txt
+A frame is forwarded, as [[gateway.buses.decode]] reads it.
+
+[one] First.
+[second] Second.
+--- gw/TEST/test-names.sh
+#! /bin/sh
+# @hwut {
+#     features = ["$p.fwd", "$p.fwd:one", "$p.keeporder"]
+# }
+echo x
+--- HWUT_ROOT/feature_db.csv
+# hwuf: written from HWUT_ROOT/FEATURES/ -- next ReqIF id: REQ-0111
+reqif_id ; (feature)
+REQ-0101 ; gateway.relay.fwd
+REQ-0102 ; gateway.relay.fwd:one
+REQ-0103 ; gateway
+REQ-0104 ; gateway.buses
+REQ-0105 ; gateway.buses.decode
+REQ-0106 ; gateway.buses.encode
+REQ-0107 ; gateway.relay
+REQ-0108 ; gateway.relay.fwd:second
+REQ-0109 ; gateway.relay.keeporder
+REQ-0110 ; lonely
+== the tree after it
+gateway gateway.buses gateway.buses.decode gateway.buses.encode gateway.relay gateway.relay.fwd gateway.relay.fwd:one gateway.relay.fwd:second gateway.relay.keeporder lonely
+<hwut-end>

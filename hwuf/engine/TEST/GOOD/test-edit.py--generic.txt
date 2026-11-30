@@ -1,0 +1,77 @@
+== +compare -> +cmp
+rename +compare -> +cmp
+    HWUT_ROOT/FEATURES/MATRIX.csv:1: feature ; review  ->  feature             ; review
+    HWUT_ROOT/FEATURES/MATRIX.csv:2: demo.rust.compare.exact ; approved  ->  demo.py.run         ; reviewed
+    HWUT_ROOT/FEATURES/MATRIX.csv:3: demo.py.run ; reviewed  ->  demo.rust.cmp.exact ; approved
+    links: hwut.features.rename --list, 6 pair(s) -- after feature_db.csv is written anew
+    move HWUT_ROOT/FEATURES/GENERIC_FEATURES/cover/compare/this-is-compare.txt -> HWUT_ROOT/FEATURES/GENERIC_FEATURES/cover/compare/this-is-cmp.txt
+    move HWUT_ROOT/FEATURES/GENERIC_FEATURES/cover/compare -> HWUT_ROOT/FEATURES/GENERIC_FEATURES/cover/cmp
+    move HWUT_ROOT/FEATURES/GENERIC_FEATURES/compare -> HWUT_ROOT/FEATURES/GENERIC_FEATURES/cmp
+    moved   HWUT_ROOT/FEATURES/GENERIC_FEATURES/cover/compare/this-is-compare.txt -> HWUT_ROOT/FEATURES/GENERIC_FEATURES/cover/compare/this-is-cmp.txt
+    moved   HWUT_ROOT/FEATURES/GENERIC_FEATURES/cover/compare -> HWUT_ROOT/FEATURES/GENERIC_FEATURES/cover/cmp
+    moved   HWUT_ROOT/FEATURES/GENERIC_FEATURES/compare -> HWUT_ROOT/FEATURES/GENERIC_FEATURES/cmp
+    written HWUT_ROOT/FEATURES/MATRIX.csv
+    written HWUT_ROOT/feature_db.csv
+        written d/TEST/test-a.sh
+    HWUT_ROOT/FEATURES/ATTRIBUTES.conf
+    HWUT_ROOT/FEATURES/MATRIX.csv
+    HWUT_ROOT/FEATURES/GENERIC_FEATURES/cmp/exact.txt
+    HWUT_ROOT/FEATURES/GENERIC_FEATURES/cmp/this.txt
+    HWUT_ROOT/FEATURES/GENERIC_FEATURES/cover/run.txt
+    HWUT_ROOT/FEATURES/GENERIC_FEATURES/cover/this.txt
+    HWUT_ROOT/FEATURES/GENERIC_FEATURES/cover/cmp/this-is-cmp.txt
+    HWUT_ROOT/FEATURES/demo/this.txt
+    HWUT_ROOT/FEATURES/demo/py/this-is-cover.txt
+    HWUT_ROOT/FEATURES/demo/rust/run-in-this.txt
+    HWUT_ROOT/FEATURES/demo/rust/this-is-cover.txt
+--- d/TEST/test-a.sh
+#! /bin/sh
+# @hwut {
+#     features = ["$p.cmp.exact", "demo.py.run", "demo.py.cmp.exact:x"]
+# }
+echo x
+--- HWUT_ROOT/FEATURES/MATRIX.csv
+feature             ; review
+demo.py.run         ; reviewed
+demo.rust.cmp.exact ; approved
+== +cover.run -> +cover.go
+rename +cover.run -> +cover.go
+    HWUT_ROOT/FEATURES/MATRIX.csv:2: demo.py.run         ; reviewed  ->  demo.py.go          ; reviewed
+    HWUT_ROOT/FEATURES/demo/rust/run-in-this.txt:1: Rust runs. See [[+cover.run]].  ->  Rust runs. See [[+cover.go]].
+    links: hwut.features.rename --list, 2 pair(s) -- after feature_db.csv is written anew
+    move HWUT_ROOT/FEATURES/GENERIC_FEATURES/cover/run.txt -> HWUT_ROOT/FEATURES/GENERIC_FEATURES/cover/go.txt
+    move HWUT_ROOT/FEATURES/demo/rust/run-in-this.txt -> HWUT_ROOT/FEATURES/demo/rust/go-in-this.txt
+    moved   HWUT_ROOT/FEATURES/GENERIC_FEATURES/cover/run.txt -> HWUT_ROOT/FEATURES/GENERIC_FEATURES/cover/go.txt
+    moved   HWUT_ROOT/FEATURES/demo/rust/run-in-this.txt -> HWUT_ROOT/FEATURES/demo/rust/go-in-this.txt
+    written HWUT_ROOT/FEATURES/MATRIX.csv
+    written HWUT_ROOT/FEATURES/demo/rust/go-in-this.txt
+    written HWUT_ROOT/feature_db.csv
+        written d/TEST/test-a.sh
+--- d/TEST/test-a.sh
+#! /bin/sh
+# @hwut {
+#     features = ["$p.cmp.exact", "demo.py.go", "demo.py.cmp.exact:x"]
+# }
+echo x
+--- HWUT_ROOT/FEATURES/MATRIX.csv
+feature             ; review
+demo.py.go          ; reviewed
+demo.rust.cmp.exact ; approved
+--- HWUT_ROOT/feature_db.csv
+# hwuf: written from HWUT_ROOT/FEATURES/ -- next ReqIF id: REQ-0212
+reqif_id ; (feature)
+REQ-0201 ; demo.py.go
+REQ-0202 ; demo
+REQ-0203 ; demo.py
+REQ-0204 ; demo.py.cmp
+REQ-0205 ; demo.py.cmp.exact
+REQ-0206 ; demo.py.cmp.exact:x
+REQ-0207 ; demo.rust
+REQ-0208 ; demo.rust.cmp
+REQ-0209 ; demo.rust.cmp.exact
+REQ-0210 ; demo.rust.cmp.exact:x
+REQ-0211 ; demo.rust.go
+--- HWUT_ROOT/FEATURES/demo/rust/go-in-this.txt
+Rust runs. See [[+cover.go]].
+demo demo.py demo.py.cmp demo.py.cmp.exact demo.py.cmp.exact:x demo.py.go demo.rust demo.rust.cmp demo.rust.cmp.exact demo.rust.cmp.exact:x demo.rust.go
+<hwut-end>

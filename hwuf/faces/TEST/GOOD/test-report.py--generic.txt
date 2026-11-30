@@ -1,0 +1,69 @@
+
+--- hwuf.report  ---
+    AGGREGATE gateway -- The gateway. 4 implemented, 1 open; 3 ok, 1 fail, 1 untested
+        state      OPEN fail
+        reqif      REQ-0001
+        (+) gateway.can -- The CAN port.  +port          implemented 2/2    ok 2/2
+            state      IMPLEMENTED ok
+            reqif      REQ-0002
+        (+) gateway.most -- The MOST port.  +port        implemented 2/3    ok 1/2
+            state      OPEN fail
+            reqif      REQ-0005
+            override [IMPLEMENTED ok]   gateway.most.receive -- A MOST frame is received in its slot.
+                reqif       REQ-0006
+                [PASS] most/TEST/test-io.sh [rx]
+            own [OPEN untested]    gateway.most.ring -- The ring closes.
+                reqif       REQ-0007
+status: OK
+
+--- hwuf.report +port ---
+    +port    #1    #2
+    receive  ok    ok*
+    send     ok    fail
+      #1 gateway.can   IMPLEMENTED ok
+      #2 gateway.most   OPEN fail
+status: OK
+
+--- hwuf.report gateway.most.receive ---
+    AGGREGATE gateway -- The gateway. 1 implemented, 0 open; 1 ok, 0 fail, 0 untested
+        state      IMPLEMENTED ok
+        reqif      REQ-0001
+        AGGREGATE gateway/most -- The MOST port. 1 implemented, 0 open; 1 ok, 0 fail, 0 untested
+            state      IMPLEMENTED ok
+            derives    +port
+            reqif      REQ-0005
+            [IMPLEMENTED ok]   gateway.most.receive -- A MOST frame is received in its slot.
+                promise     A frame is received.
+                reqif       REQ-0006
+                [PASS] most/TEST/test-io.sh [rx]
+status: OK
+
+--- hwuf.report gateway.most ---
+    AGGREGATE gateway -- The gateway. 2 implemented, 1 open; 1 ok, 1 fail, 1 untested
+        state      OPEN fail
+        reqif      REQ-0001
+        AGGREGATE gateway/most -- The MOST port. 2 implemented, 1 open; 1 ok, 1 fail, 1 untested
+            state      OPEN fail
+            derives    +port
+            reqif      REQ-0005
+            [IMPLEMENTED ok]   gateway.most.receive -- A MOST frame is received in its slot.
+                promise     A frame is received.
+                reqif       REQ-0006
+                [PASS] most/TEST/test-io.sh [rx]
+            [IMPLEMENTED fail] gateway.most.send -- A frame is sent.
+                reqif       REQ-0008
+                [FAIL] most/TEST/test-io.sh [tx]
+            [OPEN untested]    gateway.most.ring -- The ring closes.
+                reqif       REQ-0007
+status: OK
+
+--- hwuf.report +nope ---
+    REFUSED: '+nope' is no generic feature
+    usage: hwuf.report [<query> | +<G>]... [--strict] [--count <condition>] [--columns <query>] [--feature-to-test] [--html=<file>] [--ods=<file>] [--json=<file>] [--directory=<path>] [--help]
+status: REFUSED
+
+--- hwuf.report +port gateway ---
+    REFUSED: one view at a time -- a query, '+<G>' or '--feature-to-test' (which a query may cut)
+    usage: hwuf.report [<query> | +<G>]... [--strict] [--count <condition>] [--columns <query>] [--feature-to-test] [--html=<file>] [--ods=<file>] [--json=<file>] [--directory=<path>] [--help]
+status: REFUSED
+<hwut-end>

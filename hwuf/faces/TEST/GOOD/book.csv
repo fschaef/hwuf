@@ -1,0 +1,21 @@
+# vut-register 5 generation:21 apps:2 marks:0=6,1=13
+test;choice;verdict;report;stain;test_id;choice_id;platform
+test-faces.py;bubbles;true;ok;;0;0
+;edit;true;ok;;0;1
+;find;true;ok;;0;2
+;generic;true;ok;;0;3
+;init;true;ok;;0;4
+;tree;true;ok;;0;5
+test-report.py;counts;true;ok;;1;0
+;cut;true;ok;;1;1
+;declared;true;ok;;1;2
+;document;true;ok;;1;3
+;empty;true;ok;;1;4
+;feature_to_test;true;ok;;1;5
+;generic;true;ok;;1;6
+;json;true;ok;;1;7
+;outside;true;ok;;1;8
+;refused;true;ok;;1;9
+;test_directory;true;ok;;1;10
+;tree;true;ok;;1;11
+;width;true;ok;;1;12
