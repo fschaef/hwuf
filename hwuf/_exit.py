@@ -77,6 +77,16 @@ def launched(module_name):
     sys.exit(int(guarded(face, module.main, sys.argv[1:]) or 0))
 
 
+def console():
+    """RETURN: never; runs the face named by the program's own name,
+    'hwuf.<face>' -> module 'hwuf.faces.<face>' -- what pip's console
+    scripts of an installed hwuf call (pyproject.toml)."""
+    import os
+    import sys
+    name = os.path.basename(sys.argv[0])
+    launched("hwuf.faces." + name[len("hwuf."):])
+
+
 if __name__ == "__main__":
     import sys
     launched(sys.argv.pop(1))

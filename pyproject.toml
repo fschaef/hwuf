@@ -1,0 +1,49 @@
+# SPDX-License: MIT; Project HWUF; (C) Frank-Rene Schaefer
+# The wheel: the package 'hwuf' without its TEST directories; every face
+# of bin/ as a console script ('hwuf._exit.console'). The version is hwuf.__version__.
+[build-system]
+requires      = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name            = "hwuf"
+dynamic         = ["version"]
+description     = "Feature management, the side-kick to hwut: feature tree, feature_db.csv, coverage of features by test runs."
+readme          = "README.md"
+license         = "MIT"
+license-files   = ["LICENSE"]
+authors         = [{ name = "Frank-Rene Schaefer" }]
+requires-python = ">=3.9"
+# hwuf calls hwut by its faces only; 'hwut' becomes a dependency once it
+# is on PyPI.
+dependencies    = []
+
+[project.scripts]
+"hwuf.compare"                = "hwuf._exit:console"
+"hwuf.find"                   = "hwuf._exit:console"
+"hwuf.init"                   = "hwuf._exit:console"
+"hwuf.links"                  = "hwuf._exit:console"
+"hwuf.matrix"                 = "hwuf._exit:console"
+"hwuf.open"                   = "hwuf._exit:console"
+"hwuf.proof"                  = "hwuf._exit:console"
+"hwuf.rename"                 = "hwuf._exit:console"
+"hwuf.report"                 = "hwuf._exit:console"
+"hwuf.retire"                 = "hwuf._exit:console"
+"hwuf.sanitize.apply"         = "hwuf._exit:console"
+"hwuf.sanitize.feature"       = "hwuf._exit:console"
+"hwuf.sanitize.matrix_forget" = "hwuf._exit:console"
+"hwuf.sanitize.propose"       = "hwuf._exit:console"
+"hwuf.sanitize.rename"        = "hwuf._exit:console"
+"hwuf.sanitize.retire"        = "hwuf._exit:console"
+"hwuf.set"                    = "hwuf._exit:console"
+"hwuf.sync"                   = "hwuf._exit:console"
+"hwuf.tree"                   = "hwuf._exit:console"
+
+[project.urls]
+Homepage = "https://github.com/fschaef/hwuf"
+
+[tool.setuptools]
+packages     = ["hwuf", "hwuf.engine", "hwuf.faces", "hwuf.faces.sanitize"]
+
+[tool.setuptools.dynamic]
+version = { attr = "hwuf.__version__" }
