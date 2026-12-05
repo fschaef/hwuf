@@ -12,4 +12,4 @@ hwut reads, 'HWUT_ROOT/feature_db.csv' (spec/47).
               'hwuf.sanitize.<command>' <=> 'faces/sanitize/<command>.py'
 ______________________________________________________________________________
 """
-__version__ = "0.1.0"
+__version__ = "0.0.1a1"
