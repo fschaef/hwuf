@@ -39,7 +39,10 @@ def tree(file_db=None):
     the files of 'file_db' (path below the root -> text)."""
     root = tempfile.mkdtemp(prefix="hwuf-test-", dir="/tmp")
     _ROOT_LIST.append(root)
-    write(root, "HWUT_ROOT/setup.conf", "hwut {\n}\n")
+    write(root, "HWUT_ROOT/setup.conf",
+          "hwut {\n    get_data { revision:             \"fixture\"\n"
+          "               local_changes_detect: \"\"\n"
+          "               local_changes_hint:   \"commit\" }\n}\n")
     for path, text in (file_db or {}).items():
         write(root, path, text)
     return root

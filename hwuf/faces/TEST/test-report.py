@@ -144,7 +144,10 @@ def fixture(root):
     """RETURN: None. A tree of four TEST directories, one whose runs link
     nothing, the feature tree at the top, and the verdicts of their
     runs."""
-    _write(root, "HWUT_ROOT/setup.conf", "hwut {\n}\n")
+    _write(root, "HWUT_ROOT/setup.conf",
+          "hwut {\n    get_data { revision:             \"fixture\"\n"
+          "               local_changes_detect: \"\"\n"
+          "               local_changes_hint:   \"commit\" }\n}\n")
     for path, text in FEATURE_DB.items():
         _write(root, "HWUT_ROOT/" + path, text)
     _write(root, "engine/compare/core/README.txt", "Pairing.\n")
@@ -273,7 +276,10 @@ GENERIC_DB = {
 def generic_fixture(root):
     """RETURN: None. Two ports deriving from '+port', their tests and
     verdicts."""
-    _write(root, "HWUT_ROOT/setup.conf", "hwut {\n}\n")
+    _write(root, "HWUT_ROOT/setup.conf",
+          "hwut {\n    get_data { revision:             \"fixture\"\n"
+          "               local_changes_detect: \"\"\n"
+          "               local_changes_hint:   \"commit\" }\n}\n")
     for path, text in GENERIC_DB.items():
         _write(root, "HWUT_ROOT/" + path, text)
     for port in ("can", "most"):
@@ -406,7 +412,10 @@ def run_document():
 def run_outside():
     """RETURN: None. A tree with tests and an empty FEATURES/."""
     def build(root):
-        _write(root, "HWUT_ROOT/setup.conf", "hwut {\n}\n")
+        _write(root, "HWUT_ROOT/setup.conf",
+          "hwut {\n    get_data { revision:             \"fixture\"\n"
+          "               local_changes_detect: \"\"\n"
+          "               local_changes_hint:   \"commit\" }\n}\n")
         os.makedirs(os.path.join(root, "HWUT_ROOT/FEATURES"))
         _test(root, "a/TEST/test-a.sh", ['title = "A"'])
         _test(root, "a/b/TEST/test-b.sh",
@@ -424,7 +433,10 @@ def run_outside():
 def run_empty():
     """RETURN: None. A tree that holds no TEST directory."""
     def build(root):
-        _write(root, "HWUT_ROOT/setup.conf", "hwut {\n}\n")
+        _write(root, "HWUT_ROOT/setup.conf",
+          "hwut {\n    get_data { revision:             \"fixture\"\n"
+          "               local_changes_detect: \"\"\n"
+          "               local_changes_hint:   \"commit\" }\n}\n")
         _write(root, "HWUT_ROOT/FEATURES/a.txt", "A.\n")
     def body():
         banner("no TEST directory below")
@@ -573,7 +585,10 @@ def run_json():
 def run_width():
     """RETURN: None. The matrix of a generic feature fits the page."""
     def build(root):
-        _write(root, "HWUT_ROOT/setup.conf", "hwut {\n}\n")
+        _write(root, "HWUT_ROOT/setup.conf",
+          "hwut {\n    get_data { revision:             \"fixture\"\n"
+          "               local_changes_detect: \"\"\n"
+          "               local_changes_hint:   \"commit\" }\n}\n")
         _write(root, "HWUT_ROOT/FEATURES/GENERIC_FEATURES/port/this.txt",
                "A port.\n")
         for member in ("receive", "send", "errors"):

@@ -15,7 +15,7 @@ imports no hwut module; it asks hwut through its faces only:
 
 | hwuf needs | hwut's face |
 |---|---|
-| the links and their verdicts | `hwut.features.report --json` (`"format": 1`) |
+| the links and their verdicts | `hwut.features.report --format json` (`"format": 1`) |
 | the file of ids | `hwut.config.show --get features.source` |
 | links renamed after a move | `hwut.features.rename --list` |
 | a link removed | `hwut.sanitize.unlink_feature` |

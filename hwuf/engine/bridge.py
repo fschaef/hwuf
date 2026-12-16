@@ -6,7 +6,7 @@ PURPOSE: hwut, AS hwuf SEES IT -- through its faces only, never its
          subprocess of a face found on PATH, or in '$HWUT_BIN'.
 
     source_of(root)            hwut.config.show --get features.source
-    links_of(root)             hwut.features.report --json   (format 1)
+    links_of(root)             hwut.features.report --format json   (format 1)
     links_renamed(root, pairs) hwut.features.rename --list
     run_list_text(...)         a wishlist 'hwut.run --wishlist' reads
 
@@ -21,11 +21,11 @@ import subprocess
 import tempfile
 from   dataclasses import dataclass
 
-#  THE FORMATS OF 'hwut.features.report --json' THIS hwuf READS.
+#  THE FORMATS OF 'hwut.features.report --format json' THIS hwuf READS.
 JSON_FORMAT_SET = frozenset((1,))
 
 #  WHAT hwut IS ASKED FOR, AT LEAST: the version that carries spec/47.
-HWUT_REQUIRED = "hwut 2.0 with spec/47 ('hwut.features.report --json', " \
+HWUT_REQUIRED = "hwut 2.0 with the machine contract ('hwut.features.report --format json', " \
                 "\"format\": 1)"
 
 
@@ -119,28 +119,31 @@ def source_of(root):
 def links_of(root):
     """
     RETURN: CLinks, the rows and links of the project at 'root', read from
-            'hwut.features.report --json' run at the root -- if success;
+            'hwut.features.report --format json' run at the root -- if success;
             raises HwutRefused, else: a face refused, a JSON it cannot be,
             a "format" this hwuf does not read.
     """
     with tempfile.TemporaryDirectory(prefix="hwuf-") as scratch:
         path = os.path.join(scratch, "features.json")
-        done = called("hwut.features.report", ["--json=" + path], root)
+        #  hwut's machine contract (its intend/55 o-2): '--format json',
+        #  into '--out=<file>'; '--json=<file>' is refused since.
+        done = called("hwut.features.report",
+                      ["--format", "json", "--out=" + path], root)
         if not os.path.isfile(path) and done.returncode == EXIT_EMPTY:
             raise HwutEmpty((done.stdout + done.stderr).strip())
         if not os.path.isfile(path):
-            raise HwutRefused("'hwut.features.report --json' wrote nothing "
+            raise HwutRefused("'hwut.features.report --format json' wrote nothing "
                               "(exit %i): %s" % (done.returncode, (
                                   done.stdout + done.stderr).strip()))
         with open(path, encoding="utf-8") as handle:
             try:
                 document = json.load(handle)
             except ValueError as error:
-                raise HwutRefused("'hwut.features.report --json' is no "
+                raise HwutRefused("'hwut.features.report --format json' is no "
                                   "JSON (%s)" % error) from None
     found = document.get("format")
     if found not in JSON_FORMAT_SET:
-        raise HwutRefused("'hwut.features.report --json' speaks format %s; "
+        raise HwutRefused("'hwut.features.report --format json' speaks format %s; "
                           "this hwuf reads %s => install matching versions"
                           % (found, ", ".join(str(each) for each
                                               in sorted(JSON_FORMAT_SET))))

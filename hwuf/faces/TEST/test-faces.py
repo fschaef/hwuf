@@ -100,8 +100,14 @@ def run_tree():
 def run_bubbles():
     """RETURN: None. The tree and the bubbles below its root."""
     root = fx.gateway()
-    fx.write(root, "inner/HWUT_ROOT/setup.conf", "hwut {\n}\n")
-    fx.write(root, "own/HWUT_ROOT/setup.conf", "hwut {\n}\n")
+    fx.write(root, "inner/HWUT_ROOT/setup.conf",
+          "hwut {\n    get_data { revision:             \"fixture\"\n"
+          "               local_changes_detect: \"\"\n"
+          "               local_changes_hint:   \"commit\" }\n}\n")
+    fx.write(root, "own/HWUT_ROOT/setup.conf",
+          "hwut {\n    get_data { revision:             \"fixture\"\n"
+          "               local_changes_detect: \"\"\n"
+          "               local_changes_hint:   \"commit\" }\n}\n")
     fx.write(root, "own/HWUT_ROOT/FEATURES/show/this.txt", "The showcase.\n")
     fx.write(root, "own/HWUT_ROOT/FEATURES/show/case.txt", "A case.\n")
     fx.call("from the top", tree, [], root)

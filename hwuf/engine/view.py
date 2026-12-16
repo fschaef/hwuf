@@ -37,7 +37,7 @@ from .project    import (FOREST_FILE_NAME, DOC_FILE_NAME, EXTERNAL_FILE_NAME,
                          RECORD_DIRECTORY_NAME, forest_top)
 from .suggestion import did_you_mean
 
-#  A RUN'S VERDICT as hwut's book says it ('hwut.features.report --json').
+#  A RUN'S VERDICT as hwut's book says it ('hwut.features.report --format json').
 PASS       = "PASS"
 NO_VERDICT = "NO VERDICT"
 

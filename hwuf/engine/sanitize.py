@@ -7,7 +7,7 @@ PURPOSE: WHAT A HAND EDIT OF THE FEATURE TREE LEFT BEHIND, as proposals
 
     proposal_list(top)   -> (list of CProposal, list of str)
 
-WHAT IS READ: the tree, and hwut's links ('hwut.features.report --json')
+WHAT IS READ: the tree, and hwut's links ('hwut.features.report --format json')
 against a feature_db.csv NOT YET WRITTEN ANEW -- so a feature moved by
 hand still has its row, its ReqIF id and its runs, and is seen as gone.
 

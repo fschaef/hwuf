@@ -91,7 +91,10 @@ def past():
     root = ft.tree({"FEATURES/gateway/this.txt": "The gateway.\n"})
     ft.write(root, "gw/TEST/hwut-features.conf", "features { }\n")
     ft.write(root, "gw/hwut-feature-map.conf", "map { }\n")
-    ft.write(root, "inner/HWUT_ROOT/setup.conf", "hwut {\n}\n")
+    ft.write(root, "inner/HWUT_ROOT/setup.conf",
+          "hwut {\n    get_data { revision:             \"fixture\"\n"
+          "               local_changes_detect: \"\"\n"
+          "               local_changes_hint:   \"commit\" }\n}\n")
     ft.write(root, "inner/x/TEST/hwut-features.conf", "features { }\n")
     ft.write(root, "gw/TMP/hwut-features.conf", "features { }\n")
     _notes(root)

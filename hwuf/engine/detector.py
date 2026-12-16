@@ -14,7 +14,7 @@ KINDS, every one a NOTE -- none is a failure of the product:
     undescribed     a feature directory without 'this.txt' or 'this-is-'
                     (spec/46 1.3): a promise nobody explained
     outside         a test run's link that names no row of feature_db.csv,
-                    as hwut reports it ('hwut.features.report --json')
+                    as hwut reports it ('hwut.features.report --format json')
     moved           a feature a run links, gone from the tree -- moved or
                     deleted by hand: feature_db.csv keeps its row, and its
                     ReqIF id, until 'hwuf.sanitize.propose' pairs it

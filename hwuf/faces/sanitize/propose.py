@@ -6,7 +6,7 @@ PURPOSE: 'hwuf.sanitize.propose' -- what a hand edit of the feature tree
 
     hwuf.sanitize.propose [-o <file>] [--directory=<path>]
 
-READS the tree and hwut's links ('hwut.features.report --json') against a
+READS the tree and hwut's links ('hwut.features.report --format json') against a
 'feature_db.csv' NOT YET WRITTEN ANEW: a linked feature moved by hand
 still has its row and its ReqIF id, so it is seen as gone, and 'rename'
 carries its id to where it went.

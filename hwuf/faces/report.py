@@ -17,7 +17,7 @@ WHAT IS READ, at the nearest root ('HWUT_ROOT/setup.conf'):
     HWUT_ROOT/FEATURES/MATRIX.csv        the values deviating from defaults
     HWUT_ROOT/RETIRED_FEATURES/          the retired
     HWUT_ROOT/feature_db.csv             the ReqIF id of each feature
-    hwut.features.report --json          which runs link which feature,
+    hwut.features.report --format json          which runs link which feature,
                                          and their verdicts -- hwut's
 
     Where no FEATURES/ stands, nothing is reported => hwuf.init. Before

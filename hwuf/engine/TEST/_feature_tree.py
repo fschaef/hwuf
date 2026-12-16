@@ -45,7 +45,10 @@ def tree(file_db=None, test_db=None, verdict_db=None):
     from hwut.engine.bookkeeper.api import Bookkeeper
     root = tempfile.mkdtemp(prefix="hwuf-test-", dir="/tmp")
     _ROOT_LIST.append(root)
-    write(root, "HWUT_ROOT/setup.conf", "hwut {\n}\n")
+    write(root, "HWUT_ROOT/setup.conf",
+          "hwut {\n    get_data { revision:             \"fixture\"\n"
+          "               local_changes_detect: \"\"\n"
+          "               local_changes_hint:   \"commit\" }\n}\n")
     for path, text in sorted((file_db or {}).items()):
         if path.endswith("/"):
             os.makedirs(os.path.join(root, "HWUT_ROOT", path), exist_ok=True)

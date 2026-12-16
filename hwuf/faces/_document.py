@@ -197,7 +197,7 @@ def document_of_view(view, code_db=None, page_base=None, root_base=""):
         import value_of
     axis_list  = list(view.features.axis_db.values())
     #  THE TESTS ARE THOSE WHOSE RUNS LINK A FEATURE, as hwut reports the
-    #  links ('hwut.features.report --json'): a run that links nothing,
+    #  links ('hwut.features.report --format json'): a run that links nothing,
     #  and an application's title, are not in what it says.
     from ..engine.view import NO_VERDICT
     linked_set = {(run.path, run.test, run.choice, run.verdict)
