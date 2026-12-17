@@ -29,9 +29,9 @@ jobs:
         run: |
           export PYTHONPATH="$GITHUB_WORKSPACE"
           cd hwut
-          python -m hwut.services._launch hwut.services.run --plain > ../census.txt 2>&1
-          echo "CENSUS exit=$?"
-          echo "CENSUS lines=$(wc -l < ../census.txt) ok=$(grep -c '\[OK\]' ../census.txt) fail=$(grep -c '\[FAIL\]' ../census.txt) skip=$(grep -c '\[SKIP\]' ../census.txt)"
+          python -m hwut.services._launch hwut.services.run --plain > ../census.txt 2>&1 && rc=0 || rc=$?
+          echo "CENSUS exit=$rc"
+          echo "CENSUS lines=$(wc -l < ../census.txt) ok=$(grep -c '\[OK\]' ../census.txt || true) fail=$(grep -c '\[FAIL\]' ../census.txt || true) skip=$(grep -c '\[SKIP\]' ../census.txt || true)"
           head -25 ../census.txt | cut -c1-200 | sed 's/^/HEAD /'
-          grep -E 'Error|Traceback|FAIL' ../census.txt | cut -c1-200 | sort | uniq -c | sort -rn | head -40 | sed 's/^/KIND /'
+          (grep -E 'Error|Traceback|FAIL' ../census.txt || true) | cut -c1-200 | sort | uniq -c | sort -rn | head -40 | sed 's/^/KIND /'
           tail -25 ../census.txt | cut -c1-200 | sed 's/^/TAIL /'
