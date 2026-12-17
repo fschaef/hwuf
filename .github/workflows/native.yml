@@ -63,7 +63,7 @@ jobs:
               diff "$g" "$f" > /dev/null 2>&1 || { echo "AUX DIFF $f"; diff "$g" "$f" | head -30 | cut -c1-220 | sed 's/^/AUX DIFF   /'; }
           done
           cd ../..
-          timeout 1800 python -m hwut.services._launch hwut.services.run --plain $IGNORE > "$RUNNER_TEMP/census2.txt" 2>&1 && rc=0 || rc=$?
+          python -m hwut.services._launch hwut.services.run --plain $IGNORE > "$RUNNER_TEMP/census2.txt" 2>&1 && rc=0 || rc=$?
           bash "$GITHUB_WORKSPACE/probe-repo/probe/summary.sh" CENSUS2 "$RUNNER_TEMP/census2.txt" $rc
           grep -a -B2 -A14 -m2 'cut-short' "$RUNNER_TEMP/census2.txt" | cut -c1-200 | sed 's/^/CENSUS2 CUT /' || true
       - uses: actions/upload-artifact@v4

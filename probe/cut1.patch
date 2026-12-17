@@ -1,3 +1,43 @@
+diff --git a/hwut/HWUT_ROOT/FEATURES/auxiliary/command_resolved_by_hwut.txt b/hwut/HWUT_ROOT/FEATURES/auxiliary/command_resolved_by_hwut.txt
+new file mode 100644
+index 0000000..5fdd5c8
+--- /dev/null
++++ b/hwut/HWUT_ROOT/FEATURES/auxiliary/command_resolved_by_hwut.txt
+@@ -0,0 +1,2 @@
++The program of a command line is resolved by hwut: a bare name in 'env.path', then PATH, the first match; a name holding a path separator from the directory the command runs in.
++intend/59 N-4; auxiliary RATIONALE-command C-2.
+diff --git a/hwut/HWUT_ROOT/FEATURES/auxiliary/command_without_shell.txt b/hwut/HWUT_ROOT/FEATURES/auxiliary/command_without_shell.txt
+new file mode 100644
+index 0000000..4c6f6e5
+--- /dev/null
++++ b/hwut/HWUT_ROOT/FEATURES/auxiliary/command_without_shell.txt
+@@ -0,0 +1,2 @@
++A command line hwut runs is split into words and its program started directly: quotes group, a backslash is a character, '${NAME}' expands inside its word; shell syntax is refused by its sign, the remedy '$( <interpreter> <script> )'.
++intend/59 N-1, N-2, N-3; auxiliary RATIONALE-command C-1.
+diff --git a/hwut/HWUT_ROOT/FEATURES/auxiliary/env_block_of_root.txt b/hwut/HWUT_ROOT/FEATURES/auxiliary/env_block_of_root.txt
+new file mode 100644
+index 0000000..e25c291
+--- /dev/null
++++ b/hwut/HWUT_ROOT/FEATURES/auxiliary/env_block_of_root.txt
+@@ -0,0 +1,2 @@
++'env { }' in the root's 'HWUT_ROOT/setup.conf' states the project's variables and 'path', the directories searched before PATH; '${NAME}' names a variable stated above, or the environment's; the root's alone.
++intend/59 N-5, N-6; auxiliary RATIONALE-command C-3.
+diff --git a/hwut/HWUT_ROOT/FEATURES/auxiliary/revision_from_get_data.txt b/hwut/HWUT_ROOT/FEATURES/auxiliary/revision_from_get_data.txt
+index 89f6e06..2effd89 100644
+--- a/hwut/HWUT_ROOT/FEATURES/auxiliary/revision_from_get_data.txt
++++ b/hwut/HWUT_ROOT/FEATURES/auxiliary/revision_from_get_data.txt
+@@ -1,2 +1,2 @@
+-'get_data { revision  local_changes_detect  local_changes_hint }' in the root's 'HWUT_ROOT/setup.conf' is read: each value fixed or a '$( ... )' run by 'bash -c' beside 'HWUT_ROOT/'; the root's alone.
++'get_data { revision  local_changes_detect  local_changes_hint }' in the root's 'HWUT_ROOT/setup.conf' is read: each value fixed or a '$( <command line> )' started without a shell beside 'HWUT_ROOT/'; the root's alone.
+ intend/53 V-4; exploration RATIONALE R-108, R-109.
+diff --git a/hwut/HWUT_ROOT/FEATURES/engine/orchestrator/run/handler_runs_its_commands.txt b/hwut/HWUT_ROOT/FEATURES/engine/orchestrator/run/handler_runs_its_commands.txt
+new file mode 100644
+index 0000000..7f0eb66
+--- /dev/null
++++ b/hwut/HWUT_ROOT/FEATURES/engine/orchestrator/run/handler_runs_its_commands.txt
+@@ -0,0 +1,2 @@
++A directory handler is a string; what runs is each '$( <command line> )' in it, in order, without a shell, ended by the first that does not exit 0. A handler stating none runs nothing, said; one that cannot be started as stated is refused, said.
++intend/59 N-7; run RATIONALE O-71.
 diff --git a/hwut/HWUT_ROOT/feature_db.csv b/hwut/HWUT_ROOT/feature_db.csv
 index 4912444..472aa87 100644
 --- a/hwut/HWUT_ROOT/feature_db.csv
@@ -10,22 +50,320 @@ index 4912444..472aa87 100644
 +HWUT-2309 ; auxiliary.command_resolved_by_hwut
 +HWUT-2310 ; auxiliary.env_block_of_root
 +HWUT-2311 ; engine.orchestrator.run.handler_runs_its_commands
-diff --git a/hwut/auxiliary/TEST/BOOK/book.csv b/hwut/auxiliary/TEST/BOOK/book.csv
-index b1e39cb..9ba819c 100644
---- a/hwut/auxiliary/TEST/BOOK/book.csv
-+++ b/hwut/auxiliary/TEST/BOOK/book.csv
-@@ -1,5 +1,10 @@
--# vut-register 5 generation:14 apps:2 marks:0=8,1=4
-+# vut-register 5 generation:20 apps:3 marks:0=8,1=4,2=5
- test;choice;stain;test_id;choice_id
-+test-command.py;env;;2;4
-+;pieces;;2;2
-+;refused;;2;1
-+;resolve;;2;3
-+;words;;2;0
- test-directory-mutex.py;age;;0;0
- ;dead;;0;1
- ;foreign;;0;2
+diff --git a/hwut/adm/WORK/intend/59-native-every-os.txt b/hwut/adm/WORK/intend/59-native-every-os.txt
+new file mode 100644
+index 0000000..e6ce2bc
+--- /dev/null
++++ b/hwut/adm/WORK/intend/59-native-every-os.txt
+@@ -0,0 +1,151 @@
++==============================================================================
++intend/59-native-every-os -- HWUT RUNS NATIVELY ON EVERY OPERATING SYSTEM
++==============================================================================
++Born 2026-12-17. Ruled by Frank-Rene, before this file:
++
++  "hwut sollte nativ auf allen OS laufen."
++  "bash sollte nicht vorrausgesetzt werden. fuer die tests ist es aber
++   unter umstaenden notwendig. nicht fuer die app an sich"
++  "man koennte ja explicit alles verbieten was eine shell benoetigt."
++  "falls mehr benoetigt wird koennte der user schreiben
++   '<interpreter> <script>' und sicherstellen, dass beides immer da ist."
++  "Fuer alles, aber hwut soll ueber eine Pfad variable verfuegen und
++   selbst aufloesen."
++  "erlaube env and other variable extensions as ${...} inside. Let the
++   path be defined in env { } only in root"
++  "das mit den on_entry etc. soll auch $(...) verwenden."
++  on the caps Windows cannot enforce: "hwut hat doch einen kleinen
++   ersatz-watchdog fuer solche faelle. der sollte greifen."
++
++Read against 72e6eafea3172d832a55d1f13568c89b56fb927b (branch
++26y12m15d-remaining-todos). Measured on GitHub runners: project document
++'claude/MEASURED-native-os-2026-12-17.md'. The runner libraries are not
++this file's subject. Nothing in OPEN is presupposed. (r) marks a reading,
++not a ruling.
++
++RULED 2026-12-17 (after this file was born): "Signatures is handled in
++another session; ein handler ohne $(...) ist eben einfach nur ein String.
++Das was aus $(..) ist auch ein String" -- several '$( )' in one handler,
++in order: "Ja". So: o-1 (c), as a consequence of N-7, not as a form of
++its own; o-2 FELL here (the signature is another session's: 'sign { }'
++and 'auxiliary/signature.py' keep 'bash -c' until that session moves
++them); o-3: neither branch -- a handler without '$( )' is a string,
++nothing runs, and hwut says so.
++
++BUILT on 72e6eaf, cut 1: N-1 .. N-7 for 'get_data' and the four handlers,
++R-1 .. R-8, R-10. The results stand in auxiliary RATIONALE-command C-1,
++C-2, C-3 and run RATIONALE O-71. NOT YET BUILT: N-8 with R-9 (the
++watchdog's caps).
++
++COMPONENTS CONCERNED:
++  auxiliary                    revision.py ('get_data'), signature.py
++                               ('sign'), hwut_hocon.py; a new resolver
++  engine/orchestrator/run      directory_script.py (the four handlers)
++  engine/orchestrator/exploration  validator.py ('env' root-only; the
++                               handlers' form), configuration_tree.py
++  engine/procsitter            capability.py, procsitter.py, MANUAL 8
++  engine/operations/run        core.py ('os.getuid')
++  HWUT_ROOT/setup.conf         'sign', 'get_data', 'env'
++  every file stating a handler (73 lines in 18 files), the pages
++  that write such a conf, the documents naming 'bash -c' (12 lines)
++
++THE INTENT
++______________________________________________________________________________
++
++hwut starts programs; it never starts a shell to do so. What a line means
++is then the same on every system, and no system has to bring a shell for
++hwut's own sake.
++
++    "$( git rev-parse HEAD )"
++          |
++          |  1. '${NAME}' expanded          env { }, then the environment
++          |  2. split into words            quotes group; no shell syntax
++          |  3. first word resolved         env.path, then the system PATH
++          v
++    [ "/usr/bin/git", "rev-parse", "HEAD" ]   started directly
++
++MEASURED, the reason the resolving is hwut's own: on windows-latest
++'subprocess.run(["bash", ...])' started 'System32\bash.exe' (the WSL
++placeholder) while 'shutil.which("bash")' named Git's bash -- the system
++searches its own directory before PATH.
++
++RULED
++______________________________________________________________________________
++
++N-1  hwut itself presupposes no bash. A test may need one.
++N-2  A command line hwut runs carries NO SHELL SYNTAX: 'get_data', 'sign',
++     the four directory handlers. A line holding it is refused, naming the
++     line and the sign.
++N-3  Who needs more writes '<interpreter> <script>' and sees to it that
++     both are there.
++N-4  hwut has a path variable of its own and resolves the command itself.
++N-5  The path stands in 'hwut { env { } }', in 'HWUT_ROOT/setup.conf'
++     alone. The system PATH counts behind it.
++N-6  '${...}' expands inside: the environment's variables, and others.
++N-7  The handlers 'on_entry', 'on_exit', 'on_before_test', 'on_after_test'
++     are written as '$( <command line> )', as 'get_data' is.
++N-8  Where the kernel's caps are absent ('resource', Windows), the
++     procsitter's watchdog enforces 'cpu_sec' and 'file_size_mb'; the
++     cases are not refused.
++
++READINGS
++______________________________________________________________________________
++
++(r) R-1  'env.path' is a list of directories, searched in order; a
++         relative entry counts from the directory holding 'HWUT_ROOT/'.
++(r) R-2  Every other key of 'env { }' is a variable of the project.
++(r) R-3  '${NAME}': 'env { }' first, then the environment; an unknown
++         name is a refusal naming it.
++(r) R-4  '${...}' expands inside a quoted string alone; the parser's
++         refusal of the substitution '${...}' as a value stands.
++(r) R-5  What hwut tells ONE call expands the same way: '${HWUT_TEST}',
++         '${HWUT_CHOICE}' in a handler, '${HWUT_SIGNATURE}',
++         '${HWUT_SIGN_KEY}' in 'sign'. '$HWUT_TEST' is shell syntax (N-2).
++(r) R-6  ONE resolver for every program hwut starts by name, a
++         language's 'interpreter' included: a '.sh' page on Windows then
++         meets the bash PATH names, not the placeholder.
++(r) R-7  A first word holding a path separator is taken from the
++         directory the command runs in, not searched.
++(r) R-8  'env { }' serves hwut's resolving and expanding. It is NOT put
++         into the environment of what hwut starts.
++(r) R-9  The watchdog's caps act at its poll period, not at the instant:
++         cpu time of a child that ends between two samples is not
++         counted; a file outside work directory and scratch is not seen.
++         MANUAL 8 says so.
++(r) R-10 'os.getuid' in 'engine/operations/run/core.py' is guarded as
++         'engine/platforms/container.py' guards it.
++
++MEASURED CONSEQUENCES in hwut's own tree (72e6eaf)
++______________________________________________________________________________
++
++  36 handler lines   '$HWUT_TEST $HWUT_CHOICE'       -> '${...}' (R-5)
++   9 handler lines   'make ... && ./fixture.exe open' -> o-1
++   2 handler lines   hold '>&2'                       -> o-1
++   1 'sign.record'   'test -n "$HWUT_SIGN_KEY" || exit 0; ssh-keygen ...'
++                     a condition: becomes a script (N-3) -> o-2
++  73 handler lines   stand without '$( )' today (N-7)  -> o-3
++
++OPEN
++______________________________________________________________________________
++
++o-4  'env { }' IN THE ENVIRONMENT OF WHAT hwut STARTS (R-8 says no).
++     Not asked; stands here so that it is not built by the way.
++
++o-5  THE TARGETS OF 'hwut.execute' ('target { hello = "./hello.sh" }').
++     Found 2026-12-17 while building: 'services/execute.py' runs a
++     target as 'sh -c <command>' -- a fourth place hwut starts a shell,
++     not among the three N-2 names. Left as it stands.
++     (a) a target follows N-2 and N-7: a string whose '$( )' run, no
++         shell. Buys: one rule for every command of a conf. Costs:
++         every project's targets move, as the handlers did.
++     (b) a target stays a shell line. Buys: nothing moves. Costs:
++         'hwut.execute' presupposes 'sh' -- absent on a plain Windows.
++
++o-6  THE TREE'S LINE ENDS ON WINDOWS. MEASURED 2026-12-17: Git for
++     Windows checks out with 'core.autocrlf=true' on the runner; every
++     text file of the tree, GOOD files and '.sh' pages included, then
++     ends its lines in CR LF. The probe set it to 'false' before the
++     checkout. What a CR LF tree does to a run is measured only as the
++     first census there (742 ok, 821 fail); whether hwut should read
++     such a tree, or the repository should pin its line ends
++     ('.gitattributes'), is not asked yet.
+diff --git a/hwut/auxiliary/RATIONALE-command.txt b/hwut/auxiliary/RATIONALE-command.txt
+new file mode 100644
+index 0000000..c98e849
+--- /dev/null
++++ b/hwut/auxiliary/RATIONALE-command.txt
+@@ -0,0 +1,53 @@
++==============================================================================
++command -- RATIONALE
++==============================================================================
++
++C-1   hwut STARTS PROGRAMS, NEVER A SHELL
++      (2026-12-17; intend/59 N-1, N-2, N-3. Ruled 2026-12-17: "bash
++       sollte nicht vorrausgesetzt werden. fuer die tests ist es aber
++       unter umstaenden notwendig. nicht fuer die app an sich" -- "man
++       koennte ja explicit alles verbieten was eine shell benoetigt" --
++       "falls mehr benoetigt wird koennte der user schreiben
++       '<interpreter> <script>' und sicherstellen, dass beides immer da
++       ist.")
++----------------------------------------------------------------------------
++PROBLEM   Every command line of hwut's own ran as 'bash -c <line>'
++          ('get_data', the directory handlers). MEASURED 2026-12-17 on
++          windows-latest: that started 'System32/bash.exe', the WSL
++          placeholder; no face got past 'get_data'.
++DECISION  A line is split into words and its program started directly.
++          Shell syntax is refused, each sign by name. More than one
++          program is a script: '$( <interpreter> <script> )'.
++COST      A 'setup.conf' or 'hwut.conf' holding a pipe, '&&', ';' or a
++          redirection is refused on EVERY system, Linux included.
++GRAVEYARD - Shell syntax where a bash is found, direct start else: the
++            same line would mean two things.
++          - The system's own shell ('cmd /c' on Windows): the same.
++
++C-2   THE PROGRAM IS RESOLVED BY hwut
++      (2026-12-17; intend/59 N-4. Ruled: "hwut soll ueber eine Pfad
++       variable verfuegen und selbst aufloesen.")
++----------------------------------------------------------------------------
++PROBLEM   MEASURED: Windows searches its own directories before PATH
++          and takes a relative program from the PARENT's directory, not
++          the command's. What a name starts was the system's choice.
++DECISION  'resolve()': a bare name in 'env.path', then PATH; a name with
++          a separator from the directory the command runs in. The
++          procsitter asks it for every program it launches.
++COST      On POSIX a bare name reaches the program as an absolute path
++          in 'argv[0]'.
++
++C-3   'env { }': THE PATH AND THE VARIABLES, THE ROOT'S ALONE
++      (2026-12-17; intend/59 N-5, N-6. Ruled: "erlaube env and other
++       variable extensions as ${...} inside. Let the path be defined in
++       env { } only in root")
++----------------------------------------------------------------------------
++PROBLEM   A project's own tools stand where the system's PATH does not
++          name them, at a place that differs by machine.
++DECISION  'hwut { env { path = [...]  <NAME> = "..." } }' in
++          'HWUT_ROOT/setup.conf'. '${NAME}' expands in it and in every
++          command line: what hwut tells the call, 'env { }', the
++          environment. The system PATH counts behind 'env.path'.
++COST      '${...}' as a VALUE stays refused by the parser; it expands
++          inside a string alone. 'env { }' is not exported to what hwut
++          starts.
+diff --git a/hwut/auxiliary/README-command.txt b/hwut/auxiliary/README-command.txt
+new file mode 100644
+index 0000000..605378b
+--- /dev/null
++++ b/hwut/auxiliary/README-command.txt
+@@ -0,0 +1,92 @@
++==============================================================================
++command -- A COMMAND LINE hwut RUNS, WITHOUT A SHELL
++==============================================================================
++
++    hwut {
++        env { TOOLS = "${HOME}/tools"
++              path  = ["adm/tools", "${TOOLS}/bin"] }
++        get_data { revision: "$(git rev-parse HEAD)" ... }
++    }
++
++    on_entry       = "$(make -s fixture.exe) $(./fixture.exe open)"
++    on_before_test = "$(./check.sh ${HWUT_TEST} ${HWUT_CHOICE})"
++
++
++1  WHAT RUNS
++______________________________________________________________________________
++
++A '$( <command line> )' in a string hwut reads as a command: 'get_data',
++the four directory handlers. hwut starts the line's program itself, on
++every operating system the same way:
++
++    1. the line is split into words     blanks separate; "..." and '...'
++                                        group, the quotes fall
++    2. '${NAME}' is expanded            inside its word
++    3. the first word is resolved       to the file hwut starts
++
++No shell stands between. A pipe, '&', ';', a redirection, '( )', a
++backquote, a '$' that opens no '${NAME}', a wildcard: each is refused,
++named by its sign. A backslash is a character; a Windows path is written
++as it is.
++
++MORE THAN ONE PROGRAM AND ITS ARGUMENTS is a script of the project's
++own: '$( <interpreter> <script> )'. The project sees to it that both are
++there.
++
++
++2  '${NAME}'
++______________________________________________________________________________
++
++    what hwut tells the call      '${HWUT_TEST}', '${HWUT_CHOICE}' in
++                                  'on_before_test', 'on_after_test'
++    'env { }' of the root         the project's variables
++    the environment               of the process hwut runs in
++
++in this order. A name stated nowhere is a refusal. What a variable holds
++stays inside its word: a value with a blank is one argument, an empty
++value an empty argument.
++
++
++3  THE PROGRAM
++______________________________________________________________________________
++
++    a bare name ('git')           searched in 'env.path', then in PATH;
++                                  the first file that can be started
++    a name with a path separator  taken from the directory the command
++    ('./check.sh', 'adm/rev.py')  runs in; never searched
++
++On Windows each candidate is tried with the extensions of PATHEXT. The
++same resolving serves every program hwut starts under its supervisor --
++a language's 'interpreter' included.
++
++
++4  'env { }'
++______________________________________________________________________________
++
++Stands in 'HWUT_ROOT/setup.conf' alone.
++
++    path = [ "<directory>", ... ]   searched before PATH, in order; a
++                                    relative entry counts from the
++                                    directory holding 'HWUT_ROOT/'
++    <NAME> = "<text>"               a variable; it may name the ones
++                                    stated above it, and the
++                                    environment's
++
++'env { }' serves hwut's resolving and expanding. It is not put into the
++environment of what hwut starts.
++
++
++5  THE INTERFACE
++______________________________________________________________________________
++
++    project_env(root)             CEnv of a root, once per root and process
++    env_at(directory)             CEnv of the root above a directory
++    piece_list(text)              a string cut at its '$( )'
++    command_list(text)            its command lines alone
++    word_list(line)               the words of a line; refuses shell syntax
++    expand(text, env, call_db)    '${NAME}' replaced
++    resolve(name, cwd, env, path) the file hwut starts; None
++    argv(line, cwd, env, call_db) the argv hwut starts
++    run(line, cwd, ...)           run to its end, output captured
++
++'CommandRefused' carries what is wrong and the remedy.
 diff --git a/hwut/auxiliary/TEST/GOOD/test-command.py--env.txt b/hwut/auxiliary/TEST/GOOD/test-command.py--env.txt
 new file mode 100644
 index 0000000..c7b1637
@@ -384,10 +722,10 @@ index 4e07151..ecef60e 100644
  def changes():
 diff --git a/hwut/auxiliary/command.py b/hwut/auxiliary/command.py
 new file mode 100644
-index 0000000..1abaee7
+index 0000000..71782db
 --- /dev/null
 +++ b/hwut/auxiliary/command.py
-@@ -0,0 +1,340 @@
+@@ -0,0 +1,342 @@
 +"""SPDX-License: MIT; Project HWUT; (C) Frank-Rene Schaefer
 +______________________________________________________________________________
 +
@@ -540,15 +878,17 @@ index 0000000..1abaee7
 +
 +
 +def _candidate_list(path):
-+    """RETURN: list[str], the files 'path' may name as a program: itself,
-+    and on Windows itself with each extension of PATHEXT."""
++    """RETURN: list[str], the files 'path' may name as a program: itself;
++    on Windows itself where it ends in an extension of PATHEXT, else
++    itself with each of them -- a file of another kind starts nothing
++    there, whatever its permissions say."""
 +    if os.name != "nt": return [path]
 +    extension_list = [e for e in os.environ.get(
 +                          "PATHEXT", ".COM;.EXE;.BAT;.CMD").split(";") if e]
 +    if os.path.splitext(path)[1].upper() in [e.upper()
 +                                              for e in extension_list]:
 +        return [path]
-+    return [path] + [path + e for e in extension_list]
++    return [path + e for e in extension_list]
 +
 +
 +def _program_f(path):
@@ -793,6 +1133,39 @@ index b1c881b..9cce0d9 100644
      #  'sign' FAILS CLOSED AT THE DOOR, as 'get_data' (V-23): a face
      #  refuses before it writes a record it could not sign as stated.
      from . import signature
+diff --git a/hwut/engine/display/TEST/GOOD/test-run.sh--linear-raw.txt b/hwut/engine/display/TEST/GOOD/test-run.sh--linear-raw.txt
+index ee8a8a5..2d9b524 100644
+--- a/hwut/engine/display/TEST/GOOD/test-run.sh--linear-raw.txt
++++ b/hwut/engine/display/TEST/GOOD/test-run.sh--linear-raw.txt
+@@ -27,13 +27,13 @@ STDOUT {
+     
+     ==============================================================================
+     
+-    RESULTS: 5 ok, 1 fail, 0.18 [sec], 0.20 [sec] total
++    RESULTS: 5 ok, 1 fail, 0.11 [sec], 0.12 [sec] total
+     |                              ok                               |    fail    |
+ }
+ STDERR {
+     NOTE  frame scripts that did not end well (helpers, no verdict):
+               gamma/TEST
+-                  on_entry  exited 1  $ false
++                  on_entry  exited 1  $ $(false)
+     NOTE: verdicts for revision=fixture
+ }
+ == --dbd, gone ==
+diff --git a/hwut/engine/display/TEST/GOOD/test-run.sh--tree-fail.txt b/hwut/engine/display/TEST/GOOD/test-run.sh--tree-fail.txt
+index 6d343b5..60e237c 100644
+--- a/hwut/engine/display/TEST/GOOD/test-run.sh--tree-fail.txt
++++ b/hwut/engine/display/TEST/GOOD/test-run.sh--tree-fail.txt
+@@ -35,7 +35,7 @@ STDOUT {
+ STDERR {
+     NOTE  frame scripts that did not end well (helpers, no verdict):
+               gamma/TEST
+-                  on_entry  exited 1  $ false
++                  on_entry  exited 1  $ $(false)
+     NOTE: verdicts for revision=fixture
+ }
+ big-chunk-first: digest identical to linear: True
 diff --git a/hwut/engine/display/TEST/test-run.sh b/hwut/engine/display/TEST/test-run.sh
 index 78009a3..1a71549 100755
 --- a/hwut/engine/display/TEST/test-run.sh
@@ -845,6 +1218,57 @@ index 5ee1333..ef55e5b 100644
      link    = os.path.join(lead, "hwut")
      if os.path.realpath(link) != os.path.realpath(package):
          try:
+diff --git a/hwut/engine/orchestrator/exploration/README.txt b/hwut/engine/orchestrator/exploration/README.txt
+index a96ebbd..f866d1f 100644
+--- a/hwut/engine/orchestrator/exploration/README.txt
++++ b/hwut/engine/orchestrator/exploration/README.txt
+@@ -419,8 +419,8 @@ directory's word, and a directory has no stem. Nothing else expands it.
+ ______________________________________________________________________________
+ 
+     hwut {
+-        on_entry  = "setup.sh"
+-        on_exit   = "teardown.sh"
++        on_entry  = "$(./setup.sh)"
++        on_exit   = "$(./teardown.sh)"
+         ignore    = ["*.gen.c"]
+ 
+         collision = ["test-net.py", "test-port.py two"]
+@@ -445,12 +445,18 @@ the author's helpers, no verdict: the tests run whatever they did, and
+ one that exits non-zero is said at the end of the run,
+ 'NOTE  <directory>  on_entry exited 1: <command>' (services E-158).
+ 'on_before_test' and 'on_after_test' do the same around EACH test run,
+-told which by 'HWUT_TEST' and 'HWUT_CHOICE' -- variables of the
+-environment, so they expand in the command line itself:
+-
+-    on_before_test = "./check.sh before $HWUT_TEST $HWUT_CHOICE"
+-
+-Each runs as 'bash -c <command>' in the directory. Every script of a directory
++told which by 'HWUT_TEST' and 'HWUT_CHOICE' -- they expand in the
++command line as '${NAME}', and stand in the command's environment:
++
++    on_entry       = "$(make -s fixture.exe) $(./fixture.exe open)"
++    on_before_test = "$(./check.sh before ${HWUT_TEST} ${HWUT_CHOICE})"
++
++A HANDLER IS A STRING, and what runs is each '$( <command line> )' in
++it, in order, in the directory; the first that does not exit 0 ends it.
++One stating no '$( )' runs nothing, and that is said. The program of a
++line is started by hwut itself, WITHOUT A SHELL: no pipe, no '&&', no
++redirection -- who needs more writes '$( <interpreter> <script> )'
++('auxiliary/README-command.txt'). Every script of a directory
+ -- these four and the targets of 'hwut.execute' -- runs under the
+ procsitter with 'script_caps { ... }', the words of 'caps { }', a minute
+ of wall clock where it states none; it flows down the tree (services
+@@ -620,8 +626,8 @@ can (R-99, scheduler S-5). A property of the disk: the root's alone.
+ 
+ 'get_data { revision: ... local_changes_detect: ... local_changes_hint:
+ ... }' says how the project's configuration management is asked (R-108):
+-each value fixed or '$( <command line> )', run by 'bash -c' beside
+-'HWUT_ROOT/'; the hint is prose. The root's alone, and REQUIRED:
++each value fixed or '$( <command line> )', started without a shell
++beside 'HWUT_ROOT/' ('auxiliary/README-command.txt'); the hint is prose. The root's alone, and REQUIRED:
+ 'hwut.run', 'hwut.report' and 'hwut.features.report' refuse a root
+ without it, a command exiting non-zero, and a revision that is not one
+ line of [A-Za-z0-9._+-] (exit 2). Output of 'local_changes_detect' other
 diff --git a/hwut/engine/orchestrator/exploration/TEST/test-output.sh b/hwut/engine/orchestrator/exploration/TEST/test-output.sh
 index d7f0072..8c73d9e 100755
 --- a/hwut/engine/orchestrator/exploration/TEST/test-output.sh
@@ -996,21 +1420,99 @@ index 76f0d2f..d195d67 100644
  #  THE KEYS OF 'sign { }' (intend/53 V-23) are the signature service's.
  from ....auxiliary.signature import SIGN_KEY_TUPLE              # noqa: E402
  from ....auxiliary.revision  import command_of                  # noqa: E402
+diff --git a/hwut/engine/orchestrator/run/RATIONALE.txt b/hwut/engine/orchestrator/run/RATIONALE.txt
+index 357e0bd..19b0583 100644
+--- a/hwut/engine/orchestrator/run/RATIONALE.txt
++++ b/hwut/engine/orchestrator/run/RATIONALE.txt
+@@ -2552,3 +2552,32 @@ COST      A case that ran beside the failure and would have been green
+ GRAVEYARD Stopping the failing case alone (the others run on: nothing
+           gained for the purpose). Stopping the run but letting what
+           runs finish (the wait the switch exists to end).
++
++O-71  A HANDLER IS A STRING; WHAT RUNS IS ITS '$( )', WITHOUT A SHELL
++      (2026-12-17; intend/59 N-7. Ruled 2026-12-17: "das mit den on_entry
++       etc. soll auch $(...) verwenden" -- "ein handler ohne $(...) ist
++       eben einfach nur ein String. Das was aus $(..) ist auch ein
++       String" -- several '$( )' in one handler, in order: "Ja".
++       Amends E-204, E-207 in 'bash -c'.)
++----------------------------------------------------------------------------
++PROBLEM   The four handlers ran as 'bash -c <command>'. hwut presupposes
++          no bash (auxiliary RATIONALE-command C-1).
++DECISION  'directory_script.run': each '$( <command line> )' of the
++          handler is started by 'auxiliary/command', supervised, in the
++          directory, in order; the first that does not exit 0 ends the
++          handler. '${HWUT_TEST}', '${HWUT_CHOICE}' expand in the line
++          and stand in the environment. What the commands print is not
++          used.
++            no '$( )'             "states no '$( )': nothing ran", said
++                                  as a frame that did not end well
++            a line that cannot    'refused: <why>', said the same way;
++            be started as stated  the syntax of ALL lines is read before
++                                  the first runs, a program is resolved
++                                  when its turn comes -- an earlier line
++                                  may have built it
++COST      Every handler of the tree moved: 73 lines got '$( )', 36
++          '${HWUT_...}', 9 'a && b' became '$(a) $(b)'. A handler in the
++          old spelling runs NOTHING, and says so.
++GRAVEYARD - A list of '$( )' as the handler's value: a second form.
++          - One command per handler, a script for two: nine handlers of
++            the tree would each need a two-line script.
+diff --git a/hwut/engine/orchestrator/run/README.txt b/hwut/engine/orchestrator/run/README.txt
+index 5c26764..a25966c 100644
+--- a/hwut/engine/orchestrator/run/README.txt
++++ b/hwut/engine/orchestrator/run/README.txt
+@@ -145,7 +145,8 @@ the tree scheduler puts it on the wire as 'run-ended.report' (O-6).
+ 
+ A DISPATCHER PER CHUNK: 'for_chunk(chunk)' answers the dispatcher the
+ scheduler is handed -- the ready-made 'RunScriptDispatcher' for a FRAME
+-task ('on_entry', 'on_exit': a supervised 'bash -c' in the directory), a
++task ('on_entry', 'on_exit': each '$( )' of the handler, supervised, in
++the directory, no shell), a
+ 'CChunkDispatcher' over the workshop else -- made when the chunk is about
+ to start and gone after it.
+ 
+diff --git a/hwut/engine/orchestrator/run/TEST/GOOD/test-endtoend.py--frame.txt b/hwut/engine/orchestrator/run/TEST/GOOD/test-endtoend.py--frame.txt
+index aacc523..17b1555 100644
+--- a/hwut/engine/orchestrator/run/TEST/GOOD/test-endtoend.py--frame.txt
++++ b/hwut/engine/orchestrator/run/TEST/GOOD/test-endtoend.py--frame.txt
+@@ -4,7 +4,7 @@
+     {"directory": "suite/TEST", "format": 1, "kind": "fault", "text": "hwut.conf:1:7: DIRECTORY: 'dependency' names 'required.dat', which this directory does not offer", "when": "T02"}
+     {"directory": "suite/TEST", "format": 1, "kind": "dir-begun", "task_n": 14, "when": "T03"}
+     {"directory": "suite/TEST", "format": 1, "good": false, "kind": "run-ended", "task": "test-m.sh", "task_kind": "TEST", "verdict": "misdep", "when": "T04"}
+-    {"command": "false", "directory": "suite/TEST", "exit": "exited 1", "format": 1, "good": false, "kind": "frame", "role": "on_entry", "when": "T05"}
++    {"command": "$(false)", "directory": "suite/TEST", "exit": "exited 1", "format": 1, "good": false, "kind": "frame", "role": "on_entry", "when": "T05"}
+     {"directory": "suite/TEST", "format": 1, "kind": "run-begun", "task": "build[make test-built.c]", "task_kind": "BUILD", "when": "T06"}
+     {"detail": "<the build's line> (TMP/build-test-built.c.log)", "directory": "suite/TEST", "format": 1, "good": false, "kind": "run-ended", "report": "build-failed", "task": "build[make test-built.c]", "task_kind": "BUILD", "verdict": "build-failed", "when": "T07"}
+     {"cause": "build[make test-built.c]", "directory": "suite/TEST", "format": 1, "good": false, "kind": "run-ended", "task": "test-built.c", "task_kind": "TEST", "verdict": "unsupported", "when": "T08"}
 diff --git a/hwut/engine/orchestrator/run/TEST/test-endtoend.py b/hwut/engine/orchestrator/run/TEST/test-endtoend.py
-index 0b89374..d9e4df1 100755
+index 0b89374..5d87bb1 100755
 --- a/hwut/engine/orchestrator/run/TEST/test-endtoend.py
 +++ b/hwut/engine/orchestrator/run/TEST/test-endtoend.py
-@@ -135,7 +135,7 @@ def fixture(entry_command="true"):
+@@ -134,8 +134,8 @@ def fixture(entry_command="true"):
+     put(test, "hwut.conf",
          'hwut {\n'
          '    ignore   = ["Makefile", "strip_noise.py"]\n'
-         '    on_entry = "%s"\n'
+-        '    on_entry = "%s"\n'
 -        '    on_exit  = "true"\n'
++        '    on_entry = "$(%s)"\n'
 +        '    on_exit  = "$(true)"\n'
          '    dependency { "test-m.sh" = ["required.dat"] }\n'
          '}\n' % entry_command)
      put(test, "test-ok.sh",
+@@ -438,9 +438,9 @@ def test_chunk():
+ 
+         async def all_of():
+             answer = []
+-            for node in (CTask.frame("suite/TEST", "on_entry", "true"),
++            for node in (CTask.frame("suite/TEST", "on_entry", "$(true)"),
+                          CTask.frame("suite/TEST", "on_exit",
+-                                         "exit 3"),
++                                         "$(sh -c 'exit 3')"),
+                          node_db["test-ok.sh"],
+                          node_db["test-diff.sh"]):
+                 answer.append((node,) + await one(node))
 diff --git a/hwut/engine/orchestrator/run/directory_script.py b/hwut/engine/orchestrator/run/directory_script.py
-index 064666a..9c12a92 100644
+index 064666a..6830c4f 100644
 --- a/hwut/engine/orchestrator/run/directory_script.py
 +++ b/hwut/engine/orchestrator/run/directory_script.py
 @@ -9,15 +9,23 @@ PURPOSE: THE DIRECTORY'S HANDLERS, CALLED ONE WAY -- by 'hwut.run' (the
@@ -1040,7 +1542,7 @@ index 064666a..9c12a92 100644
  from ...procsitter.api import Procsitter
  from .adapter          import script_config_of
  
-@@ -37,22 +45,39 @@ def helper_env(app, choice):
+@@ -37,22 +45,46 @@ def helper_env(app, choice):
  
  async def run(directory_spec, directory, command, env=None):
      """
@@ -1066,6 +1568,13 @@ index 064666a..9c12a92 100644
 +    except command_line.CommandRefused as refusal:
 +        return refused(refusal)
 +    if not line_list: return "states no '$( )': nothing ran"
++    #  SYNTAX BEFORE ANY EFFECT: a handler one of whose lines cannot be
++    #  started as stated runs none of them. A program is RESOLVED only
++    #  when its turn comes -- an earlier line may have built it.
++    try:
++        for line in line_list: command_line.word_list(line)
++    except command_line.CommandRefused as refusal:
++        return refused(refusal)
      procsitter = Procsitter(script_config_of(directory_spec, env),
                              work_dir=directory)
 -    record = await procsitter.run(["bash", "-c", command])
@@ -1132,6 +1641,81 @@ index 146979b..96566f5 100644
          try:
              process = await asyncio.create_subprocess_exec(
                  *command,
+diff --git a/hwut/services/TEST/GOOD/test-script-helpers.sh--around.txt b/hwut/services/TEST/GOOD/test-script-helpers.sh--around.txt
+index b90fcf4..b088374 100644
+--- a/hwut/services/TEST/GOOD/test-script-helpers.sh--around.txt
++++ b/hwut/services/TEST/GOOD/test-script-helpers.sh--around.txt
+@@ -12,7 +12,7 @@ DIRECTORIES                                             2 ok, 0 fail, <t>
+ 
+ NOTE  frame scripts that did not end well (helpers, no verdict):
+           sub/TEST
+-              on_after_test  exited 1  1 of 2 runs  $ echo after $HWUT_TEST $HWUT_CHOICE >> log.txt; test $HWUT_CHOICE != y || { echo no y wanted >&2; false; }
++              on_after_test  exited 1  1 of 2 runs  $ $(sh -c 'echo after $HWUT_TEST $HWUT_CHOICE >> log.txt') $(sh -c 'test $HWUT_CHOICE != y || { echo no y wanted >&2; false; }')
+                   -- no y wanted
+                   test-a.sh y
+ 
+diff --git a/hwut/services/TEST/GOOD/test-script-helpers.sh--caps.txt b/hwut/services/TEST/GOOD/test-script-helpers.sh--caps.txt
+index 1de1934..6444c19 100644
+--- a/hwut/services/TEST/GOOD/test-script-helpers.sh--caps.txt
++++ b/hwut/services/TEST/GOOD/test-script-helpers.sh--caps.txt
+@@ -12,7 +12,7 @@ DIRECTORIES                                             2 ok, 0 fail, <t>
+ 
+ NOTE  frame scripts that did not end well (helpers, no verdict):
+           sub/TEST
+-              on_entry  ended: wall clock exceeded  $ sleep 5
++              on_entry  ended: wall clock exceeded  $ $(sleep 5)
+ 
+ NOTE: 2 wallflower file(s) in TEST directories => "**/TMP/wallflowers.txt"
+       list:   hwut.sanitize.propose --wallflowers -o <file>
+diff --git a/hwut/services/TEST/GOOD/test-script-helpers.sh--play.txt b/hwut/services/TEST/GOOD/test-script-helpers.sh--play.txt
+index be6b392..282ffad 100644
+--- a/hwut/services/TEST/GOOD/test-script-helpers.sh--play.txt
++++ b/hwut/services/TEST/GOOD/test-script-helpers.sh--play.txt
+@@ -1,4 +1,4 @@
+-NOTE  on_after_test of test-a.sh y exited 1 -- no y wanted: echo after $HWUT_TEST $HWUT_CHOICE >> log.txt; test $HWUT_CHOICE != y || { echo no y wanted >&2; false; }
++NOTE  on_after_test of test-a.sh y exited 1 -- no y wanted: $(sh -c 'echo after $HWUT_TEST $HWUT_CHOICE >> log.txt') $(sh -c 'test $HWUT_CHOICE != y || { echo no y wanted >&2; false; }')
+ RECORDED: test-a.sh--y.txt (digest: RD2ZGKsLhuA)
+ == log.txt
+ entry
+diff --git a/hwut/services/TEST/GOOD/test-script-helpers.sh--string.txt b/hwut/services/TEST/GOOD/test-script-helpers.sh--string.txt
+new file mode 100644
+index 0000000..244377c
+--- /dev/null
++++ b/hwut/services/TEST/GOOD/test-script-helpers.sh--string.txt
+@@ -0,0 +1,33 @@
++DIR  sub/TEST                                                                 
++FRAME sub/TEST:on_entry ........................ states no '$( )': nothing ran
++START test-a.sh  x                                                         ||1
++FRAME sub/TEST:on_before_test of test-a.sh x . refused: $ echo x | cat a pipe is shell syntax -- hwut starts the program itself, no shell; for more: '$( <interpreter> <script> )'
++END   :          x ................................................. [OK]  ||0
++START :          y                                                         ||1
++FRAME sub/TEST:on_before_test of test-a.sh y . refused: $ echo x | cat a pipe is shell syntax -- hwut starts the program itself, no shell; for more: '$( <interpreter> <script> )'
++END   :          y ................................................. [OK]  ||0
++FRAME sub/TEST:on_exit . refused: '${HWUT_NO_SUCH_NAME}' is stated nowhere -- not by hwut, not in 'env { }' of HWUT_ROOT/setup.conf, not in the environment
++
++==============================================================================
++DIRECTORIES                                             2 ok, 0 fail, <t>
++------------------------------------------------------------------------------
++   sub/TEST . . . . . . . . . . . . . . . . . . . . . . . .      [OK]      2/2
++
++NOTE  frame scripts that did not end well (helpers, no verdict):
++          sub/TEST
++              on_entry        states no '$( )': nothing ran                                  $ echo entry >> log.txt
++              on_before_test  refused: $ echo x | cat a pipe is shell syntax     all 2 runs  $ $(sh -c 'echo before >> log.txt') $(echo x | cat)
++                  -- hwut starts the program itself, no shell; for more: '$( <interpreter> <script> )'
++              on_exit         refused: '${HWUT_NO_SUCH_NAME}' is stated nowhere              $ $(echo ${HWUT_NO_SUCH_NAME})
++                  -- not by hwut, not in 'env { }' of HWUT_ROOT/setup.conf, not in the environment
++
++NOTE: 2 wallflower file(s) in TEST directories => "**/TMP/wallflowers.txt"
++      list:   hwut.sanitize.propose --wallflowers -o <file>
++      ignore: hwut.sanitize.apply <file>
++==============================================================================
++
++RESULTS: 2 ok, 0 fail, <t> [sec], <t> [sec] total
++|                                     ok                                     |
++NOTE: verdicts for revision=fixture
++no handler ran
++<hwut-end>
 diff --git a/hwut/services/TEST/test-accept.sh b/hwut/services/TEST/test-accept.sh
 index c7cec5e..5f2d57b 100755
 --- a/hwut/services/TEST/test-accept.sh
@@ -1374,10 +1958,30 @@ index c2d52ac..fdb2c57 100755
      printf '#! /bin/bash\necho "the project cleaned itself"\n' \
          > tree/suite/TEST/clean.sh
 diff --git a/hwut/services/TEST/test-script-helpers.sh b/hwut/services/TEST/test-script-helpers.sh
-index 23c198c..c027ea6 100755
+index 23c198c..e8a59d9 100755
 --- a/hwut/services/TEST/test-script-helpers.sh
 +++ b/hwut/services/TEST/test-script-helpers.sh
-@@ -67,10 +67,10 @@ case "$1" in
+@@ -10,6 +10,7 @@
+ #         caps      { }
+ #         execute   { }
+ #         misplaced { }
++#         string    { features = ["engine.orchestrator.run.handler_runs_its_commands"] }
+ #     }
+ # }
+ #
+@@ -35,6 +36,11 @@
+ # execute    'hwut.execute': a target within its caps runs and speaks; one
+ #            past them is ended by the supervisor, FAILED by name.
+ #            MEASURED 2026-10-19 before: targets ran unsupervised.
++# string     intend/59 N-2, N-7, ruled 2026-12-17: a handler is a STRING,
++#            and what runs is its '$( )', without a shell. One stating
++#            none: nothing runs, said. One whose line holds shell syntax,
++#            or a '${NAME}' stated nowhere: refused, said; the tests run.
++#            MEASURED before (72e6eaf): every handler ran as 'bash -c'.
+ # misplaced  a helper named at a tree level, above the test directory: a
+ #            fault, a local matter.
+ # ---------------------------------------------------------------------------
+@@ -67,10 +73,10 @@ case "$1" in
      around|play)
          cat > sub/TEST/hwut.conf <<'E'
  hwut {
@@ -1392,7 +1996,7 @@ index 23c198c..c027ea6 100755
  }
  E
          if [ "$1" = around ]; then
-@@ -83,7 +83,7 @@ E
+@@ -83,7 +89,7 @@ E
      caps)
          cat > sub/TEST/hwut.conf <<'E'
  hwut {
@@ -1401,9 +2005,20 @@ index 23c198c..c027ea6 100755
      script_caps { platform { local { timeout_sec = 1 } } }
  }
  E
-@@ -98,7 +98,7 @@ E
+@@ -97,8 +103,18 @@ hwut {
+ E
          "$BIN/hwut.execute" hello 2>&1; echo "STATUS: $?"
          "$BIN/hwut.execute" slow 2>&1;  echo "STATUS: $?" ;;
++    string)
++        cat > sub/TEST/hwut.conf <<'E'
++hwut {
++    on_entry       = "echo entry >> log.txt"
++    on_before_test = "$(sh -c 'echo before >> log.txt') $(echo x | cat)"
++    on_exit        = "$(echo ${HWUT_NO_SUCH_NAME})"
++}
++E
++        $RUN 2>&1 | shown
++        [ -e sub/TEST/log.txt ] && echo "a handler ran" || echo "no handler ran" ;;
      misplaced)
 -        printf 'hwut {\n    on_before_test = "true"\n}\n' > sub/hwut.conf
 +        printf 'hwut {\n    on_before_test = "$(true)"\n}\n' > sub/hwut.conf
@@ -1504,17 +2119,23 @@ index 95b792b..a9af4fa 100755
          printf '#!/bin/bash\n# @hwut { title = "A"  choices = ["one", "two"] }\necho "line $1"\necho "<hwut-end>"\n' \
              > "tree/$where/TEST/test-a.sh"
 diff --git a/hwut/support/demo/bash/TEST/hwut.conf b/hwut/support/demo/bash/TEST/hwut.conf
-index f9068ba..2cf0ee2 100644
+index f9068ba..2772175 100644
 --- a/hwut/support/demo/bash/TEST/hwut.conf
 +++ b/hwut/support/demo/bash/TEST/hwut.conf
-@@ -11,10 +11,10 @@ hwut {
-     #  in a NOTE at the end. Each runs as 'bash -c <command>' here; the
-     #  two around a test run are told which by 'HWUT_TEST' and
-     #  'HWUT_CHOICE', which expand in the command line.
+@@ -8,13 +8,13 @@ hwut {
+     #  THE FRAME: scripts hwut runs on entering and leaving the directory,
+     #  and around every test run -- 'hwut.run' and 'hwut.play' alike;
+     #  helpers, no verdict. A script that ends otherwise than 0 is named
+-    #  in a NOTE at the end. Each runs as 'bash -c <command>' here; the
+-    #  two around a test run are told which by 'HWUT_TEST' and
+-    #  'HWUT_CHOICE', which expand in the command line.
 -    on_entry       = "bash fixture.sh open"
 -    on_exit        = "bash fixture.sh close"
 -    on_before_test = "bash fixture.sh check before $HWUT_TEST $HWUT_CHOICE"
 -    on_after_test  = "bash fixture.sh check after $HWUT_TEST $HWUT_CHOICE"
++    #  in a NOTE at the end. What runs is each '$( )', no shell between; the
++    #  two around a test run are told which by '${HWUT_TEST}' and
++    #  '${HWUT_CHOICE}', which expand in the command line.
 +    on_entry       = "$(bash fixture.sh open)"
 +    on_exit        = "$(bash fixture.sh close)"
 +    on_before_test = "$(bash fixture.sh check before ${HWUT_TEST} ${HWUT_CHOICE})"
@@ -1523,10 +2144,19 @@ index f9068ba..2cf0ee2 100644
  
      #  FILES THAT ARE NO TESTS: helpers and data. Unnamed, hwut would list
 diff --git a/hwut/support/demo/c/TEST/hwut.conf b/hwut/support/demo/c/TEST/hwut.conf
-index 78f4c97..f887ddc 100644
+index 78f4c97..189087f 100644
 --- a/hwut/support/demo/c/TEST/hwut.conf
 +++ b/hwut/support/demo/c/TEST/hwut.conf
-@@ -13,10 +13,10 @@ hwut {
+@@ -7,16 +7,16 @@ hwut {
+     #  THE FRAME: scripts hwut runs on entering and leaving the directory,
+     #  and around every test run -- 'hwut.run' and 'hwut.play' alike;
+     #  helpers, no verdict. A script that ends otherwise than 0 is named
+-    #  in a NOTE at the end. Each runs as 'bash -c <command>' here; the
+-    #  two around a test run are told which by 'HWUT_TEST' and
+-    #  'HWUT_CHOICE', which expand in the command line. On entry the
++    #  in a NOTE at the end. What runs is each '$( )', no shell between; the
++    #  two around a test run are told which by '${HWUT_TEST}' and
++    #  '${HWUT_CHOICE}', which expand in the command line. On entry the
      #  helpers that no test's 'build' makes are built first: the fixture,
      #  the producer of 'protocol.sh', and 'shop.exe' that 'delivery.json'
      #  is executed by.
@@ -1542,11 +2172,19 @@ index 78f4c97..f887ddc 100644
  
      #  FILES THAT ARE NO TESTS: helpers and data, the Makefile and what it
 diff --git a/hwut/support/demo/cpp/TEST/hwut.conf b/hwut/support/demo/cpp/TEST/hwut.conf
-index 39633e8..754a051 100644
+index 39633e8..039e420 100644
 --- a/hwut/support/demo/cpp/TEST/hwut.conf
 +++ b/hwut/support/demo/cpp/TEST/hwut.conf
-@@ -11,10 +11,10 @@ hwut {
-     #  'HWUT_CHOICE', which expand in the command line. 'on_entry' BUILDS
+@@ -6,15 +6,15 @@
+ hwut {
+     #  THE FRAME: scripts hwut runs on entering and leaving the directory,
+     #  and around every test run -- 'hwut.run' and 'hwut.play' alike;
+-    #  helpers, no verdict. Each runs as 'bash -c <command>' here; the
+-    #  two around a test run are told which by 'HWUT_TEST' and
+-    #  'HWUT_CHOICE', which expand in the command line. 'on_entry' BUILDS
++    #  helpers, no verdict. What runs is each '$( )', no shell between; the
++    #  two around a test run are told which by '${HWUT_TEST}' and
++    #  '${HWUT_CHOICE}', which expand in the command line. 'on_entry' BUILDS
      #  the fixture first: it runs before any test, and nothing else builds
      #  'fixture.exe'.
 -    on_entry       = "make -s fixture.exe >&2 && ./fixture.exe open"
@@ -1561,17 +2199,23 @@ index 39633e8..754a051 100644
  
      #  FILES THAT ARE NO TESTS: helpers and data, the Makefile, and what it
 diff --git a/hwut/support/demo/erlang/TEST/hwut.conf b/hwut/support/demo/erlang/TEST/hwut.conf
-index aac589e..a5a2630 100644
+index aac589e..26a031f 100644
 --- a/hwut/support/demo/erlang/TEST/hwut.conf
 +++ b/hwut/support/demo/erlang/TEST/hwut.conf
-@@ -15,10 +15,10 @@ hwut {
-     #  in a NOTE at the end. Each runs as 'bash -c <command>' here; the
-     #  two around a test run are told which by 'HWUT_TEST' and
-     #  'HWUT_CHOICE', which expand in the command line.
+@@ -12,13 +12,13 @@ hwut {
+     #  THE FRAME: scripts hwut runs on entering and leaving the directory,
+     #  and around every test run -- 'hwut.run' and 'hwut.play' alike;
+     #  helpers, no verdict. A script that ends otherwise than 0 is named
+-    #  in a NOTE at the end. Each runs as 'bash -c <command>' here; the
+-    #  two around a test run are told which by 'HWUT_TEST' and
+-    #  'HWUT_CHOICE', which expand in the command line.
 -    on_entry       = "escript fixture.erl open"
 -    on_exit        = "escript fixture.erl close"
 -    on_before_test = "escript fixture.erl check before $HWUT_TEST $HWUT_CHOICE"
 -    on_after_test  = "escript fixture.erl check after $HWUT_TEST $HWUT_CHOICE"
++    #  in a NOTE at the end. What runs is each '$( )', no shell between; the
++    #  two around a test run are told which by '${HWUT_TEST}' and
++    #  '${HWUT_CHOICE}', which expand in the command line.
 +    on_entry       = "$(escript fixture.erl open)"
 +    on_exit        = "$(escript fixture.erl close)"
 +    on_before_test = "$(escript fixture.erl check before ${HWUT_TEST} ${HWUT_CHOICE})"
@@ -1580,10 +2224,19 @@ index aac589e..a5a2630 100644
  
      #  FILES THAT ARE NO TESTS: helpers and data. Unnamed, hwut would list
 diff --git a/hwut/support/demo/fortran/TEST/hwut.conf b/hwut/support/demo/fortran/TEST/hwut.conf
-index 942af0b..18bf666 100644
+index 942af0b..fbcb221 100644
 --- a/hwut/support/demo/fortran/TEST/hwut.conf
 +++ b/hwut/support/demo/fortran/TEST/hwut.conf
-@@ -13,10 +13,10 @@ hwut {
+@@ -7,16 +7,16 @@ hwut {
+     #  THE FRAME: scripts hwut runs on entering and leaving the directory,
+     #  and around every test run -- 'hwut.run' and 'hwut.play' alike;
+     #  helpers, no verdict. A script that ends otherwise than 0 is named
+-    #  in a NOTE at the end. Each runs as 'bash -c <command>' here; the
+-    #  two around a test run are told which by 'HWUT_TEST' and
+-    #  'HWUT_CHOICE', which expand in the command line. On entry the
++    #  in a NOTE at the end. What runs is each '$( )', no shell between; the
++    #  two around a test run are told which by '${HWUT_TEST}' and
++    #  '${HWUT_CHOICE}', which expand in the command line. On entry the
      #  programs no header builds are built first: the fixture, the
      #  producer of 'protocol.sh', the viewer of 'screen.f90' -- and
      #  'shop.exe', which 'delivery.json' is executed by.
@@ -1599,10 +2252,19 @@ index 942af0b..18bf666 100644
  
      #  FILES THAT ARE NO TESTS: helpers, data, and what the Makefile
 diff --git a/hwut/support/demo/go/TEST/hwut.conf b/hwut/support/demo/go/TEST/hwut.conf
-index 5b6f1a5..b0d22b5 100644
+index 5b6f1a5..f37270c 100644
 --- a/hwut/support/demo/go/TEST/hwut.conf
 +++ b/hwut/support/demo/go/TEST/hwut.conf
-@@ -14,10 +14,10 @@ hwut {
+@@ -8,16 +8,16 @@ hwut {
+     #  THE FRAME: scripts hwut runs on entering and leaving the directory,
+     #  and around every test run -- 'hwut.run' and 'hwut.play' alike;
+     #  helpers, no verdict. A script that ends otherwise than 0 is named
+-    #  in a NOTE at the end. Each runs as 'bash -c <command>' here; the
+-    #  two around a test run are told which by 'HWUT_TEST' and
+-    #  'HWUT_CHOICE', which expand in the command line.
++    #  in a NOTE at the end. What runs is each '$( )', no shell between; the
++    #  two around a test run are told which by '${HWUT_TEST}' and
++    #  '${HWUT_CHOICE}', which expand in the command line.
      #  'on_entry' first BUILDS the programs that are no test -- the
      #  fixture, the viewer, the producer of 'protocol.sh', and 'shop.exe'
      #  for 'delivery.json' -- before any test runs ('make helpers').
@@ -1618,17 +2280,23 @@ index 5b6f1a5..b0d22b5 100644
      #  runtime archive exceeds the default 10 MB per file (RATIONALE
      #  DEMO-GO-3).
 diff --git a/hwut/support/demo/guile/TEST/hwut.conf b/hwut/support/demo/guile/TEST/hwut.conf
-index aa5f873..857c0d8 100644
+index aa5f873..9c5f976 100644
 --- a/hwut/support/demo/guile/TEST/hwut.conf
 +++ b/hwut/support/demo/guile/TEST/hwut.conf
-@@ -12,10 +12,10 @@ hwut {
-     #  in a NOTE at the end. Each runs as 'bash -c <command>' here; the
-     #  two around a test run are told which by 'HWUT_TEST' and
-     #  'HWUT_CHOICE', which expand in the command line.
+@@ -9,13 +9,13 @@ hwut {
+     #  THE FRAME: scripts hwut runs on entering and leaving the directory,
+     #  and around every test run -- 'hwut.run' and 'hwut.play' alike;
+     #  helpers, no verdict. A script that ends otherwise than 0 is named
+-    #  in a NOTE at the end. Each runs as 'bash -c <command>' here; the
+-    #  two around a test run are told which by 'HWUT_TEST' and
+-    #  'HWUT_CHOICE', which expand in the command line.
 -    on_entry       = "guile --no-auto-compile fixture.scm open"
 -    on_exit        = "guile --no-auto-compile fixture.scm close"
 -    on_before_test = "guile --no-auto-compile fixture.scm check before $HWUT_TEST $HWUT_CHOICE"
 -    on_after_test  = "guile --no-auto-compile fixture.scm check after $HWUT_TEST $HWUT_CHOICE"
++    #  in a NOTE at the end. What runs is each '$( )', no shell between; the
++    #  two around a test run are told which by '${HWUT_TEST}' and
++    #  '${HWUT_CHOICE}', which expand in the command line.
 +    on_entry       = "$(guile --no-auto-compile fixture.scm open)"
 +    on_exit        = "$(guile --no-auto-compile fixture.scm close)"
 +    on_before_test = "$(guile --no-auto-compile fixture.scm check before ${HWUT_TEST} ${HWUT_CHOICE})"
@@ -1637,10 +2305,19 @@ index aa5f873..857c0d8 100644
  
      #  FILES THAT ARE NO TESTS: helpers and data. Unnamed, hwut would list
 diff --git a/hwut/support/demo/haskell/TEST/hwut.conf b/hwut/support/demo/haskell/TEST/hwut.conf
-index b20f9ef..ec70762 100644
+index b20f9ef..d5560f5 100644
 --- a/hwut/support/demo/haskell/TEST/hwut.conf
 +++ b/hwut/support/demo/haskell/TEST/hwut.conf
-@@ -13,10 +13,10 @@ hwut {
+@@ -7,16 +7,16 @@ hwut {
+     #  THE FRAME: scripts hwut runs on entering and leaving the directory,
+     #  and around every test run -- 'hwut.run' and 'hwut.play' alike;
+     #  helpers, no verdict. A script that ends otherwise than 0 is named
+-    #  in a NOTE at the end. Each runs as 'bash -c <command>' here; the
+-    #  two around a test run are told which by 'HWUT_TEST' and
+-    #  'HWUT_CHOICE', which expand in the command line. On entry the
++    #  in a NOTE at the end. What runs is each '$( )', no shell between; the
++    #  two around a test run are told which by '${HWUT_TEST}' and
++    #  '${HWUT_CHOICE}', which expand in the command line. On entry the
      #  helpers are built first: no test's header builds them ('shop.exe'
      #  too: 'delivery.json' is executed by it, and may run before
      #  'shop.hs' is built).
@@ -1656,10 +2333,19 @@ index b20f9ef..ec70762 100644
  
      #  FILES THAT ARE NO TESTS: helpers, data, the Makefile and what it
 diff --git a/hwut/support/demo/java/TEST/hwut.conf b/hwut/support/demo/java/TEST/hwut.conf
-index bfab13c..5961a3e 100644
+index bfab13c..730ec30 100644
 --- a/hwut/support/demo/java/TEST/hwut.conf
 +++ b/hwut/support/demo/java/TEST/hwut.conf
-@@ -13,10 +13,10 @@ hwut {
+@@ -7,16 +7,16 @@ hwut {
+     #  THE FRAME: scripts hwut runs on entering and leaving the directory,
+     #  and around every test run -- 'hwut.run' and 'hwut.play' alike;
+     #  helpers, no verdict. A script that ends otherwise than 0 is named
+-    #  in a NOTE at the end. Each runs as 'bash -c <command>' here; the
+-    #  two around a test run are told which by 'HWUT_TEST' and
+-    #  'HWUT_CHOICE', which expand in the command line.
++    #  in a NOTE at the end. What runs is each '$( )', no shell between; the
++    #  two around a test run are told which by '${HWUT_TEST}' and
++    #  '${HWUT_CHOICE}', which expand in the command line.
      #  The fixture is a Java program: entering, the Makefile builds it --
      #  and the shop, which 'delivery.json' runs and which has no build of
      #  its own there -- before anything runs, one after the other.
@@ -1675,17 +2361,23 @@ index bfab13c..5961a3e 100644
      #  python3 starts in milliseconds, so the frame is given two minutes.
      script_caps { platform { local { timeout_sec = 120 } } }
 diff --git a/hwut/support/demo/node/TEST/hwut.conf b/hwut/support/demo/node/TEST/hwut.conf
-index af73ac8..53bedb8 100644
+index af73ac8..615c0a2 100644
 --- a/hwut/support/demo/node/TEST/hwut.conf
 +++ b/hwut/support/demo/node/TEST/hwut.conf
-@@ -10,10 +10,10 @@ hwut {
-     #  in a NOTE at the end. Each runs as 'bash -c <command>' here; the
-     #  two around a test run are told which by 'HWUT_TEST' and
-     #  'HWUT_CHOICE', which expand in the command line.
+@@ -7,13 +7,13 @@ hwut {
+     #  THE FRAME: scripts hwut runs on entering and leaving the directory,
+     #  and around every test run -- 'hwut.run' and 'hwut.play' alike;
+     #  helpers, no verdict. A script that ends otherwise than 0 is named
+-    #  in a NOTE at the end. Each runs as 'bash -c <command>' here; the
+-    #  two around a test run are told which by 'HWUT_TEST' and
+-    #  'HWUT_CHOICE', which expand in the command line.
 -    on_entry       = "node fixture.js open"
 -    on_exit        = "node fixture.js close"
 -    on_before_test = "node fixture.js check before $HWUT_TEST $HWUT_CHOICE"
 -    on_after_test  = "node fixture.js check after $HWUT_TEST $HWUT_CHOICE"
++    #  in a NOTE at the end. What runs is each '$( )', no shell between; the
++    #  two around a test run are told which by '${HWUT_TEST}' and
++    #  '${HWUT_CHOICE}', which expand in the command line.
 +    on_entry       = "$(node fixture.js open)"
 +    on_exit        = "$(node fixture.js close)"
 +    on_before_test = "$(node fixture.js check before ${HWUT_TEST} ${HWUT_CHOICE})"
@@ -1694,17 +2386,23 @@ index af73ac8..53bedb8 100644
  
      #  FILES THAT ARE NO TESTS: helpers and data. Unnamed, hwut would list
 diff --git a/hwut/support/demo/perl/TEST/hwut.conf b/hwut/support/demo/perl/TEST/hwut.conf
-index 5e72ee3..716b603 100644
+index 5e72ee3..a0a4496 100644
 --- a/hwut/support/demo/perl/TEST/hwut.conf
 +++ b/hwut/support/demo/perl/TEST/hwut.conf
-@@ -10,10 +10,10 @@ hwut {
-     #  in a NOTE at the end. Each runs as 'bash -c <command>' here; the
-     #  two around a test run are told which by 'HWUT_TEST' and
-     #  'HWUT_CHOICE', which expand in the command line.
+@@ -7,13 +7,13 @@ hwut {
+     #  THE FRAME: scripts hwut runs on entering and leaving the directory,
+     #  and around every test run -- 'hwut.run' and 'hwut.play' alike;
+     #  helpers, no verdict. A script that ends otherwise than 0 is named
+-    #  in a NOTE at the end. Each runs as 'bash -c <command>' here; the
+-    #  two around a test run are told which by 'HWUT_TEST' and
+-    #  'HWUT_CHOICE', which expand in the command line.
 -    on_entry       = "perl fixture.pl open"
 -    on_exit        = "perl fixture.pl close"
 -    on_before_test = "perl fixture.pl check before $HWUT_TEST $HWUT_CHOICE"
 -    on_after_test  = "perl fixture.pl check after $HWUT_TEST $HWUT_CHOICE"
++    #  in a NOTE at the end. What runs is each '$( )', no shell between; the
++    #  two around a test run are told which by '${HWUT_TEST}' and
++    #  '${HWUT_CHOICE}', which expand in the command line.
 +    on_entry       = "$(perl fixture.pl open)"
 +    on_exit        = "$(perl fixture.pl close)"
 +    on_before_test = "$(perl fixture.pl check before ${HWUT_TEST} ${HWUT_CHOICE})"
@@ -1713,17 +2411,23 @@ index 5e72ee3..716b603 100644
  
      #  FILES THAT ARE NO TESTS: helpers and data. Unnamed, hwut would list
 diff --git a/hwut/support/demo/powershell/TEST/hwut.conf b/hwut/support/demo/powershell/TEST/hwut.conf
-index 06f7304..c3ba887 100644
+index 06f7304..85976bf 100644
 --- a/hwut/support/demo/powershell/TEST/hwut.conf
 +++ b/hwut/support/demo/powershell/TEST/hwut.conf
-@@ -10,10 +10,10 @@ hwut {
-     #  in a NOTE at the end. Each runs as 'bash -c <command>' here; the
-     #  two around a test run are told which by 'HWUT_TEST' and
-     #  'HWUT_CHOICE', which expand in the command line.
+@@ -7,13 +7,13 @@ hwut {
+     #  THE FRAME: scripts hwut runs on entering and leaving the directory,
+     #  and around every test run -- 'hwut.run' and 'hwut.play' alike;
+     #  helpers, no verdict. A script that ends otherwise than 0 is named
+-    #  in a NOTE at the end. Each runs as 'bash -c <command>' here; the
+-    #  two around a test run are told which by 'HWUT_TEST' and
+-    #  'HWUT_CHOICE', which expand in the command line.
 -    on_entry       = "pwsh -NoProfile fixture.ps1 open"
 -    on_exit        = "pwsh -NoProfile fixture.ps1 close"
 -    on_before_test = "pwsh -NoProfile fixture.ps1 check before $HWUT_TEST $HWUT_CHOICE"
 -    on_after_test  = "pwsh -NoProfile fixture.ps1 check after $HWUT_TEST $HWUT_CHOICE"
++    #  in a NOTE at the end. What runs is each '$( )', no shell between; the
++    #  two around a test run are told which by '${HWUT_TEST}' and
++    #  '${HWUT_CHOICE}', which expand in the command line.
 +    on_entry       = "$(pwsh -NoProfile fixture.ps1 open)"
 +    on_exit        = "$(pwsh -NoProfile fixture.ps1 close)"
 +    on_before_test = "$(pwsh -NoProfile fixture.ps1 check before ${HWUT_TEST} ${HWUT_CHOICE})"
@@ -1732,17 +2436,23 @@ index 06f7304..c3ba887 100644
      #  hwut's 10 MB per-file cap pwsh dies before it reads the script
      #  (RATIONALE DEMO-POWERSHELL-3).
 diff --git a/hwut/support/demo/prolog/TEST/hwut.conf b/hwut/support/demo/prolog/TEST/hwut.conf
-index 4bafb09..9436eae 100644
+index 4bafb09..1fa23fd 100644
 --- a/hwut/support/demo/prolog/TEST/hwut.conf
 +++ b/hwut/support/demo/prolog/TEST/hwut.conf
-@@ -10,10 +10,10 @@ hwut {
-     #  in a NOTE at the end. Each runs as 'bash -c <command>' here; the
-     #  two around a test run are told which by 'HWUT_TEST' and
-     #  'HWUT_CHOICE', which expand in the command line.
+@@ -7,13 +7,13 @@ hwut {
+     #  THE FRAME: scripts hwut runs on entering and leaving the directory,
+     #  and around every test run -- 'hwut.run' and 'hwut.play' alike;
+     #  helpers, no verdict. A script that ends otherwise than 0 is named
+-    #  in a NOTE at the end. Each runs as 'bash -c <command>' here; the
+-    #  two around a test run are told which by 'HWUT_TEST' and
+-    #  'HWUT_CHOICE', which expand in the command line.
 -    on_entry       = "swipl fixture.pro open"
 -    on_exit        = "swipl fixture.pro close"
 -    on_before_test = "swipl fixture.pro check before $HWUT_TEST $HWUT_CHOICE"
 -    on_after_test  = "swipl fixture.pro check after $HWUT_TEST $HWUT_CHOICE"
++    #  in a NOTE at the end. What runs is each '$( )', no shell between; the
++    #  two around a test run are told which by '${HWUT_TEST}' and
++    #  '${HWUT_CHOICE}', which expand in the command line.
 +    on_entry       = "$(swipl fixture.pro open)"
 +    on_exit        = "$(swipl fixture.pro close)"
 +    on_before_test = "$(swipl fixture.pro check before ${HWUT_TEST} ${HWUT_CHOICE})"
@@ -1751,17 +2461,23 @@ index 4bafb09..9436eae 100644
  
      #  FILES THAT ARE NO TESTS: helpers and data. Unnamed, hwut would list
 diff --git a/hwut/support/demo/python/TEST/hwut.conf b/hwut/support/demo/python/TEST/hwut.conf
-index bc93202..0514392 100644
+index bc93202..38061e2 100644
 --- a/hwut/support/demo/python/TEST/hwut.conf
 +++ b/hwut/support/demo/python/TEST/hwut.conf
-@@ -10,10 +10,10 @@ hwut {
-     #  in a NOTE at the end. Each runs as 'bash -c <command>' here; the
-     #  two around a test run are told which by 'HWUT_TEST' and
-     #  'HWUT_CHOICE', which expand in the command line.
+@@ -7,13 +7,13 @@ hwut {
+     #  THE FRAME: scripts hwut runs on entering and leaving the directory,
+     #  and around every test run -- 'hwut.run' and 'hwut.play' alike;
+     #  helpers, no verdict. A script that ends otherwise than 0 is named
+-    #  in a NOTE at the end. Each runs as 'bash -c <command>' here; the
+-    #  two around a test run are told which by 'HWUT_TEST' and
+-    #  'HWUT_CHOICE', which expand in the command line.
 -    on_entry       = "python3 fixture.py open"
 -    on_exit        = "python3 fixture.py close"
 -    on_before_test = "python3 fixture.py check before $HWUT_TEST $HWUT_CHOICE"
 -    on_after_test  = "python3 fixture.py check after $HWUT_TEST $HWUT_CHOICE"
++    #  in a NOTE at the end. What runs is each '$( )', no shell between; the
++    #  two around a test run are told which by '${HWUT_TEST}' and
++    #  '${HWUT_CHOICE}', which expand in the command line.
 +    on_entry       = "$(python3 fixture.py open)"
 +    on_exit        = "$(python3 fixture.py close)"
 +    on_before_test = "$(python3 fixture.py check before ${HWUT_TEST} ${HWUT_CHOICE})"
@@ -1770,10 +2486,19 @@ index bc93202..0514392 100644
  
      #  FILES THAT ARE NO TESTS: helpers and data. Unnamed, hwut would list
 diff --git a/hwut/support/demo/rust/TEST/hwut.conf b/hwut/support/demo/rust/TEST/hwut.conf
-index ff9026f..538d9a1 100644
+index ff9026f..ba13b70 100644
 --- a/hwut/support/demo/rust/TEST/hwut.conf
 +++ b/hwut/support/demo/rust/TEST/hwut.conf
-@@ -13,10 +13,10 @@ hwut {
+@@ -7,16 +7,16 @@ hwut {
+     #  THE FRAME: scripts hwut runs on entering and leaving the directory,
+     #  and around every test run -- 'hwut.run' and 'hwut.play' alike;
+     #  helpers, no verdict. A script that ends otherwise than 0 is named
+-    #  in a NOTE at the end. Each runs as 'bash -c <command>' here; the
+-    #  two around a test run are told which by 'HWUT_TEST' and
+-    #  'HWUT_CHOICE', which expand in the command line. On entry, before
++    #  in a NOTE at the end. What runs is each '$( )', no shell between; the
++    #  two around a test run are told which by '${HWUT_TEST}' and
++    #  '${HWUT_CHOICE}', which expand in the command line. On entry, before
      #  any test is built, 'make helpers' builds the programs that are no
      #  tests -- the fixture, the viewer, the producer -- and 'shop.exe',
      #  which 'delivery.json' runs.
@@ -1789,10 +2514,19 @@ index ff9026f..538d9a1 100644
  
      #  FILES THAT ARE NO TESTS: helpers and data, the Makefile and what it
 diff --git a/hwut/support/demo/verilog/TEST/hwut.conf b/hwut/support/demo/verilog/TEST/hwut.conf
-index 222cbc6..734b0af 100644
+index 222cbc6..e42928d 100644
 --- a/hwut/support/demo/verilog/TEST/hwut.conf
 +++ b/hwut/support/demo/verilog/TEST/hwut.conf
-@@ -13,10 +13,10 @@ hwut {
+@@ -7,16 +7,16 @@ hwut {
+     #  THE FRAME: scripts hwut runs on entering and leaving the directory,
+     #  and around every test run -- 'hwut.run' and 'hwut.play' alike;
+     #  helpers, no verdict. A script that ends otherwise than 0 is named
+-    #  in a NOTE at the end. Each runs as 'bash -c <command>' here; the
+-    #  two around a test run are told which by 'HWUT_TEST' and
+-    #  'HWUT_CHOICE', which expand in the command line.
++    #  in a NOTE at the end. What runs is each '$( )', no shell between; the
++    #  two around a test run are told which by '${HWUT_TEST}' and
++    #  '${HWUT_CHOICE}', which expand in the command line.
      #  'on_entry' first BUILDS what no test's header builds: the fixture,
      #  the producer of 'protocol.sh', and 'shop.exe', which 'delivery.json'
      #  is executed by -- make does nothing where they stand.
@@ -1808,11 +2542,19 @@ index 222cbc6..734b0af 100644
      #  precompiled header up to 256 MB, and 1 GB of scratch each, half
      #  a minute to minutes of CPU (RATIONALE DEMO-VERILOG-2).
 diff --git a/hwut/support/demo/vhdl/TEST/hwut.conf b/hwut/support/demo/vhdl/TEST/hwut.conf
-index f23e55b..3d2d7ec 100644
+index f23e55b..3311106 100644
 --- a/hwut/support/demo/vhdl/TEST/hwut.conf
 +++ b/hwut/support/demo/vhdl/TEST/hwut.conf
-@@ -12,10 +12,10 @@ hwut {
-     #  'HWUT_CHOICE', which expand in the command line. On entry the
+@@ -7,15 +7,15 @@ hwut {
+     #  THE FRAME: scripts hwut runs on entering and leaving the directory,
+     #  and around every test run -- 'hwut.run' and 'hwut.play' alike;
+     #  helpers, no verdict. A script that ends otherwise than 0 is named
+-    #  in a NOTE at the end. Each runs as 'bash -c <command>' here; the
+-    #  two around a test run are told which by 'HWUT_TEST' and
+-    #  'HWUT_CHOICE', which expand in the command line. On entry the
++    #  in a NOTE at the end. What runs is each '$( )', no shell between; the
++    #  two around a test run are told which by '${HWUT_TEST}' and
++    #  '${HWUT_CHOICE}', which expand in the command line. On entry the
      #  helpers are built first: the fixture, the producer of
      #  'protocol.sh', and the shop 'delivery.json' is executed by.
 -    on_entry       = "make -s fixture.exe producer.exe shop.exe && ./fixture.exe open"
