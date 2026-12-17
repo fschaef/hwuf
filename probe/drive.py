@@ -29,6 +29,7 @@ def stamp(t0): return "%.2f" % (time.monotonic() - t0)
 
 def session(lang, cmd):
     out = os.path.join(WORK, lang + "--a.out"); err = os.path.join(WORK, lang + "--a.err")
+    if SLASH: out = out.replace("\\", "/"); err = err.replace("\\", "/")
     env = dict(os.environ); env["PYTHONPATH"] = os.path.join(TW, "python")
     p = subprocess.Popen(cmd + ["--interactive"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                          stderr=subprocess.PIPE, text=True, env=env, cwd=os.path.dirname(cmd[-1]))
@@ -38,7 +39,8 @@ def session(lang, cmd):
             up.append((line.strip(), stamp(t0)))
     t0 = time.monotonic()
     threading.Thread(target=read_up, daemon=True).start()
-    p.stdin.write("run a %s %s\n" % (out, err)); p.stdin.flush()
+    wire = lambda path: path.replace("\\", "\\\\")      # the wire's escape (B-45)
+    p.stdin.write("run a %s %s\n" % (wire(out), wire(err))); p.stdin.flush()
     open_error = None
     while time.monotonic() - t0 < 30:
         try:
@@ -56,8 +58,8 @@ def session(lang, cmd):
     except Exception: p.kill()
     errtext = (p.stderr.read() or "").strip().splitlines()
     try: final = open(out, "rb").read().decode("utf-8", "replace").count("line ")
-    except Exception as x: final = "unreadable"
-    return seen.get(1, "-"), seen.get(2, "-"), done, open_error or "-", final, (errtext[0][:80] if errtext else "")
+    except Exception as x: final = "unreadable"; errtext = [type(x).__name__ + " " + " ".join(os.listdir(WORK))[:60]] + errtext
+    return seen.get(1, "-"), seen.get(2, "-"), done, open_error or "-", final, (" ~ ".join(e[-70:] for e in errtext[:2]) if errtext else "")
 
 def plain(lang, cmd):
     env = dict(os.environ); env["PYTHONPATH"] = os.path.join(TW, "python")
@@ -78,7 +80,10 @@ def fifo():
 print("SYSTEM %s %s | python %s | mkfifo: %s" % (platform.system(), platform.release(),
       platform.python_version(), fifo()))
 print("ROW %-10s | %-21s | %-21s | %-14s | %-5s | %s" % ("runner", "sink file: l1 / l2 [s]", "plain pipe: l1 / l2", "up", "lines", "read error / note"))
-for lang, cmd in commands():
+SLASH = False
+for SLASH in ((False, True) if os.name == "nt" else (False,)):
+  print("PATHS with %s" % ("/" if SLASH else "native separator, escaped for the wire"))
+  for lang, cmd in commands():
     if isinstance(cmd, str) or not shutil.which(cmd[0]):
         print("ROW %-10s | not run: %s" % (lang, cmd if isinstance(cmd, str) else cmd[0] + " absent")); continue
     try:
@@ -87,3 +92,5 @@ for lang, cmd in commands():
         print("ROW %-10s | %-21s | %-21s | %-14s | %-5s | %s %s" % (lang, s1 + " / " + s2, p1 + " / " + p2, done, final, oerr, note))
     except Exception as x:
         print("ROW %-10s | probe error: %s: %s" % (lang, type(x).__name__, str(x)[:90]))
+  if SLASH is False and os.name == "nt": continue
+raise SystemExit(0)
