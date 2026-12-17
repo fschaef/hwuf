@@ -51,7 +51,6 @@ jobs:
           export PYTHONPATH="$GITHUB_WORKSPACE/tree"
           set +e +o pipefail
           IGNORE=""
-          if [ "$RUNNER_OS" = Windows ]; then IGNORE="--ignore=cpu_sec --ignore=file_size_mb"; fi
           cd tree
           git apply --whitespace=nowarn "$GITHUB_WORKSPACE/probe-repo/probe/cut1.patch" 2>&1 | head -5 | sed 's/^/PATCH /'; echo "PATCH rc=${PIPESTATUS[0]}"
           git status --short | wc -l | sed 's/^/PATCH files=/'
@@ -62,7 +61,13 @@ jobs:
               g="GOOD/$(basename "$f")"
               diff "$g" "$f" > /dev/null 2>&1 || { echo "AUX DIFF $f"; diff "$g" "$f" | head -30 | cut -c1-220 | sed 's/^/AUX DIFF   /'; }
           done
-          cd ../..
+          cd ../../engine/procsitter/TEST
+          python -m hwut.services._launch hwut.services.run --plain > "$RUNNER_TEMP/sitter.txt" 2>&1 && rc=0 || rc=$?
+          bash "$GITHUB_WORKSPACE/probe-repo/probe/summary.sh" SITTER "$RUNNER_TEMP/sitter.txt" $rc
+          head -14 OUT/test-procsitter_limits.py--no_resource.txt | cut -c1-200 | sed 's/^/SITTER OUT /'
+          head -14 OUT/test-procsitter_limits.py--cpu_time.txt | cut -c1-200 | sed 's/^/SITTER CPU /'
+          head -14 OUT/test-procsitter_limits.py--file_size.txt | cut -c1-200 | sed 's/^/SITTER FSIZE /'
+          cd ../../..
           python -m hwut.services._launch hwut.services.run --plain $IGNORE > "$RUNNER_TEMP/census2.txt" 2>&1 && rc=0 || rc=$?
           bash "$GITHUB_WORKSPACE/probe-repo/probe/summary.sh" CENSUS2 "$RUNNER_TEMP/census2.txt" $rc
           grep -a -B2 -A14 -m2 'cut-short' "$RUNNER_TEMP/census2.txt" | cut -c1-200 | sed 's/^/CENSUS2 CUT /' || true

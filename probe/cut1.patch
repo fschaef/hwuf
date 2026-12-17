@@ -38,11 +38,19 @@ index 0000000..7f0eb66
 @@ -0,0 +1,2 @@
 +A directory handler is a string; what runs is each '$( <command line> )' in it, in order, without a shell, ended by the first that does not exit 0. A handler stating none runs nothing, said; one that cannot be started as stated is refused, said.
 +intend/59 N-7; run RATIONALE O-71.
+diff --git a/hwut/HWUT_ROOT/FEATURES/engine/procsitter/watchdog_stands_in_for_kernel_caps.txt b/hwut/HWUT_ROOT/FEATURES/engine/procsitter/watchdog_stands_in_for_kernel_caps.txt
+new file mode 100644
+index 0000000..9a75ce8
+--- /dev/null
++++ b/hwut/HWUT_ROOT/FEATURES/engine/procsitter/watchdog_stands_in_for_kernel_caps.txt
+@@ -0,0 +1,2 @@
++Without the 'resource' module (Windows) the watchdog stands in for the kernel's caps: cpu time off the group's sample, file size off the largest file the call created; at the poll period and once more when the call has ended; neither is reported unenforced.
++intend/59 N-8; procsitter MANUAL 8.
 diff --git a/hwut/HWUT_ROOT/feature_db.csv b/hwut/HWUT_ROOT/feature_db.csv
-index 4912444..472aa87 100644
+index 4912444..bef55aa 100644
 --- a/hwut/HWUT_ROOT/feature_db.csv
 +++ b/hwut/HWUT_ROOT/feature_db.csv
-@@ -2306,3 +2306,7 @@ HWUT-2304 ; test_writing_support.python.fixture_root
+@@ -2306,3 +2306,8 @@ HWUT-2304 ; test_writing_support.python.fixture_root
  HWUT-2305 ; engine.orchestrator.run.no_exit_status_reserved
  HWUT-2306 ; engine.orchestrator.run.platform_lost_unbooked
  HWUT-2307 ; engine.orchestrator.run.abort_on_first_fail
@@ -50,12 +58,13 @@ index 4912444..472aa87 100644
 +HWUT-2309 ; auxiliary.command_resolved_by_hwut
 +HWUT-2310 ; auxiliary.env_block_of_root
 +HWUT-2311 ; engine.orchestrator.run.handler_runs_its_commands
++HWUT-2312 ; engine.procsitter.watchdog_stands_in_for_kernel_caps
 diff --git a/hwut/adm/WORK/intend/59-native-every-os.txt b/hwut/adm/WORK/intend/59-native-every-os.txt
 new file mode 100644
-index 0000000..e6ce2bc
+index 0000000..e3f9053
 --- /dev/null
 +++ b/hwut/adm/WORK/intend/59-native-every-os.txt
-@@ -0,0 +1,151 @@
+@@ -0,0 +1,159 @@
 +==============================================================================
 +intend/59-native-every-os -- HWUT RUNS NATIVELY ON EVERY OPERATING SYSTEM
 +==============================================================================
@@ -92,8 +101,9 @@ index 0000000..e6ce2bc
 +
 +BUILT on 72e6eaf, cut 1: N-1 .. N-7 for 'get_data' and the four handlers,
 +R-1 .. R-8, R-10. The results stand in auxiliary RATIONALE-command C-1,
-+C-2, C-3 and run RATIONALE O-71. NOT YET BUILT: N-8 with R-9 (the
-+watchdog's caps).
++C-2, C-3 and run RATIONALE O-71. Cut 2: N-8 with R-9, and a call that
++passed a cap between two polls is named when it has ended; procsitter
++RATIONALE P-1, MANUAL 8.
 +
 +COMPONENTS CONCERNED:
 +  auxiliary                    revision.py ('get_data'), signature.py
@@ -116,8 +126,9 @@ index 0000000..e6ce2bc
 +
 +    "$( git rev-parse HEAD )"
 +          |
-+          |  1. '${NAME}' expanded          env { }, then the environment
-+          |  2. split into words            quotes group; no shell syntax
++          |  1. split into words            quotes group; no shell syntax
++          |  2. '${NAME}' expanded          inside its word: what hwut tells
++          |                                 the call, env { }, the environment
 +          |  3. first word resolved         env.path, then the system PATH
 +          v
 +    [ "/usr/bin/git", "rev-parse", "HEAD" ]   started directly
@@ -189,15 +200,21 @@ index 0000000..e6ce2bc
 +o-4  'env { }' IN THE ENVIRONMENT OF WHAT hwut STARTS (R-8 says no).
 +     Not asked; stands here so that it is not built by the way.
 +
-+o-5  THE TARGETS OF 'hwut.execute' ('target { hello = "./hello.sh" }').
-+     Found 2026-12-17 while building: 'services/execute.py' runs a
-+     target as 'sh -c <command>' -- a fourth place hwut starts a shell,
-+     not among the three N-2 names. Left as it stands.
-+     (a) a target follows N-2 and N-7: a string whose '$( )' run, no
-+         shell. Buys: one rule for every command of a conf. Costs:
-+         every project's targets move, as the handlers did.
-+     (b) a target stays a shell line. Buys: nothing moves. Costs:
-+         'hwut.execute' presupposes 'sh' -- absent on a plain Windows.
++o-5  'hwut.execute -c "<commands>"'. CORRECTED 2026-12-17: this entry
++     said a TARGET runs as 'sh -c <command>'. It does not -- a target
++     ('target { hello = "./hello.sh" }') is a script, started directly
++     as argv, no shell. The shell stands at ANOTHER door: the option
++     '-c "<commands>"', whose stated purpose is shell commands in every
++     test directory ('services/execute.py', 'sh -c'). "Ja alles"
++     (2026-12-17) answered the question as it was wrongly put.
++     (a) '-c' takes ONE command line, started without a shell, as
++         every other of hwut's. Buys: no shell anywhere in hwut. Costs:
++         'hwut.execute -c "ls; pwd"' is refused; the face's help, its
++         feature text and four cases of 'test-execute.sh' move.
++     (b) '-c' stays a shell line: who types it asks for a shell. 'sh'
++         is then found by hwut's resolver, and its absence is a refusal
++         naming it. Buys: the option keeps its use. Costs: one door of
++         hwut needs a shell the system may not have.
 +
 +o-6  THE TREE'S LINE ENDS ON WINDOWS. MEASURED 2026-12-17: Git for
 +     Windows checks out with 'core.autocrlf=true' on the runner; every
@@ -1420,6 +1437,41 @@ index 76f0d2f..d195d67 100644
  #  THE KEYS OF 'sign { }' (intend/53 V-23) are the signature service's.
  from ....auxiliary.signature import SIGN_KEY_TUPLE              # noqa: E402
  from ....auxiliary.revision  import command_of                  # noqa: E402
+diff --git a/hwut/engine/orchestrator/plan/TEST/GOOD/test-confinement.py--reason.txt b/hwut/engine/orchestrator/plan/TEST/GOOD/test-confinement.py--reason.txt
+index 7bf78df..d5ed114 100644
+--- a/hwut/engine/orchestrator/plan/TEST/GOOD/test-confinement.py--reason.txt
++++ b/hwut/engine/orchestrator/plan/TEST/GOOD/test-confinement.py--reason.txt
+@@ -6,6 +6,6 @@ caps 'memory_mb', 'network' not enforceable on 'windows': 'psutil' missing
+     => pip install psutil, or delete 'network' from the test's caps, or run with --ignore=memory_mb --ignore=network
+ caps 'cpu_sec', 'file_size_mb' not enforceable on 'linux': 'resource' missing
+     => run with --ignore=cpu_sec --ignore=file_size_mb
+-cap 'cpu_sec' not enforceable on 'windows'
+-    => run with --ignore=cpu_sec
++cap 'cpu_sec' not enforceable on 'windows': 'psutil' missing
++    => pip install psutil, or run with --ignore=cpu_sec
+ <hwut-end>
+diff --git a/hwut/engine/orchestrator/plan/TEST/GOOD/test-confinement.py--tolerated.txt b/hwut/engine/orchestrator/plan/TEST/GOOD/test-confinement.py--tolerated.txt
+index 9eb07f5..f7cb070 100644
+--- a/hwut/engine/orchestrator/plan/TEST/GOOD/test-confinement.py--tolerated.txt
++++ b/hwut/engine/orchestrator/plan/TEST/GOOD/test-confinement.py--tolerated.txt
+@@ -1,17 +1,14 @@
+ tolerated: (nothing)
+     child_process_max_n
+     cpu_sec
+-    file_size_mb
+     memory_mb
+     network
+ tolerated: network
+     child_process_max_n
+     cpu_sec
+-    file_size_mb
+     memory_mb
+ tolerated: network, memory_mb, child_process_max_n
+     cpu_sec
+-    file_size_mb
+ tolerated: network, memory_mb, child_process_max_n, cpu_sec, file_size_mb
+     (runs)
+ <hwut-end>
 diff --git a/hwut/engine/orchestrator/run/RATIONALE.txt b/hwut/engine/orchestrator/run/RATIONALE.txt
 index 357e0bd..19b0583 100644
 --- a/hwut/engine/orchestrator/run/RATIONALE.txt
@@ -1605,11 +1657,350 @@ index 064666a..6830c4f 100644
 +            return "exited %s%s" % (record.exit_code, reason)
 +        return "ended: %s" % name[len("FAIL_"):].lower().replace("_", " ")
 +    return None
+diff --git a/hwut/engine/procsitter/MANUAL.txt b/hwut/engine/procsitter/MANUAL.txt
+index 6661f63..9cbbe98 100644
+--- a/hwut/engine/procsitter/MANUAL.txt
++++ b/hwut/engine/procsitter/MANUAL.txt
+@@ -160,11 +160,13 @@ CAP the procsitter ENFORCES:
+     max_wall_clock_sec   total run time--hang-catcher: e.g. a process blocked
+                          on a dead socket burns no CPU; only wall clock
+                          catches it.
+-    max_cpu_time_sec     CPU seconds (RLIMIT_CPU).
++    max_cpu_time_sec     CPU seconds (RLIMIT_CPU; without 'resource' the
++                         watchdog's sample of the group, section 8).
+     max_memory_mb        resident memory, summed over the whole process GROUP
+                          (watchdog).
+     max_pids             process count of the group.
+-    max_file_size_mb     size cap PER created file (RLIMIT_FSIZE).
++    max_file_size_mb     size cap PER created file (RLIMIT_FSIZE; without
++                         'resource' the watchdog's disk walk, section 8).
+     max_disk_mb          WHAT THE CALL HOLDS (watchdog, st_blocks): its
+                          scratch ground and the files it created under
+                          work_dir -- the many-files loop RLIMIT_FSIZE cannot
+@@ -205,7 +207,9 @@ not watched, on every platform.
+ 
+ 'UTILITY_DB' is what the board is derived from: platform -> utility ->
+ the caps it watches ('psutil': memory, pids; 'resource': cpu time, file
+-size -- POSIX only). 'utility_of(cap, platform)' asks it; 'INSTALL_DB'
++size -- POSIX only; where it is absent 'SUBSTITUTE_DB' names what the
++watchdog's stand-in rests on: 'psutil' for cpu time, nothing for file
++size). 'utility_of(cap, platform)' asks it; 'INSTALL_DB'
+ says how a utility comes onto a machine.
+ 
+ Default values can be examined in dataclass 'ProcsitterConfig'.
+@@ -337,9 +341,11 @@ Containment Overview:
+     FAIL_COMPLETED           exited by itself, code    the app's own
+                              != 0 (incl. signal death) failure/crash
+     FAIL_WALL_CLOCK_EXCEEDED watchdog                  hang, deadlock
+-    FAIL_CPU_TIME_EXCEEDED   kernel, SIGXCPU           endless loop
++    FAIL_CPU_TIME_EXCEEDED   kernel, SIGXCPU; without  endless loop
++                             'resource' the watchdog
+     FAIL_MEMORY_EXCEEDED     watchdog (group RSS)      leak, hoard
+-    FAIL_FILE_SIZE_EXCEEDED  kernel, SIGXFSZ           one huge file
++    FAIL_FILE_SIZE_EXCEEDED  kernel, SIGXFSZ; without  one huge file
++                             'resource' the watchdog
+     FAIL_PIDS_EXCEEDED       watchdog (group count)    fork bomb
+     FAIL_DISK_USAGE_EXCEEDED watchdog (work-dir walk)  many-files flood
+     FAIL_DISK_SPACE_LOW      watchdog (free-space      filesystem near
+@@ -577,14 +583,33 @@ ______________________________________________________________________________
+       watchdog (psutil)        +      +      +       +
+     rlimits: cpu, fsize
+       ('resource')             +      +      +       -
++    cpu, fsize by the
++      watchdog instead         -      -      -       +
+     process-group kill         +      +      +      (single
+                                                     process)
+     everything reported        +      +      +       +
+ 
+ Dependencies: python stdlib + 'psutil'. Without psutil the RSS and
+ pid-count caps are off and REPORTED ('.unenforced'); wall clock and
+-rlimits keep working. Without 'resource' (Windows) the kernel caps are
+-off and reported; the watchdog carries wall clock and memory.
++rlimits keep working.
++
++WITHOUT 'resource' (Windows) THE WATCHDOG STANDS IN for the kernel's two
++caps (intend/59 N-8), and neither is reported unenforced:
++
++    max_cpu_time_sec   the group's summed cpu time, sampled each period
++                       (needs psutil; without it the cap IS unenforced)
++    max_file_size_mb   the largest file the call created under work_dir
++                       or its scratch ground, off the disk walk (~1 s)
++
++Both are asked once more when the call has ended: one that passed a cap
++between two polls is named all the same. The stand-in is weaker than the
++kernel, and says where:
++
++    - it acts at the poll period, so a call overshoots before it ends
++    - cpu time of a child that starts and ends between two samples is
++      not counted
++    - a file written outside work_dir and scratch is not seen; a file
++      that stood before the call and grew is not charged
+ 
+ Deliberate non-choices, so nobody re-litigates them:
+ 
+diff --git a/hwut/engine/procsitter/RATIONALE.txt b/hwut/engine/procsitter/RATIONALE.txt
+new file mode 100644
+index 0000000..a3e94b4
+--- /dev/null
++++ b/hwut/engine/procsitter/RATIONALE.txt
+@@ -0,0 +1,27 @@
++==============================================================================
++procsitter -- RATIONALE
++==============================================================================
++
++P-1   WITHOUT THE KERNEL'S CAPS THE WATCHDOG STANDS IN
++      (2026-12-17; intend/59 N-8. Ruled 2026-12-17, of the caps Windows
++       cannot enforce: "hwut hat doch einen kleinen ersatz-watchdog fuer
++       solche faelle. der sollte greifen.")
++----------------------------------------------------------------------------
++PROBLEM   'cpu_sec' and 'file_size_mb' rested on RLIMIT_CPU and
++          RLIMIT_FSIZE alone. Without 'resource' the board said both
++          could not be watched, and the level above refused every case
++          stating one (exploration R-48). MEASURED 2026-12-17 on
++          windows-latest: 2673 cases of hwut's own tree, all of them.
++          The watchdog ran there all the while -- wall clock, RSS, pids,
++          disk -- and SAMPLED the group's cpu time without acting on it.
++DECISION  Where 'resource' is absent the watchdog enforces both: cpu
++          time off its sample, file size off the largest file the call
++          created, found by the disk walk it makes anyway. Both are
++          asked once more when the call has ended ('_late_cause'). The
++          board ('capability_db', 'SUBSTITUTE_DB') says watched; cpu
++          time then rests on psutil.
++COST      Later than the kernel, by the poll period; blind to cpu time
++          of a child between two samples, to a file outside work_dir
++          and scratch, to a standing file that grew (MANUAL 8).
++GRAVEYARD - Refusing the cases, tolerated per run by '--ignore': a
++            Windows run then tests without the two caps, every time.
+diff --git a/hwut/engine/procsitter/TEST/GOOD/test-capability.py--board.txt b/hwut/engine/procsitter/TEST/GOOD/test-capability.py--board.txt
+index 62402dc..80d7bf8 100644
+--- a/hwut/engine/procsitter/TEST/GOOD/test-capability.py--board.txt
++++ b/hwut/engine/procsitter/TEST/GOOD/test-capability.py--board.txt
+@@ -12,9 +12,9 @@ psutil present, resource present
+     write_directory_list   NOT
+ psutil present, resource absent
+     file_handle_max_n      NOT
+-    max_cpu_time_sec       NOT
++    max_cpu_time_sec       watched
+     max_disk_mb            watched
+-    max_file_size_mb       NOT
++    max_file_size_mb       watched
+     max_memory_mb          watched
+     max_output_gap_sec     watched
+     max_pids               watched
+@@ -38,7 +38,7 @@ psutil absent, resource absent
+     file_handle_max_n      NOT
+     max_cpu_time_sec       NOT
+     max_disk_mb            watched
+-    max_file_size_mb       NOT
++    max_file_size_mb       watched
+     max_memory_mb          NOT
+     max_output_gap_sec     watched
+     max_pids               NOT
+diff --git a/hwut/engine/procsitter/TEST/GOOD/test-capability.py--utility.txt b/hwut/engine/procsitter/TEST/GOOD/test-capability.py--utility.txt
+index 65e5d13..7d2334c 100644
+--- a/hwut/engine/procsitter/TEST/GOOD/test-capability.py--utility.txt
++++ b/hwut/engine/procsitter/TEST/GOOD/test-capability.py--utility.txt
+@@ -9,13 +9,14 @@ darwin  (the common row)
+     max_memory_mb      psutil    pip install psutil
+     max_pids           psutil    pip install psutil
+ windows
++    max_cpu_time_sec   psutil    pip install psutil
+     max_memory_mb      psutil    pip install psutil
+     max_pids           psutil    pip install psutil
+ windows, psutil present -- 'resource' does not exist there
+     file_handle_max_n      NOT
+-    max_cpu_time_sec       NOT
++    max_cpu_time_sec       watched
+     max_disk_mb            watched
+-    max_file_size_mb       NOT
++    max_file_size_mb       watched
+     max_memory_mb          watched
+     max_output_gap_sec     watched
+     max_pids               watched
+diff --git a/hwut/engine/procsitter/TEST/GOOD/test-procsitter_limits.py--no_resource.txt b/hwut/engine/procsitter/TEST/GOOD/test-procsitter_limits.py--no_resource.txt
+new file mode 100644
+index 0000000..eb6561c
+--- /dev/null
++++ b/hwut/engine/procsitter/TEST/GOOD/test-procsitter_limits.py--no_resource.txt
+@@ -0,0 +1,11 @@
++INSPECT: spin = FAIL_CPU_TIME_EXCEEDED, slow = FAIL_FILE_SIZE_EXCEEDED, fast = FAIL_FILE_SIZE_EXCEEDED, calm = OK_COMPLETED
++INSPECT: unenforced = []
++  OK  : the spin loop is CPU_TIME_EXCEEDED, by the watchdog's sample
++  OK  : ended near its cpu cap, nowhere near the 15 s wall cap
++  OK  : the slow flood is FILE_SIZE_EXCEEDED, ended while it wrote
++  OK  : well before the flood's natural end (64 MB, 13 s)
++  OK  : a flood that ends between two polls is named all the same
++  OK  : a call under both caps is left alone
++  OK  : neither cap is reported unenforced
++SUCCESS: without 'resource' the watchdog stands in for the kernel's caps.
++<hwut-end>
+diff --git a/hwut/engine/procsitter/TEST/test-procsitter_limits.py b/hwut/engine/procsitter/TEST/test-procsitter_limits.py
+index 3fcd836..a6880f9 100755
+--- a/hwut/engine/procsitter/TEST/test-procsitter_limits.py
++++ b/hwut/engine/procsitter/TEST/test-procsitter_limits.py
+@@ -13,6 +13,7 @@
+ #         file_size        { features = ["engine.procsitter.cap_hit_ends_call_and_is_named"] }
+ #         memory           { features = ["engine.procsitter.cap_hit_ends_call_and_is_named"] }
+ #         no_psutil        { features = ["engine.procsitter.unenforced_caps_reported"] }
++#         no_resource      { features = ["engine.procsitter.watchdog_stands_in_for_kernel_caps"] }
+ #         output_gap       { features = ["engine.procsitter.silence_cap"] }
+ #         pids             { features = ["engine.procsitter.cap_hit_ends_call_and_is_named", "engine.procsitter.no_child_left_behind"] }
+ #         self_exit_codes  { features = ["engine.procsitter.exit_classes"] }
+@@ -63,6 +64,14 @@ CHOICES:
+                is the framework's and never the call's.
+   no_psutil:   psutil absent -> memory/pid caps reported in .unenforced,
+                wall clock still enforced.
++  no_resource: WITHOUT 'resource' (Windows) the watchdog stands in
++               for the kernel's caps (intend/59 N-8, ruled 2026-12-17):
++               a spin loop -> CPU_TIME_EXCEEDED, a slow flood and one
++               that ends between two polls -> FILE_SIZE_EXCEEDED; a
++               call under both caps is left alone; nothing is reported
++               unenforced. MEASURED before (72e6eaf): both caps stood in
++               '.unenforced' and every case stating one was refused on
++               Windows (2673 cases of hwut's own tree).
+   cancelled_run: an INTERRUPTED run (Ctrl-C, a logout killing the
+                harness) leaks NO child -- the cleanup is
+                cancellation-proof; the accident that exhausts the
+@@ -438,6 +447,64 @@ async def test_cancelled_run():
+                  "prevented.")
+ 
+ 
++async def test_no_resource():
++    """Without the 'resource' module no rlimit is set: the watchdog's
++    sample and its disk walk are the caps' measure (intend/59 N-8)."""
++    import os
++    saved = procsitter_module.resource
++    procsitter_module.resource = None
++    try:
++        spin = await _run(ProcsitterConfig(max_cpu_time_sec=1,
++                                           max_wall_clock_sec=15.0),
++                          "while True: pass")
++        slow = ("import time\n"
++                "with open('flood.bin', 'wb') as fh:\n"
++                "    for _ in range(64):\n"
++                "        fh.write(b'x' * (1024 * 1024)); fh.flush()\n"
++                "        time.sleep(0.2)\n")
++        fast = ("with open('flood.bin', 'wb') as fh:\n"
++                "    fh.write(b'x' * (3 * 1024 * 1024))\n")
++        calm = ("with open('small.bin', 'wb') as fh:\n"
++                "    fh.write(b'x' * 1024)\n")
++        config = ProcsitterConfig(max_file_size_mb=1, max_cpu_time_sec=5,
++                                  max_wall_clock_sec=30.0)
++        answer_db = {}
++        for name, app in (("slow", slow), ("fast", fast), ("calm", calm)):
++            with tempfile.TemporaryDirectory(
++                     prefix="hwut_procsitter_test_") as work_dir:
++                answer_db[name] = await Procsitter(config, work_dir).run(
++                                            _argv(app))
++    finally:
++        procsitter_module.resource = saved
++
++    print(f"INSPECT: spin = {spin.containment.name}, "
++          f"slow = {answer_db['slow'].containment.name}, "
++          f"fast = {answer_db['fast'].containment.name}, "
++          f"calm = {answer_db['calm'].containment.name}")
++    print(f"INSPECT: unenforced = {sorted(spin.unenforced)}")
++    ok = _check([
++        (spin.containment is E_Containment.FAIL_CPU_TIME_EXCEEDED,
++         "the spin loop is CPU_TIME_EXCEEDED, by the watchdog's sample"),
++        (spin.wall_clock_sec < 10.0,
++         "ended near its cpu cap, nowhere near the 15 s wall cap"),
++        (answer_db["slow"].containment
++         is E_Containment.FAIL_FILE_SIZE_EXCEEDED,
++         "the slow flood is FILE_SIZE_EXCEEDED, ended while it wrote"),
++        (answer_db["slow"].wall_clock_sec < 10.0,
++         "well before the flood's natural end (64 MB, 13 s)"),
++        (answer_db["fast"].containment
++         is E_Containment.FAIL_FILE_SIZE_EXCEEDED,
++         "a flood that ends between two polls is named all the same"),
++        (answer_db["calm"].containment is E_Containment.OK_COMPLETED,
++         "a call under both caps is left alone"),
++        ("max_cpu_time_sec" not in spin.unenforced
++         and "max_file_size_mb" not in spin.unenforced,
++         "neither cap is reported unenforced"),
++    ])
++    _verdict(ok, "without 'resource' the watchdog stands in for the "
++                 "kernel's caps.")
++
++
+ async def test_no_psutil():
+     """Honest reporting: without psutil the memory and pid caps cannot be
+     enforced -- they must appear in .unenforced; the wall-clock cap must
+@@ -706,6 +773,7 @@ if __name__ == "__main__":
+             "file_size":  test_file_size,
+             "pids":       test_pids,
+             "no_psutil":  test_no_psutil,
++            "no_resource": test_no_resource,
+             "cancelled_run": test_cancelled_run,
+             "disk_usage":      test_disk_usage,
+             "disk_space_low":  test_disk_space_low,
+diff --git a/hwut/engine/procsitter/capability.py b/hwut/engine/procsitter/capability.py
+index c217299..87279a4 100644
+--- a/hwut/engine/procsitter/capability.py
++++ b/hwut/engine/procsitter/capability.py
+@@ -51,11 +51,20 @@ def platform_name():
+ #  of its platform is watched by the procsitter alone, or -- the
+ #  unfielded three -- by nothing. 'resource' is the POSIX standard
+ #  library's and does not exist on Windows: no entry, nothing to install.
++#
++#  WHERE THE KERNEL'S CAPS ARE ABSENT, THE WATCHDOG STANDS IN (intend/59
++#  N-8): cpu time off the group's sample ('psutil'), file size off the
++#  disk walk it makes anyway (no utility). Later than the kernel, by the
++#  poll period -- a cap that caps late, not one that does not cap.
+ UTILITY_DB = {
+     None:      {"psutil":   ("max_memory_mb", "max_pids"),
+                 "resource": ("max_cpu_time_sec", "max_file_size_mb")},
+-    "windows": {"psutil":   ("max_memory_mb", "max_pids")},
++    "windows": {"psutil":   ("max_memory_mb", "max_pids",
++                             "max_cpu_time_sec")},
+ }
++#  THE KERNEL'S CAPS -> what the watchdog's stand-in rests on, where
++#  'resource' is absent: a utility, or None for the procsitter alone.
++SUBSTITUTE_DB = {"max_cpu_time_sec": "psutil", "max_file_size_mb": None}
+ 
+ #  Utility -> how it comes onto a machine; absent where it cannot.
+ INSTALL_DB = {"psutil": "pip install psutil"}
+@@ -98,7 +107,11 @@ def capability_db(psutil_f=None, resource_f=None, platform=None):
+                  "max_pids", "max_file_size_mb", "max_disk_mb",
+                  "max_output_gap_sec", "min_free_disk_mb"):
+         utility = utility_of(name, platform)
+-        if utility is not None: board[name] = present_db[utility]
+-        else:                   board[name] = name not in _UTILITY_CAP_SET
++        if utility == "resource" and not resource_f:
++            utility = SUBSTITUTE_DB[name]
++            board[name] = True if utility is None else present_db[utility]
++        elif utility is not None: board[name] = present_db[utility]
++        else: board[name] = name not in _UTILITY_CAP_SET \
++                            or name in SUBSTITUTE_DB
+     board.update((name, False) for name in UNFIELDED_CAP_TUPLE)
+     return board
 diff --git a/hwut/engine/procsitter/procsitter.py b/hwut/engine/procsitter/procsitter.py
-index 146979b..96566f5 100644
+index 146979b..516568f 100644
 --- a/hwut/engine/procsitter/procsitter.py
 +++ b/hwut/engine/procsitter/procsitter.py
-@@ -79,6 +79,7 @@ from   typing      import Awaitable, Callable, Optional, Sequence
+@@ -26,9 +26,10 @@ DESCRIPTION
+        Dependencies: stdlib + psutil. Degradable: without psutil the
+        memory and pid-count caps cannot be enforced and are REPORTED
+        in ProcsitterResult.unenforced -- never silently ignored. On
+-       platforms without the 'resource' module (Windows) the CPU-time
+-       and file-size caps are likewise reported as unenforced; the
+-       wall-clock cap works everywhere.
++       platforms without the 'resource' module (Windows) the WATCHDOG
++       stands in for the kernel's CPU-time and file-size caps
++       (intend/59 N-8): at its poll period, and once more when the
++       call has ended. The wall-clock cap works everywhere.
+ 
+ MECHANISMS
+        preexec hook     os.setsid (own process group) + rlimits for
+@@ -63,6 +64,7 @@ ______________________________________________________________________________
+ """
+ import asyncio
+ import atexit
++import math
+ import os
+ import shutil
+ import signal
+@@ -79,6 +81,7 @@ from   typing      import Awaitable, Callable, Optional, Sequence
  #  keeps standing wherever it is already written.
  from   ..configuration.procsitter import ProcsitterConfig        # noqa: F401
  from   .capability    import capability_db
@@ -1617,7 +2008,7 @@ index 146979b..96566f5 100644
  
  try:                import resource
  except ImportError: resource = None      # e.g. Windows
-@@ -297,6 +298,23 @@ class Procsitter:
+@@ -297,6 +300,23 @@ class Procsitter:
              return ProcsitterResult(E_Containment.FAIL_DISK_SPACE_LOW, None,
                                      0.0, None, None, unenforced)
  
@@ -1641,6 +2032,116 @@ index 146979b..96566f5 100644
          try:
              process = await asyncio.create_subprocess_exec(
                  *command,
+@@ -420,6 +440,30 @@ class Procsitter:
+ 
+     # ------------------------------------------------------- result shaping
+ 
++    def _late_cause(self, state, cpu, standing_before):
++        """
++        RETURN: E_Containment, the cap a call that ENDED BY ITSELF is
++                    found past, where the watchdog stands in for the
++                    kernel (no 'resource', intend/59 N-8): cpu time,
++                    then the size of a file it created;
++                None, where the kernel holds the caps, or none is passed.
++        THE POLL IS NOT THE KERNEL: a call may pass a cap and end
++        between two samples. It is then said to have passed it -- a cap
++        that caps late, never one that lets a call through unnamed.
++        """
++        if resource is not None: return None
++        cpu_cap = self.config.max_cpu_time_sec
++        used    = max(cpu or 0.0, state.cpu_time_sec or 0.0)
++        if cpu_cap is not None and used >= math.ceil(cpu_cap):
++            return E_Containment.FAIL_CPU_TIME_EXCEEDED
++        size_cap = self.config.max_file_size_mb
++        if size_cap is not None:
++            largest = [0]
++            self._disk_usage_mb(standing_before, largest)
++            if largest[0] > size_cap * 1024 * 1024:
++                return E_Containment.FAIL_FILE_SIZE_EXCEEDED
++        return None
++
+     def _make_result(self, returncode, state, wall, cpu, unenforced,
+                      stderr_last_100_lines, standing_before=frozenset()):
+         """
+@@ -429,8 +473,11 @@ class Procsitter:
+                 process's own exit: OK_COMPLETED (0) or FAIL_COMPLETED
+                 (nonzero, incl. death by signal).
+         """
++        late = self._late_cause(state, cpu, standing_before)
+         if state.cause is not None:
+             containment, exit_code = state.cause, None
++        elif late is not None:
++            containment, exit_code = late, None
+         elif resource is not None and returncode == -signal.SIGXCPU:
+             containment, exit_code = E_Containment.FAIL_CPU_TIME_EXCEEDED, None
+         elif resource is not None and returncode == -signal.SIGXFSZ:
+@@ -667,8 +714,32 @@ class Procsitter:
+                         state.set_cause(E_Containment.FAIL_PIDS_EXCEEDED)
+                         await self._kill_ladder(process)
+                         return
++                    #  THE KERNEL'S CAP, STOOD IN FOR (intend/59 N-8):
++                    #  where 'resource' is absent no RLIMIT_CPU was set,
++                    #  and the group's sampled cpu time is the cap's
++                    #  measure -- rounded up as the rlimit is.
++                    if resource is None \
++                       and self.config.max_cpu_time_sec is not None \
++                       and state.cpu_time_sec is not None \
++                       and state.cpu_time_sec \
++                           >= math.ceil(self.config.max_cpu_time_sec):
++                        state.set_cause(E_Containment.FAIL_CPU_TIME_EXCEEDED)
++                        await self._kill_ladder(process)
++                        return
+                 if tick % _DISK_POLL_EVERY == 0:
+-                    usage_mb = self._disk_usage_mb(state.standing_before)
++                    largest  = [0]
++                    usage_mb = self._disk_usage_mb(state.standing_before,
++                                                   largest)
++                    #  RLIMIT_FSIZE, STOOD IN FOR (intend/59 N-8): the
++                    #  largest file the call created, off the same walk.
++                    if resource is None and usage_mb is not None \
++                       and self.config.max_file_size_mb is not None \
++                       and largest[0] > self.config.max_file_size_mb \
++                                        * 1024 * 1024:
++                        state.set_cause(
++                            E_Containment.FAIL_FILE_SIZE_EXCEEDED)
++                        await self._kill_ladder(process)
++                        return
+                     if usage_mb is not None:
+                         state.peak_disk_mb = max(state.peak_disk_mb or 0.0,
+                                                  usage_mb)
+@@ -730,7 +801,7 @@ class Procsitter:
+                     rss_byte += proc.memory_info().rss
+         return rss_byte / (1024.0 * 1024.0)
+ 
+-    def _disk_usage_mb(self, standing_before=frozenset()):
++    def _disk_usage_mb(self, standing_before=frozenset(), largest=None):
+         """
+         RETURN: float, allocated megabytes THE CALL HOLDS -- its scratch
+                        ground whole, and what it created under the work
+@@ -742,6 +813,11 @@ class Procsitter:
+                        (Windows) fall back to st_size.
+                 None,  if the work dir cannot be walked.
+ 
++        'largest', where given, is a one-element list: on return it
++        holds the size in bytes ('st_size': what was WRITTEN, as
++        RLIMIT_FSIZE counts) of the largest FILE among what the call
++        holds -- the watchdog's stand-in for the file-size cap.
++
+         THE CALL'S OWN, NOT THE DIRECTORY'S (D-24). MEASURED 2026-10-19:
+         the whole work dir was summed -- 'GOOD/', 'OUT/', every sibling's
+         scratch -- so one case writing 150 MB put every case running
+@@ -771,6 +847,11 @@ class Procsitter:
+                                 if not under_work_f \
+                                    or shown not in standing_before:
+                                     total_byte += allocated(st)
++                                    if largest is not None \
++                                       and entry.is_file(
++                                               follow_symlinks=False):
++                                        largest[0] = max(largest[0],
++                                                         st.st_size)
+                                 if entry.is_dir(follow_symlinks=False):
+                                     stack.append(entry.path)
+         except OSError:
 diff --git a/hwut/services/TEST/GOOD/test-script-helpers.sh--around.txt b/hwut/services/TEST/GOOD/test-script-helpers.sh--around.txt
 index b90fcf4..b088374 100644
 --- a/hwut/services/TEST/GOOD/test-script-helpers.sh--around.txt
