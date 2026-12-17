@@ -63,6 +63,11 @@ def first_difference(good_path, out_path):
     if good == out: return None
     if good.replace(b"\r\n", b"\n") == out.replace(b"\r\n", b"\n"):
         return ("<CR LF differs only>", "")
+    if good.replace(b"\r\n", b"\n") == out.replace(b"\r\n", b"\n") \
+                                         .replace(b"\\", b"/"):
+        return ("<separator differs only>", "")
+    if b"\r\n" in out and b"\r\n" not in good:
+        return ("<OUT has CR LF>", "")
     g = good.decode("utf-8", "replace").split("\n")
     o = out.decode("utf-8", "replace").split("\n")
     for i in range(max(len(g), len(o))):
@@ -89,7 +94,9 @@ def main(census_path, hwut_directory):
                 line_list = [l.strip() for l in fh if l.strip()]
             if line_list:
                 found_f = True
-                key = ("stderr", alike(line_list[-1]), "")
+                key = ("stderr", alike(line_list[-1].split(":")[0]
+                                       if "Error" in line_list[-1].split(":")[0]
+                                       else line_list[-1]), "")
                 group_db[key].append((name, line_list[-3:]))
         if os.path.isdir(out_d):
             for f in sorted(os.listdir(out_d)):
