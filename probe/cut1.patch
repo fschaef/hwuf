@@ -1,0 +1,1828 @@
+diff --git a/hwut/HWUT_ROOT/feature_db.csv b/hwut/HWUT_ROOT/feature_db.csv
+index 4912444..472aa87 100644
+--- a/hwut/HWUT_ROOT/feature_db.csv
++++ b/hwut/HWUT_ROOT/feature_db.csv
+@@ -2306,3 +2306,7 @@ HWUT-2304 ; test_writing_support.python.fixture_root
+ HWUT-2305 ; engine.orchestrator.run.no_exit_status_reserved
+ HWUT-2306 ; engine.orchestrator.run.platform_lost_unbooked
+ HWUT-2307 ; engine.orchestrator.run.abort_on_first_fail
++HWUT-2308 ; auxiliary.command_without_shell
++HWUT-2309 ; auxiliary.command_resolved_by_hwut
++HWUT-2310 ; auxiliary.env_block_of_root
++HWUT-2311 ; engine.orchestrator.run.handler_runs_its_commands
+diff --git a/hwut/auxiliary/TEST/BOOK/book.csv b/hwut/auxiliary/TEST/BOOK/book.csv
+index b1e39cb..9ba819c 100644
+--- a/hwut/auxiliary/TEST/BOOK/book.csv
++++ b/hwut/auxiliary/TEST/BOOK/book.csv
+@@ -1,5 +1,10 @@
+-# vut-register 5 generation:14 apps:2 marks:0=8,1=4
++# vut-register 5 generation:20 apps:3 marks:0=8,1=4,2=5
+ test;choice;stain;test_id;choice_id
++test-command.py;env;;2;4
++;pieces;;2;2
++;refused;;2;1
++;resolve;;2;3
++;words;;2;0
+ test-directory-mutex.py;age;;0;0
+ ;dead;;0;1
+ ;foreign;;0;2
+diff --git a/hwut/auxiliary/TEST/GOOD/test-command.py--env.txt b/hwut/auxiliary/TEST/GOOD/test-command.py--env.txt
+new file mode 100644
+index 0000000..c7b1637
+--- /dev/null
++++ b/hwut/auxiliary/TEST/GOOD/test-command.py--env.txt
+@@ -0,0 +1,18 @@
++## no env
++    (empty)
++## variables and path
++    path  adm/tools
++    path  /home/x/tools/bin
++    TOOLS /home/x/tools
++    BIN   /home/x/tools/bin
++## no block
++    REFUSED: HWUT_ROOT/setup.conf:2:5: TYPE: 'env' is a block: 'env { path = ["<directory>"] }'
++## path no list
++    REFUSED: HWUT_ROOT/setup.conf:2:11: TYPE: 'env.path' is a list of directories: 'path = ["adm/tools"]'
++## variable no string
++    REFUSED: HWUT_ROOT/setup.conf:2:11: TYPE: 'env.N' is a string
++## a name stated nowhere
++    REFUSED: HWUT_ROOT/setup.conf:2:11: 'env.A': '${HWUT_NO_SUCH_NAME}' is stated nowhere -- not by hwut, not in 'env { }' of HWUT_ROOT/setup.conf, not in the environment
++## a variable stated below its use
++    REFUSED: HWUT_ROOT/setup.conf:2:11: 'env.A': '${B}' is stated nowhere -- not by hwut, not in 'env { }' of HWUT_ROOT/setup.conf, not in the environment
++<hwut-end>
+diff --git a/hwut/auxiliary/TEST/GOOD/test-command.py--pieces.txt b/hwut/auxiliary/TEST/GOOD/test-command.py--pieces.txt
+new file mode 100644
+index 0000000..f502ebd
+--- /dev/null
++++ b/hwut/auxiliary/TEST/GOOD/test-command.py--pieces.txt
+@@ -0,0 +1,13 @@
++## './setup.sh'
++    [(False, './setup.sh')]
++## '$(make -s fixture.exe)'
++    [(True, 'make -s fixture.exe')]
++## '$(make -s fixture.exe) $(./fixture.exe open)'
++    [(True, 'make -s fixture.exe'), (False, ' '), (True, './fixture.exe open')]
++## 'r$( git rev-parse HEAD )-x'
++    [(False, 'r'), (True, 'git rev-parse HEAD'), (False, '-x')]
++## ''
++    []
++## '$(never closed'
++    REFUSED: '$(never closed': a '$(' is never closed
++<hwut-end>
+diff --git a/hwut/auxiliary/TEST/GOOD/test-command.py--refused.txt b/hwut/auxiliary/TEST/GOOD/test-command.py--refused.txt
+new file mode 100644
+index 0000000..5f27c62
+--- /dev/null
++++ b/hwut/auxiliary/TEST/GOOD/test-command.py--refused.txt
+@@ -0,0 +1,41 @@
++## git describe | cut -c1-8
++    REFUSED: $ git describe | cut -c1-8
++    a pipe is shell syntax -- hwut starts the program itself, no shell; for more: '$( <interpreter> <script> )'
++## make && ./fixture open
++    REFUSED: $ make && ./fixture open
++    '&' is shell syntax -- hwut starts the program itself, no shell; for more: '$( <interpreter> <script> )'
++## echo x; echo y
++    REFUSED: $ echo x; echo y
++    ';' is shell syntax -- hwut starts the program itself, no shell; for more: '$( <interpreter> <script> )'
++## tool > out.txt
++    REFUSED: $ tool > out.txt
++    a redirection is shell syntax -- hwut starts the program itself, no shell; for more: '$( <interpreter> <script> )'
++## tool < in.txt
++    REFUSED: $ tool < in.txt
++    a redirection is shell syntax -- hwut starts the program itself, no shell; for more: '$( <interpreter> <script> )'
++## tool $(other)
++    REFUSED: $ tool $(other)
++    '$' outside '${NAME}' is shell syntax -- hwut starts the program itself, no shell; for more: '$( <interpreter> <script> )'
++## tool `other`
++    REFUSED: $ tool `other`
++    a backquote is shell syntax -- hwut starts the program itself, no shell; for more: '$( <interpreter> <script> )'
++## tool $HOME
++    REFUSED: $ tool $HOME
++    '$' outside '${NAME}' is shell syntax -- hwut starts the program itself, no shell; for more: '$( <interpreter> <script> )'
++## ls *.c
++    REFUSED: $ ls *.c
++    a wildcard is shell syntax -- hwut starts the program itself, no shell; for more: '$( <interpreter> <script> )'
++## ls a?.c
++    REFUSED: $ ls a?.c
++    a wildcard is shell syntax -- hwut starts the program itself, no shell; for more: '$( <interpreter> <script> )'
++## tool "a b
++    REFUSED: $ tool "a b
++    a quote (") is left open
++##    
++    REFUSED: '$( )' names no program
++## a name stated nowhere
++    REFUSED: '${HWUT_NO_SUCH_NAME}' is stated nowhere -- not by hwut, not in 'env { }' of HWUT_ROOT/setup.conf, not in the environment
++## a program not found
++    REFUSED: $ hwut-no-such-program x
++    'hwut-no-such-program' is no program found -- searched: 'env.path' of HWUT_ROOT/setup.conf, then PATH
++<hwut-end>
+diff --git a/hwut/auxiliary/TEST/GOOD/test-command.py--resolve.txt b/hwut/auxiliary/TEST/GOOD/test-command.py--resolve.txt
+new file mode 100644
+index 0000000..2dff32e
+--- /dev/null
++++ b/hwut/auxiliary/TEST/GOOD/test-command.py--resolve.txt
+@@ -0,0 +1,10 @@
++    env.path before PATH               first/tool
++    PATH where env.path has none       second/other
++    PATH alone                         second/tool
++    nowhere                            None
++    a file that cannot be started      None
++    with a separator: from cwd         work/sub/local
++    with a separator: never searched   None
++## run: the program started, no shell between
++    0 'tool\n'
++<hwut-end>
+diff --git a/hwut/auxiliary/TEST/GOOD/test-command.py--words.txt b/hwut/auxiliary/TEST/GOOD/test-command.py--words.txt
+new file mode 100644
+index 0000000..32af9e0
+--- /dev/null
++++ b/hwut/auxiliary/TEST/GOOD/test-command.py--words.txt
+@@ -0,0 +1,13 @@
++## git rev-parse HEAD
++    ['git', 'rev-parse', 'HEAD']
++##   python3   adm/revision.py  
++    ['python3', 'adm/revision.py']
++## tool "a b" 'c d' e"f g"h
++    ['tool', 'a b', 'c d', 'ef gh']
++## C:\tools\x.exe "C:\Program Files\y" -v
++    ['C:\\tools\\x.exe', 'C:\\Program Files\\y', '-v']
++## tool ${TOOLS}/bin --name=${HWUT_TEST} '${TOOLS}'
++    ['tool', 'my tools/bin', '--name=t.sh', 'my tools']
++## tool ${EMPTY} end
++    ['tool', '', 'end']
++<hwut-end>
+diff --git a/hwut/auxiliary/TEST/GOOD/test-revision.py--refused.txt b/hwut/auxiliary/TEST/GOOD/test-revision.py--refused.txt
+index e7d3b10..20da05b 100644
+--- a/hwut/auxiliary/TEST/GOOD/test-revision.py--refused.txt
++++ b/hwut/auxiliary/TEST/GOOD/test-revision.py--refused.txt
+@@ -6,9 +6,17 @@
+ ## an unknown key
+     REFUSED: HWUT_ROOT/setup.conf:5:16: VOCABULARY: 'get_data.author': 'get_data { revision: "$(git rev-parse HEAD)"  local_changes_detect: "$(git status --porcelain)"  local_changes_hint: "..." }' => hwut.sanitize.propose
+ ## exit non-zero
+-    REFUSED: 'get_data.revision' exited 3: $ echo broken >&2; exit 3
++    REFUSED: 'get_data.revision' exited 3: $ sh -c 'echo broken >&2; exit 3'
+              -- broken
+              no revision is claimed that cannot be read => HWUT_ROOT/setup.conf
++## shell syntax
++    REFUSED: 'get_data.revision': $ git describe | cut -c1-8
++             a pipe is shell syntax -- hwut starts the program itself, no shell; for more: '$( <interpreter> <script> )'
++             => HWUT_ROOT/setup.conf
++## no program found
++    REFUSED: 'get_data.revision': $ hwut-no-such-program HEAD
++             'hwut-no-such-program' is no program found -- searched: 'env.path' of HWUT_ROOT/setup.conf, then PATH
++             => HWUT_ROOT/setup.conf
+ ## two lines
+     REFUSED: 'get_data.revision' gave 'a\nb': not one line of [A-Za-z0-9._+-] -- it names a file 'BOOK/<revision>.csv'
+              => HWUT_ROOT/setup.conf
+@@ -16,6 +24,6 @@
+     REFUSED: 'get_data.revision' gave 'feature/x': not one line of [A-Za-z0-9._+-] -- it names a file 'BOOK/<revision>.csv'
+              => HWUT_ROOT/setup.conf
+ ## detect fails
+-    REFUSED: 'get_data.local_changes_detect' exited 1: $ exit 1
++    REFUSED: 'get_data.local_changes_detect' exited 1: $ false
+              no revision is claimed that cannot be read => HWUT_ROOT/setup.conf
+ <hwut-end>
+diff --git a/hwut/auxiliary/TEST/test-command.py b/hwut/auxiliary/TEST/test-command.py
+new file mode 100755
+index 0000000..2e473ad
+--- /dev/null
++++ b/hwut/auxiliary/TEST/test-command.py
+@@ -0,0 +1,173 @@
++#! /usr/bin/env python3
++#
++# @hwut {
++#     title    = "A command line hwut runs: no shell, resolved by hwut, 'env { }'"
++#     choices {
++#         words     { features = ["auxiliary.command_without_shell"] }
++#         refused   { features = ["auxiliary.command_without_shell"] }
++#         pieces    { features = ["auxiliary.command_without_shell"] }
++#         resolve   { features = ["auxiliary.command_resolved_by_hwut"] }
++#         env       { features = ["auxiliary.env_block_of_root"] }
++#     }
++# }
++#
++"""SPDX-License: MIT; Project HWUT; (C) Frank-Rene Schaefer
++______________________________________________________________________________
++
++PURPOSE: 'auxiliary/command' (intend/59 N-1 .. N-7).
++         MEASURED before (72e6eaf): every command line of hwut's own ran
++         as 'bash -c <line>'; on windows-latest that started the WSL
++         placeholder ('System32/bash.exe') and no face got past
++         'get_data'.
++
++CHOICES:
++
++words     a line split into words: blanks, both quotes, a backslash that
++          is a character, '${NAME}' expanded inside its word.
++refused   shell syntax, each sign by name; a quote left open; no word; a
++          '${NAME}' stated nowhere; a program not found.
++pieces    a string value cut at its '$( )': none, one, several, one left
++          open.
++resolve   a bare name by 'env.path' before PATH, first match; a name
++          with a separator from the directory the command runs in.
++env       'env { }' of a root: variables naming each other and the
++          environment, 'path' made absolute; its faults, by position.
++______________________________________________________________________________
++"""
++import os
++import sys
++import shutil
++import tempfile
++
++import config                                            # noqa: F401
++
++from hwut.auxiliary import command
++
++
++def _said(action):
++    """RETURN: None. What 'action()' answers, or its refusal, printed."""
++    try:
++        print("    %s" % (action(),))
++    except command.CommandRefused as refusal:
++        for i, line in enumerate(str(refusal).splitlines()):
++            print("    %s%s" % ("REFUSED: " if i == 0 else "", line.strip()))
++
++
++def _program(directory, name):
++    """RETURN: str, an executable file 'name' made in 'directory'."""
++    os.makedirs(directory, exist_ok=True)
++    path = os.path.join(directory, name)
++    with open(path, "w") as fh: fh.write("#! /bin/sh\necho %s\n" % name)
++    os.chmod(path, 0o755)
++    return path
++
++
++def _root(env_text):
++    """RETURN: str, a fresh root whose 'hwut { }' holds 'env_text'."""
++    root = tempfile.mkdtemp(prefix="hwut-command-")
++    os.makedirs(os.path.join(root, "HWUT_ROOT"))
++    with open(os.path.join(root, "HWUT_ROOT", "setup.conf"), "w") as fh:
++        fh.write("hwut {\n%s\n}\n" % env_text)
++    return root
++
++
++def words():
++    env = command.CEnv((), {"TOOLS": "my tools"})
++    for line in ("git rev-parse HEAD",
++                 "  python3   adm/revision.py  ",
++                 "tool \"a b\" 'c d' e\"f g\"h",
++                 "C:\\tools\\x.exe \"C:\\Program Files\\y\" -v",
++                 "tool ${TOOLS}/bin --name=${HWUT_TEST} '${TOOLS}'",
++                 "tool ${EMPTY} end"):
++        print("## %s" % line)
++        _said(lambda: [command.expand(word, env, {"HWUT_TEST": "t.sh",
++                                                  "EMPTY": ""})
++                       for word in command.word_list(line)])
++
++
++def refused():
++    for line in ("git describe | cut -c1-8", "make && ./fixture open",
++                 "echo x; echo y", "tool > out.txt", "tool < in.txt",
++                 "tool $(other)", "tool `other`", "tool $HOME",
++                 "ls *.c", "ls a?.c", "tool \"a b", "   "):
++        print("## %s" % line)
++        _said(lambda: command.word_list(line))
++    print("## a name stated nowhere")
++    _said(lambda: command.expand("${HWUT_NO_SUCH_NAME}/bin"))
++    print("## a program not found")
++    _said(lambda: command.argv("hwut-no-such-program x", os.getcwd(),
++                               command.NO_ENV))
++
++
++def pieces():
++    for text in ("./setup.sh", "$(make -s fixture.exe)",
++                 "$(make -s fixture.exe) $(./fixture.exe open)",
++                 "r$( git rev-parse HEAD )-x", "", "$(never closed"):
++        print("## %r" % text)
++        _said(lambda: command.piece_list(text))
++
++
++def resolve():
++    base = tempfile.mkdtemp(prefix="hwut-command-")
++    try:
++        first  = os.path.join(base, "first")
++        second = os.path.join(base, "second")
++        for directory in (first, second): _program(directory, "tool")
++        _program(second, "other")
++        _program(os.path.join(base, "work", "sub"), "local")
++        with open(os.path.join(first, "data"), "w") as fh: fh.write("x")
++        env  = command.CEnv((first,), {})
++        work = os.path.join(base, "work")
++        def shown(label, name, env, path):
++            answer = command.resolve(name, work, env, path)
++            print("    %-34s %s" % (label, None if answer is None
++                  else os.path.relpath(answer, base)))
++        shown("env.path before PATH",        "tool",  env, second)
++        shown("PATH where env.path has none", "other", env, second)
++        shown("PATH alone",                  "tool",  command.NO_ENV, second)
++        shown("nowhere",                     "tool",  command.NO_ENV, "")
++        shown("a file that cannot be started", "data", env, "")
++        shown("with a separator: from cwd",  "sub/local", env, second)
++        shown("with a separator: never searched", "sub/tool", env, second)
++        print("## run: the program started, no shell between")
++        result = command.run("tool '| not a pipe'", work, env)
++        print("    %s %r" % (result.returncode, result.stdout))
++    finally:
++        shutil.rmtree(base, ignore_errors=True)
++
++
++def env():
++    os.environ["HWUT_TEST_HOME"] = "/home/x"
++    for label, text in (
++        ("no env",        ""),
++        ("variables and path",
++         '    env { TOOLS = "${HWUT_TEST_HOME}/tools"\n'
++         '          BIN   = "${TOOLS}/bin"\n'
++         '          path  = ["adm/tools", "${BIN}"] }'),
++        ("no block",      '    env = "x"'),
++        ("path no list",  '    env { path = "adm/tools" }'),
++        ("variable no string", '    env { N = 3 }'),
++        ("a name stated nowhere", '    env { A = "${HWUT_NO_SUCH_NAME}" }'),
++        ("a variable stated below its use",
++         '    env { A = "${B}"\n          B = "x" }')):
++        root = _root(text)
++        try:
++            print("## %s" % label)
++            try:
++                answer = command.project_env(root)
++                for directory in answer.path_tuple:
++                    print("    path  %s" % (os.path.relpath(directory, os.path.realpath(root))
++                          if directory.startswith(os.path.realpath(root)) else directory))
++                for name, value in answer.variable_db.items():
++                    print("    %-5s %s" % (name, value))
++                if answer == command.NO_ENV: print("    (empty)")
++            except command.CommandRefused as refusal:
++                print("    REFUSED: %s" % refusal)
++        finally:
++            shutil.rmtree(root, ignore_errors=True)
++
++
++if __name__ == "__main__":
++    {"words": words, "refused": refused, "pieces": pieces,
++     "resolve": resolve, "env": env}[sys.argv[1]]()
++    print("<hwut-end>")
+diff --git a/hwut/auxiliary/TEST/test-revision.py b/hwut/auxiliary/TEST/test-revision.py
+index 4e07151..ecef60e 100644
+--- a/hwut/auxiliary/TEST/test-revision.py
++++ b/hwut/auxiliary/TEST/test-revision.py
+@@ -93,10 +93,14 @@ def refused():
+     _ask("a key missing", 'hwut {\n    get_data { revision: "x" }\n}\n')
+     _ask("an unknown key", _get_data("x", "").replace(
+          "local_changes_hint", "local_changes_hint: \"y\"\n               author"))
+-    _ask("exit non-zero", _get_data("$(echo broken >&2; exit 3)", ""))
++    _ask("exit non-zero", _get_data("$(sh -c 'echo broken >&2; exit 3')", ""))
++    #  NO SHELL BETWEEN (intend/59 N-2, N-4). MEASURED before (72e6eaf):
++    #  'bash -c' ran the line; on Windows that was the WSL placeholder.
++    _ask("shell syntax", _get_data("$(git describe | cut -c1-8)", ""))
++    _ask("no program found", _get_data("$(hwut-no-such-program HEAD)", ""))
+     _ask("two lines", _get_data("$(printf 'a\\nb')", ""))
+     _ask("a slash", _get_data("feature/x", ""))
+-    _ask("detect fails", _get_data("x", "$(exit 1)"))
++    _ask("detect fails", _get_data("x", "$(false)"))
+ 
+ 
+ def changes():
+diff --git a/hwut/auxiliary/command.py b/hwut/auxiliary/command.py
+new file mode 100644
+index 0000000..1abaee7
+--- /dev/null
++++ b/hwut/auxiliary/command.py
+@@ -0,0 +1,340 @@
++"""SPDX-License: MIT; Project HWUT; (C) Frank-Rene Schaefer
++______________________________________________________________________________
++
++PURPOSE: A COMMAND LINE hwut RUNS, WITHOUT A SHELL (intend/59 N-1 .. N-7).
++
++hwut starts programs; it never starts a shell to do so. What a line means
++is then the same on every operating system, and no system has to bring a
++shell for hwut's own sake.
++
++    "$( git rev-parse HEAD )"
++          |
++          |  1. split into words            quotes group; shell syntax
++          |                                 is refused, by its sign
++          |  2. '${NAME}' expanded          what hwut tells the call,
++          |                                 'env { }', the environment
++          |  3. first word resolved         'env.path', then PATH
++          v
++    [ "/usr/bin/git", "rev-parse", "HEAD" ]   started directly
++
++    hwut {
++        env { TOOLS = "${HOME}/tools"
++              path  = ["adm/tools", "${TOOLS}/bin"] }
++    }
++
++    project_env()      'env { }' of a root, read once per root and process
++    piece_list()       a string value cut at its '$( <command line> )'
++    argv()             a command line -> the argv hwut starts
++    resolve()          a program's name -> the file hwut starts
++    run()              a command line run to its end, output captured
++
++WHO NEEDS MORE than one program and its arguments writes
++'<interpreter> <script>' and sees to it that both are there (N-3).
++
++THE WORDS. Blanks separate; '"..."' and "'...'" group, the quotes fall.
++A backslash is a character -- a Windows path is written as it is. A
++'${NAME}' is expanded INSIDE its word, after the split: what a variable
++holds never becomes a second word, and never syntax.
++
++THE RESOLVING IS hwut'S OWN (N-4). MEASURED 2026-12-17 on windows-latest:
++'subprocess.run(["bash", ...])' started 'System32/bash.exe', the WSL
++placeholder, while PATH named Git's bash first -- that system searches
++its own directories before PATH, and takes a relative program from the
++PARENT's directory, not the one the command runs in.
++
++A SERVICE BELOW EVERY LAYER, as 'revision.py' beside it.
++______________________________________________________________________________
++"""
++import os
++import re
++import subprocess
++from dataclasses import dataclass
++
++from .         import hwut_hocon
++from .no_entry import ROOT_CONF_NAME
++
++#  SHELL SYNTAX, each sign by the name a refusal gives it. A word of a
++#  command line holds none of them outside '${NAME}'.
++_SHELL_SIGN_DB = {
++    "|": "a pipe", "&": "'&'", ";": "';'", "<": "a redirection",
++    ">": "a redirection", "(": "'('", ")": "')'", "`": "a backquote",
++    "$": "'$' outside '${NAME}'", "*": "a wildcard", "?": "a wildcard",
++}
++_VARIABLE_RE = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}")
++_COMMAND_OPEN = "$("
++_REMEDY = "'$( <interpreter> <script> )'"
++
++
++class CommandRefused(Exception):
++    """A command line that cannot be started as stated: its text is what
++    is wrong and the remedy, ready to stand behind 'REFUSED: '."""
++
++
++@dataclass(frozen=True, slots=True)
++class CEnv:
++    """'env { }' of a root: 'path_tuple' the directories searched before
++    PATH, absolute; 'variable_db' the project's variables, expanded."""
++    path_tuple:  tuple = ()
++    variable_db: dict  = None
++
++    def value(self, name, call_db=None):
++        """RETURN: str, what '${name}' stands for: what hwut tells the
++        call, else the project's variable, else the environment's; None,
++        where no one states it."""
++        if call_db and name in call_db:                   return call_db[name]
++        if self.variable_db and name in self.variable_db: return self.variable_db[name]
++        return os.environ.get(name)
++
++
++NO_ENV  = CEnv((), {})
++_ENV_DB = {}        # root -> CEnv: once per root and process
++_AT_DB  = {}        # directory -> CEnv of the root above it
++
++
++def expand(text, env=NO_ENV, call_db=None):
++    """
++    RETURN: str, 'text' with every '${NAME}' replaced by what it stands
++                 for ('CEnv.value')
++            raises CommandRefused, where a name is stated nowhere.
++    """
++    def value(match):
++        answer = env.value(match.group(1), call_db)
++        if answer is None:
++            raise CommandRefused("'${%s}' is stated nowhere -- not by hwut, "
++                                 "not in 'env { }' of %s, not in the "
++                                 "environment" % (match.group(1),
++                                                  ROOT_CONF_NAME))
++        return answer
++    return _VARIABLE_RE.sub(value, text)
++
++
++def word_list(line):
++    """
++    RETURN: list[str], the words of the command line 'line', quotes
++                 fallen, '${NAME}' still standing
++            raises CommandRefused, where the line holds shell syntax, a
++                 quote left open, or no word at all.
++    """
++    answer, word, quote, i = [], None, None, 0
++    while i < len(line):
++        c = line[i]
++        if quote is not None:
++            if c == quote: quote = None
++            else:          word += c
++        elif c in "\"'":
++            quote = c
++            if word is None: word = ""
++        elif c in " \t\n":
++            if word is not None: answer.append(word)
++            word = None
++        else:
++            match = _VARIABLE_RE.match(line, i) if c == "$" else None
++            if match is not None:
++                word = (word or "") + match.group(0)
++                i    = match.end()
++                continue
++            if c in _SHELL_SIGN_DB:
++                raise CommandRefused(
++                    "$ %s\n         %s is shell syntax -- hwut starts the "
++                    "program itself, no shell; for more: %s"
++                    % (line.strip(), _SHELL_SIGN_DB[c], _REMEDY))
++            word = (word or "") + c
++        i += 1
++    if quote is not None:
++        raise CommandRefused("$ %s\n         a quote (%s) is left open"
++                             % (line.strip(), quote))
++    if word is not None: answer.append(word)
++    if not answer:
++        raise CommandRefused("'$( )' names no program")
++    return answer
++
++
++def _candidate_list(path):
++    """RETURN: list[str], the files 'path' may name as a program: itself,
++    and on Windows itself with each extension of PATHEXT."""
++    if os.name != "nt": return [path]
++    extension_list = [e for e in os.environ.get(
++                          "PATHEXT", ".COM;.EXE;.BAT;.CMD").split(";") if e]
++    if os.path.splitext(path)[1].upper() in [e.upper()
++                                              for e in extension_list]:
++        return [path]
++    return [path] + [path + e for e in extension_list]
++
++
++def _program_f(path):
++    """RETURN: bool, True where 'path' is a file that can be started."""
++    return os.path.isfile(path) and os.access(path, os.X_OK)
++
++
++def resolve(name, cwd, env=None, path=None):
++    """
++    RETURN: str, the file hwut starts for the program 'name': a name
++                 holding a path separator taken from 'cwd'; a bare name
++                 searched in 'env.path_tuple' ('env { }' of the root
++                 above 'cwd' where None), then in 'path' (the PATH of
++                 this process where None), the first match
++            None, where nothing that can be started bears the name.
++    """
++    if env is None: env = env_at(cwd)
++    separator_f = os.sep in name or (os.altsep is not None
++                                     and os.altsep in name)
++    if separator_f or os.path.isabs(name):
++        for candidate in _candidate_list(os.path.join(cwd, name)):
++            if _program_f(candidate): return candidate
++        return None
++    if path is None: path = os.environ.get("PATH", os.defpath)
++    for directory in list(env.path_tuple) + path.split(os.pathsep):
++        if not directory: continue
++        for candidate in _candidate_list(os.path.join(directory, name)):
++            if _program_f(candidate): return candidate
++    return None
++
++
++def argv(line, cwd, env=None, call_db=None):
++    """
++    RETURN: list[str], what hwut starts for the command line 'line' run
++                 in 'cwd': the program's file, resolved, and its
++                 arguments, each '${NAME}' expanded
++            raises CommandRefused, where the line holds shell syntax, a
++                 '${NAME}' stated nowhere, or names no program found.
++    """
++    if env is None: env = env_at(cwd)
++    expanded = [expand(word, env, call_db) for word in word_list(line)]
++    program  = resolve(expanded[0], cwd, env)
++    if program is None:
++        raise CommandRefused(
++            "$ %s\n         '%s' is no program found -- searched: "
++            "'env.path' of %s, then PATH"
++            % (line.strip(), expanded[0], ROOT_CONF_NAME))
++    return [program] + expanded[1:]
++
++
++def piece_list(text):
++    """
++    RETURN: list[(bool, str)], the string value 'text' cut at its
++                 '$( <command line> )': (True, <command line>) for each,
++                 in order, (False, <text>) for what stands between
++            raises CommandRefused, where a '$(' is never closed.
++    A value without '$( )' is one piece of text: a string, nothing runs.
++    """
++    answer, i = [], 0
++    while True:
++        begin = text.find(_COMMAND_OPEN, i)
++        if begin == -1:
++            if text[i:]: answer.append((False, text[i:]))
++            return answer
++        end = text.find(")", begin)
++        if end == -1:
++            raise CommandRefused("'%s': a '$(' is never closed" % text)
++        if text[i:begin]: answer.append((False, text[i:begin]))
++        answer.append((True, text[begin + len(_COMMAND_OPEN):end].strip()))
++        i = end + 1
++
++
++def command_list(text):
++    """RETURN: list[str], the command lines of the '$( )' in the string
++    value 'text', in order; empty where it states none."""
++    return [piece for command_f, piece in piece_list(text) if command_f]
++
++
++def run(line, cwd, env=None, call_db=None, timeout=None, input=None):
++    """
++    RETURN: CompletedProcess, the command line 'line' run to its end in
++                 'cwd', no shell between: 'returncode', 'stdout',
++                 'stderr' (str)
++            raises CommandRefused, as 'argv';
++                   subprocess.TimeoutExpired, past 'timeout' seconds;
++                   OSError, where the system refuses the start.
++    """
++    return subprocess.run(argv(line, cwd, env, call_db), cwd=cwd,
++                          capture_output=True, text=True, input=input,
++                          timeout=timeout)
++
++
++def _env_fault(position, text):
++    """RETURN: CommandRefused, a fault of 'env { }' at 'position'."""
++    return CommandRefused("%s:%s: %s" % (ROOT_CONF_NAME, position, text))
++
++
++def project_env(root):
++    """
++    RETURN: CEnv, what 'hwut { env { } }' in '<root>/HWUT_ROOT/setup.conf'
++                 states -- 'path' as absolute directories (a relative
++                 entry counts from 'root'), every other key a variable --
++                 read ONCE per root and process; the empty one where the
++                 root states no 'env'
++            raises CommandRefused, where the file cannot be read, 'env'
++                 is no block, 'path' no list of strings, a variable no
++                 string, or a '${NAME}' in it is stated nowhere.
++    A variable may name the ones stated above it, and the environment's.
++    """
++    root = os.path.realpath(root)
++    if root in _ENV_DB: return _ENV_DB[root]
++    from .revision import root_block_entry
++    entry = root_block_entry(root, "env", CommandRefused)
++    if entry is None:
++        answer = NO_ENV
++    elif not isinstance(entry.node, hwut_hocon.ObjectNode):
++        raise _env_fault(entry.key_position, "TYPE: 'env' is a block: "
++                         "'env { path = [\"<directory>\"] }'")
++    else:
++        variable_db, path_entry = {}, None
++        for item in entry.node.entry_list:
++            if item.key == "path":
++                path_entry = item
++                continue
++            value = item.node.value \
++                    if isinstance(item.node, hwut_hocon.ScalarNode) else None
++            if not isinstance(value, str):
++                raise _env_fault(item.key_position,
++                                 "TYPE: 'env.%s' is a string" % item.key)
++            try:
++                variable_db[item.key] = expand(value, CEnv((), variable_db))
++            except CommandRefused as refusal:
++                raise _env_fault(item.key_position, "'env.%s': %s"
++                                 % (item.key, refusal))
++        path_list = []
++        if path_entry is not None:
++            node  = path_entry.node
++            value = [element.value for element in node.item_list
++                     if isinstance(element, hwut_hocon.ScalarNode)] \
++                    if isinstance(node, hwut_hocon.ListNode) else None
++            if value is None or len(value) != len(node.item_list) \
++               or any(not isinstance(v, str) for v in value):
++                raise _env_fault(path_entry.key_position,
++                                 "TYPE: 'env.path' is a list of "
++                                 "directories: 'path = [\"adm/tools\"]'")
++            for directory in value:
++                try:
++                    directory = expand(directory, CEnv((), variable_db))
++                except CommandRefused as refusal:
++                    raise _env_fault(path_entry.key_position,
++                                     "'env.path': %s" % refusal)
++                path_list.append(os.path.normpath(
++                                     os.path.join(root, directory)))
++        answer = CEnv(tuple(path_list), variable_db)
++    _ENV_DB[root] = answer
++    return answer
++
++
++def env_at(directory):
++    """
++    RETURN: CEnv, 'env { }' of the root 'directory' stands under -- the
++                 nearest directory at or above it holding
++                 'HWUT_ROOT/setup.conf'; the empty one where none does,
++                 or where its 'env' cannot be read: that refusal is the
++                 face's, made at its door ('revision.obtain').
++    """
++    directory = os.path.realpath(str(directory))
++    if directory in _AT_DB: return _AT_DB[directory]
++    answer, at = NO_ENV, directory
++    while True:
++        if os.path.isfile(os.path.join(at, ROOT_CONF_NAME)):
++            try:                   answer = project_env(at)
++            except CommandRefused: answer = NO_ENV
++            break
++        above = os.path.dirname(at)
++        if above == at: break
++        at = above
++    _AT_DB[directory] = answer
++    return answer
+diff --git a/hwut/auxiliary/revision.py b/hwut/auxiliary/revision.py
+index b1c881b..9cce0d9 100644
+--- a/hwut/auxiliary/revision.py
++++ b/hwut/auxiliary/revision.py
+@@ -20,9 +20,10 @@ keys MEAN to a tree, their faults at their positions, stays the
+ exploration's validator's (R-108).
+ 
+ hwut knows no CM system: a value is either FIXED, as written, or a
+-'$( <command line> )' that 'bash -c' runs in the directory holding
+-'HWUT_ROOT/' (the directory handlers' convention, E-204). Several CM
+-systems are combined by a script of the project's own.
++'$( <command line> )' that hwut starts in the directory holding
++'HWUT_ROOT/' -- the program itself, NO SHELL between ('command.py',
++intend/59 N-2). Several CM systems are combined by a script of the
++project's own: '$( <interpreter> <script> )'.
+ 
+ IT FAILS CLOSED: a root without 'get_data', a key missing, unknown or no
+ string, a command exiting non-zero, a revision that is not ONE line of
+@@ -42,6 +43,7 @@ import subprocess
+ from dataclasses import dataclass
+ 
+ from .         import hwut_hocon
++from .         import command as command_line
+ from .no_entry import ROOT_CONF_NAME
+ 
+ #  'revision' becomes a file name (BOOK/<R>.csv): one line of these.
+@@ -107,16 +109,21 @@ def _value(key, value, root):
+     RETURN: str, what 'value' of 'get_data.<key>' stands for -- the value
+                  itself where it is fixed, the standard output of its
+                  command where it is '$( ... )'
+-            raises RevisionRefused, where the command cannot run, exits
++            raises RevisionRefused, where the command holds shell syntax,
++                 names no program found, cannot run, exits
+                  non-zero or outlasts COMMAND_TIMEOUT_SEC.
+     """
+     match = _COMMAND_RE.match(value)
+     if match is None: return value
+     command = match.group(1).strip()
+     try:
+-        result = subprocess.run(["bash", "-c", command], cwd=root,
+-                                capture_output=True, text=True,
+-                                timeout=COMMAND_TIMEOUT_SEC)
++        result = command_line.run(command, root,
++                                  command_line.project_env(root),
++                                  timeout=COMMAND_TIMEOUT_SEC)
++    except command_line.CommandRefused as refusal:
++        raise RevisionRefused(
++            "REFUSED: 'get_data.%s': %s\n"
++            "         => HWUT_ROOT/setup.conf" % (key, refusal))
+     except subprocess.TimeoutExpired:
+         raise RevisionRefused(
+             "REFUSED: 'get_data.%s' ran past %i [sec]: $ %s\n"
+@@ -235,6 +242,12 @@ def obtain(root):
+         _LAST[0] = _OBTAINED_DB[root]
+         return _LAST[0]
+     value_db = _get_data_db(root)
++    #  'env { }' FAILS CLOSED AT THE DOOR too (intend/59 N-5): what every
++    #  command of the run is resolved by is read before the first runs.
++    try:
++        command_line.project_env(root)
++    except command_line.CommandRefused as refusal:
++        raise RevisionRefused("REFUSED: %s" % refusal)
+     #  'sign' FAILS CLOSED AT THE DOOR, as 'get_data' (V-23): a face
+     #  refuses before it writes a record it could not sign as stated.
+     from . import signature
+diff --git a/hwut/engine/display/TEST/test-run.sh b/hwut/engine/display/TEST/test-run.sh
+index 78009a3..1a71549 100755
+--- a/hwut/engine/display/TEST/test-run.sh
++++ b/hwut/engine/display/TEST/test-run.sh
+@@ -199,7 +199,7 @@ fixture_tree() {        # [<beta-two-nominal>] -- three directories,
+     local d t
+     for d in alpha beta gamma; do
+         mkdir -p tree/$d/TEST/GOOD
+-        printf 'hwut {\n    on_entry = "true"\n    on_exit  = "true"\n}\n' \
++        printf 'hwut {\n    on_entry = "$(true)"\n    on_exit  = "$(true)"\n}\n' \
+             > tree/$d/TEST/hwut.conf
+         for t in one two; do
+             if [ "$d/$t" = "beta/two" ] && [ -n "$1" ]; then
+@@ -214,13 +214,13 @@ fixture_tree() {        # [<beta-two-nominal>] -- three directories,
+ fixture_tree_fail() {   # the tree; one test of beta differs, gamma's
+                         # entry fails and its tests never run
+     fixture_tree "what the GOOD expects\n<hwut-end>"
+-    printf 'hwut {\n    on_entry = "false"\n    on_exit  = "true"\n}\n' \
++    printf 'hwut {\n    on_entry = "$(false)"\n    on_exit  = "$(true)"\n}\n' \
+         > tree/gamma/TEST/hwut.conf
+ }
+ 
+ fixture_green() {       # one directory, one passing test
+     mkdir -p tree/suite/TEST/GOOD
+-    printf 'hwut {\n    on_entry = "true"\n    on_exit  = "true"\n}\n' \
++    printf 'hwut {\n    on_entry = "$(true)"\n    on_exit  = "$(true)"\n}\n' \
+         > tree/suite/TEST/hwut.conf
+     app tree/suite/TEST test-ok.sh Ok "steady line\n<hwut-end>"
+ }
+@@ -233,7 +233,7 @@ fixture_fail() {        # the green one, one differing test beside it
+ 
+ fixture_fault() {       # a dependency the directory does not offer
+     fixture_green
+-    printf 'hwut {\n    on_entry = "true"\n    on_exit  = "true"\n    dependency { "test-ok.sh" = ["required.dat"] }\n}\n' \
++    printf 'hwut {\n    on_entry = "$(true)"\n    on_exit  = "$(true)"\n    dependency { "test-ok.sh" = ["required.dat"] }\n}\n' \
+         > tree/suite/TEST/hwut.conf
+ }
+ 
+diff --git a/hwut/engine/operations/run/core.py b/hwut/engine/operations/run/core.py
+index 5ee1333..ef55e5b 100644
+--- a/hwut/engine/operations/run/core.py
++++ b/hwut/engine/operations/run/core.py
+@@ -122,7 +122,8 @@ def support_env(env=None):
+                   os.path.dirname(os.path.abspath(__file__)))))
+     digest  = hashlib.sha1(package.encode()).hexdigest()[:12]
+     lead    = os.path.join(tempfile.gettempdir(),
+-                           "hwut-%s-%s" % (os.getuid(), digest))
++                           "hwut-%s-%s" % (getattr(os, "getuid", lambda: 0)(),
++                                            digest))
+     link    = os.path.join(lead, "hwut")
+     if os.path.realpath(link) != os.path.realpath(package):
+         try:
+diff --git a/hwut/engine/orchestrator/exploration/TEST/test-output.sh b/hwut/engine/orchestrator/exploration/TEST/test-output.sh
+index d7f0072..8c73d9e 100755
+--- a/hwut/engine/orchestrator/exploration/TEST/test-output.sh
++++ b/hwut/engine/orchestrator/exploration/TEST/test-output.sh
+@@ -52,7 +52,7 @@ mask() { sed -E -e 's/[0-9]{2}:[0-9]{2}:[0-9]{2}/hh:mm:ss/g' \
+ fixture() {             # the app writes stdout AND result.csv
+     rm -rf tree
+     mkdir -p tree/suite/TEST
+-    printf 'hwut {\n    on_entry = "true"\n    on_exit  = "true"\n}\n' \
++    printf 'hwut {\n    on_entry = "$(true)"\n    on_exit  = "$(true)"\n}\n' \
+         > tree/suite/TEST/hwut.conf
+     printf '#!/bin/bash\n# @hwut { title = "File subject"\n#        output = ["<stdout>", "result.csv"] }\necho "on the channel"\nprintf "a,b\\\\n1,2\\\\n" > result.csv\necho "<hwut-end>"\n' \
+         > tree/suite/TEST/test-file.sh
+diff --git a/hwut/engine/orchestrator/exploration/TEST/test-tree.py b/hwut/engine/orchestrator/exploration/TEST/test-tree.py
+index f6d265f..238528f 100755
+--- a/hwut/engine/orchestrator/exploration/TEST/test-tree.py
++++ b/hwut/engine/orchestrator/exploration/TEST/test-tree.py
+@@ -197,7 +197,7 @@ def test_root():
+     named 'TEST' looked everywhere except where it already stood.
+     """
+     file_db = {
+-        "TEST/hwut.conf": 'hwut {\n    on_entry = "true"\n}\n',
++        "TEST/hwut.conf": 'hwut {\n    on_entry = "$(true)"\n}\n',
+         "TEST/test-a.py": '# @hwut { title = "A"  choices = ["one","two"] }\n',
+         "TEST/test-b.py": '# @hwut { title = "B" }\n',
+     }
+diff --git a/hwut/engine/orchestrator/exploration/configuration_tree.py b/hwut/engine/orchestrator/exploration/configuration_tree.py
+index c915908..24824f5 100644
+--- a/hwut/engine/orchestrator/exploration/configuration_tree.py
++++ b/hwut/engine/orchestrator/exploration/configuration_tree.py
+@@ -451,6 +451,7 @@ class DirectorySpec:
+     feature_source:  str | None = None   # 'features.source': spec/47 1.1
+     get_data:        object     = None   # CGetData: intend/53 V-4, V-19
+     sign:            dict       = None   # 'record', 'verify': intend/53 V-23
++    env:             dict       = None   # 'path', variables: intend/59 N-5
+     position:        Position   = None
+ 
+ 
+@@ -459,8 +460,8 @@ class CGetData:
+     """'get_data { }' of the root's 'HWUT_ROOT/setup.conf' (intend/53 V-4):
+     how the project's configuration management is ASKED -- hwut knows no
+     CM system. 'revision' and 'local_changes_detect' are each either a
+-    fixed value or '$( <command line> )', run by 'bash -c' where the
+-    'HWUT_ROOT/' directory stands; 'local_changes_hint' is prose, the CM's
++    fixed value or '$( <command line> )', started without a shell where
++    the 'HWUT_ROOT/' directory stands; 'local_changes_hint' is prose, the CM's
+     own words, never run."""
+     revision:             str
+     local_changes_detect: str
+diff --git a/hwut/engine/orchestrator/exploration/tree_explorer.py b/hwut/engine/orchestrator/exploration/tree_explorer.py
+index 4135734..44c3ba6 100755
+--- a/hwut/engine/orchestrator/exploration/tree_explorer.py
++++ b/hwut/engine/orchestrator/exploration/tree_explorer.py
+@@ -123,6 +123,9 @@ ROOT_CONF_ONLY_REASON_DB = {
+                       "record of the run carries it (intend/53 V-4)",
+     "sign":           "a record of verdicts is signed by the root's "
+                       "command, one for the tree (intend/53 V-23)",
++    "env":            "what a command line means -- its '${NAME}', the "
++                      "path its program is searched on -- is ONE for "
++                      "the tree (intend/59 N-5)",
+ }
+ 
+ 
+@@ -145,7 +148,8 @@ KEY_OF_FIELD = {"variant_db":     "variant_group",
+                 "requires_tuple": "requires",
+                 "feature_source": "features.source",
+                 "get_data":       "get_data",
+-                "sign":           "sign"}
++                "sign":           "sign",
++                "env":            "env"}
+ 
+ #  THE BOUNDARY OF THE ASCENT, and the most dominant configuration
+ #  there is. It plays BOTH ROLES: it is READ like any other conf --
+diff --git a/hwut/engine/orchestrator/exploration/validator.py b/hwut/engine/orchestrator/exploration/validator.py
+index 76f0d2f..d195d67 100644
+--- a/hwut/engine/orchestrator/exploration/validator.py
++++ b/hwut/engine/orchestrator/exploration/validator.py
+@@ -56,7 +56,7 @@ _CONF_KEY_SET       = ("on_entry", "on_exit", "on_before_test",
+                        "dependency", "app_defaults", "language-setup",
+                        "apps", "procsitter", "free_disk_min_mb",
+                        "platform", "requires", "features", "get_data",
+-                       "sign")
++                       "sign", "env")
+ 
+ 
+ #  THE BOOK'S NAME LAW (bookkeeper B-7, B-8), ASKED FOR AND NOT COPIED.
+@@ -289,6 +289,11 @@ def validate_conf(hwut_node, file):
+             #  commands, never a key hwut holds.
+             value = _sign(entry, file, fault_list)
+             if value is not None: field_db["sign"] = value
++        elif entry.key == "env":
++            #  WHAT A COMMAND LINE IS RESOLVED BY (intend/59 N-5): the
++            #  root's alone.
++            value = _env(entry, file, fault_list)
++            if value is not None: field_db["env"] = value
+         elif entry.key == "variant_group":
+             value = _variant_group(entry, file, fault_list)
+             if value is not None: field_db["variant_db"] = value
+@@ -367,6 +372,52 @@ def _get_data(entry, file, fault_list):
+     return CGetData(**value_db)
+ 
+ 
++def _env(entry, file, fault_list):
++    """
++    RETURN: dict, what 'env { }' states: 'path' -> the tuple of
++                directories searched before PATH, every other key -> its
++                string, a variable of the project, if success;
++            None, else -- a fault recorded: not a block, a 'path' that
++                is no list of strings, a variable that is no string.
++    WHAT THE VALUES STAND FOR -- their '${NAME}' expanded, 'path' made
++    absolute -- is 'auxiliary/command.project_env''s, asked at the door.
++    """
++    usage = "'env { TOOLS = \"${HOME}/tools\"  path = [\"adm/tools\", " \
++            "\"${TOOLS}/bin\"] }'"
++    if not isinstance(entry.node, ObjectNode):
++        fault_list.append(Fault(E_FaultKind.TYPE, file,
++                                _position_of(entry.node, entry), usage))
++        return None
++    value_db, faulty_f = {}, False
++    for item in entry.node.entry_list:
++        if item.key == "path":
++            node  = item.node
++            value = [element.value for element in node.item_list] \
++                    if isinstance(node, ListNode) \
++                       and all(isinstance(element, ScalarNode)
++                               and isinstance(element.value, str)
++                               for element in node.item_list) else None
++            if value is None:
++                fault_list.append(Fault(
++                    E_FaultKind.TYPE, file, item.key_position,
++                    "'env.path' is a list of directories: %s" % usage))
++                faulty_f = True
++            else:
++                value_db["path"] = tuple(value)
++            continue
++        value = item.node.value if isinstance(item.node, ScalarNode) \
++                else None
++        if not isinstance(value, str):
++            fault_list.append(Fault(E_FaultKind.TYPE, file,
++                                    item.key_position,
++                                    "'env.%s' is a string: %s"
++                                    % (item.key, usage)))
++            faulty_f = True
++            continue
++        value_db[item.key] = value
++    return None if faulty_f else value_db
++
++
+ #  THE KEYS OF 'sign { }' (intend/53 V-23) are the signature service's.
+ from ....auxiliary.signature import SIGN_KEY_TUPLE              # noqa: E402
+ from ....auxiliary.revision  import command_of                  # noqa: E402
+diff --git a/hwut/engine/orchestrator/run/TEST/test-endtoend.py b/hwut/engine/orchestrator/run/TEST/test-endtoend.py
+index 0b89374..d9e4df1 100755
+--- a/hwut/engine/orchestrator/run/TEST/test-endtoend.py
++++ b/hwut/engine/orchestrator/run/TEST/test-endtoend.py
+@@ -135,7 +135,7 @@ def fixture(entry_command="true"):
+         'hwut {\n'
+         '    ignore   = ["Makefile", "strip_noise.py"]\n'
+         '    on_entry = "%s"\n'
+-        '    on_exit  = "true"\n'
++        '    on_exit  = "$(true)"\n'
+         '    dependency { "test-m.sh" = ["required.dat"] }\n'
+         '}\n' % entry_command)
+     put(test, "test-ok.sh",
+diff --git a/hwut/engine/orchestrator/run/directory_script.py b/hwut/engine/orchestrator/run/directory_script.py
+index 064666a..9c12a92 100644
+--- a/hwut/engine/orchestrator/run/directory_script.py
++++ b/hwut/engine/orchestrator/run/directory_script.py
+@@ -9,15 +9,23 @@ PURPOSE: THE DIRECTORY'S HANDLERS, CALLED ONE WAY -- by 'hwut.run' (the
+                                     'HWUT_TEST' and 'HWUT_CHOICE' ('' for
+                                     none)
+ 
+-Each runs as 'bash -c <command>' in the directory: the command line is
+-the author's, and the two variables expand in it where it names them --
+-'on_before_test = "./check.sh $HWUT_TEST $HWUT_CHOICE"'.
++A HANDLER IS A STRING, and what runs is its '$( <command line> )'
++(intend/59 N-7), each started in the directory WITHOUT A SHELL
++('auxiliary/command.py'), one after the other; the first that does not
++exit 0 ends the handler. The two variables expand where the line names
++them, and stand in the command's environment --
++
++    on_entry       = "$(make -s fixture.exe) $(./fixture.exe open)"
++    on_before_test = "$(./fixture.exe check ${HWUT_TEST} ${HWUT_CHOICE})"
++
++A handler stating no '$( )' is a string: nothing runs, and that is said.
+ 
+ EVERY HANDLER IS SUPERVISED (B-17): under the directory's 'script_caps'
+ ('adapter.script_config_of'). An end other than exit 0 is no verdict
+ (E-158): the caller says it, and the tests run.
+ ______________________________________________________________________________
+ """
++from ....auxiliary      import command as command_line
+ from ...procsitter.api import Procsitter
+ from .adapter          import script_config_of
+ 
+@@ -37,22 +45,39 @@ def helper_env(app, choice):
+ 
+ async def run(directory_spec, directory, command, env=None):
+     """
+-    RETURN: None, the handler 'command' ran to exit 0 -- 'bash -c' in
+-                  'directory', supervised, 'env' overlaid;
+-            str, how it ended else -- 'exited <n>', its last stderr
+-                 line beside ('exited <n> -- <line>'), or 'ended: <how>'
+-                 where the supervisor ended it.
++    RETURN: None, every '$( <command line> )' of the handler 'command'
++                  ran to exit 0 -- in 'directory', in order, supervised,
++                  no shell, 'env' overlaid and expanding as '${NAME}';
++            str, how it ended else -- 'exited <n>', the last stderr
++                 line beside ('exited <n> -- <line>'); 'ended: <how>'
++                 where the supervisor ended it; 'refused: <why>' where
++                 a line cannot be started as stated; "states no '$( )':
++                 nothing ran" where the handler is a string alone.
+     """
++    def refused(refusal):
++        return "refused: %s" % " ".join(part.strip() for part
++                                        in str(refusal).splitlines())
++    try:
++        line_list = command_line.command_list(command)
++    except command_line.CommandRefused as refusal:
++        return refused(refusal)
++    if not line_list: return "states no '$( )': nothing ran"
+     procsitter = Procsitter(script_config_of(directory_spec, env),
+                             work_dir=directory)
+-    record = await procsitter.run(["bash", "-c", command])
+-    name   = record.containment.name
+-    if name == "OK_COMPLETED" and record.exit_code == 0: return None
+-    if name in ("OK_COMPLETED", "FAIL_COMPLETED"):
+-        #  WHY, where the script said it: its last line on stderr.
+-        said = [line.strip() for line in
+-                (getattr(record, "stderr_last_100_lines", "") or "")
+-                .splitlines() if line.strip()]
+-        reason = (" -- %s" % said[-1][:100]) if said else ""
+-        return "exited %s%s" % (record.exit_code, reason)
+-    return "ended: %s" % name[len("FAIL_"):].lower().replace("_", " ")
++    for line in line_list:
++        try:
++            argv = command_line.argv(line, str(directory), call_db=env)
++        except command_line.CommandRefused as refusal:
++            return refused(refusal)
++        record = await procsitter.run(argv)
++        name   = record.containment.name
++        if name == "OK_COMPLETED" and record.exit_code == 0: continue
++        if name in ("OK_COMPLETED", "FAIL_COMPLETED"):
++            #  WHY, where the script said it: its last line on stderr.
++            said = [text.strip() for text in
++                    (getattr(record, "stderr_last_100_lines", "") or "")
++                    .splitlines() if text.strip()]
++            reason = (" -- %s" % said[-1][:100]) if said else ""
++            return "exited %s%s" % (record.exit_code, reason)
++        return "ended: %s" % name[len("FAIL_"):].lower().replace("_", " ")
++    return None
+diff --git a/hwut/engine/procsitter/procsitter.py b/hwut/engine/procsitter/procsitter.py
+index 146979b..96566f5 100644
+--- a/hwut/engine/procsitter/procsitter.py
++++ b/hwut/engine/procsitter/procsitter.py
+@@ -79,6 +79,7 @@ from   typing      import Awaitable, Callable, Optional, Sequence
+ #  keeps standing wherever it is already written.
+ from   ..configuration.procsitter import ProcsitterConfig        # noqa: F401
+ from   .capability    import capability_db
++from   ...auxiliary   import command as command_line
+ 
+ try:                import resource
+ except ImportError: resource = None      # e.g. Windows
+@@ -297,6 +298,23 @@ class Procsitter:
+             return ProcsitterResult(E_Containment.FAIL_DISK_SPACE_LOW, None,
+                                     0.0, None, None, unenforced)
+ 
++        #  THE PROGRAM IS RESOLVED BY hwut (intend/59 N-4, R-6), the one
++        #  resolver of 'auxiliary/command.py': a bare name by 'env.path',
++        #  then the PATH the call runs under. A name holding a separator
++        #  is the system's on POSIX, which takes it from 'work_dir' as
++        #  the resolver does; Windows takes it from the PARENT's
++        #  directory, so there it is resolved here. Nothing found: the
++        #  launch fails as it did, attributed below.
++        command = [str(word) for word in command]
++        bare_f  = os.sep not in command[0] and not (os.altsep
++                                                    and os.altsep in command[0])
++        if bare_f or os.name == "nt":
++            program = command_line.resolve(
++                          command[0], str(self.work_dir),
++                          path=(env_overlay or {}).get("PATH"))
++            if program is not None:
++                command = [program] + list(command[1:])
++
+         try:
+             process = await asyncio.create_subprocess_exec(
+                 *command,
+diff --git a/hwut/services/TEST/test-accept.sh b/hwut/services/TEST/test-accept.sh
+index c7cec5e..5f2d57b 100755
+--- a/hwut/services/TEST/test-accept.sh
++++ b/hwut/services/TEST/test-accept.sh
+@@ -88,7 +88,7 @@ face() {                # <args...>  -- status, stdout
+ fixture() {             # one directory, one plain test, one two-choice
+     rm -rf tree
+     mkdir -p tree/suite/TEST
+-    printf 'hwut {\n    on_entry = "true"\n    on_exit  = "true"\n}\n' \
++    printf 'hwut {\n    on_entry = "$(true)"\n    on_exit  = "$(true)"\n}\n' \
+         > tree/suite/TEST/hwut.conf
+     printf '#!/bin/bash\n# @hwut { title = "Ok" }\necho "steady line"\necho "<hwut-end>"\n' \
+         > tree/suite/TEST/test-ok.sh
+diff --git a/hwut/services/TEST/test-diff.sh b/hwut/services/TEST/test-diff.sh
+index 54f8782..fb2cdaf 100755
+--- a/hwut/services/TEST/test-diff.sh
++++ b/hwut/services/TEST/test-diff.sh
+@@ -60,7 +60,7 @@ printf 'alpha\nvalue 3.141\n' > nominal.txt
+ 
+ store_fixture() {       # a suite: two-choice app, run, accepted; then changed and re-run
+     mkdir -p tree/suite/TEST/GOOD
+-    printf 'hwut {\n    on_entry = "true"\n    on_exit  = "true"\n}\n' > tree/suite/TEST/hwut.conf
++    printf 'hwut {\n    on_entry = "$(true)"\n    on_exit  = "$(true)"\n}\n' > tree/suite/TEST/hwut.conf
+     printf '#!/bin/bash\n# @hwut { title = "Two"  choices = ["one", "two"] }\necho "line for $1"\necho "<hwut-end>"\n' > tree/suite/TEST/test-app.sh
+     printf '#!/bin/bash\n# @hwut { title = "Steady" }\necho "steady"\necho "<hwut-end>"\n' > tree/suite/TEST/test-b.sh
+     chmod +x tree/suite/TEST/*.sh
+diff --git a/hwut/services/TEST/test-enter.sh b/hwut/services/TEST/test-enter.sh
+index 24bb77e..94a1ba5 100755
+--- a/hwut/services/TEST/test-enter.sh
++++ b/hwut/services/TEST/test-enter.sh
+@@ -59,7 +59,7 @@ fixture() {             # three directories, two apps each; 'test-a.sh one'
+                         # has its nominal, so a run of it RUNS and passes
+     for where in messaging/queue messaging/net storage; do
+         mkdir -p "tree/$where/TEST/GOOD"
+-        printf 'hwut {\n    on_entry = "true"\n    on_exit  = "true"\n}\n' \
++        printf 'hwut {\n    on_entry = "$(true)"\n    on_exit  = "$(true)"\n}\n' \
+             > "tree/$where/TEST/hwut.conf"
+         printf '#!/bin/bash\n# @hwut { title = "A"  choices = ["one", "two"] }\necho "line $1"\necho "<hwut-end>"\n' \
+             > "tree/$where/TEST/test-a.sh"
+diff --git a/hwut/services/TEST/test-exit.sh b/hwut/services/TEST/test-exit.sh
+index 852f26f..82048d0 100755
+--- a/hwut/services/TEST/test-exit.sh
++++ b/hwut/services/TEST/test-exit.sh
+@@ -63,7 +63,7 @@ printf 'steady line\n<hwut-end>\n' > ok_dir/GOOD/test-ok.sh.txt
+ #  '1' that column showed came from an ImportError in the interview,
+ #  not from a fault: a GOOD recorded over a crash.)
+ mkdir -p fault_dir
+-printf 'hwut {\n    on_entry = "true"\n    on_exit = "true"\n    dependency { "test-a.sh" = ["test-b.sh"]  "test-b.sh" = ["test-a.sh"] }\n}\n' \
++printf 'hwut {\n    on_entry = "$(true)"\n    on_exit = "$(true)"\n    dependency { "test-a.sh" = ["test-b.sh"]  "test-b.sh" = ["test-a.sh"] }\n}\n' \
+     > fault_dir/hwut.conf
+ for name in a b; do
+     printf '#!/bin/bash\n# @hwut { title = "T" }\necho x\n' \
+@@ -74,7 +74,7 @@ done
+ mkdir -p run_ok/suite/TEST run_fault/suite/TEST
+ cp -r ok_dir/.    run_ok/suite/TEST/
+ cp -r fault_dir/. run_fault/suite/TEST/
+-printf 'hwut {\n    on_entry = "true"\n    on_exit = "true"\n}\n' \
++printf 'hwut {\n    on_entry = "$(true)"\n    on_exit = "$(true)"\n}\n' \
+     > run_ok/suite/TEST/hwut.conf
+ 
+ status() { "$@" > /dev/null 2>&1; echo -n "$?"; }
+@@ -131,7 +131,7 @@ signal)
+     mkdir -p tree/suite/TEST/GOOD
+     mkdir -p tree/HWUT_ROOT
+     printf 'hwut {\n}\n' | python3 -m hwut.support.test_writing.python.fixture_root tree/HWUT_ROOT/setup.conf
+-    printf 'hwut {\n    on_entry = "true"\n    on_exit  = "true"\n}\n' \
++    printf 'hwut {\n    on_entry = "$(true)"\n    on_exit  = "$(true)"\n}\n' \
+         > tree/suite/TEST/hwut.conf
+     printf '#!/bin/bash\n# @hwut { title = "Slow" }\nsleep 30\necho "<hwut-end>"\n' \
+         > tree/suite/TEST/test-slow.sh
+diff --git a/hwut/services/TEST/test-header-words.sh b/hwut/services/TEST/test-header-words.sh
+index 3bd0e4c..59ef2a6 100755
+--- a/hwut/services/TEST/test-header-words.sh
++++ b/hwut/services/TEST/test-header-words.sh
+@@ -308,7 +308,7 @@ case "$1" in
+         page test-b.sh '#     title = "b"\n#     choices = ["one", "two"]\n' \
+              'echo "b $1"; echo "b $1 ran" >> log.txt'
+         page test-c.sh '#     title = "c"\n' 'echo c; echo "c ran" >> log.txt'
+-        printf 'hwut {\n    on_entry = "echo ENTRY >> log.txt"\n    on_exit  = "echo EXIT >> log.txt"\n    collision = ["test-a.sh", "test-b.sh two"]\n    dependency {\n        "test-a.sh" = ["test-c.sh"]\n        "test-b.sh one" = ["test-a.sh", "test-b.sh two"]\n    }\n}\n' > hwut.conf
++        printf 'hwut {\n    on_entry = "$(sh -c '\''echo ENTRY >> log.txt'\'')"\n    on_exit  = "$(sh -c '\''echo EXIT >> log.txt'\'')"\n    collision = ["test-a.sh", "test-b.sh two"]\n    dependency {\n        "test-a.sh" = ["test-c.sh"]\n        "test-b.sh one" = ["test-a.sh", "test-b.sh two"]\n    }\n}\n' > hwut.conf
+         $ACCEPT > /dev/null 2>&1 < /dev/null
+         echo "== hwut.plan"
+         $PLAN 2>&1 | shown
+@@ -327,7 +327,7 @@ case "$1" in
+         [ "$(order a)" -lt "$(order 'b one')" ] && echo "a before b one"
+         [ "$(order 'b two')" -lt "$(order 'b one')" ] && echo "b two before b one"
+         echo "== on_entry fails: nothing is dispatched"
+-        printf 'hwut {\n    on_entry = "false"\n    on_exit  = "echo EXIT >> log.txt"\n}\n' > hwut.conf
++        printf 'hwut {\n    on_entry = "$(false)"\n    on_exit  = "$(sh -c '\''echo EXIT >> log.txt'\'')"\n}\n' > hwut.conf
+         rm -f log.txt
+         python3 -m hwut.services.run --jobs=1 --deterministic --no-colour --plain 2>&1 \
+             | grep "FRAME\|START\|END"
+diff --git a/hwut/services/TEST/test-plan.py b/hwut/services/TEST/test-plan.py
+index ab2f429..c19e70c 100755
+--- a/hwut/services/TEST/test-plan.py
++++ b/hwut/services/TEST/test-plan.py
+@@ -233,7 +233,7 @@ def test_tree():
+                      '= "linux", kind = "container", image = "hwut-dev", '
+                      'tools = ["ghdl"] } ]\n}\n')
+         page_db = {
+-            "a/TEST/hwut.conf": 'hwut {\n    on_entry = "true"\n}\n',
++            "a/TEST/hwut.conf": 'hwut {\n    on_entry = "$(true)"\n}\n',
+             "a/TEST/test-a.sh": '#! /bin/sh\n# @hwut { title = "a"  build '
+                                 '= "make"  choices { one {} two {} } }\n',
+             "a/TEST/Makefile":  "test-a:\n\ttrue\n",
+diff --git a/hwut/services/TEST/test-play.sh b/hwut/services/TEST/test-play.sh
+index 7322825..c586c81 100755
+--- a/hwut/services/TEST/test-play.sh
++++ b/hwut/services/TEST/test-play.sh
+@@ -95,7 +95,7 @@ standing() {            # what the directory holds -- play writes none of it
+ 
+ fixture() {             # one directory, applications written per choice
+     mkdir -p suite/TEST/GOOD
+-    printf 'hwut {\n    on_entry = "true"\n    on_exit  = "true"\n}\n' \
++    printf 'hwut {\n    on_entry = "$(true)"\n    on_exit  = "$(true)"\n}\n' \
+         > suite/TEST/hwut.conf
+ }
+ 
+diff --git a/hwut/services/TEST/test-remove-apply.sh b/hwut/services/TEST/test-remove-apply.sh
+index 5ff3429..597d340 100755
+--- a/hwut/services/TEST/test-remove-apply.sh
++++ b/hwut/services/TEST/test-remove-apply.sh
+@@ -53,7 +53,7 @@ tree() {                  #  two directories; lost ground of three kinds
+     mkdir -p HWUT_ROOT
+     printf 'hwut {\n}\n' | python3 -m hwut.support.test_writing.python.fixture_root HWUT_ROOT/setup.conf
+     for d in suite other; do
+-        printf 'hwut {\n    on_entry = "true"\n    on_exit  = "true"\n}\n' \
++        printf 'hwut {\n    on_entry = "$(true)"\n    on_exit  = "$(true)"\n}\n' \
+             > $d/TEST/hwut.conf
+     done
+     printf '#!/bin/bash\n# @hwut { title = "A" }\necho a\necho "<hwut-end>"\n' \
+diff --git a/hwut/services/TEST/test-remove.sh b/hwut/services/TEST/test-remove.sh
+index 99c52da..ff0d647 100755
+--- a/hwut/services/TEST/test-remove.sh
++++ b/hwut/services/TEST/test-remove.sh
+@@ -95,7 +95,7 @@ print(Bookkeeper('tree/suite/TEST').tests())")"
+ 
+ fixture() {             # <choice-line...> -- one app, run and accepted
+     mkdir -p tree/suite/TEST/GOOD
+-    printf 'hwut {\n    on_entry = "true"\n    on_exit  = "true"\n}\n' \
++    printf 'hwut {\n    on_entry = "$(true)"\n    on_exit  = "$(true)"\n}\n' \
+         > tree/suite/TEST/hwut.conf
+     { echo '#!/bin/bash'
+       printf '%s\n' "$@"
+diff --git a/hwut/services/TEST/test-rename.sh b/hwut/services/TEST/test-rename.sh
+index 8c1c2c3..214471d 100755
+--- a/hwut/services/TEST/test-rename.sh
++++ b/hwut/services/TEST/test-rename.sh
+@@ -89,7 +89,7 @@ the_file() {
+ 
+ fixture() {             # one app with two choices, run and accepted
+     mkdir -p tree/suite/TEST/GOOD
+-    printf 'hwut {\n    on_entry = "true"\n    on_exit  = "true"\n}\n' \
++    printf 'hwut {\n    on_entry = "$(true)"\n    on_exit  = "$(true)"\n}\n' \
+         > tree/suite/TEST/hwut.conf
+     { echo '#!/bin/bash'
+       echo '# @hwut { title = "Two"  choices = ["one", "two"] }'
+@@ -185,7 +185,7 @@ across)
+ 
+ notes)
+     fixture
+-    printf 'hwut {\n    on_entry = "true"\n    on_exit  = "true"\n    apps {\n        "test-app.sh" { title = "T"  choices = ["one", "two"] }\n    }\n}\n' \
++    printf 'hwut {\n    on_entry = "$(true)"\n    on_exit  = "$(true)"\n    apps {\n        "test-app.sh" { title = "T"  choices = ["one", "two"] }\n    }\n}\n' \
+         > tree/suite/TEST/hwut.conf
+     echo "--- the application under the OLD name, a conf section naming it"
+     ( cd tree/suite/TEST && $RENAME test-app.sh -to test-fresh.sh --dont-ask ) \
+diff --git a/hwut/services/TEST/test-report.sh b/hwut/services/TEST/test-report.sh
+index ce6b8e4..d9efa4d 100755
+--- a/hwut/services/TEST/test-report.sh
++++ b/hwut/services/TEST/test-report.sh
+@@ -107,7 +107,7 @@ masked() {
+ 
+ fixture() {         # <body...> -- one directory, one app, run
+     mkdir -p tree/suite/TEST/GOOD
+-    printf 'hwut {\n    on_entry = "true"\n    on_exit  = "true"\n}\n' \
++    printf 'hwut {\n    on_entry = "$(true)"\n    on_exit  = "$(true)"\n}\n' \
+         > tree/suite/TEST/hwut.conf
+     { echo '#!/bin/bash'; printf '%s\n' "$@"; } > tree/suite/TEST/test-app.sh
+     chmod +x tree/suite/TEST/test-app.sh
+@@ -295,7 +295,7 @@ run_agrees)
+             "$1" "$2" > $T/$1
+         chmod +x $T/$1
+     }
+-    printf 'hwut {\n    on_entry = "true"\n    on_exit  = "true"\n}\n' > $T/hwut.conf
++    printf 'hwut {\n    on_entry = "$(true)"\n    on_exit  = "$(true)"\n}\n' > $T/hwut.conf
+     app test-ok.sh   ''
+     app test-ch.sh   'choices = ["one", "two"]'
+     app test-gone.sh ''
+@@ -313,7 +313,7 @@ run_agrees)
+     printf '#!/bin/bash\n# @hwut { title = "B" frobnicate = 1 }\necho b\n' \
+         > $T/test-broken.sh                               # a broken header
+     chmod +x $T/test-broken.sh
+-    printf 'hwut {\n    on_entry = "true"\n    on_exit  = "true"\n    dependency { "test-dep.sh" = ["test-ghost.sh"] }\n}\n' \
++    printf 'hwut {\n    on_entry = "$(true)"\n    on_exit  = "$(true)"\n    dependency { "test-dep.sh" = ["test-ghost.sh"] }\n}\n' \
+         > $T/hwut.conf                                    # a dependency lost
+     printf 'other\n<hwut-end>\n' > $T/GOOD/test-diff.sh.txt # a difference
+     $RUN --directory=tree --plain > run.txt 2>&1
+diff --git a/hwut/services/TEST/test-sanitize-scenarios.sh b/hwut/services/TEST/test-sanitize-scenarios.sh
+index cfaccc4..f54741c 100755
+--- a/hwut/services/TEST/test-sanitize-scenarios.sh
++++ b/hwut/services/TEST/test-sanitize-scenarios.sh
+@@ -105,7 +105,7 @@ json.dump({'pid': os.getppid(),
+ 
+ app() {                   #  <dir> [<hwut.conf body>]: one application
+     mkdir -p "tree/$1/TEST/GOOD"
+-    printf 'hwut {\n    on_entry = "true"\n    on_exit  = "true"\n%b}\n' "$2" \
++    printf 'hwut {\n    on_entry = "$(true)"\n    on_exit  = "$(true)"\n%b}\n' "$2" \
+         > "tree/$1/TEST/hwut.conf"
+     printf '#! /bin/bash\n# @hwut { title = "A" }\necho "line"\necho "<hwut-end>"\n' \
+         > "tree/$1/TEST/test-app.sh"
+diff --git a/hwut/services/TEST/test-sanitize.sh b/hwut/services/TEST/test-sanitize.sh
+index c2d52ac..fdb2c57 100755
+--- a/hwut/services/TEST/test-sanitize.sh
++++ b/hwut/services/TEST/test-sanitize.sh
+@@ -108,7 +108,7 @@ json.dump({'pid': os.getppid(),
+ 
+ tree() {                  #  one directory, one application, one choice
+     mkdir -p tree/suite/TEST/GOOD
+-    printf 'hwut {\n    on_entry = "true"\n    on_exit  = "true"\n}\n' \
++    printf 'hwut {\n    on_entry = "$(true)"\n    on_exit  = "$(true)"\n}\n' \
+         > tree/suite/TEST/hwut.conf
+     printf '#! /bin/bash\n# @hwut { title = "A" }\necho "line"\necho "<hwut-end>"\n' \
+         > tree/suite/TEST/test-app.sh
+@@ -244,7 +244,7 @@ unreachable)
+     printf '#! /bin/bash\necho "hi"\n' > tree/suite/TEST/test-hidden.sh
+     chmod +x tree/suite/TEST/test-hidden.sh
+     printf 'hi\n' > tree/suite/TEST/GOOD/test-hidden.sh.txt
+-    printf 'hwut {\n    on_entry = "true"\n    on_exit  = "true"\n    ignore = ["test-hidden.sh"]\n}\n' \
++    printf 'hwut {\n    on_entry = "$(true)"\n    on_exit  = "$(true)"\n    ignore = ["test-hidden.sh"]\n}\n' \
+         > tree/suite/TEST/hwut.conf
+     commands --directory=tree --orphans
+     face "$SANITIZE.forget" tree/suite/TEST/test-hidden.sh
+@@ -266,7 +266,7 @@ target)
+     echo "--- a target NO directory binds:"
+     commands --directory=tree --target clean
+     echo "--- a target one directory binds:"
+-    printf 'hwut {\n    on_entry = "true"\n    on_exit  = "true"\n    target { clean = "./clean.sh" }\n}\n' \
++    printf 'hwut {\n    on_entry = "$(true)"\n    on_exit  = "$(true)"\n    target { clean = "./clean.sh" }\n}\n' \
+         > tree/suite/TEST/hwut.conf
+     printf '#! /bin/bash\necho "the project cleaned itself"\n' \
+         > tree/suite/TEST/clean.sh
+diff --git a/hwut/services/TEST/test-script-helpers.sh b/hwut/services/TEST/test-script-helpers.sh
+index 23c198c..c027ea6 100755
+--- a/hwut/services/TEST/test-script-helpers.sh
++++ b/hwut/services/TEST/test-script-helpers.sh
+@@ -67,10 +67,10 @@ case "$1" in
+     around|play)
+         cat > sub/TEST/hwut.conf <<'E'
+ hwut {
+-    on_entry       = "echo entry >> log.txt"
+-    on_before_test = "echo before $HWUT_TEST $HWUT_CHOICE >> log.txt"
+-    on_after_test  = "echo after $HWUT_TEST $HWUT_CHOICE >> log.txt; test $HWUT_CHOICE != y || { echo no y wanted >&2; false; }"
+-    on_exit        = "echo exit >> log.txt"
++    on_entry       = "$(sh -c 'echo entry >> log.txt')"
++    on_before_test = "$(sh -c 'echo before $0 $1 >> log.txt' ${HWUT_TEST} ${HWUT_CHOICE})"
++    on_after_test  = "$(sh -c 'echo after $HWUT_TEST $HWUT_CHOICE >> log.txt') $(sh -c 'test $HWUT_CHOICE != y || { echo no y wanted >&2; false; }')"
++    on_exit        = "$(sh -c 'echo exit >> log.txt')"
+ }
+ E
+         if [ "$1" = around ]; then
+@@ -83,7 +83,7 @@ E
+     caps)
+         cat > sub/TEST/hwut.conf <<'E'
+ hwut {
+-    on_entry    = "sleep 5"
++    on_entry    = "$(sleep 5)"
+     script_caps { platform { local { timeout_sec = 1 } } }
+ }
+ E
+@@ -98,7 +98,7 @@ E
+         "$BIN/hwut.execute" hello 2>&1; echo "STATUS: $?"
+         "$BIN/hwut.execute" slow 2>&1;  echo "STATUS: $?" ;;
+     misplaced)
+-        printf 'hwut {\n    on_before_test = "true"\n}\n' > sub/hwut.conf
++        printf 'hwut {\n    on_before_test = "$(true)"\n}\n' > sub/hwut.conf
+         $RUN 2>&1 | grep -E "ERROR|VOCABULARY" | shown ;;
+ esac
+ echo "<hwut-end>"
+diff --git a/hwut/services/TEST/test-stability.sh b/hwut/services/TEST/test-stability.sh
+index 265aec8..a971ac1 100755
+--- a/hwut/services/TEST/test-stability.sh
++++ b/hwut/services/TEST/test-stability.sh
+@@ -93,8 +93,8 @@ masked() {              # <args...> -- as 'face', every number the
+ conf() {                # <extra-lines...>
+     mkdir -p tree/suite/TEST/GOOD
+     { echo 'hwut {'
+-      echo '    on_entry = "true"'
+-      echo '    on_exit  = "true"'
++      echo '    on_entry = "$(true)"'
++      echo '    on_exit  = "$(true)"'
+       printf '%s\n' "$@"
+       echo '}'
+     } > tree/suite/TEST/hwut.conf
+diff --git a/hwut/services/TEST/test-wishlist.sh b/hwut/services/TEST/test-wishlist.sh
+index 05d8a2c..a078d09 100755
+--- a/hwut/services/TEST/test-wishlist.sh
++++ b/hwut/services/TEST/test-wishlist.sh
+@@ -82,7 +82,7 @@ face() {                # <args...> -- status and stdout
+ fixture() {             # three directories, two apps each
+     for where in messaging/queue messaging/net storage; do
+         mkdir -p "tree/$where/TEST/GOOD"
+-        printf 'hwut {\n    on_entry = "true"\n    on_exit  = "true"\n}\n' \
++        printf 'hwut {\n    on_entry = "$(true)"\n    on_exit  = "$(true)"\n}\n' \
+             > "tree/$where/TEST/hwut.conf"
+         printf '#!/bin/bash\n# @hwut { title = "A"  choices = ["one", "two"] }\necho "line $1"\necho "<hwut-end>"\n' \
+             > "tree/$where/TEST/test-a.sh"
+diff --git a/hwut/services/lib/labels/TEST/test-add.sh b/hwut/services/lib/labels/TEST/test-add.sh
+index 96fb981..ba2baa0 100755
+--- a/hwut/services/lib/labels/TEST/test-add.sh
++++ b/hwut/services/lib/labels/TEST/test-add.sh
+@@ -58,7 +58,7 @@ the_file() {
+ fixture() {
+     for where in messaging/queue messaging/net storage; do
+         mkdir -p "tree/$where/TEST/GOOD"
+-        printf 'hwut {\n    on_entry = "true"\n    on_exit  = "true"\n}\n' \
++        printf 'hwut {\n    on_entry = "$(true)"\n    on_exit  = "$(true)"\n}\n' \
+             > "tree/$where/TEST/hwut.conf"
+         printf '#!/bin/bash\n# @hwut { title = "A"  choices = ["one", "two"] }\necho "line $1"\necho "<hwut-end>"\n' \
+             > "tree/$where/TEST/test-a.sh"
+diff --git a/hwut/services/lib/labels/TEST/test-create.sh b/hwut/services/lib/labels/TEST/test-create.sh
+index a65ec6a..5faeadf 100755
+--- a/hwut/services/lib/labels/TEST/test-create.sh
++++ b/hwut/services/lib/labels/TEST/test-create.sh
+@@ -64,7 +64,7 @@ the_file() {
+ fixture() {             # three directories, two apps each
+     for where in messaging/queue messaging/net storage; do
+         mkdir -p "tree/$where/TEST/GOOD"
+-        printf 'hwut {\n    on_entry = "true"\n    on_exit  = "true"\n}\n' \
++        printf 'hwut {\n    on_entry = "$(true)"\n    on_exit  = "$(true)"\n}\n' \
+             > "tree/$where/TEST/hwut.conf"
+         printf '#!/bin/bash\n# @hwut { title = "A"  choices = ["one", "two"] }\necho "line $1"\necho "<hwut-end>"\n' \
+             > "tree/$where/TEST/test-a.sh"
+diff --git a/hwut/services/lib/labels/TEST/test-list.sh b/hwut/services/lib/labels/TEST/test-list.sh
+index 27fc8d4..2c522ae 100755
+--- a/hwut/services/lib/labels/TEST/test-list.sh
++++ b/hwut/services/lib/labels/TEST/test-list.sh
+@@ -51,7 +51,7 @@ face() {
+ fixture() {
+     for where in messaging/queue messaging/net storage; do
+         mkdir -p "tree/$where/TEST/GOOD"
+-        printf 'hwut {\n    on_entry = "true"\n    on_exit  = "true"\n}\n' \
++        printf 'hwut {\n    on_entry = "$(true)"\n    on_exit  = "$(true)"\n}\n' \
+             > "tree/$where/TEST/hwut.conf"
+         printf '#!/bin/bash\n# @hwut { title = "A"  choices = ["one", "two"] }\necho "line $1"\necho "<hwut-end>"\n' \
+             > "tree/$where/TEST/test-a.sh"
+diff --git a/hwut/services/lib/labels/TEST/test-query.sh b/hwut/services/lib/labels/TEST/test-query.sh
+index e4d30fc..b360115 100755
+--- a/hwut/services/lib/labels/TEST/test-query.sh
++++ b/hwut/services/lib/labels/TEST/test-query.sh
+@@ -54,7 +54,7 @@ face() {
+ fixture() {
+     for where in messaging/queue messaging/net storage; do
+         mkdir -p "tree/$where/TEST/GOOD"
+-        printf 'hwut {\n    on_entry = "true"\n    on_exit  = "true"\n}\n' \
++        printf 'hwut {\n    on_entry = "$(true)"\n    on_exit  = "$(true)"\n}\n' \
+             > "tree/$where/TEST/hwut.conf"
+         printf '#!/bin/bash\n# @hwut { title = "A"  choices = ["one", "two"] }\necho "line $1"\necho "<hwut-end>"\n' \
+             > "tree/$where/TEST/test-a.sh"
+diff --git a/hwut/services/lib/labels/TEST/test-remove.sh b/hwut/services/lib/labels/TEST/test-remove.sh
+index 95b792b..a9af4fa 100755
+--- a/hwut/services/lib/labels/TEST/test-remove.sh
++++ b/hwut/services/lib/labels/TEST/test-remove.sh
+@@ -59,7 +59,7 @@ the_file() {
+ fixture() {
+     for where in messaging/queue messaging/net storage; do
+         mkdir -p "tree/$where/TEST/GOOD"
+-        printf 'hwut {\n    on_entry = "true"\n    on_exit  = "true"\n}\n' \
++        printf 'hwut {\n    on_entry = "$(true)"\n    on_exit  = "$(true)"\n}\n' \
+             > "tree/$where/TEST/hwut.conf"
+         printf '#!/bin/bash\n# @hwut { title = "A"  choices = ["one", "two"] }\necho "line $1"\necho "<hwut-end>"\n' \
+             > "tree/$where/TEST/test-a.sh"
+diff --git a/hwut/support/demo/bash/TEST/hwut.conf b/hwut/support/demo/bash/TEST/hwut.conf
+index f9068ba..2cf0ee2 100644
+--- a/hwut/support/demo/bash/TEST/hwut.conf
++++ b/hwut/support/demo/bash/TEST/hwut.conf
+@@ -11,10 +11,10 @@ hwut {
+     #  in a NOTE at the end. Each runs as 'bash -c <command>' here; the
+     #  two around a test run are told which by 'HWUT_TEST' and
+     #  'HWUT_CHOICE', which expand in the command line.
+-    on_entry       = "bash fixture.sh open"
+-    on_exit        = "bash fixture.sh close"
+-    on_before_test = "bash fixture.sh check before $HWUT_TEST $HWUT_CHOICE"
+-    on_after_test  = "bash fixture.sh check after $HWUT_TEST $HWUT_CHOICE"
++    on_entry       = "$(bash fixture.sh open)"
++    on_exit        = "$(bash fixture.sh close)"
++    on_before_test = "$(bash fixture.sh check before ${HWUT_TEST} ${HWUT_CHOICE})"
++    on_after_test  = "$(bash fixture.sh check after ${HWUT_TEST} ${HWUT_CHOICE})"
+     script_caps { platform { local { timeout_sec = 20 } } }
+ 
+     #  FILES THAT ARE NO TESTS: helpers and data. Unnamed, hwut would list
+diff --git a/hwut/support/demo/c/TEST/hwut.conf b/hwut/support/demo/c/TEST/hwut.conf
+index 78f4c97..f887ddc 100644
+--- a/hwut/support/demo/c/TEST/hwut.conf
++++ b/hwut/support/demo/c/TEST/hwut.conf
+@@ -13,10 +13,10 @@ hwut {
+     #  helpers that no test's 'build' makes are built first: the fixture,
+     #  the producer of 'protocol.sh', and 'shop.exe' that 'delivery.json'
+     #  is executed by.
+-    on_entry       = "make -s fixture.exe producer.exe shop.exe && ./fixture.exe open"
+-    on_exit        = "./fixture.exe close"
+-    on_before_test = "./fixture.exe check before $HWUT_TEST $HWUT_CHOICE"
+-    on_after_test  = "./fixture.exe check after $HWUT_TEST $HWUT_CHOICE"
++    on_entry       = "$(make -s fixture.exe producer.exe shop.exe) $(./fixture.exe open)"
++    on_exit        = "$(./fixture.exe close)"
++    on_before_test = "$(./fixture.exe check before ${HWUT_TEST} ${HWUT_CHOICE})"
++    on_after_test  = "$(./fixture.exe check after ${HWUT_TEST} ${HWUT_CHOICE})"
+     script_caps { platform { local { timeout_sec = 20 } } }
+ 
+     #  FILES THAT ARE NO TESTS: helpers and data, the Makefile and what it
+diff --git a/hwut/support/demo/cpp/TEST/hwut.conf b/hwut/support/demo/cpp/TEST/hwut.conf
+index 39633e8..754a051 100644
+--- a/hwut/support/demo/cpp/TEST/hwut.conf
++++ b/hwut/support/demo/cpp/TEST/hwut.conf
+@@ -11,10 +11,10 @@ hwut {
+     #  'HWUT_CHOICE', which expand in the command line. 'on_entry' BUILDS
+     #  the fixture first: it runs before any test, and nothing else builds
+     #  'fixture.exe'.
+-    on_entry       = "make -s fixture.exe >&2 && ./fixture.exe open"
+-    on_exit        = "./fixture.exe close"
+-    on_before_test = "./fixture.exe check before $HWUT_TEST $HWUT_CHOICE"
+-    on_after_test  = "./fixture.exe check after $HWUT_TEST $HWUT_CHOICE"
++    on_entry       = "$(make -s fixture.exe) $(./fixture.exe open)"
++    on_exit        = "$(./fixture.exe close)"
++    on_before_test = "$(./fixture.exe check before ${HWUT_TEST} ${HWUT_CHOICE})"
++    on_after_test  = "$(./fixture.exe check after ${HWUT_TEST} ${HWUT_CHOICE})"
+     script_caps { platform { local { timeout_sec = 20 } } }
+ 
+     #  FILES THAT ARE NO TESTS: helpers and data, the Makefile, and what it
+diff --git a/hwut/support/demo/erlang/TEST/hwut.conf b/hwut/support/demo/erlang/TEST/hwut.conf
+index aac589e..a5a2630 100644
+--- a/hwut/support/demo/erlang/TEST/hwut.conf
++++ b/hwut/support/demo/erlang/TEST/hwut.conf
+@@ -15,10 +15,10 @@ hwut {
+     #  in a NOTE at the end. Each runs as 'bash -c <command>' here; the
+     #  two around a test run are told which by 'HWUT_TEST' and
+     #  'HWUT_CHOICE', which expand in the command line.
+-    on_entry       = "escript fixture.erl open"
+-    on_exit        = "escript fixture.erl close"
+-    on_before_test = "escript fixture.erl check before $HWUT_TEST $HWUT_CHOICE"
+-    on_after_test  = "escript fixture.erl check after $HWUT_TEST $HWUT_CHOICE"
++    on_entry       = "$(escript fixture.erl open)"
++    on_exit        = "$(escript fixture.erl close)"
++    on_before_test = "$(escript fixture.erl check before ${HWUT_TEST} ${HWUT_CHOICE})"
++    on_after_test  = "$(escript fixture.erl check after ${HWUT_TEST} ${HWUT_CHOICE})"
+     script_caps { platform { local { timeout_sec = 20 } } }
+ 
+     #  FILES THAT ARE NO TESTS: helpers and data. Unnamed, hwut would list
+diff --git a/hwut/support/demo/fortran/TEST/hwut.conf b/hwut/support/demo/fortran/TEST/hwut.conf
+index 942af0b..18bf666 100644
+--- a/hwut/support/demo/fortran/TEST/hwut.conf
++++ b/hwut/support/demo/fortran/TEST/hwut.conf
+@@ -13,10 +13,10 @@ hwut {
+     #  programs no header builds are built first: the fixture, the
+     #  producer of 'protocol.sh', the viewer of 'screen.f90' -- and
+     #  'shop.exe', which 'delivery.json' is executed by.
+-    on_entry       = "make -s -j4 fixture.exe producer.exe viewer.exe shop.exe && ./fixture.exe open"
+-    on_exit        = "./fixture.exe close"
+-    on_before_test = "./fixture.exe check before $HWUT_TEST $HWUT_CHOICE"
+-    on_after_test  = "./fixture.exe check after $HWUT_TEST $HWUT_CHOICE"
++    on_entry       = "$(make -s -j4 fixture.exe producer.exe viewer.exe shop.exe) $(./fixture.exe open)"
++    on_exit        = "$(./fixture.exe close)"
++    on_before_test = "$(./fixture.exe check before ${HWUT_TEST} ${HWUT_CHOICE})"
++    on_after_test  = "$(./fixture.exe check after ${HWUT_TEST} ${HWUT_CHOICE})"
+     script_caps { platform { local { timeout_sec = 120 } } }
+ 
+     #  FILES THAT ARE NO TESTS: helpers, data, and what the Makefile
+diff --git a/hwut/support/demo/go/TEST/hwut.conf b/hwut/support/demo/go/TEST/hwut.conf
+index 5b6f1a5..b0d22b5 100644
+--- a/hwut/support/demo/go/TEST/hwut.conf
++++ b/hwut/support/demo/go/TEST/hwut.conf
+@@ -14,10 +14,10 @@ hwut {
+     #  'on_entry' first BUILDS the programs that are no test -- the
+     #  fixture, the viewer, the producer of 'protocol.sh', and 'shop.exe'
+     #  for 'delivery.json' -- before any test runs ('make helpers').
+-    on_entry       = "make -s helpers && ./fixture.exe open"
+-    on_exit        = "./fixture.exe close"
+-    on_before_test = "./fixture.exe check before $HWUT_TEST $HWUT_CHOICE"
+-    on_after_test  = "./fixture.exe check after $HWUT_TEST $HWUT_CHOICE"
++    on_entry       = "$(make -s helpers) $(./fixture.exe open)"
++    on_exit        = "$(./fixture.exe close)"
++    on_before_test = "$(./fixture.exe check before ${HWUT_TEST} ${HWUT_CHOICE})"
++    on_after_test  = "$(./fixture.exe check after ${HWUT_TEST} ${HWUT_CHOICE})"
+     #  Python's 20 s are no time for a Go build on a cold cache, and Go's
+     #  runtime archive exceeds the default 10 MB per file (RATIONALE
+     #  DEMO-GO-3).
+diff --git a/hwut/support/demo/guile/TEST/hwut.conf b/hwut/support/demo/guile/TEST/hwut.conf
+index aa5f873..857c0d8 100644
+--- a/hwut/support/demo/guile/TEST/hwut.conf
++++ b/hwut/support/demo/guile/TEST/hwut.conf
+@@ -12,10 +12,10 @@ hwut {
+     #  in a NOTE at the end. Each runs as 'bash -c <command>' here; the
+     #  two around a test run are told which by 'HWUT_TEST' and
+     #  'HWUT_CHOICE', which expand in the command line.
+-    on_entry       = "guile --no-auto-compile fixture.scm open"
+-    on_exit        = "guile --no-auto-compile fixture.scm close"
+-    on_before_test = "guile --no-auto-compile fixture.scm check before $HWUT_TEST $HWUT_CHOICE"
+-    on_after_test  = "guile --no-auto-compile fixture.scm check after $HWUT_TEST $HWUT_CHOICE"
++    on_entry       = "$(guile --no-auto-compile fixture.scm open)"
++    on_exit        = "$(guile --no-auto-compile fixture.scm close)"
++    on_before_test = "$(guile --no-auto-compile fixture.scm check before ${HWUT_TEST} ${HWUT_CHOICE})"
++    on_after_test  = "$(guile --no-auto-compile fixture.scm check after ${HWUT_TEST} ${HWUT_CHOICE})"
+     script_caps { platform { local { timeout_sec = 20 } } }
+ 
+     #  FILES THAT ARE NO TESTS: helpers and data. Unnamed, hwut would list
+diff --git a/hwut/support/demo/haskell/TEST/hwut.conf b/hwut/support/demo/haskell/TEST/hwut.conf
+index b20f9ef..ec70762 100644
+--- a/hwut/support/demo/haskell/TEST/hwut.conf
++++ b/hwut/support/demo/haskell/TEST/hwut.conf
+@@ -13,10 +13,10 @@ hwut {
+     #  helpers are built first: no test's header builds them ('shop.exe'
+     #  too: 'delivery.json' is executed by it, and may run before
+     #  'shop.hs' is built).
+-    on_entry       = "make -s fixture.exe producer.exe shop.exe && ./fixture.exe open"
+-    on_exit        = "./fixture.exe close"
+-    on_before_test = "./fixture.exe check before $HWUT_TEST $HWUT_CHOICE"
+-    on_after_test  = "./fixture.exe check after $HWUT_TEST $HWUT_CHOICE"
++    on_entry       = "$(make -s fixture.exe producer.exe shop.exe) $(./fixture.exe open)"
++    on_exit        = "$(./fixture.exe close)"
++    on_before_test = "$(./fixture.exe check before ${HWUT_TEST} ${HWUT_CHOICE})"
++    on_after_test  = "$(./fixture.exe check after ${HWUT_TEST} ${HWUT_CHOICE})"
+     script_caps { platform { local { timeout_sec = 20 } } }
+ 
+     #  FILES THAT ARE NO TESTS: helpers, data, the Makefile and what it
+diff --git a/hwut/support/demo/java/TEST/hwut.conf b/hwut/support/demo/java/TEST/hwut.conf
+index bfab13c..5961a3e 100644
+--- a/hwut/support/demo/java/TEST/hwut.conf
++++ b/hwut/support/demo/java/TEST/hwut.conf
+@@ -13,10 +13,10 @@ hwut {
+     #  The fixture is a Java program: entering, the Makefile builds it --
+     #  and the shop, which 'delivery.json' runs and which has no build of
+     #  its own there -- before anything runs, one after the other.
+-    on_entry       = "make -s fixture.exe shop.exe && ./fixture.exe open"
+-    on_exit        = "./fixture.exe close"
+-    on_before_test = "./fixture.exe check before $HWUT_TEST $HWUT_CHOICE"
+-    on_after_test  = "./fixture.exe check after $HWUT_TEST $HWUT_CHOICE"
++    on_entry       = "$(make -s fixture.exe shop.exe) $(./fixture.exe open)"
++    on_exit        = "$(./fixture.exe close)"
++    on_before_test = "$(./fixture.exe check before ${HWUT_TEST} ${HWUT_CHOICE})"
++    on_after_test  = "$(./fixture.exe check after ${HWUT_TEST} ${HWUT_CHOICE})"
+     #  Entering builds two Java programs first: javac takes seconds where
+     #  python3 starts in milliseconds, so the frame is given two minutes.
+     script_caps { platform { local { timeout_sec = 120 } } }
+diff --git a/hwut/support/demo/node/TEST/hwut.conf b/hwut/support/demo/node/TEST/hwut.conf
+index af73ac8..53bedb8 100644
+--- a/hwut/support/demo/node/TEST/hwut.conf
++++ b/hwut/support/demo/node/TEST/hwut.conf
+@@ -10,10 +10,10 @@ hwut {
+     #  in a NOTE at the end. Each runs as 'bash -c <command>' here; the
+     #  two around a test run are told which by 'HWUT_TEST' and
+     #  'HWUT_CHOICE', which expand in the command line.
+-    on_entry       = "node fixture.js open"
+-    on_exit        = "node fixture.js close"
+-    on_before_test = "node fixture.js check before $HWUT_TEST $HWUT_CHOICE"
+-    on_after_test  = "node fixture.js check after $HWUT_TEST $HWUT_CHOICE"
++    on_entry       = "$(node fixture.js open)"
++    on_exit        = "$(node fixture.js close)"
++    on_before_test = "$(node fixture.js check before ${HWUT_TEST} ${HWUT_CHOICE})"
++    on_after_test  = "$(node fixture.js check after ${HWUT_TEST} ${HWUT_CHOICE})"
+     script_caps { platform { local { timeout_sec = 20 } } }
+ 
+     #  FILES THAT ARE NO TESTS: helpers and data. Unnamed, hwut would list
+diff --git a/hwut/support/demo/perl/TEST/hwut.conf b/hwut/support/demo/perl/TEST/hwut.conf
+index 5e72ee3..716b603 100644
+--- a/hwut/support/demo/perl/TEST/hwut.conf
++++ b/hwut/support/demo/perl/TEST/hwut.conf
+@@ -10,10 +10,10 @@ hwut {
+     #  in a NOTE at the end. Each runs as 'bash -c <command>' here; the
+     #  two around a test run are told which by 'HWUT_TEST' and
+     #  'HWUT_CHOICE', which expand in the command line.
+-    on_entry       = "perl fixture.pl open"
+-    on_exit        = "perl fixture.pl close"
+-    on_before_test = "perl fixture.pl check before $HWUT_TEST $HWUT_CHOICE"
+-    on_after_test  = "perl fixture.pl check after $HWUT_TEST $HWUT_CHOICE"
++    on_entry       = "$(perl fixture.pl open)"
++    on_exit        = "$(perl fixture.pl close)"
++    on_before_test = "$(perl fixture.pl check before ${HWUT_TEST} ${HWUT_CHOICE})"
++    on_after_test  = "$(perl fixture.pl check after ${HWUT_TEST} ${HWUT_CHOICE})"
+     script_caps { platform { local { timeout_sec = 20 } } }
+ 
+     #  FILES THAT ARE NO TESTS: helpers and data. Unnamed, hwut would list
+diff --git a/hwut/support/demo/powershell/TEST/hwut.conf b/hwut/support/demo/powershell/TEST/hwut.conf
+index 06f7304..c3ba887 100644
+--- a/hwut/support/demo/powershell/TEST/hwut.conf
++++ b/hwut/support/demo/powershell/TEST/hwut.conf
+@@ -10,10 +10,10 @@ hwut {
+     #  in a NOTE at the end. Each runs as 'bash -c <command>' here; the
+     #  two around a test run are told which by 'HWUT_TEST' and
+     #  'HWUT_CHOICE', which expand in the command line.
+-    on_entry       = "pwsh -NoProfile fixture.ps1 open"
+-    on_exit        = "pwsh -NoProfile fixture.ps1 close"
+-    on_before_test = "pwsh -NoProfile fixture.ps1 check before $HWUT_TEST $HWUT_CHOICE"
+-    on_after_test  = "pwsh -NoProfile fixture.ps1 check after $HWUT_TEST $HWUT_CHOICE"
++    on_entry       = "$(pwsh -NoProfile fixture.ps1 open)"
++    on_exit        = "$(pwsh -NoProfile fixture.ps1 close)"
++    on_before_test = "$(pwsh -NoProfile fixture.ps1 check before ${HWUT_TEST} ${HWUT_CHOICE})"
++    on_after_test  = "$(pwsh -NoProfile fixture.ps1 check after ${HWUT_TEST} ${HWUT_CHOICE})"
+     #  'file_size_mb': .NET maps a 2 TiB memory file as pwsh starts; under
+     #  hwut's 10 MB per-file cap pwsh dies before it reads the script
+     #  (RATIONALE DEMO-POWERSHELL-3).
+diff --git a/hwut/support/demo/prolog/TEST/hwut.conf b/hwut/support/demo/prolog/TEST/hwut.conf
+index 4bafb09..9436eae 100644
+--- a/hwut/support/demo/prolog/TEST/hwut.conf
++++ b/hwut/support/demo/prolog/TEST/hwut.conf
+@@ -10,10 +10,10 @@ hwut {
+     #  in a NOTE at the end. Each runs as 'bash -c <command>' here; the
+     #  two around a test run are told which by 'HWUT_TEST' and
+     #  'HWUT_CHOICE', which expand in the command line.
+-    on_entry       = "swipl fixture.pro open"
+-    on_exit        = "swipl fixture.pro close"
+-    on_before_test = "swipl fixture.pro check before $HWUT_TEST $HWUT_CHOICE"
+-    on_after_test  = "swipl fixture.pro check after $HWUT_TEST $HWUT_CHOICE"
++    on_entry       = "$(swipl fixture.pro open)"
++    on_exit        = "$(swipl fixture.pro close)"
++    on_before_test = "$(swipl fixture.pro check before ${HWUT_TEST} ${HWUT_CHOICE})"
++    on_after_test  = "$(swipl fixture.pro check after ${HWUT_TEST} ${HWUT_CHOICE})"
+     script_caps { platform { local { timeout_sec = 20 } } }
+ 
+     #  FILES THAT ARE NO TESTS: helpers and data. Unnamed, hwut would list
+diff --git a/hwut/support/demo/python/TEST/hwut.conf b/hwut/support/demo/python/TEST/hwut.conf
+index bc93202..0514392 100644
+--- a/hwut/support/demo/python/TEST/hwut.conf
++++ b/hwut/support/demo/python/TEST/hwut.conf
+@@ -10,10 +10,10 @@ hwut {
+     #  in a NOTE at the end. Each runs as 'bash -c <command>' here; the
+     #  two around a test run are told which by 'HWUT_TEST' and
+     #  'HWUT_CHOICE', which expand in the command line.
+-    on_entry       = "python3 fixture.py open"
+-    on_exit        = "python3 fixture.py close"
+-    on_before_test = "python3 fixture.py check before $HWUT_TEST $HWUT_CHOICE"
+-    on_after_test  = "python3 fixture.py check after $HWUT_TEST $HWUT_CHOICE"
++    on_entry       = "$(python3 fixture.py open)"
++    on_exit        = "$(python3 fixture.py close)"
++    on_before_test = "$(python3 fixture.py check before ${HWUT_TEST} ${HWUT_CHOICE})"
++    on_after_test  = "$(python3 fixture.py check after ${HWUT_TEST} ${HWUT_CHOICE})"
+     script_caps { platform { local { timeout_sec = 20 } } }
+ 
+     #  FILES THAT ARE NO TESTS: helpers and data. Unnamed, hwut would list
+diff --git a/hwut/support/demo/rust/TEST/hwut.conf b/hwut/support/demo/rust/TEST/hwut.conf
+index ff9026f..538d9a1 100644
+--- a/hwut/support/demo/rust/TEST/hwut.conf
++++ b/hwut/support/demo/rust/TEST/hwut.conf
+@@ -13,10 +13,10 @@ hwut {
+     #  any test is built, 'make helpers' builds the programs that are no
+     #  tests -- the fixture, the viewer, the producer -- and 'shop.exe',
+     #  which 'delivery.json' runs.
+-    on_entry       = "make -s helpers && ./fixture.exe open"
+-    on_exit        = "./fixture.exe close"
+-    on_before_test = "./fixture.exe check before $HWUT_TEST $HWUT_CHOICE"
+-    on_after_test  = "./fixture.exe check after $HWUT_TEST $HWUT_CHOICE"
++    on_entry       = "$(make -s helpers) $(./fixture.exe open)"
++    on_exit        = "$(./fixture.exe close)"
++    on_before_test = "$(./fixture.exe check before ${HWUT_TEST} ${HWUT_CHOICE})"
++    on_after_test  = "$(./fixture.exe check after ${HWUT_TEST} ${HWUT_CHOICE})"
+     script_caps { platform { local { timeout_sec = 900 } } }
+ 
+     #  FILES THAT ARE NO TESTS: helpers and data, the Makefile and what it
+diff --git a/hwut/support/demo/verilog/TEST/hwut.conf b/hwut/support/demo/verilog/TEST/hwut.conf
+index 222cbc6..734b0af 100644
+--- a/hwut/support/demo/verilog/TEST/hwut.conf
++++ b/hwut/support/demo/verilog/TEST/hwut.conf
+@@ -13,10 +13,10 @@ hwut {
+     #  'on_entry' first BUILDS what no test's header builds: the fixture,
+     #  the producer of 'protocol.sh', and 'shop.exe', which 'delivery.json'
+     #  is executed by -- make does nothing where they stand.
+-    on_entry       = "make -s -j 3 fixture.exe producer.exe shop.exe && ./fixture.exe open"
+-    on_exit        = "./fixture.exe close"
+-    on_before_test = "./fixture.exe check before $HWUT_TEST $HWUT_CHOICE"
+-    on_after_test  = "./fixture.exe check after $HWUT_TEST $HWUT_CHOICE"
++    on_entry       = "$(make -s -j 3 fixture.exe producer.exe shop.exe) $(./fixture.exe open)"
++    on_exit        = "$(./fixture.exe close)"
++    on_before_test = "$(./fixture.exe check before ${HWUT_TEST} ${HWUT_CHOICE})"
++    on_after_test  = "$(./fixture.exe check after ${HWUT_TEST} ${HWUT_CHOICE})"
+     #  Three Verilator builds at once: some 450 MB, a dozen processes, a
+     #  precompiled header up to 256 MB, and 1 GB of scratch each, half
+     #  a minute to minutes of CPU (RATIONALE DEMO-VERILOG-2).
+diff --git a/hwut/support/demo/vhdl/TEST/hwut.conf b/hwut/support/demo/vhdl/TEST/hwut.conf
+index f23e55b..3d2d7ec 100644
+--- a/hwut/support/demo/vhdl/TEST/hwut.conf
++++ b/hwut/support/demo/vhdl/TEST/hwut.conf
+@@ -12,10 +12,10 @@ hwut {
+     #  'HWUT_CHOICE', which expand in the command line. On entry the
+     #  helpers are built first: the fixture, the producer of
+     #  'protocol.sh', and the shop 'delivery.json' is executed by.
+-    on_entry       = "make -s fixture.exe producer.exe shop.exe && ./fixture.exe open"
+-    on_exit        = "./fixture.exe close"
+-    on_before_test = "./fixture.exe check before $HWUT_TEST $HWUT_CHOICE"
+-    on_after_test  = "./fixture.exe check after $HWUT_TEST $HWUT_CHOICE"
++    on_entry       = "$(make -s fixture.exe producer.exe shop.exe) $(./fixture.exe open)"
++    on_exit        = "$(./fixture.exe close)"
++    on_before_test = "$(./fixture.exe check before ${HWUT_TEST} ${HWUT_CHOICE})"
++    on_after_test  = "$(./fixture.exe check after ${HWUT_TEST} ${HWUT_CHOICE})"
+     script_caps { platform { local { timeout_sec = 120 } } }
+ 
+     #  FILES THAT ARE NO TESTS: helpers, data, the build and what it
