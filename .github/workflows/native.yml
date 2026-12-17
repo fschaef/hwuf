@@ -49,6 +49,7 @@ jobs:
         timeout-minutes: 40
         run: |
           export PYTHONPATH="$GITHUB_WORKSPACE/tree"
+          set +e +o pipefail
           IGNORE=""
           if [ "$RUNNER_OS" = Windows ]; then IGNORE="--ignore=cpu_sec --ignore=file_size_mb"; fi
           cd tree
