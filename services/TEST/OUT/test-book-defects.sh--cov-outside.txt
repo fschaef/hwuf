@@ -1,0 +1,5 @@
+REFUSED: no 'HWUT_ROOT/setup.conf' stands in or above '/private<outside>' -- the tree has no boundary
+HINT: use 'hwut.sanitize.root [dir]' to place one.
+exit 2
+entries written:        0
+<hwut-end>

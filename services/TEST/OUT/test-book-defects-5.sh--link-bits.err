@@ -1,0 +1,2 @@
+sed: 2: "s/.*, line [0-9]+ -- (. ...": undefined label '; s/.*/refused: broken/'
+sed: 2: "s/.*, line [0-9]+ -- (. ...": undefined label '; s/.*/refused: broken/'

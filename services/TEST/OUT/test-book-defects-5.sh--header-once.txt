@@ -1,0 +1,8 @@
+== the header no longer parses
+RESULTS: 1 ok, 0 fail, <t> [sec], <t> [sec] total
+== hwut.report --fail
+== hwut.report.list --fail
+== mended
+END   :          x ................................................. [OK]
+RESULTS: 1 ok, 0 fail, <t> [sec], <t> [sec] total
+<hwut-end>

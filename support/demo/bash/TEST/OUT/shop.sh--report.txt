@@ -1,0 +1,7 @@
+stock, item;qty (also written to stock.csv):
+##! table key=0 sep={;}
+####
+the frame, around the delivery and the sale:
+##! potpourri
+####
+<hwut-end>

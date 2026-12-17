@@ -1,0 +1,7 @@
+configure: checking for cc... cc
+configure: checking for ar... ar
+configure: 2 checks
+warnings, sorted:
+compile time ((compile: 0.00 s))  law < 5 s
+breaches     ((breaches: 0))
+<hwut-end>

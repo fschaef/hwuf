@@ -1,0 +1,22 @@
+STATUS: 0
+STDOUT {
+    RECORDING: test-cut.sh .stdout -- by hwut.run, <when>
+    RECORDING: test-ok.sh .stdout -- by hwut.play, <when>
+    RECORDING: test-two.sh a .stdout -- by hwut.play, <when>
+    RECORDING: test-two.sh b .stdout -- by hwut.play, <when>
+    
+    ==============================================================================
+    ACCEPTED  4 of 4
+    ------------------------------------------------------------------------------
+        blessed        test-cut.sh .stdout
+        blessed        test-ok.sh .stdout
+        blessed        test-two.sh a .stdout
+        blessed        test-two.sh b .stdout
+    ==============================================================================
+}
+GOOD holds:
+    test-cut.sh.txt
+    test-ok.sh.txt
+    test-two.sh--a.txt
+    test-two.sh--b.txt
+<hwut-end>

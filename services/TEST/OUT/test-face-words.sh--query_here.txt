@@ -1,0 +1,19 @@
+== in TEST
+   ./../../../../../../../../var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.yK4svtDiNo/TEST/test-a.sh one
+   ./../../../../../../../../var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.yK4svtDiNo/TEST/test-a.sh two
+   ./../../../../../../../../var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.yK4svtDiNo/other/TEST/test-b.sh one
+   ./../../../../../../../../var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.yK4svtDiNo/other/TEST/test-b.sh two
+   RESULTS: 0 ok, 0 fail, 2 skip
+== in the root
+   ./../../../../../../../var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.yK4svtDiNo/TEST/test-a.sh one
+   ./../../../../../../../var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.yK4svtDiNo/TEST/test-a.sh two
+   ./../../../../../../../var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.yK4svtDiNo/other/TEST/test-b.sh one
+   ./../../../../../../../var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.yK4svtDiNo/other/TEST/test-b.sh two
+   RESULTS: 0 ok, 0 fail, 4 skip
+== in other/TEST
+   ./../../../../../../../../../var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.yK4svtDiNo/TEST/test-a.sh one
+   ./../../../../../../../../../var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.yK4svtDiNo/TEST/test-a.sh two
+   ./../../../../../../../../../var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.yK4svtDiNo/other/TEST/test-b.sh one
+   ./../../../../../../../../../var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.yK4svtDiNo/other/TEST/test-b.sh two
+   RESULTS: 0 ok, 0 fail, 2 skip
+<hwut-end>

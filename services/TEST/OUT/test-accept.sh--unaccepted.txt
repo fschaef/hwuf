@@ -1,0 +1,19 @@
+--- the run: 'unaccepted [FAIL]', counted, named in HINTS
+STATUS: 1
+    SKIP  test-two.sh  a ................................ no GOOD file [FAIL]  ||0
+          :            b ................................ no GOOD file [FAIL]  ||0
+          test-ok.sh ...................................... unaccepted [FAIL]  ||0
+       suite/TEST . . . . . . . . . . . . . . . . . . . . . . .    [FAIL]      0/3
+            test-ok.sh       GOOD file carries unaccepted lines
+    RESULTS: 0 ok, 3 fail, 0.06 [sec] total
+--- '--unaccepted' selects the cases with NO nominal: test-two.sh
+    ./tree/suite/TEST/test-two.sh a
+    ./tree/suite/TEST/test-two.sh b
+--- accepting them, and nothing else, without a question
+STATUS: 0
+    ACCEPTED  2 of 2
+        blessed        test-two.sh a .stdout
+        blessed        test-two.sh b .stdout
+--- test-ok.sh stands untouched, still unaccepted
+    regions: 1
+<hwut-end>

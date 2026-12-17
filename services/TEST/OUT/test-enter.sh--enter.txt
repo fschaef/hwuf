@@ -1,0 +1,36 @@
+--- a path BELOW: enter it, one directory selected
+STATUS: 0
+STDOUT {
+    ./tree/messaging/queue/TEST/test-a.sh one
+}
+--- a path with '..': the same
+STATUS: 0
+STDOUT {
+    ./../messaging/queue/TEST/test-a.sh one
+}
+--- an ABSOLUTE path: the same
+STATUS: 0
+STDOUT {
+    ./../../../../../../..$WORK/tree/messaging/queue/TEST/test-a.sh one
+}
+--- a path RELATIVE TO '--directory': the same
+STATUS: 0
+STDOUT {
+    ./tree/messaging/queue/TEST/test-a.sh one
+}
+--- 'hwut.run' by a path with '..': only that directory is walked
+STATUS: 0
+    END   :          one ............................................... [OK]  ||0
+       tree/messaging/queue/TEST . . . . . . . . . . . . . . .       [OK]      1/1
+    RESULTS: 1 ok, 0 fail, 2 skip, 0.19 [sec] total
+--- 'hwut.config.show' by a path: the test, from its own directory
+STATUS: 0
+    test-b.sh {
+        title = "B"
+--- a glob in the DIRECTORY part is not a path: a wish over the tree below
+STATUS: 0
+STDOUT {
+    ./tree/messaging/net/TEST/test-a.sh two
+    ./tree/messaging/queue/TEST/test-a.sh two
+}
+<hwut-end>

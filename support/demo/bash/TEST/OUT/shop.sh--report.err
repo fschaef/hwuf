@@ -1,0 +1,5 @@
+shop.sh: line 53: declare: -A: invalid option
+declare: usage: declare [-afFirtx] [-p] [name[=value] ...]
+sql: SELECT item, qty FROM stock ORDER BY qty, item
+shop.sh: line 154: mapfile: command not found
+shop.sh: line 160: mapfile: command not found

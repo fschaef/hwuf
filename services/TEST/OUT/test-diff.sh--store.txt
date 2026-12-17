@@ -1,0 +1,22 @@
+STIMULUS  hwut.diff --console --directory=tree/suite/TEST --all --plain -y --width 70
+REACTION  stdout {
+          }
+          exit code : 0
+
+STIMULUS  the checklist: 'printf 2\n' picks case 2 and goes
+          exit code : 0
+          stderr (the checklist) {
+              nothing differs: 3 case(s) judged, every candidate equivalent to its nominal
+          }
+
+STIMULUS  a path word enters the directory: hwut.diff tree/suite/TEST/test-app.sh one
+          exit code : 0
+              =[ test-app.sh one ]================================ round 1
+
+STIMULUS  named and equivalent: test-b.sh (shown, E-227)
+          exit code : 0   stderr: NOTE  test-b.sh: equivalent to its nominal -- shown, as it was named (E-227)
+
+The store answers the wish; compare's engine says what differs,
+now; the checklist lets the author pick; the view is the same.
+SUCCESS: one selection language on the diff face too.
+<hwut-end>

@@ -1,0 +1,5 @@
+hwut.about            status 0
+hwut.run --no-such   status 2
+hwut.run (no tests)   status 3
+hwut.pype, TERM to the launcher alone: status 0
+<hwut-end>

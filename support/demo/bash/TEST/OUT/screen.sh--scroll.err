@@ -1,0 +1,7 @@
+/Users/runner/work/hwuf/hwuf/tree/hwut/support/demo/bash/TEST/../../../test_writing/bash/hwut_vterm.sh: line 43: declare: -g: invalid option
+declare: usage: declare [-afFirtx] [-p] [name[=value] ...]
+/Users/runner/work/hwuf/hwuf/tree/hwut/support/demo/bash/TEST/../../../test_writing/bash/hwut_vterm.sh: line 53: declare: -g: invalid option
+declare: usage: declare [-afFirtx] [-p] [name[=value] ...]
+/Users/runner/work/hwuf/hwuf/tree/hwut/support/demo/bash/TEST/../../../test_writing/bash/hwut_vterm.sh: line 103: syntax error near unexpected token `}'
+/Users/runner/work/hwuf/hwuf/tree/hwut/support/demo/bash/TEST/../../../test_writing/bash/hwut_vterm.sh: line 103: `}'
+screen.sh: line 66: vterm_terminal_new: command not found

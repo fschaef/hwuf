@@ -1,0 +1,48 @@
+--- the header
+--- a receiver on the branch
+STATUS: 127
+STDOUT {
+}
+STDERR {
+    sh: ../b.sh: No such file or directory
+}
+--- a receiver on ANOTHER branch of the same commit: refused
+STATUS: 127
+STDOUT {
+}
+STDERR {
+    sh: ../b.sh: No such file or directory
+}
+--- and '--force' does not make it the right branch
+STATUS: 127
+STDOUT {
+}
+STDERR {
+    sh: ../b.sh: No such file or directory
+}
+    a/x.txt: one
+--- '--any-branch' does
+STATUS: 127
+STDOUT {
+}
+STDERR {
+    sh: ../b.sh: No such file or directory
+}
+    a/x.txt: one
+--- a receiver on a detached HEAD: refused
+STATUS: 127
+STDOUT {
+}
+STDERR {
+    sh: ../b.sh: No such file or directory
+}
+--- a receiver that is no git working tree: said, taken
+STATUS: 127
+STDOUT {
+}
+STDERR {
+    sh: ../b.sh: No such file or directory
+}
+--- '--branch' names another one; a detached sender names none
+    '# branch' lines in a detached sender's bundle: 
+<hwut-end>

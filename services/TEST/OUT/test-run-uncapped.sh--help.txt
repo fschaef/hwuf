@@ -1,0 +1,42 @@
+MISSING: the shared library 'vterm' (absent) -- testing terminal programs
+    ('hwut_vterm').
+    Debian/Ubuntu:  sudo apt install libvterm0
+
+<hwut-system>
+face:    hwut.help
+problem: requirements of hwut are missing
+os:      Darwin (Darwin 25.6.0, arm64)
+python:  3.13.17 /Library/Frameworks/Python.framework/Versions/3.13/bin/python3 (system)
+pip:     26.3.1
+hwut:    ~/work/hwuf/hwuf/tree/hwut (clone, commit d108252)
+on PATH: absent
+cores:   3
+missing: library vterm (absent) apt: libvterm0
+</hwut-system>
+
+Pass the lines from <hwut-system> to </hwut-system> to your AI assistant: they say what this machine is and what went wrong on it.
+'hwut.run' FAILS 2 case(s) on this platform, not run, for 1 set(s) of caps
+the procsitter cannot enforce here. The paragraphs below explain each once,
+say what is missing and how to heal it, and name the cases concerned.
+
+CONFINEMENT -- cap not enforceable
+
+    uncapped -- cap 'network' not enforceable on '<platform>'  [2 case(s)]
+    
+        Each case below is under this cap, stated in its header or standing
+        by default, and on this platform nothing enforces it. A cap that
+        does not cap is worse than no cap: the author believes the test
+        confined and it is not. So the case is not run, and fails.
+    
+        In order to heal, delete the cap where the test states it, or
+        tolerate it for one run -- knowingly: the cap protects the host, not
+        the verdict, and the risk is the machine's:
+    
+            hwut.run --ignore=network
+    
+        CONCERNED:
+            .
+                test-net.sh  a
+                :            b
+STATUS: 0
+<hwut-end>

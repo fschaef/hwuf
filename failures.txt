@@ -1,0 +1,358 @@
+FAILURES cases=204 groups=151
+FAILURES word stderr         75
+FAILURES word (diff)         73
+FAILURES word no-session     51
+FAILURES word cut-short      4
+FAILURES word exit-status    1
+GROUP   51  nothing found | no-session | 
+      e.g. support/demo/bash/TEST/garage.sh--race-atomic
+      e.g. support/demo/bash/TEST/garage.sh--race-naive
+      e.g. support/demo/bash/TEST/garage.sh--random
+GROUP   16  no GOOD | txt | 
+      e.g. support/demo/bash/TEST/build.sh--parallel
+      e.g. support/demo/bash/TEST/chamber.sh--cool
+      e.g. support/demo/bash/TEST/chamber.sh--heat
+GROUP   11  stderr | declare: usage: declare [-afFirtx] [-p] [name[=value] ...] | 
+      e.g. support/demo/bash/TEST/demo.sh--analogies
+           demo.sh: line 228: declare: -A: invalid option
+           declare: usage: declare [-afFirtx] [-p] [name[=value] ...]
+      e.g. support/demo/bash/TEST/demo.sh--clusters
+           demo.sh: line 228: declare: -A: invalid option
+           declare: usage: declare [-afFirtx] [-p] [name[=value] ...]
+      e.g. support/demo/bash/TEST/demo.sh--constraints
+           demo.sh: line 228: declare: -A: invalid option
+           declare: usage: declare [-afFirtx] [-p] [name[=value] ...]
+GROUP   10  diff | STATUS: N | STATUS: N
+      e.g. adm/TEST/test-bundle.sh--refused
+           GOOD: STATUS: 2
+           OUT:  STATUS: 127
+      e.g. services/TEST/test-accept.sh--onedoor
+           GOOD: STATUS: 1
+           OUT:  STATUS: 0
+      e.g. services/TEST/test-accept.sh--token
+           GOOD: STATUS: 1
+           OUT:  STATUS: 0
+GROUP    7  stderr | sed: -I or -i may not be used with stdin | 
+      e.g. services/TEST/test-remove-apply.sh--veto
+           sed: -I or -i may not be used with stdin
+      e.g. services/TEST/test-roster.sh--rename-noted
+           sed: -I or -i may not be used with stdin
+      e.g. services/lib/config/TEST/test-ignore.sh--selection
+           sed: -I or -i may not be used with stdin
+GROUP    7  diff | RESULTS: N ok, N fail | RESULTS: N ok, N fail
+      e.g. services/lib/support/TEST/test-support.py--bash
+           GOOD:    RESULTS: 27 ok, 0 fail
+           OUT:     RESULTS: 3 ok, 24 fail
+      e.g. services/lib/support/TEST/test-support.py--c
+           GOOD:    RESULTS: 27 ok, 0 fail
+           OUT:     RESULTS: 25 ok, 3 fail
+      e.g. services/lib/support/TEST/test-support.py--go
+           GOOD:    RESULTS: 27 ok, 0 fail
+           OUT:     RESULTS: 2 ok, 32 fail
+GROUP    6  stderr | sed: N: "s/.*, line [N-N]+ -- (. ...": undefined label '; s/.*/refused: broken/' | 
+      e.g. services/TEST/test-book-defects-5.sh--currencies
+           sed: 2: "s/.*, line [0-9]+ -- (. ...": undefined label '; s/.*/refused: broken/'
+           sed: 2: "s/.*, line [0-9]+ -- (. ...": undefined label '; s/.*/refused: broken/'
+           sed: 2: "s/.*, line [0-9]+ -- (. ...": undefined label '; s/.*/refused: broken/'
+      e.g. services/TEST/test-book-defects-5.sh--genomics
+           sed: 2: "s/.*, line [0-9]+ -- (. ...": undefined label '; s/.*/refused: broken/'
+           sed: 2: "s/.*, line [0-9]+ -- (. ...": undefined label '; s/.*/refused: broken/'
+           sed: 2: "s/.*, line [0-9]+ -- (. ...": undefined label '; s/.*/refused: broken/'
+      e.g. services/TEST/test-book-defects-5.sh--link-bits
+           sed: 2: "s/.*, line [0-9]+ -- (. ...": undefined label '; s/.*/refused: broken/'
+           sed: 2: "s/.*, line [0-9]+ -- (. ...": undefined label '; s/.*/refused: broken/'
+GROUP    5  stderr | ": undefined label 'est-a.sh' | 
+      e.g. services/TEST/test-book-pages.sh--machine
+           sed: 2: "test-a.sh
+           ": undefined label 'est-a.sh'
+      e.g. services/TEST/test-book-pages.sh--report
+           sed: 2: "test-a.sh
+           ": undefined label 'est-a.sh'
+      e.g. services/TEST/test-book-pages.sh--report_fail
+           sed: 2: "test-a.sh
+           ": undefined label 'est-a.sh'
+GROUP    5  stderr | ": invalid command code T | 
+      e.g. services/TEST/test-gate.sh--broken
+           sed: 1: "TEST/BOOK/r1.csv
+           ": invalid command code T
+      e.g. services/TEST/test-gate.sh--fail
+           sed: 1: "TEST/test-a.sh
+           ": invalid command code T
+      e.g. services/TEST/test-gate.sh--json
+           sed: 1: "TEST/test-a.sh
+           ": invalid command code T
+GROUP    4  stderr | test-run.sh: line N: echo: write error: Broken pipe | 
+      e.g. engine/display/TEST/test-run.sh--linear-raw
+           sed: 1: "/^    usage: /,/^}$/{/^ ...": extra characters at the end of d command
+           test-run.sh: line 101: echo: write error: Broken pipe
+      e.g. engine/display/TEST/test-run.sh--strategy-refused
+           sed: 1: "/^    usage: /,/^}$/{/^ ...": extra characters at the end of d command
+           test-run.sh: line 101: echo: write error: Broken pipe
+      e.g. engine/display/TEST/test-run.sh--refused
+           test-run.sh: line 101: echo: write error: Broken pipe
+           sed: 1: "/^    usage: /,/^}$/{/^ ...": extra characters at the end of d command
+           test-run.sh: line 101: echo: write error: Broken pipe
+GROUP    4  diff | round N: N pair(s) differ, numeric ratio N | round N: N pair(s) differ, numeric ratio N.N
+      e.g. services/lib/viewers/keyed/TEST/test-editing.py--f6
+           GOOD:      round 1: 2 pair(s) differ, numeric ratio 0
+           OUT:       round 1: 2 pair(s) differ, numeric ratio 0.0
+      e.g. services/lib/viewers/keyed/TEST/test-editing.py--fault
+           GOOD:      round 1: 2 pair(s) differ, numeric ratio 0
+           OUT:       round 1: 2 pair(s) differ, numeric ratio 0.0
+      e.g. services/lib/viewers/keyed/TEST/test-editing.py--good-editor
+           GOOD:      round 1: 2 pair(s) differ, numeric ratio 0
+           OUT:       round 1: 2 pair(s) differ, numeric ratio 0.0
+GROUP    3  stderr | sed: N: "tree/suite/TEST/test-tw ...": undefined label 'ree/suite/TEST/test-two.sh' | 
+      e.g. services/TEST/test-accept.sh--interactive
+           sed: 2: "tree/suite/TEST/test-tw ...": undefined label 'ree/suite/TEST/test-two.sh'
+      e.g. services/TEST/test-accept.sh--onedoor
+           sed: 2: "tree/suite/TEST/test-tw ...": undefined label 'ree/suite/TEST/test-two.sh'
+      e.g. services/TEST/test-accept.sh--refresh
+           sed: 2: "tree/suite/TEST/test-tw ...": undefined label 'ree/suite/TEST/test-two.sh'
+GROUP    3  stderr | ": extra characters at the end of H command | 
+      e.g. services/TEST/test-book-defects-4.sh--bubble-fault
+           sed: 1: "HWUT_ROOT/setup.conf
+           ": extra characters at the end of H command
+      e.g. services/TEST/test-book-defects-5.sh--conf-unread
+           sed: 1: "HWUT_ROOT/setup.conf
+           ": extra characters at the end of H command
+      e.g. services/lib/labels/TEST/test-remove.sh--comments
+           sed: 1: "HWUT_ROOT/labels.txt
+           ": extra characters at the end of H command
+GROUP    3  stderr | sed: N: "tree/suite/TEST/test-ap ...": undefined label 'ree/suite/TEST/test-app.sh' | 
+      e.g. services/TEST/test-diff.sh--named
+           sed: 2: "tree/suite/TEST/test-ap ...": undefined label 'ree/suite/TEST/test-app.sh'
+      e.g. services/TEST/test-diff.sh--stains
+           sed: 2: "tree/suite/TEST/test-ap ...": undefined label 'ree/suite/TEST/test-app.sh'
+      e.g. services/TEST/test-diff.sh--store
+           sed: 2: "tree/suite/TEST/test-ap ...": undefined label 'ree/suite/TEST/test-app.sh'
+GROUP    2  diff | SKIP test-a.sh y ..................................... no-choice [FAIL] ||N | SKIP test-b.sh ........................................... no-app [FAIL] ||N
+      e.g. services/TEST/test-book-pages.sh--run
+           GOOD: SKIP  test-a.sh  y ..................................... no-choice [FAIL]  ||0
+           OUT:  SKIP  test-b.sh ........................................... no-app [FAIL]  ||0
+      e.g. services/TEST/test-book-pages.sh--run_fail
+           GOOD: SKIP  test-a.sh  y ..................................... no-choice [FAIL]  ||0
+           OUT:  SKIP  test-b.sh ........................................... no-app [FAIL]  ||0
+GROUP    2  diff | 'hwut.run' FAILS N case(s) on this platform, not run, for N set(s) of caps | MISSING: the shared library 'vterm' (absent) -- testing terminal programs
+      e.g. services/TEST/test-run-uncapped.sh--help
+           GOOD: 'hwut.run' FAILS 2 case(s) on this platform, not run, for 1 set(s) of caps
+           OUT:  MISSING: the shared library 'vterm' (absent) -- testing terminal programs
+      e.g. services/TEST/test-run-uncapped.sh--utility
+           GOOD: 'hwut.run' FAILS 3 case(s) on this platform, not run, for 2 set(s) of caps
+           OUT:  MISSING: the shared library 'vterm' (absent) -- testing terminal programs
+GROUP    2  diff | suite/TEST/OUT | suite/TEST/hwut.conf
+      e.g. services/TEST/test-sanitize.sh--propose
+           GOOD:     suite/TEST/OUT
+           OUT:      suite/TEST/hwut.conf
+      e.g. services/TEST/test-sanitize.sh--veto
+           GOOD:     suite/TEST/OUT
+           OUT:      suite/TEST/hwut.conf
+GROUP    2  stderr | test-urgency.sh: line N: kill: (N) - No such process | 
+      e.g. services/TEST/test-urgency.sh--early-term
+           test-urgency.sh: line 140: kill: (40894) - No such process
+      e.g. services/TEST/test-urgency.sh--endings
+           test-urgency.sh: line 158: kill: (40972) - No such process
+GROUP    2  diff | foot: <FN>=help <FN>=tolerance <FN>=$EDITOR u=undo r=redo s=save q=quit <space>=range | NOT PROBED: libvterm is not installed, and 'HWUT_LIBVTERM' names no file
+      e.g. services/lib/viewers/keyed/TEST/test-screen.py--asking
+           GOOD:     foot: <F1>=help  <F5>=tolerance  <F6>=$EDITOR  u=undo  r=redo  s=save  q=quit  <space>=range
+           OUT:  NOT PROBED: libvterm is not installed, and 'HWUT_LIBVTERM' names no file
+      e.g. services/lib/viewers/keyed/TEST/test-screen.py--quit
+           GOOD:     foot: <F1>=help  <F5>=tolerance  <F6>=$EDITOR  u=undo  r=redo  s=save  q=quit  <space>=range
+           OUT:  NOT PROBED: libvterm is not installed, and 'HWUT_LIBVTERM' names no file
+GROUP    2  stderr | build.sh: line N: lib/str.c: syntax error: invalid arithmetic operator (error token is ".c") | 
+      e.g. support/demo/bash/TEST/build.sh--parallel
+           cat: /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.exayl0TOgX/: Is a directory
+           build.sh: line 52: lib/str.c: syntax error: invalid arithmetic operator (error token is ".c")
+           build.sh: line 52: lib/str.c: syntax error: invalid arithmetic operator (error token is ".c")
+      e.g. support/demo/bash/TEST/build.sh--serial
+           build.sh: line 38: lib/num.c: syntax error: invalid arithmetic operator (error token is ".c")
+           build.sh: line 39: app/plugins: division by 0 (error token is "s")
+           build.sh: line 52: lib/str.c: syntax error: invalid arithmetic operator (error token is ".c")
+GROUP    2  stderr | awk: illegal statement at source line N | 
+      e.g. support/demo/bash/TEST/chamber.sh--cool
+           context is
+           intf "chamber    ((verdict: \"%s\"))\n", d >>>  <= <<<  BAND ? "settled" : "drifting"
+           awk: illegal statement at source line 29
+      e.g. support/demo/bash/TEST/chamber.sh--heat
+           context is
+           intf "chamber    ((verdict: \"%s\"))\n", d >>>  <= <<<  BAND ? "settled" : "drifting"
+           awk: illegal statement at source line 29
+GROUP    2  stderr | screen.sh: line N: vterm_terminal_new: command not found | 
+      e.g. support/demo/bash/TEST/screen.sh--open
+           /Users/runner/work/hwuf/hwuf/tree/hwut/support/demo/bash/TEST/../../../test_writing/bash/hwut_vterm.sh: line 103: syntax error near unexpected token `}'
+           /Users/runner/work/hwuf/hwuf/tree/hwut/support/demo/bash/TEST/../../../test_writing/bash/hwut_vterm.sh: line 103: `}'
+           screen.sh: line 66: vterm_terminal_new: command not found
+      e.g. support/demo/bash/TEST/screen.sh--scroll
+           /Users/runner/work/hwuf/hwuf/tree/hwut/support/demo/bash/TEST/../../../test_writing/bash/hwut_vterm.sh: line 103: syntax error near unexpected token `}'
+           /Users/runner/work/hwuf/hwuf/tree/hwut/support/demo/bash/TEST/../../../test_writing/bash/hwut_vterm.sh: line 103: `}'
+           screen.sh: line 66: vterm_terminal_new: command not found
+GROUP    2  diff | > viewer.sh race.txt | 
+      e.g. support/demo/bash/TEST/screen.sh--open
+           GOOD: > viewer.sh race.txt
+           OUT:  
+      e.g. support/demo/bash/TEST/screen.sh--scroll
+           GOOD: > viewer.sh race.txt
+           OUT:  
+GROUP    2  diff | > viewer.py race.txt | libvterm is not installed, and 'HWUT_LIBVTERM' names no file
+      e.g. support/demo/python/TEST/screen.py--open
+           GOOD: > viewer.py race.txt
+           OUT:  libvterm is not installed, and 'HWUT_LIBVTERM' names no file
+      e.g. support/demo/python/TEST/screen.py--scroll
+           GOOD: > viewer.py race.txt
+           OUT:  libvterm is not installed, and 'HWUT_LIBVTERM' names no file
+GROUP    1  stderr | grep: d.sh: No such file or directory | 
+      e.g. adm/TEST/test-bundle.sh--branch
+           grep: b.sh: No such file or directory
+           grep: d.sh: No such file or directory
+GROUP    1  diff | For: branch session-a | --- the header
+      e.g. adm/TEST/test-bundle.sh--branch
+           GOOD: For:       branch session-a
+           OUT:  --- the header
+GROUP    1  stderr | grep: b.sh: No such file or directory | 
+      e.g. adm/TEST/test-bundle.sh--base
+           grep: b.sh: No such file or directory
+GROUP    1  diff | Cut on: <cut> | --- the header
+      e.g. adm/TEST/test-bundle.sh--base
+           GOOD: Cut on:    <cut>
+           OUT:  --- the header
+GROUP    1  stderr | sed: b.sh: No such file or directory | 
+      e.g. adm/TEST/test-bundle.sh--refused
+           sed: b.sh: No such file or directory
+GROUP    1  stderr | error: can't open patch '../b.sh': No such file or directory | 
+      e.g. adm/TEST/test-bundle.sh--self
+           grep: b.sh: No such file or directory
+           cat: a/b/short.txt: No such file or directory
+           error: can't open patch '../b.sh': No such file or directory
+GROUP    1  diff | # mode a+x a/run.sh | --- --check: reported, nothing touched
+      e.g. adm/TEST/test-bundle.sh--self
+           GOOD:     # mode a+x  a/run.sh
+           OUT:  --- --check: reported, nothing touched
+GROUP    1  diff |  | MISSING PRECONDITION: 'dpkg-deb' is not on PATH
+      e.g. adm/packaging/TEST/test-one-list.py--deb
+           GOOD: 
+           OUT:      MISSING PRECONDITION: 'dpkg-deb' is not on PATH
+GROUP    1  diff |  | MISSING: the shared library 'vterm' (absent) -- testing terminal programs
+      e.g. adm/packaging/TEST/test-one-list.py--help-missing
+           GOOD: 
+           OUT:  MISSING: the shared library 'vterm' (absent) -- testing terminal programs
+GROUP    1  diff | hwut.help exit N: hwut.help -- what failed below here for a reason that is not a plain | hwut.help exit N: MISSING: the shared library 'vterm' (absent) -- testing terminal programs ('hwut_vterm').
+      e.g. bin/TEST/test-launchers.sh--answer
+           GOOD: hwut.help          exit 0: hwut.help -- what failed below here for a reason that is not a plain
+           OUT:  hwut.help          exit 0: MISSING: the shared library 'vterm' (absent) -- testing terminal programs ('hwut_vterm').
+GROUP    1  diff | ERROR DirectoryBusy: the directory 'WORK/tree/beta/TEST' is held by a live process, pid <n> | ERROR DirectoryBusy: the directory '/privateWORK/tree/beta/TEST' is held by a live process, pid <n>
+      e.g. engine/display/TEST/test-run.sh--busy
+           GOOD:     ERROR DirectoryBusy: the directory 'WORK/tree/beta/TEST' is held by a live process, pid <n>
+           OUT:      ERROR DirectoryBusy: the directory '/privateWORK/tree/beta/TEST' is held by a live process, pid <n>
+GROUP    1  diff | RESULTS: N ok, N fail, N.N [sec], N.N [sec] total | RESULTS: N ok, N fail, N.N [sec], N.N [sec] total
+      e.g. engine/display/TEST/test-run.sh--linear-raw
+           GOOD:     RESULTS: 5 ok, 1 fail, 0.11 [sec], 0.12 [sec] total
+           OUT:      RESULTS: 5 ok, 1 fail, 0.37 [sec], 0.40 [sec] total
+GROUP    1  diff | RESULTS: N ok, N fail, N meta, N.N [sec], N.N [sec] total | RESULTS: N ok, N fail, N meta, N.N [sec], N.N [sec] total
+      e.g. engine/display/TEST/test-run.sh--labels
+           GOOD:     RESULTS: 3 ok, 0 fail, 3 meta, 0.13 [sec], 0.16 [sec] total
+           OUT:      RESULTS: 3 ok, 0 fail, 3 meta, 0.31 [sec], 0.33 [sec] total
+GROUP    1  diff | STATUS: N | <hwut-end>
+      e.g. engine/display/TEST/test-run.sh--strategy-refused
+           GOOD: STATUS: 2
+           OUT:  <hwut-end>
+GROUP    1  diff | STATUS: N | == tiers beside one another ==
+      e.g. engine/display/TEST/test-run.sh--refused
+           GOOD: STATUS: 2
+           OUT:  == tiers beside one another ==
+GROUP    1  diff | cadence sidecars by default: N | cadence sidecars by default: N
+      e.g. engine/display/TEST/test-run.sh--timing
+           GOOD: cadence sidecars by default: 0
+           OUT:  cadence sidecars by default:        0
+GROUP    1  diff | SUCCESS: a failed build names the compiler's line and keeps the log. | log| N error generated.
+      e.g. engine/operations/TEST/test-build-log.py--run
+           GOOD: SUCCESS: a failed build names the compiler's line and keeps the log.
+           OUT:      log| 1 error generated.
+GROUP    1  diff | END test-ok.sh [OK] ||N | END test-ok.sh ................................................... [OK] ||N
+      e.g. services/TEST/test-accept.sh--first
+           GOOD:     END   test-ok.sh [OK]  ||0
+           OUT:      END   test-ok.sh ................................................... [OK]  ||0
+GROUP    1  diff | changed choice a | choice a
+      e.g. services/TEST/test-accept.sh--interactive
+           GOOD:     changed choice a
+           OUT:      choice a
+GROUP    1  diff | S N | [edited ]choice a | <hwut-end>
+      e.g. services/TEST/test-accept.sh--refresh
+           GOOD:     S    1      | [edited ]choice a
+           OUT:  <hwut-end>
+GROUP    1  stderr | test-accept.sh: line N: echo: write error: Broken pipe | 
+      e.g. services/TEST/test-accept.sh--stderr
+           test-accept.sh: line 84: echo: write error: Broken pipe
+GROUP    1  stderr | sed: N: "tree/suite/TEST/test-cu ...": undefined label 'ree/suite/TEST/test-cut.sh' | 
+      e.g. services/TEST/test-accept.sh--token
+           sed: 2: "tree/suite/TEST/test-cu ...": undefined label 'ree/suite/TEST/test-cut.sh'
+GROUP    1  diff | SKIP test-two.sh a no GOOD file [FAIL] ||N | SKIP test-two.sh a ................................ no GOOD file [FAIL] ||N
+      e.g. services/TEST/test-accept.sh--unaccepted
+           GOOD:     SKIP  test-two.sh  a no GOOD file [FAIL]  ||0
+           OUT:      SKIP  test-two.sh  a ................................ no GOOD file [FAIL]  ||0
+GROUP    1  diff | pype: scope switches requested by <entry>/<exit> handlers go in a circle: <default> -> A -> B -> A -> B | test-book-defects-N.sh: line N: timeout: command not found
+      e.g. services/TEST/test-book-defects-3.sh--entry-goto
+           GOOD: pype: scope switches requested by <entry>/<exit> handlers go in a circle: <default> -> A -> B -> A -> B
+           OUT:  test-book-defects-3.sh: line 186: timeout: command not found
+GROUP    1  stderr | ": invalid command code O | 
+      e.g. services/TEST/test-book-defects-3.sh--digest
+           sed: 1: "OUT/test-d.sh--x.txt
+           ": invalid command code O
+GROUP    1  diff | REFUSED: 'test-d.sh x' -- the recording is not the one played (digest <now>, asked <tag>) => hwut.play | exit N
+      e.g. services/TEST/test-book-defects-3.sh--digest
+           GOOD: REFUSED: 'test-d.sh x' -- the recording is not the one played (digest <now>, asked <tag>) => hwut.play
+           OUT:  exit 0
+GROUP    1  diff | FAULT: $WORK/HWUT_ROOT/labels.txt:N: derived labels form a circle: a -> b -> a | FAULT: /private$WORK/HWUT_ROOT/labels.txt:N: derived labels form a circle: a -> b -> a
+      e.g. services/TEST/test-book-defects-3.sh--labels-derived
+           GOOD: FAULT: $WORK/HWUT_ROOT/labels.txt:31: derived labels form a circle: a -> b -> a
+           OUT:  FAULT: /private$WORK/HWUT_ROOT/labels.txt:31: derived labels form a circle: a -> b -> a
+GROUP    1  diff | ERROR HWUT_ROOT/setup.conf:N:N: VOCABULARY: unknown key 'no_such_key' | TEST . . . . . . . . . . . . . . . . . . . . . . . . . . [OK] N/N
+      e.g. services/TEST/test-book-defects-4.sh--bubble-fault
+           GOOD: ERROR HWUT_ROOT/setup.conf:2:5: VOCABULARY: unknown key 'no_such_key'
+           OUT:     TEST . . . . . . . . . . . . . . . . . . . . . . . . . .      [OK]      2/2
+GROUP    1  stderr | sed: N: "/var/folders/td/NdjN ...": invalid command code f | 
+      e.g. services/TEST/test-book-defects-4.sh--bubble-features
+           sed: 1: "/var/folders/td/609dj45 ...": invalid command code f
+GROUP    1  diff | TEST . . . . . . . . . . . . . . . . . . . . . . . . . . [OK] N/N | TEST . . . . . . . . . . . . . . . . . . . . . . . . . . [OK] N/N
+      e.g. services/TEST/test-book-defects-4.sh--bubble-features
+           GOOD:    TEST . . . . . . . . . . . . . . . . . . . . . . . . . .      [OK]      2/2
+           OUT:     TEST . . . . . . . . . . . . . . . . . . . . . . . . . .      [OK]      0/0
+GROUP    1  stderr | ": undefined label 'est-q.sh' | 
+      e.g. services/TEST/test-book-defects-4.sh--quantity-compare
+           sed: 2: "test-q.sh
+           ": undefined label 'est-q.sh'
+GROUP    1  diff | ERROR test-q.sh:N:N: REFUSED: constraint 't < N apples': 'apples' is no unit ('hwut.pype --units' lists them) | <hwut-end>
+      e.g. services/TEST/test-book-defects-4.sh--quantity-compare
+           GOOD: ERROR test-q.sh:2:50: REFUSED: constraint 't < 50 apples': 'apples' is no unit ('hwut.pype --units' lists them)
+           OUT:  <hwut-end>
+GROUP    1  diff | FAULT: $WORK/a/hwut.conf:N:N: VOCABULARY: unknown key 'no_such_key' | FAULT: /private$WORK/a/hwut.conf:N:N: VOCABULARY: unknown key 'no_such_key'
+      e.g. services/TEST/test-book-defects-5.sh--conf-unread
+           GOOD: FAULT: $WORK/a/hwut.conf:2:5: VOCABULARY: unknown key 'no_such_key'
+           OUT:  FAULT: /private$WORK/a/hwut.conf:2:5: VOCABULARY: unknown key 'no_such_key'
+GROUP    1  diff | p < N EUR over price ((p: N.N EUR)) : refused: broken | p < N EUR over price ((p: N.N EUR)) : p < N USD over price ((p: N.N EUR)) : p < N kEUR over budget ((p: N EUR)) : blessed
+      e.g. services/TEST/test-book-defects-5.sh--currencies
+           GOOD: p < 10 EUR       over price ((p: 10.50 EUR))   : refused: broken
+           OUT:  p < 10 EUR       over price ((p: 10.50 EUR))   : p < 10 USD       over price ((p: 9.99 EUR))    : p < 2 kEUR       over budget ((p: 1500 EUR))   : blessed
+GROUP    1  stderr | ": undefined label 'est-h.sh' | 
+      e.g. services/TEST/test-book-defects-5.sh--header-once
+           ": undefined label 'est-h.sh'
+           sed: 2: "test-h.sh
+           ": undefined label 'est-h.sh'
+GROUP    1  diff | SKIP test-h.sh ............................................. spec [FAIL] | RESULTS: N ok, N fail, <t> [sec], <t> [sec] total
+      e.g. services/TEST/test-book-defects-5.sh--header-once
+           GOOD: SKIP  test-h.sh ............................................. spec [FAIL]
+           OUT:  RESULTS: 1 ok, 0 fail, <t> [sec], <t> [sec] total
+DIRFAIL   80  services/TEST
+DIRFAIL   47  support/test_writing/bash/TEST
+DIRFAIL   25  support/demo/bash/TEST
+DIRFAIL   17  services/lib/support/TEST
+DIRFAIL    8  services/lib/viewers/keyed/TEST
+DIRFAIL    8  support/test_writing/python/TEST
+DIRFAIL    6  engine/display/TEST
+DIRFAIL    4  adm/TEST
+DIRFAIL    2  adm/packaging/TEST
+DIRFAIL    2  support/demo/python/TEST
+DIRFAIL    1  bin/TEST
+DIRFAIL    1  engine/operations/TEST
+DIRFAIL    1  services/lib/config/TEST
+DIRFAIL    1  services/lib/labels/TEST
+DIRFAIL    1  services/lib/pype/TEST

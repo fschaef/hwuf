@@ -1,0 +1,126 @@
+--- the application declares a tolerance: the number is marked
+STATUS: 0
+STDOUT {
+    ===== CONFIGURATION ==========================================
+        test-loose.sh - {
+            caps {
+                platform {
+                    local {
+                        timeout_sec = 300.0           # default
+                        cpu_sec = 300                 # default
+                        memory_mb = 512               # default
+                        file_size_mb = 10             # default
+                        child_process_max_n = 32      # default
+                        disk_mb = 100                 # default
+                        network = true                # default
+                    }
+                }
+            }
+            tolerance {
+                numeric_ratio = 0.01                  # test-loose.sh:2
+                whitespace = true                     # default
+                eq_pattern = []                       # default
+                nothing = []                          # default
+                analogy = ["((", "))"]                # default
+                constraints = []                      # default
+                comment = ["##", "##"]                # default
+                regions = true                        # default
+                stderr_ignored = false                # default
+            }
+            diff_display_parameters {
+                search_budget = 20000                 # default
+                margin = 0.1                          # default
+                lowest_n = 4                          # default
+                context_k = 1                         # default
+            }
+            same = false                              # default
+            interactive = false                       # default
+            output = ["<stdout>"]                     # default
+            exit = 0                                  # default
+        }
+    
+    ===== OUTPUT =================================================
+    
+    =[ test-loose.sh ]================================== round 1
+    setup | numeric=+/-0.01 | analogy=on '((..))' | whitespace=tolerant | ignored '##..##'
+    reading | {numeric} ~analogy~ <pattern> !binding! |nothing|
+    --[ LINE_SEQUENCE/LINE_SEQUENCE ]--
+         1 | value {3.14159} done
+    --[ CLOSING-TOKEN ]--
+         2 | <hwut-end>
+    ============================================================
+    
+    RECORDED: test-loose.sh.txt (digest: <tag>)
+}
+--- the application declares none: it stands plain
+STATUS: 0
+STDOUT {
+    ===== CONFIGURATION ==========================================
+        test-exact.sh - {
+            caps {
+                platform {
+                    local {
+                        timeout_sec = 300.0           # default
+                        cpu_sec = 300                 # default
+                        memory_mb = 512               # default
+                        file_size_mb = 10             # default
+                        child_process_max_n = 32      # default
+                        disk_mb = 100                 # default
+                        network = true                # default
+                    }
+                }
+            }
+            tolerance {
+                numeric_ratio = 0.0                   # default
+                whitespace = true                     # default
+                eq_pattern = []                       # default
+                nothing = []                          # default
+                analogy = ["((", "))"]                # default
+                constraints = []                      # default
+                comment = ["##", "##"]                # default
+                regions = true                        # default
+                stderr_ignored = false                # default
+            }
+            diff_display_parameters {
+                search_budget = 20000                 # default
+                margin = 0.1                          # default
+                lowest_n = 4                          # default
+                context_k = 1                         # default
+            }
+            same = false                              # default
+            interactive = false                       # default
+            output = ["<stdout>"]                     # default
+            exit = 0                                  # default
+        }
+    
+    ===== OUTPUT =================================================
+    
+    =[ test-exact.sh ]================================== round 1
+    setup | numeric=exact | analogy=on '((..))' | whitespace=tolerant | ignored '##..##'
+    reading | {numeric} ~analogy~ <pattern> !binding! |nothing|
+    --[ LINE_SEQUENCE/LINE_SEQUENCE ]--
+         1 | value {3.14159} done
+    --[ CLOSING-TOKEN ]--
+         2 | <hwut-end>
+    ============================================================
+    
+    RECORDED: test-exact.sh.txt (digest: <tag>)
+}
+--- and PLAY RECORDED WHAT IT RAN, and nothing else (E-165):
+STANDING {
+    GOOD
+    OUT
+    OUT/test-exact.sh.txt
+    OUT/test-loose.sh.txt
+    TMP
+    TMP/scratch
+    TMP/scratch/test-exact.sh
+    TMP/scratch/test-loose.sh
+    TMP/store
+    TMP/store/test-exact.sh.stdout.when
+    TMP/store/test-loose.sh.stdout.when
+    hwut.conf
+    test-exact.sh
+    test-loose.sh
+}
+<hwut-end>

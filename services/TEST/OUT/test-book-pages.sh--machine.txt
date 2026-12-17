@@ -1,0 +1,83 @@
+== --format=json
+{
+  "directory_list": [
+    {
+      "case_list": [
+        {
+          "category": null,
+          "choice": "x",
+          "file": "test-a.sh",
+          "message": null,
+          "name": "test-a.sh x",
+          "reason": null,
+          "stained": false,
+          "text": null,
+          "verdict": true,
+          "volatile": {
+            "when": "<date>"
+          }
+        },
+        {
+          "category": null,
+          "choice": "y",
+          "file": "test-a.sh",
+          "message": null,
+          "name": "test-a.sh y",
+          "reason": null,
+          "stained": false,
+          "text": null,
+          "verdict": true,
+          "volatile": {
+            "when": "<date>"
+          }
+        },
+        {
+          "category": "book",
+          "choice": null,
+          "file": "test-b.sh",
+          "message": "in book, no such test",
+          "name": "test-b.sh",
+          "reason": "no-app",
+          "stained": false,
+          "text": "BOOK -- book and tree disagree",
+          "verdict": false,
+          "volatile": {
+            "when": null
+          }
+        }
+      ],
+      "directory": "TEST",
+      "title": ""
+    }
+  ],
+  "face": "hwut.report",
+  "fail_n": 1,
+  "format": 1,
+  "hwut": "<version>",
+  "revision": "fixture",
+  "test_n": 3,
+  "untested_n": 0
+}
+== --format=junit
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites tests="3" failures="1">
+  <testsuite name="TEST" tests="3" failures="1">
+    <testcase classname="TEST" name="test-a.sh x"/>
+    <testcase classname="TEST" name="test-a.sh y"/>
+    <testcase classname="TEST" name="test-b.sh">
+      <failure type="no-app" message="BOOK -- book and tree disagree: in book, no such test"/>
+    </testcase>
+  </testsuite>
+</testsuites>
+== --format=tap
+TAP version 13
+1..3
+ok 1 - TEST: test-a.sh x
+ok 2 - TEST: test-a.sh y
+not ok 3 - TEST: test-b.sh
+  ---
+  reason: no-app
+  category: BOOK -- book and tree disagree
+  message: in book, no such test
+  ...
+<hwut-end>

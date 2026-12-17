@@ -1,0 +1,2 @@
+demo.sh: line 228: declare: -A: invalid option
+declare: usage: declare [-afFirtx] [-p] [name[=value] ...]

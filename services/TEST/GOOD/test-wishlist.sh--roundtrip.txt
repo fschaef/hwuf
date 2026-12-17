@@ -1,0 +1,15 @@
+THE FILE {
+    # the messaging quick check -- kept by hand
+    ./tree/messaging/net/TEST/test-a.sh one
+    # ./tree/messaging/net/TEST/test-a.sh two   -- too slow
+    ./tree/messaging/queue/TEST/test-a.sh one
+    ./tree/messaging/queue/TEST/test-a.sh two
+}
+READ BACK:
+STATUS: 0
+STDOUT {
+    ./tree/messaging/net/TEST/test-a.sh one
+    ./tree/messaging/queue/TEST/test-a.sh one
+    ./tree/messaging/queue/TEST/test-a.sh two
+}
+<hwut-end>

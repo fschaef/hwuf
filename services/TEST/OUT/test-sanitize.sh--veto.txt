@@ -1,0 +1,54 @@
+--- the line under '#' is not done:
+STATUS: 0
+STDOUT {
+    ==============================================================================
+    EXECUTION:
+    ------------------------------------------------------------------------------
+     remove tree/suite/TEST/TMP/session ................................... [DONE]
+    ==============================================================================
+    Done 1/1
+    TOUCHED (the re-run trigger): 1 test application(s)
+}
+STANDING {
+    HWUT_ROOT
+    HWUT_ROOT/setup.conf
+    suite
+    suite/TEST
+    suite/TEST/GOOD
+    suite/TEST/GOOD/test-app.sh.txt
+    suite/TEST/hwut.conf
+    suite/TEST/OUT
+    suite/TEST/OUT/a.txt
+    suite/TEST/test-app.sh
+    suite/TEST/TMP
+}
+--- a line that spells no command refuses the file:
+STATUS: 2
+STDOUT {
+}
+STDERR {
+    REFUSED: line 2: unknown command 'erase' -- 'erase tree/suite/TEST/OUT'
+    REFUSED: line 3: 'book' takes <dir>/<test> [<choice>] -- 'book'
+    REFUSED: 'broken.txt' -- nothing has been done
+}
+STANDING {
+    HWUT_ROOT
+    HWUT_ROOT/setup.conf
+    suite
+    suite/TEST
+    suite/TEST/GOOD
+    suite/TEST/GOOD/test-app.sh.txt
+    suite/TEST/hwut.conf
+    suite/TEST/OUT
+    suite/TEST/OUT/a.txt
+    suite/TEST/test-app.sh
+    suite/TEST/TMP
+}
+--- nothing but comments:
+STATUS: 3
+STDOUT {
+}
+STDERR {
+    NOTE: 'empty.txt' names no command -- every line is a comment or blank
+}
+<hwut-end>

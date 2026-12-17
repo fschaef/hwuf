@@ -1,0 +1,10 @@
+== transit
+A open 1
+A open 2
+A open 3
+A else 4
+exit 0
+== circle
+test-book-defects-3.sh: line 186: timeout: command not found
+exit 127
+<hwut-end>
