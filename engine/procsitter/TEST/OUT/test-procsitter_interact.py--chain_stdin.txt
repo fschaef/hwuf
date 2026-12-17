@@ -1,0 +1,16 @@
+INSPECT: tail:
+
+    | * BANANA
+
+    | * APPLE
+
+    | * CHERRY
+
+  OK  : both stages completed -- one record each
+
+  FAIL: recorded input traversed the whole chain
+
+FAIL: the first stage drinks from a link like any other. (see above)
+
+<hwut-end>
+

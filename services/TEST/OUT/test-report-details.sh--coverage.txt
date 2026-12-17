@@ -1,0 +1,59 @@
+STIMULUS  hwut.report.details demo.py basic          (a GATHERED run)
+REACTION  exit code : 0   stderr : 0 bytes
+          the pack {
+              ==[ HWUT TEST REPORT ]========================================================
+              directory:     TEST
+              test:          demo.py
+              choice:        basic
+              verdict:       not judged -- the book holds no verdict; 'hwut.run' judges
+              status report: run and accepted -- both records stand (stdout)
+              provision:     current (A.2) the recording is current
+              files:
+                demo.py                                      77 bytes  (source)
+                GOOD\demo.py--basic.txt                      11 bytes  (good stdout)
+                TMP\store\demo.py--basic.stdout.raw          19 bytes  (out raw stdout)
+                OUT\demo.py--basic.txt                       11 bytes  (out stdout)
+                TMP\store\demo.py--basic.stdout.times        51 bytes  (out timing stdout)
+              coverage: test run 00
+              cadence: as '<delta-t>:<line>' prefixes
+              
+              ==[ COVERAGE ]==================================================================
+              test run: 00
+              
+              NOT EXECUTED by this run:
+                demo.py                                      3..5
+              
+              EXECUTED by this run:
+                demo.py                                      1..2
+              
+              ==[ SOURCE: demo.py ]===========================================================
+              # @hwut { title = "Demo"  choices = ["basic"] }
+              print("alpha")
+              print("beta")
+              
+              ==[ GOOD STDOUT: GOOD\demo.py--basic.txt ]======================================
+              alpha
+              beta
+              
+              ==[ OUT STDOUT: OUT\demo.py--basic.txt ]========================================
+              0.012100:alpha
+              1.503400:BETA
+          }
+
+STIMULUS  hwut.report.details demo.py basic --cov-dir elsewhere
+              ==[ COVERAGE ]==================================================================
+              test run: 00
+              
+              NOT EXECUTED by this run:
+                demo.py                                      5
+              
+              EXECUTED by this run:
+                demo.py                                      1..4
+              
+STIMULUS  hwut.report.details demo.py basic          (no coverage directory)
+          coverage line : coverage: none recorded
+
+The report says WHAT broke; the coverage says WHICH LINES the
+run reached -- and, first, which it did NOT.
+SUCCESS: a failure and its coverage travel together.
+<hwut-end>

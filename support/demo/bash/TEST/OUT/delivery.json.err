@@ -1,0 +1,3 @@
+sql: BEGIN IMMEDIATE
+shop.sh: line 86: flock: command not found
+database is locked

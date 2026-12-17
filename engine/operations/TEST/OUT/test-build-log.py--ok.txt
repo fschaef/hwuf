@@ -1,0 +1,5 @@
+$ run --plain   [exit 0]
+    END   :            add ............................................. [OK]
+    RESULTS: 1 ok, 0 fail, <t>
+    log| $ make test-list.exe
+    log| # containment ok-completed, exit 0

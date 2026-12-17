@@ -1,0 +1,16 @@
+local                                -> (True, '')
+no engine on PATH                    -> (False, 'no podman or docker on PATH')
+engine 'docker' asked, podman stands -> (False, 'no docker on PATH')
+image stands                         -> (False, 'no podman or docker on PATH')
+image absent, recipe                 -> (False, 'no podman or docker on PATH')
+image absent, no recipe              -> (False, 'no podman or docker on PATH')
+image absent, recipe no file         -> (False, 'no podman or docker on PATH')
+  OK  : 'local' is always available
+  OK  : no engine: named, both of them
+  OK  : an engine asked for and absent: named, the other not taken
+  FAIL: the image stands: available
+  FAIL: the image absent, a recipe: available
+  FAIL: the image absent, no recipe: named
+  FAIL: a recipe that is no file: named
+FAILURE: availability, measured and named.
+<hwut-end>

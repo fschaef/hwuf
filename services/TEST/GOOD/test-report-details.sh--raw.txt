@@ -1,0 +1,44 @@
+STIMULUS  hwut.report.details demo.py basic --raw    (the files verbatim)
+REACTION  exit code : 0   stderr : 0 bytes
+          the pack {
+              ==[ HWUT TEST REPORT ]========================================================
+              directory:     TEST
+              test:          demo.py
+              choice:        basic
+              verdict:       not judged -- the book holds no verdict; 'hwut.run' judges
+              status report: run and accepted -- both records stand (stdout)
+              provision:     current (A.2) the recording is current
+              files:
+                demo.py                                      77 bytes  (source)
+                GOOD/demo.py--basic.txt                      11 bytes  (good stdout)
+                TMP/store/demo.py--basic.stdout.raw          19 bytes  (out raw stdout)
+                OUT/demo.py--basic.txt                       11 bytes  (out stdout)
+                TMP/store/demo.py--basic.stdout.times        51 bytes  (out timing stdout)
+              coverage: none recorded
+              cadence: sections verbatim
+              
+              ==[ SOURCE: demo.py ]===========================================================
+              # @hwut { title = "Demo"  choices = ["basic"] }
+              print("alpha")
+              print("beta")
+              
+              ==[ GOOD STDOUT: GOOD/demo.py--basic.txt ]======================================
+              alpha
+              beta
+              
+              ==[ OUT RAW STDOUT: TMP/store/demo.py--basic.stdout.raw ]=======================
+              raw alpha
+              raw BETA
+              
+              ==[ OUT STDOUT: OUT/demo.py--basic.txt ]========================================
+              alpha
+              BETA
+              
+              ==[ TIMING (verbatim): TMP/store/demo.py--basic.stdout.times ]==================
+              {"unit": "second", "delta_list": [0.0121, 1.5034]}
+          }
+
+No prefixes woven in: the raw sidecar is its own section and
+the cadence sidecar rides verbatim, as it was written.
+SUCCESS: --raw shows what is on disk, not an interpretation.
+<hwut-end>

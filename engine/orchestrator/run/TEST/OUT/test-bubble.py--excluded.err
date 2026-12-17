@@ -1,0 +1,25 @@
+Traceback (most recent call last):
+  File "D:\a\hwuf\hwuf\tree\hwut\engine\orchestrator\run\TEST\test-bubble.py", line 898, in <module>
+    }).run()
+       ~~~^^
+  File "D:\a\hwuf\hwuf\tree\hwut\support\test_writing\python\hwut_runner.py", line 129, in run
+    do()
+    ~~^^
+  File "D:\a\hwuf\hwuf\tree\hwut\support\test_writing\python\hwut_runner.py", line 178, in MODE_run_test
+    self.__run_choice(self.choice)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "D:\a\hwuf\hwuf\tree\hwut\support\test_writing\python\hwut_runner.py", line 402, in __run_choice
+    test_function()
+    ~~~~~~~~~~~~~^^
+  File "D:\a\hwuf\hwuf\tree\hwut\engine\orchestrator\run\TEST\test-bubble.py", line 494, in test_excluded
+    shutil.rmtree(root); shutil.rmtree(bin_dir)
+    ~~~~~~~~~~~~~^^^^^^
+  File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\shutil.py", line 790, in rmtree
+    return _rmtree_unsafe(path, onexc)
+  File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\shutil.py", line 629, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\shutil.py", line 625, in _rmtree_unsafe
+    os.unlink(fullname)
+    ~~~~~~~~~^^^^^^^^^^
+PermissionError: [WinError 5] Access is denied: 'D:\\a\\hwuf\\hwuf\\tree\\hwut\\engine\\orchestrator\\run\\TEST\\TMP\\scratch\\test-bubble.py--excluded\\hwut_bubble_cd9g0pxb\\both\\TEST\\BOOK\\book.csv'

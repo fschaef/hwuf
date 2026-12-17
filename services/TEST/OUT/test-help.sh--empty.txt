@@ -1,0 +1,22 @@
+--- the run names no pointer: 0
+--- hwut.help:
+STATUS: 3
+    MISSING: the shared library 'vterm' (absent) -- testing terminal programs
+        ('hwut_vterm').
+        Debian/Ubuntu:  sudo apt install libvterm0
+    
+    <hwut-system>
+    face:    hwut.help
+    problem: requirements of hwut are missing
+    os:      Windows (Windows 2025Server, AMD64)
+    python:  3.13.17 C:\hostedtoolcache\windows\Python\3.13.17\x64\python3.exe (system)
+    pip:     26.3.1
+    hwut:    D:\a\hwuf\hwuf\tree\hwut (clone, commit d108252)
+    on PATH: absent
+    cores:   4
+    missing: library vterm (absent) apt: libvterm0
+    </hwut-system>
+    
+    Pass the lines from <hwut-system> to </hwut-system> to your AI assistant: they say what this machine is and what went wrong on it.
+    nothing to explain: no case below 'tree' failed for a reason other than a plain difference from GOOD
+<hwut-end>

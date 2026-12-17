@@ -1,0 +1,112 @@
+$ hwut.cov.run -o <out>
+
+    | DIR  suite/TEST
+
+    | START test-hang.py  x                                                      ||1
+
+    | END   :             x ..................... not measurable [NO REC] [ ]    ||0
+
+    | START test-k.ksh  k                                                        ||1
+
+    | END   :           k ....................... not measurable [NO REC] [ ]    ||0
+
+    | START test-new.py                                                          ||1
+
+    | END   test-new.py ......................... not measurable [NO REC] [ ]    ||0
+
+    | START test-py.py  a                                                        ||1
+
+    | END   :           a ....................... not measurable [NO REC] [ ]    ||0
+
+    | START :           b                                                        ||1
+
+    | END   :           b ....................... not measurable [NO REC] [ ]    ||0
+
+    | START test-sh.sh  s                                                        ||1
+
+    | END   :           s ....................... not measurable [NO REC] [ ]    ||0
+
+    | NOTE  NOT MEASURABLE test-hang.py: coverage tool 'witness' of language 'python' is not on this machine => install it; no other tool is tried
+
+    | NOTE  NOT MEASURABLE test-k.ksh: 'test-k.ksh' has no language: coverage needs one to know its tool. State 'language' in its header, or claim its extension in 'language-setup' of 'HWUT_ROOT/setup.conf'.
+
+    | NOTE  NOT MEASURABLE test-new.py: coverage tool 'witness' of language 'python' is not on this machine => install it; no other tool is tried
+
+    | NOTE  NOT MEASURABLE test-py.py: coverage tool 'witness' of language 'python' is not on this machine => install it; no other tool is tried
+
+    | NOTE  NOT MEASURABLE test-sh.sh: language 'bash' names no coverage tool in 'language-setup'; tools hwut drives: 'coverage', 'gcov', 'kcov', 'witness'
+
+    | 
+
+    | ==============================================================================
+
+    | DIRECTORIES                                          0 rec, 6 no rec, <h:m:s>
+
+    | ------------------------------------------------------------------------------
+
+    |    suite/TEST . . . . . . . . . . . . . . . . . . . . . .   [OMITTED]      0/6
+
+    | 
+
+    | ==============================================================================
+
+    | HINTS
+
+    | ------------------------------------------------------------------------------
+
+    | SETUP -- no coverage run possible
+
+    |     suite/TEST
+
+    |         test-hang.py  x   no coverage tool serves the test
+
+    |         test-k.ksh  k     :
+
+    |         test-new.py       :
+
+    |         test-py.py  a     :
+
+    |         :           b     :
+
+    |         test-sh.sh  s     :
+
+    | 
+
+    | HINT: use 'hwut.help' for explanation of subtle issues.
+
+    | ==============================================================================
+
+    | 
+
+    | RESULTS: 0 rec, 6 no rec, <s> [sec], <s> [sec] total
+
+    | |                                   no rec                                   |
+
+    | COVERAGE DATA: <root>\out -- 0 test run(s), 0 source file(s)
+
+    [status 1]
+
+    <out> { hwut-coverage.marker, hwut.no-entry-here.marker, test_run_group_id_db.csv, test_run_id_db.csv }
+
+      -- test_run_group_id_db.csv
+
+      | # This file defines groups of test run ids: a group is a set of
+
+      | # test runs that executed some range of source together.
+
+      | # A group id and a test run id ('test_run_id_db.csv') never
+
+      | # overlap: an identifier stands in exactly one of the two files.
+
+      | test_run_group_id;test_run_ids
+
+      -- test_run_id_db.csv
+
+      | directory;test;choice;test_run_id
+
+  FAIL: the served test is measured beside the unserved ones
+
+  FAIL: and its source has its coverage file
+
+  OK  : the exit status says cases are without a record
+

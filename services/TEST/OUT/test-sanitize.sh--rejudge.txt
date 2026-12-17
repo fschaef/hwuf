@@ -1,0 +1,15 @@
+--- proposed while the holder was gone:
+    remove tree/suite/TEST/TMP/lock
+--- applied after a live run took the directory:
+STATUS: 0
+STDOUT {
+    ==============================================================================
+    EXECUTION:
+    ------------------------------------------------------------------------------
+     remove tree/suite/TEST/TMP/lock ...................................... [DONE]
+    ==============================================================================
+    Done 1/1
+    TOUCHED (the re-run trigger): 1 test application(s)
+}
+the lock still stands: NO
+<hwut-end>

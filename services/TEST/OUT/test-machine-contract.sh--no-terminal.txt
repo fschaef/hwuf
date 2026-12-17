@@ -1,0 +1,10 @@
+$ hwut.diff --plain [exit 0]
+  err| NOTE: no terminal -- the text display is used ('--console' asks for it outright)
+  err| differing cases -- a number to work it, <enter> for the marked one, q to quit
+$ hwut.merge test-a.sh b [exit 0]
+  err| NOTE: no terminal -- the text display is used ('--console' asks for it outright)
+$ hwut.remove test-a.sh b [exit 2]
+  err| REFUSED: no answer -- the input ended; '--dont-ask' does it without asking. Nothing was removed
+$ hwut.rename test-a.sh -to test-z.sh [exit 2]
+  err| REFUSED: no answer -- the input ended; '--dont-ask' does it without asking. Nothing was renamed
+<hwut-end>

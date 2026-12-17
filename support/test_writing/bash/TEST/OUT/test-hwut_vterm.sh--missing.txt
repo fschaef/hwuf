@@ -1,0 +1,24 @@
+RuntimeError: 'hwut_vterm_server' cannot be built in './..':
+hwut_vterm_server.c: In function 'library_variable':
+hwut_vterm_server.c:117:32: error: implicit declaration of function 'unsetenv' [-Wimplicit-function-declaration]
+  117 |     if( ! strcmp(value, "%") ) unsetenv(VTERM_LIBRARY_VARIABLE);
+      |                                ^~~~~~~~
+hwut_vterm_server.c:118:28: error: implicit declaration of function 'setenv'; did you mean 'getenv'? [-Wimplicit-function-declaration]
+  118 |     else { decoded(value); setenv(VTERM_LIBRARY_VARIABLE, value, 1); }
+      |                            ^~~~~~
+      |                            getenv
+hwut_vterm_server.c: In function 'serve':
+hwut_vterm_server.c:256:9: error: implicit declaration of function 'clearenv'; did you mean 'clearerr'? [-Wimplicit-function-declaration]
+  256 |         clearenv();
+      |         ^~~~~~~~
+      |         clearerr
+hwut_vterm_server.c: In function 'main':
+hwut_vterm_server.c:292:12: error: implicit declaration of function 'getline' [-Wimplicit-function-declaration]
+  292 |     while( getline(&line, &capacity, stdin) > 0 ) {
+      |            ^~~~~~~
+../c/hwut_vterm.c:13:10: fatal error: dlfcn.h: No such file or directory
+   13 | #include <dlfcn.h>
+      |          ^~~~~~~~~
+compilation terminated.
+make: *** [Makefile:19: hwut_vterm_server] Error 1
+<hwut-end>

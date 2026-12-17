@@ -1,0 +1,57 @@
+--- the header carries the mode, the deletion and the anchor
+    # mode a+x  a/run.sh
+    # delete  a/gone.txt
+    # anchor  HWUT_ROOT/setup.conf
+--- --check: reported, nothing touched
+STATUS: 2
+STDOUT {
+    !! *a/b/edited.txt: in the manifest, not in the bundle
+    !! *a/b/same.txt: in the manifest, not in the bundle
+    !! *a/b/short.txt: in the manifest, not in the bundle
+    !! *a/empty.txt: in the manifest, not in the bundle
+    !! *a/run.sh: in the manifest, not in the bundle
+    !! the bundle does not reconstruct -- REFUSED, nothing touched
+}
+--- the plain run refuses the edited file
+STATUS: 2
+STDOUT {
+    !! *a/b/edited.txt: in the manifest, not in the bundle
+    !! *a/b/same.txt: in the manifest, not in the bundle
+    !! *a/b/short.txt: in the manifest, not in the bundle
+    !! *a/empty.txt: in the manifest, not in the bundle
+    !! *a/run.sh: in the manifest, not in the bundle
+    !! the bundle does not reconstruct -- REFUSED, nothing touched
+}
+--- --force lands everything
+STATUS: 2
+STDOUT {
+    !! *a/b/edited.txt: in the manifest, not in the bundle
+    !! *a/b/same.txt: in the manifest, not in the bundle
+    !! *a/b/short.txt: in the manifest, not in the bundle
+    !! *a/empty.txt: in the manifest, not in the bundle
+    !! *a/run.sh: in the manifest, not in the bundle
+    !! the bundle does not reconstruct -- REFUSED, nothing touched
+}
+--- what stands now
+    a/b/edited.txt
+    a/b/same.txt
+    a/gone.txt
+    receiver line
+    []
+--- rerun
+STATUS: 2
+STDOUT {
+    !! *a/b/edited.txt: in the manifest, not in the bundle
+    !! *a/b/same.txt: in the manifest, not in the bundle
+    !! *a/b/short.txt: in the manifest, not in the bundle
+    !! *a/empty.txt: in the manifest, not in the bundle
+    !! *a/run.sh: in the manifest, not in the bundle
+    !! the bundle does not reconstruct -- REFUSED, nothing touched
+}
+--- 'git apply' reads the same file into an empty directory
+    ./a/b/edited.txt
+    ./a/b/same.txt
+    ./a/b/short.txt
+    ./a/empty.txt
+    ./a/run.sh
+<hwut-end>

@@ -1,0 +1,4 @@
+a.pype in.txt: exit 1, stderr 99 byte(s)
+s.pypes in.txt: exit 1, stderr 99 byte(s)
+--draw --svg big.pypes: exit 120, stderr 210 byte(s)
+<hwut-end>

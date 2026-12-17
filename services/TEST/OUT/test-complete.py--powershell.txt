@@ -1,0 +1,9 @@
+
+--- dot-sourced: a TAB asked of 'TabExpansion2' ---
+    [hwut.run --f] -> 
+    [hwut.run --format=j] -> 
+    [hwut.run --dir s] -> .\sub
+    [hwut.play --sa] -> 
+    [hwut.about --] -> 
+    status 0, stderr ''
+<hwut-end>

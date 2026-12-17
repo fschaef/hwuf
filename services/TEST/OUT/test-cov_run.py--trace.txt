@@ -1,0 +1,136 @@
+$ hwut.cov.run --silent -o <out>
+
+    [status 1]
+
+    TMP/hwut-traces-coverage.csv {
+
+      test;choice;outcome
+
+      test-hang.py;x;not-measurable
+
+      test-new.py;;not-measurable
+
+      test-py.py;a;not-measurable
+
+      ;b;not-measurable
+
+    }
+
+$ hwut.help
+
+    | The last results hold 1 case(s) that failed for 1 reason(s) other than a
+
+    | plain difference from GOOD. Every one of them has a known cause and a known
+
+    | remedy: the paragraphs below explain each reason once, say how to heal it,
+
+    | and name the cases concerned.
+
+    | 
+
+    | NOMINAL -- error in GOOD file
+
+    | 
+
+    |     not in book -- GOOD file stands; case not in BOOK/book.csv  [1 case(s)]
+
+    | 
+
+    |         A GOOD file stands for this case, and 'BOOK/book.csv' has no row for
+
+    |         it: it was accepted outside the book -- by a commit, a copy, another
+
+    |         machine -- and has not been run here since (E-41).
+
+    | 
+
+    |         In order to heal, run it: 'hwut.run <test> [<choice>]' enters the
+
+    |         case and judges it.
+
+    | 
+
+    |         'hwut.sanitize.propose --books' proposes 'book <test> [<choice>]',
+
+    |         which enters the standing GOOD file as accepted; nothing runs,
+
+    |         nothing in GOOD/ moves.
+
+    | 
+
+    |         CONCERNED:
+
+    |             suite/TEST
+
+    |                 test-new.py
+
+    | 
+
+    | The last coverage run left 4 case(s) without a record, for 1 reason(s). The
+
+    | paragraphs below explain each reason once, say how to heal it, and name the
+
+    | cases concerned.
+
+    | 
+
+    | SETUP -- no coverage run possible
+
+    | 
+
+    |     not measurable -- no coverage tool serves the test  [4 case(s)]
+
+    | 
+
+    |         No coverage tool serves the test: it has no language, its language
+
+    |         in 'HWUT_ROOT/setup.conf' names no 'coverage' tool, or the tool
+
+    |         named is not on this machine. The case was not run under coverage;
+
+    |         the rest of the directory was. The directory's 'NOT MEASURABLE' line
+
+    |         names which.
+
+    | 
+
+    |         In order to heal, state the test's 'language', name a tool hwut
+
+    |         drives in its 'language-setup' entry ('hwut.cov.formats' lists
+
+    |         them), or install the tool named.
+
+    | 
+
+    |         CONCERNED:
+
+    |             suite/TEST
+
+    |                 test-hang.py  x
+
+    |                 test-new.py
+
+    |                 test-py.py  a
+
+    |                 :           b
+
+    [status 0]
+
+$ hwut.cov.run test-py.py b --silent -o <out>
+
+    [status 1]
+
+    TMP/hwut-traces-coverage.csv {
+
+      test;choice;outcome
+
+      test-hang.py;x;not-measurable
+
+      test-new.py;;not-measurable
+
+      test-py.py;a;not-measurable
+
+      ;b;not-measurable
+
+    }
+

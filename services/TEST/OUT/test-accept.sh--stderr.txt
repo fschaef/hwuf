@@ -1,0 +1,49 @@
+== stderr spoke, no flag ==
+STATUS: 1
+STDOUT {
+    stderr is for ERROR REPORTING and is never subject to
+    testing. Either declare it in the test's own block,
+    'tolerance { stderr_ignored = true }', or -- where the
+    reporting is itself under test -- flush it to a FILE and
+    name that file in 'output'.
+    RECORDING: test-two.sh a .stdout -- by hwut.play, <when>
+    RECORDING: test-two.sh b .stdout -- by hwut.play, <when>
+    
+    ==============================================================================
+    ACCEPTED  2 of 2
+    ------------------------------------------------------------------------------
+        blessed        test-two.sh a .stdout
+        blessed        test-two.sh b .stdout
+    ==============================================================================
+}
+STDERR {
+    REFUSED: stderr SPOKE and nothing tolerates it --
+        test-ok.sh   (11 bytes)
+}
+== --stderr-tol: the flag is gone ==
+STATUS: 2
+STDOUT {
+}
+STDERR {
+== the test declares it ==
+STATUS: 0
+STDOUT {
+    RECORDING: test-ok.sh .stdout -- by hwut.play, <when>
+    RECORDING: test-two.sh a .stdout -- by hwut.play, <when>
+    RECORDING: test-two.sh b .stdout -- by hwut.play, <when>
+    
+    ==============================================================================
+    ACCEPTED  3 of 3
+    ------------------------------------------------------------------------------
+        blessed        test-ok.sh .stdout
+        blessed        test-two.sh a .stdout
+        blessed        test-two.sh b .stdout
+    ==============================================================================
+}
+STDERR {
+    HINT: 'test-ok.sh .stdout' -- the test's source changed since it was recorded; 'hwut.play' shows it as it stands
+}
+== the declaration governs: the suite re-runs green ==
+run status: 0
+the book's stain cell: ''
+<hwut-end>

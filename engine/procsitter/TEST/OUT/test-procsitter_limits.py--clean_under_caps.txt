@@ -1,0 +1,18 @@
+INSPECT: containment = FAIL_COMPLETED, exit = 1
+
+  FAIL: clean completion -- OK_COMPLETED, no cap fired
+
+  FAIL: exit code 0
+
+  OK  : every cap enforced, none skipped
+
+  FAIL: the file was written intact (0.5 MB)
+
+  OK  : peak memory stayed under the cap -- no false memory kill
+
+  OK  : peak disk stayed under the cap -- no false disk kill
+
+FAIL: a real workload under every cap completes untouched. (see above)
+
+<hwut-end>
+

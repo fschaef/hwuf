@@ -1,0 +1,27 @@
+--- the wallflowers, as the report finds them
+STATUS: 0
+    a\TEST\bench.log
+    a\TEST\helper.py
+    b\TEST\bench.log
+    b\TEST\helper.py
+--- piped into the face that settles them
+STATUS: 2
+STDOUT {
+}
+STDERR {
+    REFUSED: 'a\TEST\bench.log' is no file that stands
+}
+a/TEST/hwut.conf {
+    (none)
+}
+--- none left
+STATUS: 0
+    a\TEST\bench.log
+    a\TEST\helper.py
+    b\TEST\bench.log
+    b\TEST\helper.py
+--- a wish word is not its business
+REFUSED: 'hwut.report.wallflowers' does not take '--fail'
+usage: hwut.report.wallflowers [--directory=<path>] [--help]
+STATUS: 2
+<hwut-end>

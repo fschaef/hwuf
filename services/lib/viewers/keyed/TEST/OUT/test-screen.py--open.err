@@ -1,0 +1,43 @@
+Traceback (most recent call last):
+  File "D:\a\hwuf\hwuf\tree\hwut\services\lib\viewers\keyed\TEST\test-screen.py", line 137, in <module>
+    CHOICE_DB[sys.argv[1]]()
+    ~~~~~~~~~~~~~~~~~~~~~~^^
+  File "D:\a\hwuf\hwuf\tree\hwut\services\lib\viewers\keyed\TEST\test-screen.py", line 130, in <lambda>
+    "open":   lambda: session(["Q"]),
+                      ~~~~~~~^^^^^^^
+  File "D:\a\hwuf\hwuf\tree\hwut\services\lib\viewers\keyed\TEST\test-screen.py", line 88, in session
+    directory = tree()
+  File "D:\a\hwuf\hwuf\tree\hwut\services\lib\viewers\keyed\TEST\test-screen.py", line 72, in tree
+    face("hwut.play", "--all", "--plain")       # the recording (E-165)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\a\hwuf\hwuf\tree\hwut\services\lib\viewers\keyed\TEST\test-screen.py", line 68, in face
+    subprocess.run([os.path.join(VUT, "bin", name)] + list(argument_tuple),
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                   cwd=directory, stdin=subprocess.DEVNULL,
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                   capture_output=True, env=ENVIRONMENT)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\subprocess.py", line 555, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\subprocess.py", line 1040, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\subprocess.py", line 1555, in _execute_child
+    hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
+                       ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+                             # no special security
+                             ^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+                             cwd,
+                             ^^^^
+                             startupinfo)
+                             ^^^^^^^^^^^^
+OSError: [WinError 193] %1 is not a valid Win32 application

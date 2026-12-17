@@ -1,0 +1,51 @@
+hwut.config.show   exit 0: hwut.config.show -- the configuration the framework READ
+hwut.plan          exit 0: hwut.plan -- the RUN PLAN 'hwut.run' would run, drawn as a tree
+hwut.run           exit 0: hwut.run -- the tree run, rendered live
+hwut.play          exit 0: hwut.play -- run one test, show the READING of what it produced, under the
+hwut.accept        exit 0: hwut.accept -- PROMOTION: a candidate becomes the nominal
+hwut.accept.propose exit 0: hwut.accept.propose -- the differences, as a file to read and hand back.
+hwut.accept.apply  exit 0: hwut.accept.apply -- bless what a file names, and nothing else.
+hwut.renovate      exit 0: hwut.renovate -- carry what hwut 1.0 said into what VUT 2.0 reads (B-7,
+hwut.merge         exit 0: hwut.merge -- Show each differing case, edit, and ACCEPT on commit --
+hwut.execute       exit 0: hwut.execute -- run one user-defined target over the tree
+hwut.cov.run       exit 0: hwut.cov.run, THE COVERAGE RUN (coverage D-38) -- every selected test case
+hwut.cov.formats   exit 0: hwut.cov.formats -- the table of coverage tools, formats and aliases this
+hwut.cov.conv.to_humans exit 0: hwut.cov.conv.to_humans -- a coverage file in its TEXT spelling, on stdout
+hwut.cov.conv.to_lcov exit 0: hwut.cov.conv.to_lcov -- the output directory of a coverage run as ONE
+hwut.cov.conv.to_html exit 0: hwut.cov.conv.to_html -- the output directory of a coverage run as HTML
+hwut.cov.conv.to_cobertura exit 0: hwut.cov.conv.to_cobertura -- the output directory of a coverage run as
+hwut.cov.conv.to_jacoco exit 0: hwut.cov.conv.to_jacoco -- the output directory of a coverage run as ONE
+hwut.cov.conv.to_json exit 0: hwut.cov.conv.to_json -- the output directory of a coverage run as ONE
+hwut.cov.conv.to_tex exit 0: hwut.cov.conv.to_tex -- the output directory of a coverage run as a LaTeX
+hwut.cov.conv.to_pdf exit 0: hwut.cov.conv.to_pdf -- the document of 'hwut.cov.conv.to_tex' compiled to
+hwut.dev.podman.build exit 0: hwut.dev.podman.build -- the development container's image, built from
+hwut.dev.podman.enter exit 0: hwut.dev.podman.enter -- a shell, or one command, inside the development
+hwut.diff          exit 0: hwut.diff -- Display how two streams compare, how the store's candidates
+hwut.report.details exit 0: hwut.report.details -- Pack a test whole -- metadata, source, GOOD, OUT
+hwut.run.stability exit 0: hwut.run.stability -- run the same wish SEVERAL TIMES and report what did
+hwut.report.list   exit 0: hwut.report.list -- print, one per line, every test application and choice
+hwut.report        exit 0: hwut.report -- what the RESULT DATABASES hold, rendered for somebody else.
+hwut.help          exit 0: hwut.help -- what failed below here for a reason that is not a plain
+hwut.remove        exit 0: hwut.remove -- a test, or one choice of it, FORGOTTEN: its nominals, its
+hwut.remove.propose exit 0: hwut.remove.propose -- the test runs that have lost their ground, as a
+hwut.remove.apply  exit 0: hwut.remove.apply -- forget what a file names, and nothing else.
+hwut.rename        exit 0: hwut.rename -- a test, or one choice of it, RENAMED, and a test CARRIED
+hwut.move          exit 0: hwut.move -- the shorthand of 'hwut.rename' for the uninitiated (E-46).
+hwut.sanitize      exit 0: hwut.sanitize -- THE SANITIZE COMMANDS AS FACES -- one face per command,
+hwut.sanitize.propose exit 0: hwut.sanitize.propose -- what a tree accumulates, as commands to read,
+hwut.sanitize.apply exit 0: hwut.sanitize.apply -- do the commands a file holds, and nothing else.
+hwut.pype          exit 0: hwut.pype -- run a pype SCRIPT over its input
+hwut.labels.create exit 0: hwut.labels.create -- a NEW label, from a wish (disc-8).
+hwut.labels.add    exit 0: hwut.labels.add -- grow a STANDING label by what a wish selects (disc-8).
+hwut.labels.remove exit 0: hwut.labels.remove -- take a label off what a wish selects (disc-8).
+hwut.labels.list   exit 0: hwut.labels.list -- every label that stands, with the number of its
+hwut.labels.query  exit 0: hwut.labels.query IS GONE (intend/46 S-ar, ruled 2026-11-28): it printed
+hwut.about         exit 0: hwut.about -- what this is, which version, and where it stands on this
+hwut.affected      exit 0: hwut.affected -- a change goes in, the test runs that executed it come
+hwut.good.link     exit 0: hwut.good.link -- a case held against ANOTHER case's GOOD (bookkeeper
+hwut.good.link.show exit 0: hwut.good.link.show -- who shares a GOOD (bookkeeper B-32, services
+hwut.good.isolate  exit 0: hwut.good.isolate -- a linked case gets its own '.txt' again (bookkeeper
+hwut.good.rebase   exit 0: hwut.good.rebase -- every link naming one '.txt' names another (bookkeeper
+hwut              exit 0: hwut.run -- the tree run, rendered live
+hwut.pype          exit 2: usage: hwut.pype [--trace] SCRIPT < input
+<hwut-end>

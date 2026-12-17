@@ -1,0 +1,24 @@
+STATUS: 0
+STDOUT {
+    ==============================================================================
+    EXECUTION:
+    ------------------------------------------------------------------------------
+     .
+        suite\TEST\test-gone.sh ........................................... [DONE]
+        suite\TEST\test-moved.sh .......................................... [DONE]
+        suite\TEST\test-new.sh   gone ..................................... [DONE]
+    ==============================================================================
+    Forgotten 3/3
+}
+GOOD {
+    test-gone.sh--x.txt
+    test-gone.sh.txt
+    test-moved.sh.txt
+    test-new.sh--gone.txt
+    test-two.sh--one.txt
+    test-two.sh.txt
+}
+BOOK {
+    test-new.sh None aspirant
+}
+<hwut-end>

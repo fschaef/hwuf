@@ -1,0 +1,3 @@
+$ hwut.run --plain --jobs=1 --deterministic [exit 1]
+RESULTS: 0 ok, 3 fail, <t> [sec], <t> [sec] total
+<hwut-end>

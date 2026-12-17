@@ -1,0 +1,64 @@
+--- the run's HINTS end with the pointer:
+    HINTS
+    NOMINAL -- error in GOOD file
+        TEST
+            test-noend-a.sh   GOOD file does not end in <hwut-end>
+            test-noend-b.sh   :
+    EXECUTION -- application invocation error
+        TEST
+            test-err.sh       unexpected stderr
+    HINT: use 'hwut.help' for explanation of subtle issues.
+--- hwut.help:
+STATUS: 0
+    MISSING: the shared library 'vterm' (absent) -- testing terminal programs
+        ('hwut_vterm').
+        Debian/Ubuntu:  sudo apt install libvterm0
+    
+    <hwut-system>
+    face:    hwut.help
+    problem: requirements of hwut are missing
+    os:      Windows (Windows 2025Server, AMD64)
+    python:  3.13.17 C:\hostedtoolcache\windows\Python\3.13.17\x64\python3.exe (system)
+    pip:     26.3.1
+    hwut:    D:\a\hwuf\hwuf\tree\hwut (clone, commit d108252)
+    on PATH: absent
+    cores:   4
+    missing: library vterm (absent) apt: libvterm0
+    </hwut-system>
+    
+    Pass the lines from <hwut-system> to </hwut-system> to your AI assistant: they say what this machine is and what went wrong on it.
+    The last results hold 3 case(s) that failed for 2 reason(s) other than a
+    plain difference from GOOD. Every one of them has a known cause and a known
+    remedy: the paragraphs below explain each reason once, say how to heal it,
+    and name the cases concerned.
+    
+    NOMINAL -- error in GOOD file
+    
+        no <hwut-end> marker -- GOOD file does not end in <hwut-end>  [2 case(s)]
+        
+            Every stdout GOOD ends in '<hwut-end>' (R-70); this one does not, so
+            it cannot say what a complete stream is.
+        
+            In order to heal, let the test print '<hwut-end>' as its last line
+            (HwutRunner does so itself; a pype script prints it from '<eof>'),
+            run it, and accept the new output with 'hwut.accept'.
+        
+            CONCERNED:
+                TEST
+                    test-noend-a.sh
+                    test-noend-b.sh
+    
+    EXECUTION -- application invocation error
+    
+        stderr -- unexpected stderr  [1 case(s)]
+        
+            The application wrote to stderr, and the choice does not tolerate it
+            (E-5).
+        
+            In order to heal, stop the writing; or declare it in the header:
+            'tolerance { stderr_ignored = true }'.
+        
+            CONCERNED:
+                TEST
+                    test-err.sh
+<hwut-end>

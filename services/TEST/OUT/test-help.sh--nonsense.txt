@@ -1,0 +1,58 @@
+--- the run: RESULTS: 2 ok, 0 fail
+--- hwut.help:
+STATUS: 0
+    MISSING: the shared library 'vterm' (absent) -- testing terminal programs
+        ('hwut_vterm').
+        Debian/Ubuntu:  sudo apt install libvterm0
+    
+    <hwut-system>
+    face:    hwut.help
+    problem: requirements of hwut are missing
+    os:      Windows (Windows 2025Server, AMD64)
+    python:  3.13.17 C:\hostedtoolcache\windows\Python\3.13.17\x64\python3.exe (system)
+    pip:     26.3.1
+    hwut:    D:\a\hwuf\hwuf\tree\hwut (clone, commit d108252)
+    on PATH: absent
+    cores:   4
+    missing: library vterm (absent) apt: libvterm0
+    </hwut-system>
+    
+    Pass the lines from <hwut-system> to </hwut-system> to your AI assistant: they say what this machine is and what went wrong on it.
+    LINKS -- test run without a feature
+    
+        NONSENSE? -- links to no feature  [1 case(s)]
+        
+            Each test run below stands in a TEST directory whose other runs link
+            features, and links to none. It is NOT a failure: a test run that
+            shows acceptable behaviour is OK, and its verdict stands. The
+            question is what it is for -- a test run that proves nothing anybody
+            claimed is either a claim nobody wrote down, or a test nobody needs.
+        
+            In order to heal, name the feature the test run proves under
+            'features' in the test's '@hwut { }' block -- an id of
+            'HWUT_ROOT/feature_db.csv'; or remove the test ('hwut.remove').
+        
+            CONCERNED:
+                TEST
+                    test-dev.sh
+--- the test links to the feature:
+STATUS: 3
+    MISSING: the shared library 'vterm' (absent) -- testing terminal programs
+        ('hwut_vterm').
+        Debian/Ubuntu:  sudo apt install libvterm0
+    
+    <hwut-system>
+    face:    hwut.help
+    problem: requirements of hwut are missing
+    os:      Windows (Windows 2025Server, AMD64)
+    python:  3.13.17 C:\hostedtoolcache\windows\Python\3.13.17\x64\python3.exe (system)
+    pip:     26.3.1
+    hwut:    D:\a\hwuf\hwuf\tree\hwut (clone, commit d108252)
+    on PATH: absent
+    cores:   4
+    missing: library vterm (absent) apt: libvterm0
+    </hwut-system>
+    
+    Pass the lines from <hwut-system> to </hwut-system> to your AI assistant: they say what this machine is and what went wrong on it.
+    nothing to explain: no case below 'tree' failed for a reason other than a plain difference from GOOD
+<hwut-end>

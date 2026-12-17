@@ -1,0 +1,10 @@
+sql: BEGIN IMMEDIATE
+sql: BEGIN IMMEDIATE
+shop.sh: line 86: flock: command not found
+sql: BEGIN IMMEDIATE
+database is locked
+shop.sh: line 86: flock: command not found
+database is locked
+shop.sh: line 86: flock: command not found
+database is locked
+shop.sh: a sale failed -- anna: database is locked;ben: database is locked;chloe: database is locked

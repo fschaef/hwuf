@@ -1,0 +1,31 @@
+BEFORE {
+    BOOK/book.csv
+    BOOK/fixture.csv
+    GOOD/test-app.sh.txt
+    TMP/store/observations.bin
+    TMP/store/test-app.sh.stdout.times
+    TMP/store/test-app.sh.stdout.when
+    book: ['test-app.sh']
+}
+STATUS: 0
+STDOUT {
+    TO BE FORGOTTEN, in 'tree/suite/TEST':
+      test-app.sh -- 4 file(s), the book entry, the register id
+          GOOD\test-app.sh.txt
+          OUT\test-app.sh.txt
+          TMP\store\test-app.sh.stdout.times
+          TMP\store\test-app.sh.stdout.when
+    test-app.sh:
+        forgotten: GOOD\test-app.sh.txt
+        forgotten: OUT\test-app.sh.txt
+        forgotten: TMP\store\test-app.sh.stdout.times
+        forgotten: TMP\store\test-app.sh.stdout.when
+        book entry: removed
+        register: id retired
+}
+AFTER {
+    BOOK/book.csv
+    TMP/store/observations.bin
+    book: []
+}
+<hwut-end>

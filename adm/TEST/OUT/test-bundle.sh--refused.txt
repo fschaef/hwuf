@@ -1,0 +1,46 @@
+--- a directory where nothing listed stands, no root marker
+STATUS: 2
+STDOUT {
+    !! 'HWUT_ROOT/setup.conf' stands at the sender's root and not here: this is not the
+       receiving root. REFUSED, '--force' or not; 'sh ../b.sh --here' applies anyway.
+}
+--- and '--force' does not make it the right directory
+STATUS: 2
+STDOUT {
+    !! 'HWUT_ROOT/setup.conf' stands at the sender's root and not here: this is not the
+       receiving root. REFUSED, '--force' or not; 'sh ../b.sh --here' applies anyway.
+}
+--- '--here' does: the one word that says 'yes, this empty place'
+STATUS: 2
+STDOUT {
+    !! *a/b/edited.txt: in the manifest, not in the bundle
+    !! *a/b/same.txt: in the manifest, not in the bundle
+    !! *a/b/short.txt: in the manifest, not in the bundle
+    !! *a/empty.txt: in the manifest, not in the bundle
+    !! *a/run.sh: in the manifest, not in the bundle
+    !! the bundle does not reconstruct -- REFUSED, nothing touched
+}
+    ./err.txt
+    ./out.txt
+--- a directory where ONE listed file stands, but not the anchor
+STATUS: 2
+STDOUT {
+    !! 'HWUT_ROOT/setup.conf' stands at the sender's root and not here: this is not the
+       receiving root. REFUSED, '--force' or not; 'sh ../b.sh --here' applies anyway.
+}
+--- tampered after signing: a member no longer rebuilds to its sha256
+STATUS: 2
+STDOUT {
+    !! *a/b/edited.txt: in the manifest, not in the bundle
+    !! *a/b/same.txt: in the manifest, not in the bundle
+    !! *a/b/short.txt: in the manifest, not in the bundle
+    !! *a/empty.txt: in the manifest, not in the bundle
+    !! *a/run.sh: in the manifest, not in the bundle
+    !! the bundle does not reconstruct -- REFUSED, nothing touched
+}
+--- --self beside --binary, --max-bytes
+    (1) collecting candidates [mode: find]
+    Error: --self carries text members only; drop --binary/--complete
+    (1) collecting candidates [mode: find]
+    Error: --self writes one part; drop --max-bytes
+<hwut-end>

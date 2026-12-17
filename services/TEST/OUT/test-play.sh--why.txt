@@ -1,0 +1,34 @@
+STATUS: 3
+STDOUT {
+    
+    EXPLAIN  test-wrong.sh, choice None
+      REQUEST    ['bash', 'D:\\a\\hwuf\\hwuf\\tree\\hwut\\services\\TEST\\TMP\\scratch\\test-play.sh--why\\tmp.iLxfRuiI6g\\suite\\TEST\\test-wrong.sh']
+      RESOLVED   bash -> <path>
+      CWD        D:\a\hwuf\hwuf\tree\hwut\services\TEST\TMP\scratch\test-play.sh--why\tmp.iLxfRuiI6g\suite\TEST
+      call[0]    containment fail-completed   exit 3   wall <t>s
+      REPORT     ok
+      stderr         20 bytes   first: 'all of it on stderr'
+      stdout          0 bytes
+      HINT: stdout is EMPTY while stderr is not -- output on the wrong channel? (a runner may route print() to stderr; compare reads stdout)
+}
+STDERR {
+    EMPTY: the choice produced no output to read
+    NOT RECORDED: the stream did not end with '<hwut-end>' -- empty, or cut short; a partial subject is never stored as if whole
+}
+STATUS: 1
+STDOUT {
+    
+    EXPLAIN  test-gone.sh, choice None
+      REQUEST    ['no-such-tool-xyz', 'test-gone.sh']
+      RESOLVED   no-such-tool-xyz: NOT FOUND on PATH
+      CWD        D:\a\hwuf\hwuf\tree\hwut\services\TEST\TMP\scratch\test-play.sh--why\tmp.iLxfRuiI6g\suite\TEST
+      call[0]    containment fail-launch   exit None   wall <t>s
+      REPORT     interpreter-not-found
+      stderr          0 bytes
+      stdout          0 bytes
+}
+STDERR {
+    FAULT: the application would not launch
+    NOT RECORDED: the run did not complete, and a partial subject is never stored as if whole
+}
+<hwut-end>

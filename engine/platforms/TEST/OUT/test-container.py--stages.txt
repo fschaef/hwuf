@@ -1,0 +1,14 @@
+the wrong stage, 'local' (each step asserts where it starts)
+    (new)                                                     -> UNPREPARED
+    REFUSED  setup without a passed check       platform 'local': setup without a passed check
+    REFUSED  launch before setup                platform 'local': launch from stage UNPREPARED
+    REFUSED  shutdown before launch             platform 'local': shutdown from stage UNPREPARED
+    REFUSED  teardown before setup              platform 'local': teardown from stage UNPREPARED
+    REFUSED  setup while active                 platform 'local': setup from stage ACTIVE
+    REFUSED  teardown while active              platform 'local': teardown from stage ACTIVE
+    REFUSED  instance 1 launched twice          platform 'local': instance 1 launched twice
+    REFUSED  shutdown of instance 2, not launched platform 'local': instance 2 was not launched
+the walk, a container whose image is built
+    (new)                                                     -> UNPREPARED
+    check        NOT AVAILABLE: no podman or docker on PATH   -> UNPREPARED
+    check        NOT AVAILABLE: no podman or docker on PATH   -> UNPREPARED

@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "D:\a\hwuf\hwuf\tree\hwut\engine\bookkeeper\TEST\test-book-place.py", line 119, in <module>
+    {"fresh": fresh, "legacy": legacy, "readers": readers}[sys.argv[1]]()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "D:\a\hwuf\hwuf\tree\hwut\engine\bookkeeper\TEST\test-book-place.py", line 76, in fresh
+    shutil.rmtree(os.path.dirname(directory))
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\shutil.py", line 790, in rmtree
+    return _rmtree_unsafe(path, onexc)
+  File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\shutil.py", line 629, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\shutil.py", line 625, in _rmtree_unsafe
+    os.unlink(fullname)
+    ~~~~~~~~~^^^^^^^^^^
+PermissionError: [WinError 5] Access is denied: 'D:\\a\\hwuf\\hwuf\\tree\\hwut\\engine\\bookkeeper\\TEST\\TMP\\scratch\\test-book-place.py--fresh\\hwut-book-place-ez8rhosm\\TEST\\BOOK\\book.csv'

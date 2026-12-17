@@ -1,0 +1,1 @@
+FAILURE: the board emulator gave no tty (exit 1)

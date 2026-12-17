@@ -1,0 +1,16 @@
+== hwut.move world/TEST/test-a.sh formation/TEST/  (answered 'n')
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "D:\a\hwuf\hwuf\tree\hwut\support\test_writing\python\terminal_stdin.py", line 68, in <module>
+    sys.exit(typed(sys.argv[2:], sys.argv[1]))
+             ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\a\hwuf\hwuf\tree\hwut\support\test_writing\python\terminal_stdin.py", line 29, in typed
+    import pty
+  File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\pty.py", line 12, in <module>
+    import tty
+  File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\tty.py", line 5, in <module>
+    from termios import *
+ModuleNotFoundError: No module named 'termios'
+== the same, answered 'y': what was done
+<hwut-end>

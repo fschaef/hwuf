@@ -1,0 +1,18 @@
+INSPECT: raw           = 'zebra\r\napple\r\nmango\r\n'
+
+         canonicalised = 'apple\r\nmango\r\nzebra\r\n'
+
+         report        = ok
+
+  FAIL: raw keeps the order the application happened to emit
+
+  FAIL: the canonicalised subject is in canonical order
+
+  OK  : and provision reports OK
+
+  OK  : a subject with no canonicaliser is passed through raw
+
+FAILURE: what provision hands over is already comparable.
+
+<hwut-end>
+

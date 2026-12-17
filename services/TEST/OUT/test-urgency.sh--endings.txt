@@ -1,0 +1,41 @@
+hwut.about            status 0
+hwut.run --no-such   status 2
+hwut.run (no tests)   status 3
+hwut.pype, TERM to the launcher alone: status 1
+    stderr: Traceback (most recent call last):
+    stderr:   File "<frozen runpy>", line 203, in _run_module_as_main
+    stderr:   File "<frozen runpy>", line 88, in _run_code
+    stderr:   File "D:\a\hwuf\hwuf\tree\hwut\services\_launch.py", line 371, in <module>
+    stderr:     launch(_module)
+    stderr:     ~~~~~~^^^^^^^^^
+    stderr:   File "D:\a\hwuf\hwuf\tree\hwut\services\_launch.py", line 207, in launch
+    stderr:     run_face(module, face)
+    stderr:     ~~~~~~~~^^^^^^^^^^^^^^
+    stderr:   File "D:\a\hwuf\hwuf\tree\hwut\services\_launch.py", line 184, in run_face
+    stderr:     runpy.run_module(module, run_name="__main__", alter_sys=True)
+    stderr:     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    stderr:   File "<frozen runpy>", line 231, in run_module
+    stderr:   File "<frozen runpy>", line 98, in _run_module_code
+    stderr:   File "<frozen runpy>", line 88, in _run_code
+    stderr:   File "D:\a\hwuf\hwuf\tree\hwut\services\pype.py", line 156, in <module>
+    stderr:     sys.exit(guarded("hwut.pype", main, sys.argv[1:]))
+    stderr:              ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    stderr:   File "D:\a\hwuf\hwuf\tree\hwut\services\_exit.py", line 261, in guarded
+    stderr:     return main_f(*argument_tuple, **argument_db)
+    stderr:   File "D:\a\hwuf\hwuf\tree\hwut\services\pype.py", line 96, in main
+    stderr:     status = interpreter_main([PROGRAM_NAME] + list(argv))
+    stderr:   File "D:\a\hwuf\hwuf\tree\hwut\services\lib\pype\pype.py", line 1928, in main
+    stderr:     interpreter.run(stream)
+    stderr:     ~~~~~~~~~~~~~~~^^^^^^^^
+    stderr:   File "D:\a\hwuf\hwuf\tree\hwut\services\lib\pype\pype.py", line 1631, in run
+    stderr:     drive(line_iterable, self.take,
+    stderr:     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+    stderr:           [(tick, self.tick) for tick in self.tick_list],
+    stderr:           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    stderr:           self.start_time)
+    stderr:           ^^^^^^^^^^^^^^^^
+    stderr:   File "D:\a\hwuf\hwuf\tree\hwut\services\lib\pype\pype.py", line 531, in drive
+    stderr:     for line in line_iterable:
+    stderr:                 ^^^^^^^^^^^^^
+    stderr: TypeError: 'NoneType' object is not iterable
+<hwut-end>

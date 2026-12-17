@@ -1,0 +1,16 @@
+INSPECT: the choice leaves with sys.exit(3)
+
+         stdout = 'gamma speaks, then leaves with 3\n\n'
+
+         report = ok
+
+  OK  : the exit of the application is behavior: the streams are delivered
+
+  FAIL: and they are the choice's own
+
+  OK  : the report stays OK -- the classic run's law
+
+FAILURE: a non-zero status delivers; behavior is judged by compare, not here.
+
+<hwut-end>
+

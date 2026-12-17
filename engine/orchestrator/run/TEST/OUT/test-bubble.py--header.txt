@@ -1,0 +1,10 @@
+$ hwut.run --exclude-platform linux   [exit 0]
+    RESULTS: 5 ok, 0 fail
+    the container was asked: nothing
+$ hwut.run -p local -p linux --exclude-dir linux   [exit 4]
+    RESULTS: 5 ok, 0 fail, 1 skip
+    the container was asked: nothing
+$ (none/TEST) hwut.play --exclude-platform linux test-g.sh   [exit 2]
+    NOTE  --exclude-platform linux: no directory below requires it -- nothing is taken out
+    REFUSED: test-g.sh -- requires ghdl; local does not hold it
+        => a platform announcing it, '-p <platform>' (intend/26 o-59)
