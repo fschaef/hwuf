@@ -1,0 +1,23 @@
+name: probe-sink-follow
+on: push
+permissions:
+  contents: read
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: fschaef/hwut
+          ref: 26y12m15d-remaining-todos
+          path: hwut-src
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python probe/drive.py hwut-src/hwut/support/test_writing
