@@ -7,7 +7,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest]
+        os: [ubuntu-latest, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 75
     defaults:
@@ -40,25 +40,27 @@ jobs:
         run: |
           export PYTHONPATH="$GITHUB_WORKSPACE/tree"
           cd tree/hwut && python "$GITHUB_WORKSPACE/probe-repo/probe/imports.py" "$GITHUB_WORKSPACE/tree"
-      - name: "windows: past wall 1 (throwaway: bash by PATH) wall 2 (--ignore the two caps), wall 3 (getuid)"
-        if: runner.os == 'Windows'
+      - name: "cut 1 applied: no shell, env { }, resolver, getuid"
         continue-on-error: true
-        timeout-minutes: 30
+        timeout-minutes: 40
         run: |
           export PYTHONPATH="$GITHUB_WORKSPACE/tree"
-          cd tree/hwut
-          sed -i 's/\["bash", "-c", command\]/[__import__("shutil").which("bash"), "-c", command]/' \
-              auxiliary/revision.py auxiliary/signature.py engine/orchestrator/run/directory_script.py
-          sed -i 's/os\.getuid()/getattr(os, "getuid", lambda: 0)()/' engine/operations/run/core.py
-          git diff --stat | sed 's/^/PATCH /'
-          cd auxiliary/TEST
-          python -m hwut.services._launch hwut.services.run test-revision.py --plain --ignore=cpu_sec --ignore=file_size_mb > "$RUNNER_TEMP/one2.txt" 2>&1 && rc=0 || rc=$?
-          bash "$GITHUB_WORKSPACE/probe-repo/probe/summary.sh" ONE2 "$RUNNER_TEMP/one2.txt" $rc
-          grep -a -B1 -A25 -m3 'Traceback' "$RUNNER_TEMP/one2.txt" | cut -c1-200 | sed 's/^/ONE2 TRACE /' || true
-          for f in OUT/*.txt; do [ -f "$f" ] && head -15 "$f" | cut -c1-200 | sed "s|^|ONE2 OUT $f: |"; done
+          IGNORE=""
+          if [ "$RUNNER_OS" = Windows ]; then IGNORE="--ignore=cpu_sec --ignore=file_size_mb"; fi
+          cd tree
+          git apply --whitespace=nowarn "$GITHUB_WORKSPACE/probe-repo/probe/cut1.patch" && echo "PATCH applied"
+          git status --short | wc -l | sed 's/^/PATCH files=/'
+          cd hwut/auxiliary/TEST
+          python -m hwut.services._launch hwut.services.run --plain $IGNORE > "$RUNNER_TEMP/aux.txt" 2>&1 && rc=0 || rc=$?
+          bash "$GITHUB_WORKSPACE/probe-repo/probe/summary.sh" AUX "$RUNNER_TEMP/aux.txt" $rc
+          for f in OUT/test-command.py--*.txt OUT/test-revision.py--refused.txt; do
+              g="GOOD/$(basename "$f")"
+              diff "$g" "$f" > /dev/null 2>&1 || { echo "AUX DIFF $f"; diff "$g" "$f" | head -30 | cut -c1-220 | sed 's/^/AUX DIFF   /'; }
+          done
           cd ../..
-          timeout 1500 python -m hwut.services._launch hwut.services.run --plain --ignore=cpu_sec --ignore=file_size_mb > "$RUNNER_TEMP/census2.txt" 2>&1 && rc=0 || rc=$?
+          timeout 1800 python -m hwut.services._launch hwut.services.run --plain $IGNORE > "$RUNNER_TEMP/census2.txt" 2>&1 && rc=0 || rc=$?
           bash "$GITHUB_WORKSPACE/probe-repo/probe/summary.sh" CENSUS2 "$RUNNER_TEMP/census2.txt" $rc
+          grep -a -B2 -A14 -m2 'cut-short' "$RUNNER_TEMP/census2.txt" | cut -c1-200 | sed 's/^/CENSUS2 CUT /' || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
