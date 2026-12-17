@@ -1975,7 +1975,7 @@ index c217299..87279a4 100644
      board.update((name, False) for name in UNFIELDED_CAP_TUPLE)
      return board
 diff --git a/hwut/engine/procsitter/procsitter.py b/hwut/engine/procsitter/procsitter.py
-index 146979b..516568f 100644
+index 146979b..ec9d4b4 100644
 --- a/hwut/engine/procsitter/procsitter.py
 +++ b/hwut/engine/procsitter/procsitter.py
 @@ -26,9 +26,10 @@ DESCRIPTION
@@ -2130,13 +2130,20 @@ index 146979b..516568f 100644
          THE CALL'S OWN, NOT THE DIRECTORY'S (D-24). MEASURED 2026-10-19:
          the whole work dir was summed -- 'GOOD/', 'OUT/', every sibling's
          scratch -- so one case writing 150 MB put every case running
-@@ -771,6 +847,11 @@ class Procsitter:
+@@ -771,6 +847,18 @@ class Procsitter:
                                  if not under_work_f \
                                     or shown not in standing_before:
                                      total_byte += allocated(st)
 +                                    if largest is not None \
 +                                       and entry.is_file(
 +                                               follow_symlinks=False):
++                                        #  MEASURED 2026-12-17 on
++                                        #  windows-latest: the directory
++                                        #  entry's size stands still
++                                        #  while the file is written;
++                                        #  the file itself is asked.
++                                        if os.name == "nt":
++                                            st = os.stat(entry.path)
 +                                        largest[0] = max(largest[0],
 +                                                         st.st_size)
                                  if entry.is_dir(follow_symlinks=False):
