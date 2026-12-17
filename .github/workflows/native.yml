@@ -16,6 +16,10 @@ jobs:
     env:
       PYTHONUTF8: "1"
     steps:
+      - name: "line ends: what the system gives, then LF for the tree"
+        run: |
+          echo "FACT core.autocrlf(default)=$(git config --get core.autocrlf || echo unset)"
+          git config --global core.autocrlf false
       - uses: actions/checkout@v4
         with:
           repository: fschaef/hwut
@@ -48,7 +52,7 @@ jobs:
           IGNORE=""
           if [ "$RUNNER_OS" = Windows ]; then IGNORE="--ignore=cpu_sec --ignore=file_size_mb"; fi
           cd tree
-          git apply --whitespace=nowarn "$GITHUB_WORKSPACE/probe-repo/probe/cut1.patch" && echo "PATCH applied"
+          git apply --whitespace=nowarn "$GITHUB_WORKSPACE/probe-repo/probe/cut1.patch" 2>&1 | head -5 | sed 's/^/PATCH /'; echo "PATCH rc=${PIPESTATUS[0]}"
           git status --short | wc -l | sed 's/^/PATCH files=/'
           cd hwut/auxiliary/TEST
           python -m hwut.services._launch hwut.services.run --plain $IGNORE > "$RUNNER_TEMP/aux.txt" 2>&1 && rc=0 || rc=$?
