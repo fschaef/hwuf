@@ -7,7 +7,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 75
     defaults:
@@ -23,7 +23,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: fschaef/hwut
-          ref: 72e6eafea3172d832a55d1f13568c89b56fb927b
+          ref: d108252e13d26a365134169dcb5126c0d58f3391
           path: tree
       - uses: actions/checkout@v4
         with:
@@ -44,33 +44,17 @@ jobs:
         run: |
           export PYTHONPATH="$GITHUB_WORKSPACE/tree"
           cd tree/hwut && python "$GITHUB_WORKSPACE/probe-repo/probe/imports.py" "$GITHUB_WORKSPACE/tree"
-      - name: "cut 1 applied: no shell, env { }, resolver, getuid"
+      - name: "census on d108252 (bundle 66), and why each case failed"
         continue-on-error: true
-        timeout-minutes: 40
+        timeout-minutes: 45
         run: |
-          export PYTHONPATH="$GITHUB_WORKSPACE/tree"
           set +e +o pipefail
-          IGNORE=""
-          cd tree
-          git apply --whitespace=nowarn "$GITHUB_WORKSPACE/probe-repo/probe/cut1.patch" 2>&1 | head -5 | sed 's/^/PATCH /'; echo "PATCH rc=${PIPESTATUS[0]}"
-          git status --short | wc -l | sed 's/^/PATCH files=/'
-          cd hwut/auxiliary/TEST
-          python -m hwut.services._launch hwut.services.run --plain $IGNORE > "$RUNNER_TEMP/aux.txt" 2>&1 && rc=0 || rc=$?
-          bash "$GITHUB_WORKSPACE/probe-repo/probe/summary.sh" AUX "$RUNNER_TEMP/aux.txt" $rc
-          for f in OUT/test-command.py--*.txt OUT/test-revision.py--refused.txt; do
-              g="GOOD/$(basename "$f")"
-              diff "$g" "$f" > /dev/null 2>&1 || { echo "AUX DIFF $f"; diff "$g" "$f" | head -30 | cut -c1-220 | sed 's/^/AUX DIFF   /'; }
-          done
-          cd ../../engine/procsitter/TEST
-          python -m hwut.services._launch hwut.services.run --plain > "$RUNNER_TEMP/sitter.txt" 2>&1 && rc=0 || rc=$?
-          bash "$GITHUB_WORKSPACE/probe-repo/probe/summary.sh" SITTER "$RUNNER_TEMP/sitter.txt" $rc
-          head -14 OUT/test-procsitter_limits.py--no_resource.txt | cut -c1-200 | sed 's/^/SITTER OUT /'
-          head -14 OUT/test-procsitter_limits.py--cpu_time.txt | cut -c1-200 | sed 's/^/SITTER CPU /'
-          head -14 OUT/test-procsitter_limits.py--file_size.txt | cut -c1-200 | sed 's/^/SITTER FSIZE /'
-          cd ../../..
-          python -m hwut.services._launch hwut.services.run --plain $IGNORE > "$RUNNER_TEMP/census2.txt" 2>&1 && rc=0 || rc=$?
-          bash "$GITHUB_WORKSPACE/probe-repo/probe/summary.sh" CENSUS2 "$RUNNER_TEMP/census2.txt" $rc
-          grep -a -B2 -A14 -m2 'cut-short' "$RUNNER_TEMP/census2.txt" | cut -c1-200 | sed 's/^/CENSUS2 CUT /' || true
+          export PYTHONPATH="$GITHUB_WORKSPACE/tree"
+          cd tree/hwut
+          python -m hwut.services._launch hwut.services.run --plain > "$RUNNER_TEMP/census.txt" 2>&1 && rc=0 || rc=$?
+          bash "$GITHUB_WORKSPACE/probe-repo/probe/summary.sh" CENSUS "$RUNNER_TEMP/census.txt" $rc
+          python "$GITHUB_WORKSPACE/probe-repo/probe/failures.py" "$RUNNER_TEMP/census.txt" . > "$RUNNER_TEMP/failures.txt" 2>&1
+          cat "$RUNNER_TEMP/failures.txt"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
