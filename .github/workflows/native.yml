@@ -7,7 +7,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 75
     defaults:
@@ -40,22 +40,7 @@ jobs:
         run: |
           export PYTHONPATH="$GITHUB_WORKSPACE/tree"
           cd tree/hwut && python "$GITHUB_WORKSPACE/probe-repo/probe/imports.py" "$GITHUB_WORKSPACE/tree"
-      - name: one page, pristine
-        continue-on-error: true
-        run: |
-          export PYTHONPATH="$GITHUB_WORKSPACE/tree"
-          cd tree/hwut/auxiliary/TEST
-          python -m hwut.services._launch hwut.services.run test-revision.py --plain > "$RUNNER_TEMP/one.txt" 2>&1 && rc=0 || rc=$?
-          bash "$GITHUB_WORKSPACE/probe-repo/probe/summary.sh" ONE "$RUNNER_TEMP/one.txt" $rc
-      - name: census, pristine
-        continue-on-error: true
-        timeout-minutes: 30
-        run: |
-          export PYTHONPATH="$GITHUB_WORKSPACE/tree"
-          cd tree/hwut
-          python -m hwut.services._launch hwut.services.run --plain > "$RUNNER_TEMP/census.txt" 2>&1 && rc=0 || rc=$?
-          bash "$GITHUB_WORKSPACE/probe-repo/probe/summary.sh" CENSUS "$RUNNER_TEMP/census.txt" $rc
-      - name: "windows: past wall 1 (throwaway: bash by PATH, not by CreateProcess)"
+      - name: "windows: past wall 1 (throwaway: bash by PATH) and wall 2 (--ignore the two caps)"
         if: runner.os == 'Windows'
         continue-on-error: true
         timeout-minutes: 30
@@ -66,10 +51,10 @@ jobs:
               auxiliary/revision.py auxiliary/signature.py engine/orchestrator/run/directory_script.py
           git diff --stat | sed 's/^/PATCH /'
           cd auxiliary/TEST
-          python -m hwut.services._launch hwut.services.run test-revision.py --plain > "$RUNNER_TEMP/one2.txt" 2>&1 && rc=0 || rc=$?
+          python -m hwut.services._launch hwut.services.run test-revision.py --plain --ignore=cpu_sec --ignore=file_size_mb > "$RUNNER_TEMP/one2.txt" 2>&1 && rc=0 || rc=$?
           bash "$GITHUB_WORKSPACE/probe-repo/probe/summary.sh" ONE2 "$RUNNER_TEMP/one2.txt" $rc
           cd ../..
-          python -m hwut.services._launch hwut.services.run --plain > "$RUNNER_TEMP/census2.txt" 2>&1 && rc=0 || rc=$?
+          timeout 1500 python -m hwut.services._launch hwut.services.run --plain --ignore=cpu_sec --ignore=file_size_mb > "$RUNNER_TEMP/census2.txt" 2>&1 && rc=0 || rc=$?
           bash "$GITHUB_WORKSPACE/probe-repo/probe/summary.sh" CENSUS2 "$RUNNER_TEMP/census2.txt" $rc
       - uses: actions/upload-artifact@v4
         if: always()
