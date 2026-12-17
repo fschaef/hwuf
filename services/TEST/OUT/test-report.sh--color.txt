@@ -1,0 +1,44 @@
+    ======================================================================
+    ESC[30;48;5;208m                                                                      ESC[0m
+    ESC[30;48;5;208m                           A fixture title                            ESC[0m
+    ESC[30;48;5;208m                                                                      ESC[0m
+    tree/suite/TEST                                              <no date>
+    ----------------------------------------------------------------------
+    
+     * The steady one:
+    
+            test-app.sh ............................. not in book ESC[97;48;5;160m[FAIL]ESC[0m
+    
+     * The differing one:
+    
+            test-diff.sh ............................ not in book ESC[97;48;5;160m[FAIL]ESC[0m
+    
+    ======================================================================
+    
+    SUMMARY:
+    
+        Fails: Untested: N: Verdict:          Directory:
+    
+             2           2    ESC[97;48;5;160m[FAIL]ESC[0m   tree/suite/TEST
+    
+    ----------------------------------------------------------------------
+                                                                 (2 tests)
+    
+    ======================================================================
+    HINTS
+    ----------------------------------------------------------------------
+    NOMINAL -- error in GOOD file
+        tree/suite/TEST
+            test-app.sh    ESC[97;48;5;160mGOOD file stands; case not in BOOK/book.csvESC[0m
+            test-diff.sh   ESC[97;48;5;160m:ESC[0m
+    
+    ======================================================================
+    
+    HINT: use 'hwut.help' for explanation of subtle issues.
+    
+    RESULTS: 0 ok, 2 fail
+    ESC[97;42mESC[0mESC[30;43mESC[0mESC[97;45mESC[0mESC[97;48;5;196m|                                fail                                ESC[0mESC[97;48;5;196m|ESC[0m
+    NOTE: verdicts for revision=fixture
+--- and the same page, piped, is plain
+    ESC count: 0
+<hwut-end>

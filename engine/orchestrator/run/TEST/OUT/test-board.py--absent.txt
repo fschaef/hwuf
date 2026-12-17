@@ -1,0 +1,7 @@
+$ hwut.run --jobs=1   [exit 4]
+    END   test-a.sh ........................................ no-launch [SKIP]
+    NOTE: platform 'emu' NOT PROVIDED (provide): a declared tool its probe finds missing (platform emu does not provide tool emuflash (not on PATH: hwut-emuflash; HWUT_ROOT/tools.rst probe)); 1 case(s) skipped, not booked; take it out: '--exclude-platform emu'.
+    NOTE: platform 'local' NOT PROVIDED (provide): an interpreter or program not to be called ('/bin/sh' cannot be called here); 1 case(s) skipped, not booked; take it out: '--exclude-local'.
+    RESULTS: 0 ok, 0 fail, 2 skip, <t>
+SUCCESS: a board runs its tests here, one at a time.
+<hwut-end>

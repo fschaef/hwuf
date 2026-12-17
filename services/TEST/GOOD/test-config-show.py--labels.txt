@@ -1,0 +1,78 @@
+
+--- the directory: entries shown, the silent one marked ---
+$ hwut.config.show --no-default
+    hwut.conf {
+        dependency {
+            "test-b.py" = ["test-a.py one"]
+        }
+    }
+
+    test-a.py {
+        title = "A"
+        choices {                                 # app
+            one {
+                tolerance {
+                    # [0:1] how far a number may deviate, relative; 0.0: equal
+                    # values -- default: 0.0
+                    numeric_ratio = 0.01          # app
+                }
+            }
+            two {
+                tolerance {
+                    # [0:1] how far a number may deviate, relative; 0.0: equal
+                    # values -- default: 0.0
+                    numeric_ratio = 0.01          # app
+                }
+            }
+        }
+    }
+
+    test-b.py {
+        title = "B"
+        choices {                                 # app
+            - {
+            }
+        }
+    }
+
+    ==[ LABELS ]==================================================================
+    test-a.py one : meta   -- SILENT: a bare wish passes this by
+    test-b.py     : concern
+    [status 0]
+
+--- one file: its entries alone ---
+$ hwut.config.show test-b.py --no-default
+    test-b.py {
+        title = "B"
+        choices {                                 # app
+            - {
+            }
+        }
+    }
+    ==[ LABELS ]==================================================================
+    test-b.py : concern
+    [status 0]
+
+--- no boundary above: no section ---
+$ hwut.config.show test-b.py --no-default
+    test-b.py {
+        title = "B"
+        choices {                                 # app
+            - {
+            }
+        }
+    }
+    [status 0]
+
+--- a broken labels file: the fault said aloud ---
+$ hwut.config.show test-b.py --no-default
+    test-b.py {
+        title = "B"
+        choices {                                 # app
+            - {
+            }
+        }
+    }
+    FAULT: WORK/HWUT_ROOT/labels.txt:1: a target starts './' -- the file's own ground -- and 'x' does not
+    [status 1]
+<hwut-end>

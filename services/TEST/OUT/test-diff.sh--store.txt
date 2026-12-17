@@ -1,0 +1,34 @@
+STIMULUS  hwut.diff --console --directory=tree/suite/TEST --all --plain -y --width 70
+REACTION  stdout {
+          }
+          exit code : 0
+
+STIMULUS  the checklist: 'printf 2\n' picks case 2 and goes
+          exit code : 1
+          stderr (the checklist) {
+              Traceback (most recent call last):
+                File "<frozen runpy>", line 203, in _run_module_as_main
+                File "<frozen runpy>", line 88, in _run_code
+                File "D:\a\hwuf\hwuf\tree\hwut\support\test_writing\python\terminal_stdin.py", line 68, in <module>
+                  sys.exit(typed(sys.argv[2:], sys.argv[1]))
+                           ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                File "D:\a\hwuf\hwuf\tree\hwut\support\test_writing\python\terminal_stdin.py", line 29, in typed
+                  import pty
+                File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\pty.py", line 12, in <module>
+                  import tty
+                File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\tty.py", line 5, in <module>
+                  from termios import *
+              ModuleNotFoundError: No module named 'termios'
+          }
+
+STIMULUS  a path word enters the directory: hwut.diff tree/suite/TEST/test-app.sh one
+          exit code : 0
+
+STIMULUS  named and equivalent: test-b.sh (shown, E-227)
+          exit code : 0   stderr: NOTE: 1 selected case(s) have no recording -- 'hwut.play' records one
+nothing differs: 0 case(s) judged, every candidate equivalent to its nominal
+
+The store answers the wish; compare's engine says what differs,
+now; the checklist lets the author pick; the view is the same.
+SUCCESS: one selection language on the diff face too.
+<hwut-end>

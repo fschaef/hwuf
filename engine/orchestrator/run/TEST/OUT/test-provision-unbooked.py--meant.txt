@@ -1,0 +1,10 @@
+$ hwut.run   [exit 4]
+    START test-m77.sh
+    END   test-m77.sh ...................................... no-launch [SKIP]
+    START test-ok.sh
+    END   test-ok.sh ....................................... no-launch [SKIP]
+    RESULTS: 0 ok, 0 fail, 2 skip
+    NOTE: platform 'local' NOT PROVIDED (provide): an interpreter or program not to be called ('/bin/sh' cannot be called here); 2 case(s) skipped, not booked; take it out: '--exclude-local'.
+    book: none written
+SUCCESS: the platform's failures leave the book alone; the test's are booked.
+<hwut-end>

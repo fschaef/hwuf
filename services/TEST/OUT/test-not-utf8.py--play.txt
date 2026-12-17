@@ -1,0 +1,5 @@
+$ play test-u.sh --plain   [exit 1]
+    NOT RECORDED: the run did not complete, and a partial subject is never stored as if whole
+    OUT/: (nothing)
+SUCCESS: stdout that is not UTF-8 is never recorded, and fails.
+<hwut-end>

@@ -1,0 +1,12 @@
+--- a plain accept refuses the change
+STATUS: 1
+--- interactive: the checklist (both marked), 't' takes 'a', 'q' leaves 'b'
+STATUS: 1
+--- the nominal of 'a' is what the run printed; 'b' stands
+--- the candidate stayed: the next run judges anew
+    SKIP  test-ok.sh  no GOOD file [FAIL]  ||0
+          test-two.sh  a  no GOOD file [FAIL]  ||0
+          :            b  no GOOD file [FAIL]  ||0
+       tree/suite/TEST  . . . . . . . . . . . . . . . . . . .     [FAIL]      0/3
+--- the book notes the acceptance of 'a' only
+<hwut-end>

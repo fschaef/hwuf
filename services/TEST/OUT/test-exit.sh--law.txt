@@ -1,0 +1,17 @@
+THE ENUM (services/_exit.py):
+    OK       = 0
+    FAULT    = 1
+    REFUSED  = 2
+    EMPTY    = 3
+    INCOMPLETE = 4
+    SIGPIPE  = 141
+    SIGINT   = 130
+    SIGTERM  = 143
+
+FACE                OK  FAULT  REFUSED  EMPTY
+hwut.config.show    0      1        2      -
+hwut.plan           0      0        2      3
+hwut.run            4      1        2      3
+hwut.pype           0      1        2      -
+hwut.diff           0      0        2      -
+<hwut-end>

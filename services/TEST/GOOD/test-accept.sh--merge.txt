@@ -1,0 +1,31 @@
+== a second accept: the nominals stand ==
+STATUS: 0
+STDOUT {
+    RECORDING: test-ok.sh .stdout -- by hwut.play, <when>
+    RECORDING: test-two.sh a .stdout -- by hwut.play, <when>
+    RECORDING: test-two.sh b .stdout -- by hwut.play, <when>
+    
+    ==============================================================================
+    ACCEPTED  3 of 3
+    ------------------------------------------------------------------------------
+        blessed        test-ok.sh .stdout
+        blessed        test-two.sh a .stdout
+        blessed        test-two.sh b .stdout
+    ==============================================================================
+}
+== --force ==
+STATUS: 0
+STDOUT {
+    RECORDING: test-ok.sh .stdout -- by hwut.play, <when>
+    RECORDING: test-two.sh a .stdout -- by hwut.play, <when>
+    RECORDING: test-two.sh b .stdout -- by hwut.play, <when>
+    
+    ==============================================================================
+    ACCEPTED  3 of 3
+    ------------------------------------------------------------------------------
+        blessed        test-ok.sh .stdout
+        blessed        test-two.sh a .stdout
+        blessed        test-two.sh b .stdout
+    ==============================================================================
+}
+<hwut-end>

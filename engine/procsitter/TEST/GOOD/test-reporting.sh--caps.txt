@@ -1,0 +1,19 @@
+STATUS: 1
+HINTS {
+    EXECUTION -- application invocation error
+     suite/TEST
+     test-cpu.sh killed; cpu-time cap exceeded
+     test-fsize.sh killed; file-size cap exceeded
+     test-memory.sh killed; memory cap exceeded
+     test-pids.sh killed; process cap exceeded
+     test-wall.sh killed; wall-clock cap exceeded
+    
+}
+  OK  : wall-clock: named
+  OK  : cpu-time: named
+  OK  : memory: named
+  OK  : file-size: named
+  OK  : process count: named
+  OK  : 'killed by supervisor' appears nowhere
+SUCCESS: every cap is named where it was hit.
+<hwut-end>

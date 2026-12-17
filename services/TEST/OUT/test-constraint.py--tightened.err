@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "D:\a\hwuf\hwuf\tree\hwut\services\TEST\test-constraint.py", line 332, in <module>
+    CHOICE_DB[sys.argv[1] if len(sys.argv) > 1 else "good"]()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "D:\a\hwuf\hwuf\tree\hwut\services\TEST\test-constraint.py", line 141, in test_tightened
+    show_good(test, "b")
+    ~~~~~~~~~^^^^^^^^^^^
+  File "D:\a\hwuf\hwuf\tree\hwut\services\TEST\test-constraint.py", line 189, in show_good
+    with open(os.path.join(test, where, "t.py--%s.txt" % choice)) as fh:
+         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'D:\\a\\hwuf\\hwuf\\tree\\hwut\\services\\TEST\\TMP\\scratch\\test-constraint.py--tightened\\hwut_constraint_9z3y75up\\TEST\\GOOD\\t.py--b.txt'

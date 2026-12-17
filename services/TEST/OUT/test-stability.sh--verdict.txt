@@ -1,0 +1,7 @@
+STATUS: 3
+STDOUT {
+}
+STDERR {
+    EMPTY: the wish selects no test in 'tree'
+}
+<hwut-end>

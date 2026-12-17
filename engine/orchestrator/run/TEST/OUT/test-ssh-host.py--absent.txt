@@ -1,0 +1,15 @@
+--- first run
+$ hwut.run -p local -p linux   [exit 4]
+    DIR  a/TEST
+    START test-a.sh
+    END   test-a.sh ........................................ no-launch [SKIP]
+    RESULTS: 0 ok, 0 fail, 1 skip, <t>
+    NOTE: platform 'linux' NOT AVAILABLE (check): host 'ci@unknown' does not answer on ssh with the key, or its host key is not known: ssh: Could not resolve hostname unknown: Name or service not known; 1 application(s) not run, not booked; take it out: '--exclude-platform linux'.
+    NOTE: platform 'local' NOT PROVIDED (provide): an interpreter or program not to be called ('/bin/sh' cannot be called here); 1 case(s) skipped, not booked; take it out: '--exclude-local'.
+    b's book here:  no row
+    b's record here: no row
+    b's OUT here:   False
+    b's OUT there:  False
+    daemon sent:    no
+SUCCESS: an ssh host's part runs there and is booked here.
+<hwut-end>

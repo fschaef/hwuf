@@ -1,0 +1,22 @@
+tools.rst [[ghdl]] probe: ghdl
+$ hwut.run -p local -p linux   [exit 4]
+    DIR  a/TEST
+    START test-a.sh
+    END   test-a.sh ........................................ no-launch [SKIP]
+    RESULTS: 0 ok, 0 fail, 1 skip, <t>
+    NOTE: platform 'linux' NOT AVAILABLE (check): image 'hwut-dev' absent and no recipe; 1 application(s) not run, not booked; take it out: '--exclude-platform linux'.
+    NOTE: platform 'local' NOT PROVIDED (provide): an interpreter or program not to be called ('/bin/sh' cannot be called here); 1 case(s) skipped, not booked; take it out: '--exclude-local'.
+    b's book: no row
+    b's record: no row
+tools.rst [[ghdl]] probe: ghdl hwut-ghdl-lib
+$ hwut.run -p local -p linux   [exit 4]
+    DIR  a/TEST
+    START test-a.sh
+    END   test-a.sh ........................................ no-launch [SKIP]
+    RESULTS: 0 ok, 0 fail, 1 skip, <t>
+    NOTE: platform 'linux' NOT AVAILABLE (check): image 'hwut-dev' absent and no recipe; 1 application(s) not run, not booked; take it out: '--exclude-platform linux'.
+    NOTE: platform 'local' NOT PROVIDED (provide): an interpreter or program not to be called ('/bin/sh' cannot be called here); 1 case(s) skipped, not booked; take it out: '--exclude-local'.
+    b's book: no row
+    b's record: no row
+SUCCESS: a remote host's part is run by its daemon and booked here.
+<hwut-end>

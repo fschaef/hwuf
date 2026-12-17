@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "D:\a\hwuf\hwuf\tree\hwut\services\TEST\test-constraint.py", line 332, in <module>
+    CHOICE_DB[sys.argv[1] if len(sys.argv) > 1 else "good"]()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "D:\a\hwuf\hwuf\tree\hwut\services\TEST\test-constraint.py", line 299, in test_sanitize
+    put_good(test, "b", "x ((load: 150))\n<hwut-end>\n")
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\a\hwuf\hwuf\tree\hwut\services\TEST\test-constraint.py", line 151, in put_good
+    with open(os.path.join(test, "GOOD", "t.py--%s.txt" % choice), "w") as fh:
+         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'D:\\a\\hwuf\\hwuf\\tree\\hwut\\services\\TEST\\TMP\\scratch\\test-constraint.py--sanitize\\hwut_constraint_l8jlvyfj\\TEST\\GOOD\\t.py--b.txt'

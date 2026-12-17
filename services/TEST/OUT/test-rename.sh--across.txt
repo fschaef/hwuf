@@ -1,0 +1,28 @@
+THE FILE {
+    ./tree/suite/TEST/test-app.sh one : concern
+    :/: two                           : concern
+}
+--- carried into another directory: the entries follow the path
+STATUS: 1
+THE FILE {
+    ./tree/suite/TEST/test-app.sh one : concern
+    :/: two                           : concern
+}
+--- the source register retired the id; the target issued afresh
+--- 'hwut.move' INTO a directory, two words
+STATUS: 1
+THE FILE {
+    ./tree/suite/TEST/test-app.sh one : concern
+    :/: two                           : concern
+}
+--- a choice never crosses
+STATUS: 2
+    REFUSED: a choice never crosses a directory -- 'other/TEST/x' carries a path
+--- no test directory, a hidden name: refused, nothing carried
+STATUS: 2
+    REFUSED: '..' is no test directory -- a test moves into a directory named 'TEST'
+STATUS: 2
+    REFUSED: '.hidden.sh' becomes part of a file name -- no NUL, and not '.' first (exploration R-106)
+    ls: cannot access 'tree/suite/GOOD': No such file or directory
+    ls: cannot access 'tree/GOOD': No such file or directory
+<hwut-end>

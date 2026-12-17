@@ -1,0 +1,26 @@
+-- proposed
+   # CONSTRAINT BROKEN: a nominal held against itself breaks its
+   remark t.py b
+   remark t.py c
+-- applied
+   EXECUTION:
+    remark t.py b ........................................................ [DONE]
+    remark t.py c ........................................................ [DONE]
+   Done 2/2
+   TOUCHED ...
+-- proposed again
+   # nothing to sanitize
+-- the book's stain: {'a': '', 'b': 'constraint', 'c': 'constraint'}
+-- GOOD of 'b'
+      | x ((load: 150))
+      | ##! constraint-violation
+      | ## error: "load <= 100" with: load=150
+      | ####
+      | <hwut-end>
+-- GOOD of 'c'
+      | ##! constraint-violation
+      | ## error: "twice == 2 * once" with: once=3 twice=(never bound)
+      | ####
+      | x ((once: 3))
+      | <hwut-end>
+<hwut-end>

@@ -1,0 +1,13 @@
+--- after the first acceptance
+ROSTER {
+}
+--- the last test of 'render/TEST' removed
+ROSTER {
+}
+--- accepted again
+ROSTER {
+}
+--- 'HWUT_ROOT/' is walked by nobody: a TEST below it is no test
+EXIT: 1
+    RESULTS: 0 ok, 5 fail
+<hwut-end>

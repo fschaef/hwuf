@@ -1,0 +1,27 @@
+== stderr spoke, no flag ==
+STATUS: 1
+STDOUT {
+}
+STDERR {
+    REFUSED: 'test-ok.sh' -- no recording -- 'hwut.play' records it; accept runs nothing
+    REFUSED: 'test-two.sh a' -- no recording -- 'hwut.play' records it; accept runs nothing
+    REFUSED: 'test-two.sh b' -- no recording -- 'hwut.play' records it; accept runs nothing
+}
+== --stderr-tol: the flag is gone ==
+STATUS: 2
+STDOUT {
+}
+STDERR {
+== the test declares it ==
+STATUS: 1
+STDOUT {
+}
+STDERR {
+    REFUSED: 'test-ok.sh' -- no recording -- 'hwut.play' records it; accept runs nothing
+    REFUSED: 'test-two.sh a' -- no recording -- 'hwut.play' records it; accept runs nothing
+    REFUSED: 'test-two.sh b' -- no recording -- 'hwut.play' records it; accept runs nothing
+}
+== the declaration governs: the suite re-runs green ==
+run status: 1
+the book's stain cell: ''
+<hwut-end>

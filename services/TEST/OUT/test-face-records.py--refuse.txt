@@ -1,0 +1,17 @@
+
+--- a directory that does not stand ---
+    Refused  REFUSED  REFUSED: the directory '<ROOT>\nope' does not exist
+
+--- no root conf above ---
+    Refused  REFUSED  REFUSED: no 'HWUT_ROOT/setup.conf' stands in or above '/tmp' -- the tree has no boundary
+HINT: use 'hwut.sanitize.root [dir]' to place one.
+
+--- 'answered' is the one place an outcome becomes a page ---
+    exit REFUSED
+    | REFUSED: the directory '<ROOT>\nope' does not exist
+    | usage: ...
+
+--- an EMPTY selection is a Result, not a refusal: the warning stands ---
+    lines 0, warnings 0
+    printed -> exit EMPTY
+<hwut-end>

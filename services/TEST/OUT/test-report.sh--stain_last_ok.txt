@@ -1,0 +1,98 @@
+--- the book
+--- the revision's record
+--- traditional
+STATUS: 0
+STDOUT {
+    ======================================================================
+    
+    tree/suite/TEST                                              <no date>
+    ----------------------------------------------------------------------
+    
+     * The flip:
+    
+            test-app.sh ............................. not in book [FAIL]
+    
+    ======================================================================
+    
+    SUMMARY:
+    
+        Fails: Untested: N: Verdict:          Directory:
+    
+             1           1    [FAIL]   tree/suite/TEST
+    
+    ----------------------------------------------------------------------
+                                                                  (1 test)
+    
+    ======================================================================
+    HINTS
+    ----------------------------------------------------------------------
+    NOMINAL -- error in GOOD file
+        tree/suite/TEST
+            test-app.sh   GOOD file stands; case not in BOOK/book.csv
+    
+    ======================================================================
+    
+    
+    RESULTS: 0 ok, 1 fail
+    |                                fail                                |
+}
+--- junit
+STATUS: 0
+STDOUT {
+    <?xml version="1.0" encoding="UTF-8"?>
+    <testsuites tests="1" failures="1">
+      <testsuite name="tree/suite/TEST" tests="1" failures="1">
+        <testcase classname="tree/suite/TEST" name="test-app.sh">
+          <failure type="not in book" message="NOMINAL -- error in GOOD file: GOOD file stands; case not in BOOK/book.csv"/>
+        </testcase>
+      </testsuite>
+    </testsuites>
+}
+--- tap
+STATUS: 0
+STDOUT {
+    TAP version 13
+    1..1
+    not ok 1 - tree/suite/TEST: test-app.sh
+      ---
+      reason: not in book
+      category: NOMINAL -- error in GOOD file
+      message: GOOD file stands; case not in BOOK/book.csv
+      ...
+}
+--- json
+STATUS: 0
+STDOUT {
+    {
+      "directory_list": [
+        {
+          "case_list": [
+            {
+              "category": "nominal",
+              "choice": null,
+              "file": "test-app.sh",
+              "message": "GOOD file stands; case not in BOOK/book.csv",
+              "name": "test-app.sh",
+              "reason": "not in book",
+              "stained": false,
+              "text": "NOMINAL -- error in GOOD file",
+              "verdict": false,
+              "volatile": {
+                "when": null
+              }
+            }
+          ],
+          "directory": "tree/suite/TEST",
+          "title": ""
+        }
+      ],
+      "face": "hwut.report",
+      "fail_n": 1,
+      "format": 1,
+      "hwut": "<version>",
+      "revision": "fixture",
+      "test_n": 1,
+      "untested_n": 0
+    }
+}
+<hwut-end>

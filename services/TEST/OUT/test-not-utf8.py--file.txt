@@ -1,0 +1,2 @@
+$ play test-f.sh --plain   [exit 1]
+    NOT RECORDED: the run did not complete, and a partial subject is never stored as if whole

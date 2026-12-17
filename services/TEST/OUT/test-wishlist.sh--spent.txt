@@ -1,0 +1,7 @@
+THE LIST {
+    ./tree/messaging/net/TEST/test-a.sh one
+    ./tree/messaging/queue/TEST/test-a.sh one
+}
+WHAT RAN:
+STATUS: 4
+<hwut-end>

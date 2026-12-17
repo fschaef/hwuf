@@ -1,0 +1,10 @@
+STATUS: 1
+STDOUT {
+}
+STDERR {
+    REFUSED: 'test-ok.sh' -- no recording -- 'hwut.play' records it; accept runs nothing
+    REFUSED: 'test-two.sh a' -- no recording -- 'hwut.play' records it; accept runs nothing
+    REFUSED: 'test-two.sh b' -- no recording -- 'hwut.play' records it; accept runs nothing
+}
+GOOD holds:
+<hwut-end>

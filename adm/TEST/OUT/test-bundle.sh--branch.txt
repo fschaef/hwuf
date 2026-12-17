@@ -1,0 +1,69 @@
+For:       branch session-a
+--- the header
+    # branch  session-a
+--- a receiver on the branch
+STATUS: 2
+STDOUT {
+    == cut on <cut>
+       this tree: on it
+    == for branch session-a
+       this tree: on it
+    !! *a/x.txt: in the manifest, not in the bundle
+    !! the bundle does not reconstruct -- REFUSED, nothing touched
+}
+--- a receiver on ANOTHER branch of the same commit: refused
+STATUS: 2
+STDOUT {
+    == cut on <cut>
+       this tree: on it
+    == for branch session-a
+    !! this tree stands on session-b, not on 'session-a'.
+       REFUSED, '--force' or not; nothing touched. 'git switch session-a' first,
+       or 'sh ../b.sh --any-branch' applies here anyway.
+}
+--- and '--force' does not make it the right branch
+STATUS: 2
+STDOUT {
+    == cut on <cut>
+       this tree: on it
+    == for branch session-a
+    !! this tree stands on session-b, not on 'session-a'.
+       REFUSED, '--force' or not; nothing touched. 'git switch session-a' first,
+       or 'sh ../b.sh --any-branch' applies here anyway.
+}
+    a/x.txt: one
+--- '--any-branch' does
+STATUS: 2
+STDOUT {
+    == cut on <cut>
+       this tree: on it
+    == for branch session-a
+       this tree: on session-b -- taken all the same ('--any-branch')
+    !! *a/x.txt: in the manifest, not in the bundle
+    !! the bundle does not reconstruct -- REFUSED, nothing touched
+}
+    a/x.txt: one
+--- a receiver on a detached HEAD: refused
+STATUS: 2
+STDOUT {
+    == cut on <cut>
+       this tree: on it
+    == for branch session-a
+    !! this tree stands on no branch (detached HEAD), not on 'session-a'.
+       REFUSED, '--force' or not; nothing touched. 'git switch session-a' first,
+       or 'sh ../b.sh --any-branch' applies here anyway.
+}
+--- a receiver that is no git working tree: said, taken
+STATUS: 2
+STDOUT {
+    == cut on <cut>
+       this tree: no git here -- its commit cannot be named
+    == for branch session-a
+       this tree: no git here -- its branch cannot be named
+    !! *a/x.txt: in the manifest, not in the bundle
+    !! the bundle does not reconstruct -- REFUSED, nothing touched
+}
+--- '--branch' names another one; a detached sender names none
+For:       branch release
+    '# branch' lines in a detached sender's bundle: 0
+<hwut-end>

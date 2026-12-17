@@ -1,0 +1,6 @@
+
+--- everything after the target name reaches the script, untouched ---
+REFUSED: .: shebang interpreter '/bin/bash' is not executable
+REFUSED: nothing has run.
+[status 1]
+<hwut-end>

@@ -1,0 +1,17 @@
+STATUS: 1
+STDOUT {
+    
+    EXPLAIN  test-mute.sh, choice None
+      REQUEST    ['D:\\a\\hwuf\\hwuf\\tree\\hwut\\services\\TEST\\TMP\\scratch\\test-play.sh--silent\\tmp.wGUSyJS721\\suite\\TEST\\test-mute.sh']
+      RESOLVED   D:\a\hwuf\hwuf\tree\hwut\services\TEST\TMP\scratch\test-play.sh--silent\tmp.wGUSyJS721\suite\TEST\test-mute.sh: NOT FOUND on PATH
+      CWD        D:\a\hwuf\hwuf\tree\hwut\services\TEST\TMP\scratch\test-play.sh--silent\tmp.wGUSyJS721\suite\TEST
+      call[0]    containment fail-launch   exit None   wall <t>s
+      REPORT     interpreter-not-found
+      stderr          0 bytes
+      stdout          0 bytes
+}
+STDERR {
+    FAULT: the application would not launch
+    NOT RECORDED: the run did not complete, and a partial subject is never stored as if whole
+}
+<hwut-end>

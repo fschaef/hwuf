@@ -1,0 +1,112 @@
+$ hwut.run --coverage --glob test-py*
+
+    [status 2]
+
+$ hwut.cov.run --glob test-py* -o <out>
+
+    | DIR  suite/TEST
+
+    | START test-py.py  a                                                        ||1
+
+    | END   :           a ....................... not measurable [NO REC] [ ]    ||0
+
+    | START :           b                                                        ||1
+
+    | END   :           b ....................... not measurable [NO REC] [ ]    ||0
+
+    | NOTE  NOT MEASURABLE test-py.py: coverage tool 'witness' of language 'python' is not on this machine => install it; no other tool is tried
+
+    | 
+
+    | ==============================================================================
+
+    | DIRECTORIES                                          0 rec, 2 no rec, <h:m:s>
+
+    | ------------------------------------------------------------------------------
+
+    |    suite/TEST . . . . . . . . . . . . . . . . . . . . . .   [OMITTED]      0/2
+
+    | 
+
+    | ==============================================================================
+
+    | HINTS
+
+    | ------------------------------------------------------------------------------
+
+    | SETUP -- no coverage run possible
+
+    |     suite/TEST
+
+    |         test-py.py  a   no coverage tool serves the test
+
+    |         :           b   :
+
+    | 
+
+    | HINT: use 'hwut.help' for explanation of subtle issues.
+
+    | ==============================================================================
+
+    | 
+
+    | RESULTS: 0 rec, 2 no rec, 2 skip, <s> [sec], <s> [sec] total
+
+    | |                 skip                 |               no rec                |
+
+    | COVERAGE DATA: <root>\out -- 0 test run(s), 0 source file(s)
+
+    [status 1]
+
+    <out> { hwut-coverage.marker, hwut.no-entry-here.marker, test_run_group_id_db.csv, test_run_id_db.csv }
+
+      -- test_run_group_id_db.csv
+
+      | # This file defines groups of test run ids: a group is a set of
+
+      | # test runs that executed some range of source together.
+
+      | # A group id and a test run id ('test_run_id_db.csv') never
+
+      | # overlap: an identifier stands in exactly one of the two files.
+
+      | test_run_group_id;test_run_ids
+
+      -- test_run_id_db.csv
+
+      | directory;test;choice;test_run_id
+
+$ hwut.cov.run --glob nothing-matches* -o <out>
+
+    | DIR  suite/TEST
+
+    | NOTE  the selection is empty: no test case answers the wish
+
+    | 
+
+    | ==============================================================================
+
+    | DIRECTORIES                                          0 rec, 0 no rec, <h:m:s>
+
+    | ------------------------------------------------------------------------------
+
+    |    suite/TEST . . . . . . . . . . . . . . . . . . . . . .   [OMITTED]      0/0
+
+    | ==============================================================================
+
+    | 
+
+    | RESULTS: 0 rec, 0 no rec, 4 skip, <s> [sec], <s> [sec] total
+
+    | |                                    skip                                    |
+
+    | COVERAGE DATA: <root>\out -- 0 test run(s), 0 source file(s)
+
+    [status 3]
+
+  OK  : 'hwut.run --coverage' is REFUSED: the test run measures no coverage
+
+  FAIL: 'hwut.cov.run' with a wish runs what the wish names, and nothing else
+
+  OK  : a wish that asks for nothing is EMPTY, as hwut.run says
+

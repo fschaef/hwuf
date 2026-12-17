@@ -1,0 +1,4 @@
+grep: BOOK/book.csv: No such file or directory
+cut: BOOK/fixture.csv: No such file or directory
+grep: BOOK/book.csv: No such file or directory
+cut: BOOK/fixture.csv: No such file or directory

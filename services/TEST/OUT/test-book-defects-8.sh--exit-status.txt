@@ -1,0 +1,7 @@
+$ hwut.run --plain --jobs=1 --deterministic [exit 1]
+RESULTS: 0 ok, 3 fail, <t> [sec], <t> [sec] total
+$ hwut.play test-e.sh a --plain [exit 1]
+NOT RECORDED: the run did not complete, and a partial subject is never stored as if whole
+$ hwut.run --plain test-f.sh [exit 1]
+ERROR test-f.sh:2:30: TYPE: 'exit' is a status 0..255, or "any"
+<hwut-end>

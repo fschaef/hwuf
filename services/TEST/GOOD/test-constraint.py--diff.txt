@@ -1,0 +1,10 @@
+-- no 'CONSTRAINT:' line: True
+   --[ LINE_SEQUENCE/LINE_SEQUENCE ]--
+   S    1      | x [((load: 150))]
+   N         1 | x ~((load: 50))~
+               | ^ constraint binding ((load: 150)) -- the value enters the constraint space
+               | ^ constraint binding ((load: 50)) -- the value enters the constraint space
+               | ^ BROKEN: OUTPUT: constraint "load <= 100": broken by ((load: 150)), line 1
+   --[ CLOSING-TOKEN ]--
+        2    2 | <hwut-end>
+<hwut-end>

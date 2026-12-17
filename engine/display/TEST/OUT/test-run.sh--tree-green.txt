@@ -1,0 +1,1 @@
+FAULT: the fixture's nominal of 'test-one.sh' was not recorded

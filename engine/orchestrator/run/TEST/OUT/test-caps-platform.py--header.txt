@@ -1,0 +1,6 @@
+$ hwut.run --plain --jobs=1 --deterministic   [exit 4]
+    START test-slow.sh
+    END   test-slow.sh ..................................... no-launch [SKIP]
+    RESULTS: 0 ok, 0 fail, 1 skip, <t>
+SUCCESS: the caps of a case are its platform's block over the general part.
+<hwut-end>

@@ -1,0 +1,13 @@
+--- below 'game/'
+EXIT: 1
+    RESULTS: 0 ok, 1 fail
+--- --dir input/TEST
+EXIT: 1
+    RESULTS: 0 ok, 2 fail
+--- a glob
+EXIT: 1
+    RESULTS: 0 ok, 1 fail, 2 skip
+--- --exclude-dir render/TEST
+EXIT: 1
+    RESULTS: 0 ok, 3 fail
+<hwut-end>

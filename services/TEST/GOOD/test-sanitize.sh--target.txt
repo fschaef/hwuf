@@ -1,0 +1,27 @@
+--- a target NO directory binds:
+STATUS: 2
+COMMANDS {
+}
+STDERR {
+    REFUSED: no directory binds a target 'clean'
+}
+--- a target one directory binds:
+STATUS: 0
+COMMANDS {
+    book tree/suite/TEST/test-app.sh
+    run tree clean
+}
+STATUS: 0
+STDOUT {
+    ==============================================================================
+    EXECUTION:
+    ------------------------------------------------------------------------------
+     run tree clean ....................................................... [DONE]
+          :: suite/TEST: ./clean.sh [exit 0]
+          the project cleaned itself
+          directories: 1  executed: 1  skipped: 0
+    ==============================================================================
+    Done 1/1
+    TOUCHED (the re-run trigger): 1 test application(s)
+}
+<hwut-end>

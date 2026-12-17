@@ -1,0 +1,20 @@
+STATUS: 0
+    RECORDING: test-ok.sh .stdout -- by hwut.play, <when>
+    RECORDING: test-two.sh a .stdout -- by hwut.play, <when>
+    RECORDING: test-two.sh b .stdout -- by hwut.play, <when>
+    
+    ==============================================================================
+    ACCEPTED  3 of 3
+    ------------------------------------------------------------------------------
+        blessed        test-ok.sh .stdout
+        blessed        test-two.sh a .stdout
+        blessed        test-two.sh b .stdout
+    ==============================================================================
+GOOD holds (all three, blessed, E-188):
+    test-ok.sh.txt
+    test-two.sh--a.txt
+    test-two.sh--b.txt
+--- '--dont-ask' is gone
+    REFUSED: '--dont-ask' is gone (E-167) -- accept never asks; it blesses what the words select
+STATUS: 2
+<hwut-end>

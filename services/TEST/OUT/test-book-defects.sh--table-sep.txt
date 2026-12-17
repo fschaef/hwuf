@@ -1,0 +1,7 @@
+--- the output opens '##! table', no 'sep'
+SKIP  test-s.py  run ................................ no GOOD file [FAIL]  ||0
+--- the output opens '##! table sep={,}'
+SKIP  test-s.py  run ................................ no GOOD file [FAIL]  ||0
+--- a row differs: still a failure
+SKIP  test-s.py  run ................................ no GOOD file [FAIL]  ||0
+<hwut-end>

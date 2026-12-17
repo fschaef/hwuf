@@ -1,0 +1,65 @@
+## climate chamber, 20 degC -> 40 degC, one sample per second
+## '##' lines are for the reader: the comparison skips them.
+configuration, as loaded (YAML: whitespace is meaning):
+##! verbatim
+chamber:
+  plant:
+    time_constant_s: 300
+    heater_rate_K_per_s: 0.15
+  controller:
+    kind: PI
+    kp: 0.6
+    ki: 0.01
+    output: [-1.0, 1.0]
+  sensors: [top, middle, bottom, door]
+####
+sensors at the end, in K (the order is the bus's):
+    sensor  calibrated           reading_K
+##! table key=0 ignore=1 numeric={2:0.0005}
+    top     2026-12-17T19:53:07     313.26
+    door    2026-12-17T19:53:07     312.76
+    middle  2026-12-17T19:53:07     313.14
+    bottom  2026-12-17T19:53:07     313.06
+####
+step response, t in s against T in degC; envelope 20.0 .. 40.5:
+##! point-cloud limit=0.5 constraint={y >= 19.9 and y <= 40.6}
+        0   19.99
+       20   22.89
+       40   25.61
+       60   28.19
+       80   30.60
+      100   32.76
+      120   34.86
+      140   36.76
+      160   38.59
+      180   39.39
+      200   39.69
+      220   39.86
+      240   39.91
+      260   39.92
+      280   39.99
+      300   39.98
+      320   39.98
+      340   40.01
+      360   39.98
+      380   39.97
+      400   40.04
+####
+the same, as a picture ('|' the setpoint):
+##! ignore
+       0 s    *                                       |
+      40 s               *                            |
+      80 s                         *                  |
+     120 s                                  *         |
+     160 s                                         *  |
+     200 s                                           *|
+     240 s                                            *
+     280 s                                            *
+     320 s                                            *
+     360 s                                            *
+     400 s                                            *
+####
+overshoot  ((overshoot: 0.04 K))          law <= 0.5 K
+settled    ((settle: 201 s))             law <= 4 min
+chamber    ((verdict: "settled"))
+<hwut-end>

@@ -1,0 +1,42 @@
+STATUS: 1
+STDOUT {
+    FRAME gamma/TEST:on_entry .. exited 1
+    FLOW DIGEST (sorted; the launch order is no fact of the
+                 subject, and is not recorded) {
+        DIR   alpha/TEST
+        END   test-one.sh .. [OK]
+        START test-one.sh
+        END   test-two.sh .. [OK]
+        START test-two.sh
+        DIR   beta/TEST
+        END   test-one.sh .. [OK]
+        START test-one.sh
+        END   test-two.sh .. [FAIL]
+        START test-two.sh
+        DIR   gamma/TEST
+        END   test-one.sh .. [OK]
+        START test-one.sh
+        END   test-two.sh .. [OK]
+        START test-two.sh
+    }
+    
+    ==============================================================================
+    DIRECTORIES                                             5 ok, 1 fail, hh:mm:ss
+    ------------------------------------------------------------------------------
+       +--- alpha/TEST . . . . . . . . . . . . . . . . . . . .       [OK]      2/2
+       +--- beta/TEST . . . . . . . . . . . . . . . . . . . . .    [FAIL]      1/2
+       '--- gamma/TEST . . . . . . . . . . . . . . . . . . . .       [OK]      2/2
+    
+    ==============================================================================
+    
+    RESULTS: 5 ok, 1 fail, s.ss [sec], s.ss [sec] total
+    |                              ok                               |    fail    |
+}
+STDERR {
+    NOTE  frame scripts that did not end well (helpers, no verdict):
+              gamma/TEST
+                  on_entry  exited 1  $ $(false)
+    NOTE: verdicts for revision=fixture
+}
+big-chunk-first: digest identical to linear: True
+<hwut-end>

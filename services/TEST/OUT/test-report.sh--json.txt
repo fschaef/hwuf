@@ -1,0 +1,49 @@
+STATUS: 0
+STDOUT {
+    {
+      "directory_list": [
+        {
+          "case_list": [
+            {
+              "category": "nominal",
+              "choice": null,
+              "file": "test-app.sh",
+              "message": "GOOD file stands; case not in BOOK/book.csv",
+              "name": "test-app.sh",
+              "reason": "not in book",
+              "stained": false,
+              "text": "NOMINAL -- error in GOOD file",
+              "verdict": false,
+              "volatile": {
+                "when": null
+              }
+            },
+            {
+              "category": "nominal",
+              "choice": null,
+              "file": "test-diff.sh",
+              "message": "GOOD file stands; case not in BOOK/book.csv",
+              "name": "test-diff.sh",
+              "reason": "not in book",
+              "stained": false,
+              "text": "NOMINAL -- error in GOOD file",
+              "verdict": false,
+              "volatile": {
+                "when": null
+              }
+            }
+          ],
+          "directory": "tree/suite/TEST",
+          "title": ""
+        }
+      ],
+      "face": "hwut.report",
+      "fail_n": 2,
+      "format": 1,
+      "hwut": "<version>",
+      "revision": "fixture",
+      "test_n": 2,
+      "untested_n": 0
+    }
+}
+<hwut-end>

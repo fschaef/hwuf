@@ -1,0 +1,8 @@
+--- off a terminal: the refusal, and the way out
+STATUS: 1
+--- the engine both doors call
+    merge_text is the engine's: True
+    the face calls run_sessions: True
+    hwut.accept calls it too   : False
+    one refusal implementation : True
+<hwut-end>

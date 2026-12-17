@@ -1,0 +1,7 @@
+$ hwut.run --exclude-platform linux   [exit 4]
+    DIRECTORIES  (counts: 0 ok, 0 fail)
+       +--- TEST . . . . . . . . . . . . . . . . . . . . . . .       [OK]      0/0
+       +--- both/TEST . . . . . . . . . . . . . . . . . . . . .      [OK]      0/0
+       '--- none/TEST . . . . . . . . . . . . . . . . . . . . .      [OK]      0/0
+    RESULTS: 0 ok, 0 fail, 3 skip
+<hwut-end>

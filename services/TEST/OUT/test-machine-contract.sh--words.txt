@@ -1,0 +1,3 @@
+test-a.sh a: category=nominal text=NOMINAL -- error in GOOD file volatile=['when']
+test-a.sh b: category=nominal text=NOMINAL -- error in GOOD file volatile=['when']
+<hwut-end>

@@ -1,0 +1,10 @@
+$ hwut.diff --plain [exit 0]
+  err| NOTE: no terminal -- the text display is used ('--console' asks for it outright)
+  err| NOTE: 3 selected case(s) have no recording -- 'hwut.play' records one
+$ hwut.merge test-a.sh b [exit 0]
+  err| NOTE: 1 selected case(s) have no recording -- 'hwut.play' records one
+$ hwut.remove test-a.sh b [exit 2]
+  err| REFUSED: no answer -- the input ended; '--dont-ask' does it without asking. Nothing was removed
+$ hwut.rename test-a.sh -to test-z.sh [exit 2]
+  err| REFUSED: no answer -- the input ended; '--dont-ask' does it without asking. Nothing was renamed
+<hwut-end>

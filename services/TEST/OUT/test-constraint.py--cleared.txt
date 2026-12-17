@@ -1,0 +1,5 @@
+-- before: {'a': '', 'b': 'constraint', 'c': ''}
+       t.py  b   no GOOD file; not accepted, not run
+   RESULTS: 0 ok, 1 fail, 2 skip
+-- after:  {'a': '', 'b': 'constraint', 'c': ''}
+<hwut-end>

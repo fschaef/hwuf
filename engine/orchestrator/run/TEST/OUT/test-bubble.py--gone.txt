@@ -1,0 +1,7 @@
+$ hwut.run --deterministic -p linux --exclude-local   [exit 4]
+    RESULTS: 0 ok, 0 fail, 3 skip
+    NOTE: platform 'linux' NOT AVAILABLE (check): image 'hwut-dev' absent and recipe 'D:\a\hwuf\hwuf\tree\hwut\engine\orchestrator\run\TEST\TMP\scratch\test-bubble.py--gone\hwut_bubble_bbh9ni2z\Containerfile' not found; 3 case(s) skipped, not booked; take it out: '--exclude-platform linux'.
+the books' rows:
+    both/TEST          none
+    linux/TEST         none
+    linux/inner/TEST   none

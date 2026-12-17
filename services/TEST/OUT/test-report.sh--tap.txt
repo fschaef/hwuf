@@ -1,0 +1,18 @@
+STATUS: 0
+STDOUT {
+    TAP version 13
+    1..2
+    not ok 1 - tree/suite/TEST: test-app.sh
+      ---
+      reason: not in book
+      category: NOMINAL -- error in GOOD file
+      message: GOOD file stands; case not in BOOK/book.csv
+      ...
+    not ok 2 - tree/suite/TEST: test-diff.sh
+      ---
+      reason: not in book
+      category: NOMINAL -- error in GOOD file
+      message: GOOD file stands; case not in BOOK/book.csv
+      ...
+}
+<hwut-end>

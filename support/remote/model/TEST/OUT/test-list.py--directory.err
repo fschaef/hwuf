@@ -1,0 +1,63 @@
+Traceback (most recent call last):
+  File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\shutil.py", line 631, in _rmtree_unsafe
+    os.rmdir(path)
+    ~~~~~~~~^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 'D:\\a\\hwuf\\hwuf\\tree\\hwut\\support\\remote\\model\\TEST\\TMP\\scratch\\test-list.py--directory\\tmptfulxmi8'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\tempfile.py", line 911, in onexc
+    _os.unlink(path)
+    ~~~~~~~~~~^^^^^^
+PermissionError: [WinError 5] Access is denied: 'D:\\a\\hwuf\\hwuf\\tree\\hwut\\support\\remote\\model\\TEST\\TMP\\scratch\\test-list.py--directory\\tmptfulxmi8'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\a\hwuf\hwuf\tree\hwut\support\remote\model\TEST\test-list.py", line 113, in <module>
+    }).run()
+       ~~~^^
+  File "D:\a\hwuf\hwuf\tree\hwut\support\test_writing\python\hwut_runner.py", line 129, in run
+    do()
+    ~~^^
+  File "D:\a\hwuf\hwuf\tree\hwut\support\test_writing\python\hwut_runner.py", line 178, in MODE_run_test
+    self.__run_choice(self.choice)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "D:\a\hwuf\hwuf\tree\hwut\support\test_writing\python\hwut_runner.py", line 402, in __run_choice
+    test_function()
+    ~~~~~~~~~~~~~^^
+  File "D:\a\hwuf\hwuf\tree\hwut\support\remote\model\TEST\test-list.py", line 96, in run_directory
+    with tempfile.TemporaryDirectory() as root:
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\tempfile.py", line 952, in __exit__
+    self.cleanup()
+    ~~~~~~~~~~~~^^
+  File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\tempfile.py", line 956, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\tempfile.py", line 936, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\shutil.py", line 790, in rmtree
+    return _rmtree_unsafe(path, onexc)
+  File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\shutil.py", line 635, in _rmtree_unsafe
+    onexc(os.rmdir, path, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\tempfile.py", line 926, in onexc
+    cls._rmtree(path, ignore_errors=ignore_errors,
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                repeated=(path == name))
+                ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\tempfile.py", line 936, in _rmtree
+    _shutil.rmtree(name, onexc=onexc)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\shutil.py", line 790, in rmtree
+    return _rmtree_unsafe(path, onexc)
+  File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\shutil.py", line 635, in _rmtree_unsafe
+    onexc(os.rmdir, path, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\shutil.py", line 631, in _rmtree_unsafe
+    os.rmdir(path)
+    ~~~~~~~~^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 'D:\\a\\hwuf\\hwuf\\tree\\hwut\\support\\remote\\model\\TEST\\TMP\\scratch\\test-list.py--directory\\tmptfulxmi8'

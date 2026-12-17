@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import json; print(json.load(open('TMP/lock/holder.json'))['pid'])
+                                 ~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'TMP/lock/holder.json'
+awk: fatal: cannot open file `TMP/lock/started.txt' for reading: No such file or directory
+test-book-defects-8.sh: line 293: kill: `': not a pid or valid job spec

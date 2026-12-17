@@ -1,0 +1,17 @@
+STIMULUS  stderr tolerated, stdout changed: hwut.diff
+          exit code : 0
+          NOTE lines: 1
+          the book's stain: ''
+
+STIMULUS  the tolerance withdrawn, run: hwut.diff
+          exit code : 0
+          NOTE: 1 selected case(s) have no recording -- 'hwut.play' records one
+STIMULUS  the same case: hwut.merge --console --all
+          NOTE: 1 selected case(s) have no recording -- 'hwut.play' records one
+          the book's stain: ''
+
+STIMULUS  tolerated again, run: the stain is gone
+          the book's stain: ''
+
+SUCCESS: the stain is said where the case is viewed.
+<hwut-end>

@@ -1,0 +1,7 @@
+$ hwut.report --plain [exit 0]
+        test-w.sh a .................................... no GOOD file [FAIL]
+         1           1    [FAIL]   x/TEST
+        test-w.sh  a   no GOOD file; not accepted, not run
+$ hwut.report.details test-w.sh a [exit 0]
+verdict:       none -- no comparison was possible
+<hwut-end>

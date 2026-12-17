@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+  File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\pty.py", line 12, in <module>
+    import tty
+  File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\tty.py", line 5, in <module>
+    from termios import *
+ModuleNotFoundError: No module named 'termios'

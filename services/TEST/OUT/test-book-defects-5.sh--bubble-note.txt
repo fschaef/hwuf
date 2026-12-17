@@ -1,0 +1,16 @@
+== hwut.features.report
+empty   open untested
+
+COUNT  0 implemented, 1 open; 0 ok, 0 fail, 1 untested
+
+OUTSIDE
+    project, notes
+        editor/: a project of its own (HWUT_ROOT/setup.conf) => run hwut inside it
+== hwut.sanitize.propose
+NOTE  editor/: a project of its own (HWUT_ROOT/setup.conf) => run hwut inside it
+== hwut.renovate
+nothing to renovate below '.'
+NOTE  editor/: a project of its own (HWUT_ROOT/setup.conf) => run hwut inside it
+== hwut.sanitize.root editor
+nothing to do: root editor -- a root stands: 'editor\HWUT_ROOT/setup.conf'
+<hwut-end>

@@ -1,0 +1,22 @@
+--- the layout of before: flat files beside the root
+--- run
+EXIT: 2
+    REFUSED: 'hwut-root.conf' is the old place of 'HWUT_ROOT/setup.conf' => hwut.renovate
+--- renovate
+        'hwut-root.conf' -> 'HWUT_ROOT/setup.conf'
+        'hwut-root.labels' -> 'HWUT_ROOT/labels.txt'
+    2 change(s) reported, none written: '--apply' writes them.
+    gone:   hwut-root.conf
+    gone:   hwut-root.labels
+    stands: HWUT_ROOT/setup.conf
+    stands: HWUT_ROOT/labels.txt
+    gone:   HWUT_ROOT/directories.txt
+--- run
+EXIT: 1
+    RESULTS: 0 ok, 5 fail
+--- labels
+    screens    2
+--- both places: two copies
+EXIT: 1
+    FAULT: 'hwut-root.labels' and 'HWUT_ROOT/labels.txt' both stand -- two copies of one file; keep one
+<hwut-end>

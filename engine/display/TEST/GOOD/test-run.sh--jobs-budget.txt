@@ -1,0 +1,79 @@
+== --jobs=2 ==
+STATUS: 0
+STDOUT {
+    FLOW DIGEST (sorted; the launch order is no fact of the
+                 subject, and is not recorded) {
+        DIR   alpha/TEST
+        END   test-one.sh .. [OK]
+        START test-one.sh
+        END   test-two.sh .. [OK]
+        START test-two.sh
+        DIR   beta/TEST
+        END   test-one.sh .. [OK]
+        START test-one.sh
+        END   test-two.sh .. [OK]
+        START test-two.sh
+        DIR   gamma/TEST
+        END   test-one.sh .. [OK]
+        START test-one.sh
+        END   test-two.sh .. [OK]
+        START test-two.sh
+        peak standing at once: 2
+    }
+    
+    ==============================================================================
+    DIRECTORIES                                             6 ok, 0 fail, hh:mm:ss
+    ------------------------------------------------------------------------------
+       +--- alpha/TEST . . . . . . . . . . . . . . . . . . . .       [OK]      2/2
+       +--- beta/TEST . . . . . . . . . . . . . . . . . . . . .      [OK]      2/2
+       '--- gamma/TEST . . . . . . . . . . . . . . . . . . . .       [OK]      2/2
+    ==============================================================================
+    
+    RESULTS: 6 ok, 0 fail, s.ss [sec], s.ss [sec] total
+    |                                     ok                                     |
+}
+STDERR {
+    NOTE: verdicts for revision=fixture
+}
+big-chunk-first: peak standing at once: 2
+linear:          peak standing at once: 1
+linear: lines differing from big-chunk-first: 2
+== --jobs=1 ==
+STATUS: 0
+STDOUT {
+    FLOW DIGEST (sorted; the launch order is no fact of the
+                 subject, and is not recorded) {
+        DIR   alpha/TEST
+        END   test-one.sh .. [OK]
+        START test-one.sh
+        END   test-two.sh .. [OK]
+        START test-two.sh
+        DIR   beta/TEST
+        END   test-one.sh .. [OK]
+        START test-one.sh
+        END   test-two.sh .. [OK]
+        START test-two.sh
+        DIR   gamma/TEST
+        END   test-one.sh .. [OK]
+        START test-one.sh
+        END   test-two.sh .. [OK]
+        START test-two.sh
+        peak standing at once: 1
+    }
+    
+    ==============================================================================
+    DIRECTORIES                                             6 ok, 0 fail, hh:mm:ss
+    ------------------------------------------------------------------------------
+       +--- alpha/TEST . . . . . . . . . . . . . . . . . . . .       [OK]      2/2
+       +--- beta/TEST . . . . . . . . . . . . . . . . . . . . .      [OK]      2/2
+       '--- gamma/TEST . . . . . . . . . . . . . . . . . . . .       [OK]      2/2
+    ==============================================================================
+    
+    RESULTS: 6 ok, 0 fail, s.ss [sec], s.ss [sec] total
+    |                                     ok                                     |
+}
+STDERR {
+    NOTE: verdicts for revision=fixture
+}
+linear: lines differing from big-chunk-first: 0
+<hwut-end>

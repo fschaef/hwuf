@@ -1,0 +1,17 @@
+BEFORE {
+    book: []
+}
+STATUS: 0
+STDOUT {
+    TO BE FORGOTTEN, in 'tree/suite/TEST':
+      test-app.sh -- 0 file(s), the book entry, the register id
+      (no recorded artefact stands; the book and the register are still asked)
+    test-app.sh:
+        book entry: none stood
+        register: not registered
+}
+AFTER {
+    BOOK/book.csv
+    book: []
+}
+<hwut-end>

@@ -1,0 +1,57 @@
+Cut on:    <cut>
+--- the header
+    # base  <cut>
+--- a receiver on the cut
+STATUS: 2
+STDOUT {
+    == cut on <cut>
+       this tree: on it
+    == for branch main
+       this tree: on it
+    !! *a/x.txt: in the manifest, not in the bundle
+    !! the bundle does not reconstruct -- REFUSED, nothing touched
+}
+--- a receiver one commit later
+STATUS: 2
+STDOUT {
+    == cut on <cut>
+       this tree: <later>, descends from it
+    == for branch main
+       this tree: on it
+    !! *a/x.txt: in the manifest, not in the bundle
+    !! the bundle does not reconstruct -- REFUSED, nothing touched
+}
+--- a receiver that knows the cut and stands beside it
+STATUS: 2
+STDOUT {
+    == cut on <cut>
+       this tree: <aside>, NOT descending from it
+    == for branch main
+       this tree: on aside -- taken all the same ('--any-branch')
+    !! *a/x.txt: in the manifest, not in the bundle
+    !! the bundle does not reconstruct -- REFUSED, nothing touched
+}
+--- a receiver that does not know the cut
+STATUS: 2
+STDOUT {
+    == cut on <cut>
+       this tree: <other>; the cut is unknown here -- fetch it to compare
+    == for branch main
+       this tree: on it
+    !! *a/x.txt: in the manifest, not in the bundle
+    !! the bundle does not reconstruct -- REFUSED, nothing touched
+}
+--- a receiver that is no git working tree: nothing refused
+STATUS: 2
+STDOUT {
+    == cut on <cut>
+       this tree: no git here -- its commit cannot be named
+    == for branch main
+       this tree: no git here -- its branch cannot be named
+    !! *a/x.txt: in the manifest, not in the bundle
+    !! the bundle does not reconstruct -- REFUSED, nothing touched
+}
+--- '--base' names another commit; one it does not know is refused
+Cut on:    <cut>
+    Error: --base 'nowhere' names no commit here
+<hwut-end>

@@ -1,0 +1,11 @@
+$ hwut.run --exclude-platform linux   [exit 4]
+    RESULTS: 0 ok, 0 fail, 3 skip
+    below linux: 3 file(s) before, 3 after
+$ hwut.run (no -p)   [exit 4]
+    RESULTS: 0 ok, 0 fail, 5 skip
+    below TEST, none, linux, both: 11 file(s) before, 11 after
+$ hwut.run --exclude-local -p linux   [exit 4]
+    RESULTS: 0 ok, 0 fail, 3 skip
+    below TEST, none, linux, both: 11 file(s) before, 11 after
+SUCCESS: a bubble not run leaves no trace.
+<hwut-end>

@@ -1,0 +1,8 @@
+STATUS: 1
+--- what stands in GOOD: the recording
+--- the next run
+STATUS: 1
+    SKIP  test-ok.sh no GOOD file [FAIL]  ||0
+       suite/TEST . . . . . . . . . . . . . . . . . . . . . .    [FAIL]      0/1
+    RESULTS: 0 ok, 1 fail, 2 skip, 0.02 [sec] total
+<hwut-end>

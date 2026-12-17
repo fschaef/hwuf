@@ -1,0 +1,23 @@
+$ (linux/TEST) hwut.play --exclude-platform linux test-b.sh   [exit 3]
+    NOTE  linux/TEST/: requires ghdl, held by linux; specified local
+    nothing played: the directory is not run here
+    OUT here: -
+    the container was asked: nothing
+$ (linux/TEST) hwut.play test-b.sh   [exit 2]
+    REFUSED: PLATFORM missing: linux -- image 'hwut-dev' absent and recipe 'D:\a\hwuf\hwuf\tree\hwut\engine\orchestrator\run\TEST\TMP\scratch\test-bubble.py--play\hwut_bubble_76whcz2j\Containerfile' not found
+             => --exclude-platform linux, or a label: 'hwut.help'
+    OUT here: -
+    the container was asked: nothing
+$ (linux/TEST) hwut.play --exclude-local -p linux test-b.sh   [exit 2]
+    REFUSED: PLATFORM missing: linux -- image 'hwut-dev' absent and recipe 'D:\a\hwuf\hwuf\tree\hwut\engine\orchestrator\run\TEST\TMP\scratch\test-bubble.py--play\hwut_bubble_76whcz2j\Containerfile' not found
+             => --exclude-platform linux, or a label: 'hwut.help'
+    OUT here: -
+    the container was asked: nothing
+$ (both/TEST) hwut.play -p local -p linux test-d.sh   [exit 1]
+    OUT here: -
+    the container was asked: nothing
+$ (none/TEST) hwut.play test-a.sh   [exit 1]
+    OUT here: -
+    the container was asked: nothing
+SUCCESS: play decided as the run is.
+<hwut-end>

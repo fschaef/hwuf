@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "D:\a\hwuf\hwuf\tree\hwut\engine\orchestrator\run\TEST\board_emulator.py", line 34, in <module>
+    import tty
+  File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\tty.py", line 5, in <module>
+    from termios import *
+ModuleNotFoundError: No module named 'termios'

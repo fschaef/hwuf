@@ -1,0 +1,5 @@
+$ hwut.run --plain [exit 4]
+START test-e.sh  x
+END   :          x ..................................... no-launch [SKIP]
+RESULTS: 0 ok, 0 fail, 2 skip, <t> [sec], <t> [sec] total
+<hwut-end>

@@ -1,0 +1,20 @@
+          the book: 0 row(s) hold '4 repeat'
+STIMULUS  an equivalent case, stained: hwut.diff
+          exit code : 0
+          nothing differs: 0 case(s) judged, every candidate equivalent to its nominal
+STIMULUS  the same: hwut.merge
+          exit code : 0
+          nothing to accept: 0 case(s) judged, every candidate equivalent to its nominal
+
+STIMULUS  a differing case, stained: hwut.diff
+          exit code : 0
+          nothing differs: 0 case(s) judged, every candidate equivalent to its nominal
+STIMULUS  the same: hwut.merge
+          nothing to accept: 0 case(s) judged, every candidate equivalent to its nominal
+
+STIMULUS  a differing case that is clean: hwut.diff
+          exit code : 0
+          STAIN or NOTE lines: 0
+
+SUCCESS: a stain is said by every face that views the case.
+<hwut-end>

@@ -1,0 +1,6 @@
+STATUS: 1
+GOOD holds (all three, blessed, E-188):
+--- '--dont-ask' is gone
+    REFUSED: '--dont-ask' is gone (E-167) -- accept never asks; it blesses what the words select
+STATUS: 2
+<hwut-end>

@@ -1,0 +1,28 @@
+--- 1. hwut.run.stability convicts over 4 repeats
+STATUS: 3
+STDOUT {
+}
+STDERR {
+    EMPTY: the wish selects no test in 'tree'
+}
+--- 2. hwut.run does not run it: unstable, the directory fails
+STATUS: 4
+--- 3. hwut.accept refuses to bless it
+REFUSED: 'test-app.sh' -- no recording -- 'hwut.play' records it; accept runs nothing
+--- 4. the test is mended; 2 repeats do not answer a 4-repeat charge
+STATUS: 3
+STDOUT {
+}
+STDERR {
+    EMPTY: the wish selects no test in 'tree'
+}
+--- 5. four repeats do
+STATUS: 3
+STDOUT {
+}
+STDERR {
+    EMPTY: the wish selects no test in 'tree'
+}
+--- 6. and it runs again
+STATUS: 4
+<hwut-end>

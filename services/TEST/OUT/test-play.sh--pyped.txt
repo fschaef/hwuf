@@ -1,0 +1,35 @@
+--- all three views of a pyped test
+STATUS: 1
+STDOUT {
+    
+    EXPLAIN  test-pyped.sh, choice None
+      REQUEST    ['D:\\a\\hwuf\\hwuf\\tree\\hwut\\services\\TEST\\TMP\\scratch\\test-play.sh--pyped\\tmp.8NoYzClvyU\\suite\\TEST\\test-pyped.sh']
+      RESOLVED   D:\a\hwuf\hwuf\tree\hwut\services\TEST\TMP\scratch\test-play.sh--pyped\tmp.8NoYzClvyU\suite\TEST\test-pyped.sh: NOT FOUND on PATH
+      CWD        D:\a\hwuf\hwuf\tree\hwut\services\TEST\TMP\scratch\test-play.sh--pyped\tmp.8NoYzClvyU\suite\TEST
+      call[0]    containment fail-launch   exit None   wall <t>s
+      REPORT     interpreter-not-found
+      stderr          0 bytes
+      stdout          0 bytes
+}
+STDERR {
+    FAULT: the application would not launch
+    NOT RECORDED: the run did not complete, and a partial subject is never stored as if whole
+}
+--- and where NO pype stands, the view says so
+STATUS: 1
+STDOUT {
+    
+    EXPLAIN  test-plainly.sh, choice None
+      REQUEST    ['D:\\a\\hwuf\\hwuf\\tree\\hwut\\services\\TEST\\TMP\\scratch\\test-play.sh--pyped\\tmp.8NoYzClvyU\\suite\\TEST\\test-plainly.sh']
+      RESOLVED   D:\a\hwuf\hwuf\tree\hwut\services\TEST\TMP\scratch\test-play.sh--pyped\tmp.8NoYzClvyU\suite\TEST\test-plainly.sh: NOT FOUND on PATH
+      CWD        D:\a\hwuf\hwuf\tree\hwut\services\TEST\TMP\scratch\test-play.sh--pyped\tmp.8NoYzClvyU\suite\TEST
+      call[0]    containment fail-launch   exit None   wall <t>s
+      REPORT     interpreter-not-found
+      stderr          0 bytes
+      stdout          0 bytes
+}
+STDERR {
+    FAULT: the application would not launch
+    NOT RECORDED: the run did not complete, and a partial subject is never stored as if whole
+}
+<hwut-end>

@@ -1,0 +1,7 @@
+
+--- the target over the tree: exit codes reported, never deciding ---
+REFUSED: alpha: shebang interpreter '/bin/bash' is not executable
+REFUSED: beta/TEST: shebang interpreter '/bin/bash' is not executable
+REFUSED: nothing has run.
+[status 1]
+<hwut-end>

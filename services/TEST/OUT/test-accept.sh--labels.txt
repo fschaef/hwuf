@@ -1,0 +1,27 @@
+== a BARE accept passes the silenced run by ==
+STATUS: 1
+STDOUT {
+}
+STDERR {
+    REFUSED: 'test-ok.sh' -- no recording -- 'hwut.play' records it; accept runs nothing
+    REFUSED: 'test-two.sh b' -- no recording -- 'hwut.play' records it; accept runs nothing
+}
+GOOD holds:
+== NAMING it literally blesses it ==
+STATUS: 1
+STDOUT {
+}
+STDERR {
+    REFUSED: 'test-two.sh a' -- no recording -- 'hwut.play' records it; accept runs nothing
+}
+GOOD holds:
+== a GLOB wholly swallowed warns instead ==
+STATUS: 3
+STDOUT {
+}
+STDERR {
+    WARNING: the glob 'test-two.s? a' met only runs the standard label silences -- a literal target reaches one, '--label meta' all of them
+    NOTE: nothing to accept -- the selection holds no recorded candidate
+}
+GOOD holds:
+<hwut-end>

@@ -1,0 +1,410 @@
+FAILURES cases=481 groups=261
+FAILURES word (diff)         321
+FAILURES word stderr         137
+FAILURES word cut-short      23
+GROUP  136  diff | <OUT has CR LF> | 
+      e.g. adm/TEST/test-support-layout.py--bites
+           GOOD: <OUT has CR LF>
+           OUT:  
+      e.g. adm/packaging/TEST/test-one-list.py--deb
+           GOOD: <OUT has CR LF>
+           OUT:  
+      e.g. adm/TEST/test-support-layout.py--this-tree
+           GOOD: <OUT has CR LF>
+           OUT:  
+GROUP   41  stderr | FileNotFoundError | 
+      e.g. adm/packaging/TEST/test-one-list.py--faces
+           _os.mkdir(file, 0o700)
+           ~~~~~~~~~^^^^^^^^^^^^^
+           FileNotFoundError: [WinError 3] The system cannot find the path specified: '/tmp\\tmpdgwo0it0'
+      e.g. adm/packaging/TEST/test-one-list.py--help-missing
+           _os.mkdir(file, 0o700)
+           ~~~~~~~~~^^^^^^^^^^^^^
+           FileNotFoundError: [WinError 3] The system cannot find the path specified: '/tmp\\tmpb4vrpj2l'
+      e.g. adm/packaging/TEST/test-one-list.py--requirements
+           _os.mkdir(file, 0o700)
+           ~~~~~~~~~^^^^^^^^^^^^^
+           FileNotFoundError: [WinError 3] The system cannot find the path specified: '/tmp\\tmp_x0k3lz8'
+GROUP   38  diff | <separator differs only> | 
+      e.g. adm/TEST/test-book_stain.py--convert
+           GOOD: <separator differs only>
+           OUT:  
+      e.g. engine/bookkeeper/TEST/test-book-place.py--readers
+           GOOD: <separator differs only>
+           OUT:  
+      e.g. engine/bookkeeper/TEST/test-traces.py--place
+           GOOD: <separator differs only>
+           OUT:  
+GROUP   37  diff | STATUS: N | STATUS: N
+      e.g. adm/TEST/test-bundle.sh--refused
+           GOOD: STATUS: 0
+           OUT:  STATUS: 2
+      e.g. adm/TEST/test-bundle.sh--branch
+           GOOD: STATUS: 0
+           OUT:  STATUS: 2
+      e.g. engine/procsitter/TEST/test-reporting.sh--caps
+           GOOD: STATUS: 1
+           OUT:  STATUS: 4
+GROUP   22  stderr | OSError | 
+      e.g. services/lib/support/TEST/test-support.py--bash
+           startupinfo)
+           ^^^^^^^^^^^^
+           OSError: [WinError 193] %1 is not a valid Win32 application
+      e.g. services/lib/support/TEST/test-support.py--c
+           startupinfo)
+           ^^^^^^^^^^^^
+           OSError: [WinError 193] %1 is not a valid Win32 application
+      e.g. services/lib/support/TEST/test-support.py--cpp
+           startupinfo)
+           ^^^^^^^^^^^^
+           OSError: [WinError 193] %1 is not a valid Win32 application
+GROUP   12  no GOOD | txt | 
+      e.g. support/demo/bash/TEST/delivery.json
+      e.g. support/demo/bash/TEST/demo.sh--pool
+      e.g. support/demo/bash/TEST/shop.sh--sell
+GROUP    9  stderr | ModuleNotFoundError | 
+      e.g. engine/orchestrator/run/TEST/test-board.py--flash
+           File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\tty.py", line 5, in <module>
+           from termios import *
+           ModuleNotFoundError: No module named 'termios'
+      e.g. engine/orchestrator/run/TEST/test-board.py--lost
+           File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\tty.py", line 5, in <module>
+           from termios import *
+           ModuleNotFoundError: No module named 'termios'
+      e.g. engine/orchestrator/run/TEST/test-board.py--one-job
+           File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\tty.py", line 5, in <module>
+           from termios import *
+           ModuleNotFoundError: No module named 'termios'
+GROUP    8  diff | GOOD before : value old | 
+      e.g. services/TEST/test-accept-door.py--ask_no
+           GOOD:   GOOD before : value old
+           OUT:  
+      e.g. services/TEST/test-accept-door.py--ask_quit
+           GOOD:   GOOD before : value old
+           OUT:  
+      e.g. services/TEST/test-accept-door.py--ask_save
+           GOOD:   GOOD before : value old
+           OUT:  
+GROUP    7  stderr | PermissionError | 
+      e.g. engine/bookkeeper/TEST/test-book-place.py--fresh
+           os.unlink(fullname)
+           ~~~~~~~~~^^^^^^^^^^
+           PermissionError: [WinError 5] Access is denied: 'D:\\a\\hwuf\\hwuf\\tree\\hwut\\engine\\bookkeeper\\TEST\\TMP\\scratch\\test-book-place.py--fresh\\hwut-book-place-iyc48xpi\\TEST\\BOOK\\book.csv'
+      e.g. engine/bookkeeper/TEST/test-book-place.py--legacy
+           os.unlink(fullname)
+           ~~~~~~~~~^^^^^^^^^^
+           PermissionError: [WinError 5] Access is denied: 'D:\\a\\hwuf\\hwuf\\tree\\hwut\\engine\\bookkeeper\\TEST\\TMP\\scratch\\test-book-place.py--legacy\\hwut-book-place-fjoe_t2l\\TEST\\BOOK\\book.csv'
+      e.g. engine/operations/TEST/test-build-log.py--run
+           os.unlink(fullname)
+           ~~~~~~~~~^^^^^^^^^^
+           PermissionError: [WinError 5] Access is denied: 'D:\\a\\hwuf\\hwuf\\tree\\hwut\\engine\\operations\\TEST\\TMP\\scratch\\test-build-log.py--run\\hwut_build_log_ppk__4ef\\x\\TEST\\BOOK\\book.csv'
+GROUP    6  diff | | DIR suite/TEST | 
+      e.g. services/TEST/test-cov_run.py--deviation
+           GOOD:     | DIR  suite/TEST
+           OUT:  
+      e.g. services/TEST/test-cov_run.py--gcov
+           GOOD:     | DIR  suite/TEST
+           OUT:  
+      e.g. services/TEST/test-cov_run.py--real
+           GOOD:     | DIR  suite/TEST
+           OUT:  
+GROUP    5  diff | tree/suite/TEST YYYYyMMmDDd hhhmm | tree/suite/TEST <no date>
+      e.g. services/TEST/test-report.sh--color
+           GOOD:     tree/suite/TEST                                      YYYYyMMmDDd hhhmm
+           OUT:      tree/suite/TEST                                              <no date>
+      e.g. services/TEST/test-report.sh--not_in_book
+           GOOD:     tree/suite/TEST                                      YYYYyMMmDDd hhhmm
+           OUT:      tree/suite/TEST                                              <no date>
+      e.g. services/TEST/test-report.sh--stain
+           GOOD:     tree/suite/TEST                                      YYYYyMMmDDd hhhmm
+           OUT:      tree/suite/TEST                                              <no date>
+GROUP    4  diff | [status N] | 
+      e.g. services/TEST/test-cov_run.py--config
+           GOOD:     [status 1]
+           OUT:  
+      e.g. services/TEST/test-cov_run.py--door
+           GOOD:     [status 2]
+           OUT:  
+      e.g. services/TEST/test-cov_run.py--output
+           GOOD:     [status 1]
+           OUT:  
+GROUP    4  diff | BUILD build[make test-b.sh] | SKIP test-b.sh x .................................. no GOOD file [FAIL]
+      e.g. services/TEST/test-deploy.sh--absent
+           GOOD: BUILD build[make test-b.sh]
+           OUT:  SKIP  test-b.sh  x .................................. no GOOD file [FAIL]
+      e.g. services/TEST/test-deploy.sh--failed
+           GOOD: BUILD build[make test-b.sh]
+           OUT:  SKIP  test-b.sh  x .................................. no GOOD file [FAIL]
+      e.g. services/TEST/test-deploy.sh--flashed
+           GOOD: BUILD build[make test-b.sh]
+           OUT:  SKIP  test-b.sh  x .................................. no GOOD file [FAIL]
+GROUP    3  diff | STATUS: N | FAULT: the fixture's nominal of 'test-one.sh' was not recorded
+      e.g. engine/display/TEST/test-run.sh--busy
+           GOOD: STATUS: 1
+           OUT:  FAULT: the fixture's nominal of 'test-one.sh' was not recorded
+      e.g. engine/display/TEST/test-run.sh--tree-fail
+           GOOD: STATUS: 1
+           OUT:  FAULT: the fixture's nominal of 'test-one.sh' was not recorded
+      e.g. engine/display/TEST/test-run.sh--tree-green
+           GOOD: STATUS: 0
+           OUT:  FAULT: the fixture's nominal of 'test-one.sh' was not recorded
+GROUP    3  diff | STATUS: N | FAULT: the fixture's nominal of 'test-ok.sh' was not recorded
+      e.g. engine/display/TEST/test-run.sh--empty
+           GOOD: STATUS: 3
+           OUT:  FAULT: the fixture's nominal of 'test-ok.sh' was not recorded
+      e.g. engine/display/TEST/test-run.sh--fail
+           GOOD: STATUS: 1
+           OUT:  FAULT: the fixture's nominal of 'test-ok.sh' was not recorded
+      e.g. engine/display/TEST/test-run.sh--green
+           GOOD: STATUS: 0
+           OUT:  FAULT: the fixture's nominal of 'test-ok.sh' was not recorded
+GROUP    3  diff | $ hwut.run --plain [exit N] | $ hwut.run --plain [exit N]
+      e.g. services/TEST/test-book-defects-8.sh--busy-pid
+           GOOD: $ hwut.run --plain [exit 1]
+           OUT:  $ hwut.run --plain [exit 4]
+      e.g. services/TEST/test-book-defects-8.sh--good-latin1
+           GOOD: $ hwut.run --plain [exit 1]
+           OUT:  $ hwut.run --plain [exit 4]
+      e.g. services/TEST/test-output-formats.sh--run
+           GOOD: $ hwut.run --plain [exit 0]
+           OUT:  $ hwut.run --plain [exit 1]
+GROUP    2  diff | INSPECT: with choice = GOOD/parse--basic.txt | INSPECT: with choice = GOOD/parse--basic.txt
+      e.g. engine/bookkeeper/TEST/test-bookkeeper.py--naming
+           GOOD: INSPECT: with choice = GOOD/parse--basic.txt
+           OUT:  INSPECT: with choice = GOOD\parse--basic.txt
+      e.g. engine/bookkeeper/TEST/test-stream_store.py--keys
+           GOOD: INSPECT: with choice = GOOD/parse--basic.txt
+           OUT:  INSPECT: with choice = GOOD\parse--basic.txt
+GROUP    2  stderr | IndexError | 
+      e.g. engine/orchestrator/run/TEST/test-bubble.py--gone
+           print("the container was last asked: %s" % call_list[-1])
+           ~~~~~~~~~^^^^
+           IndexError: list index out of range
+      e.g. engine/platforms/TEST/test-container.py--build
+           (built_calls[-1][:4] == ["podman", "build", "-t", "hwut-dev"]
+           ~~~~~~~~~~~^^^^
+           IndexError: list index out of range
+GROUP    2  diff | --- the stream --- | 
+      e.g. engine/orchestrator/run/TEST/test-endtoend.py--frame
+           GOOD: --- the stream ---
+           OUT:  
+      e.g. engine/orchestrator/run/TEST/test-endtoend.py--stream
+           GOOD: --- the stream ---
+           OUT:  
+GROUP    2  stderr | AssertionError | 
+      e.g. engine/platforms/TEST/test-container.py--stages
+           assert self._checked_f, \
+           ^^^^^^^^^^^^^^^
+           AssertionError: platform 'linux': setup without a passed check
+      e.g. engine/platforms/TEST/test-container.py--toolbox
+           E_PlatformStage.ACTIVE), self._refusal("launch")
+           ^^^^^^^^^^^^^^^^^^^^^^^
+           AssertionError: platform 'linux': launch from stage UNPREPARED
+GROUP    2  stderr | sed: can't read tree/suite/TEST/GOOD/test-ok.sh.txt: No such file or directory | 
+      e.g. services/TEST/test-accept.sh--first
+           sed: can't read tree/suite/TEST/GOOD/test-ok.sh.txt: No such file or directory
+      e.g. services/TEST/test-accept.sh--opening
+           sed: can't read tree/suite/TEST/GOOD/test-ok.sh.txt: No such file or directory
+GROUP    2  stderr | grep: tree/suite/TEST/BOOK/book.csv: No such file or directory | 
+      e.g. services/TEST/test-accept.sh--interactive
+           cat: tree/suite/TEST/GOOD/test-two.sh--a.txt: No such file or directory
+           cat: tree/suite/TEST/GOOD/test-two.sh--b.txt: No such file or directory
+           grep: tree/suite/TEST/BOOK/book.csv: No such file or directory
+      e.g. services/TEST/test-accept.sh--stderr
+           test-accept.sh: line 84: echo: write error: Permission denied
+           grep: tree/suite/TEST/BOOK/book.csv: No such file or directory
+GROUP    2  stderr | ls: cannot access 'GOOD': No such file or directory | 
+      e.g. services/TEST/test-book-defects-8.sh--accept-clean
+           ls: cannot access 'GOOD': No such file or directory
+      e.g. services/TEST/test-book-defects-8.sh--ask-eof
+           ls: cannot access 'GOOD': No such file or directory
+GROUP    2  stderr | grep: (standard input): binary file matches | 
+      e.g. services/TEST/test-book-defects.sh--affected
+           grep: (standard input): binary file matches
+      e.g. services/TEST/test-book-defects.sh--coverage-ground
+           grep: (standard input): binary file matches
+GROUP    2  diff | BOOK/book.csv | book: []
+      e.g. services/TEST/test-remove.sh--choice
+           GOOD:     BOOK/book.csv
+           OUT:      book: []
+      e.g. services/TEST/test-remove.sh--whole
+           GOOD:     BOOK/book.csv
+           OUT:      book: []
+GROUP    2  stderr | grep: HWUT_ROOT/directories.txt: No such file or directory | 
+      e.g. services/TEST/test-roster.sh--directories
+           grep: HWUT_ROOT/directories.txt: No such file or directory
+           REFUSED: forget gfx/TEST -- not a test directory hwut explores
+           grep: HWUT_ROOT/directories.txt: No such file or directory
+      e.g. services/TEST/test-roster.sh--roster
+           grep: HWUT_ROOT/directories.txt: No such file or directory
+           grep: HWUT_ROOT/directories.txt: No such file or directory
+           grep: HWUT_ROOT/directories.txt: No such file or directory
+GROUP    2  diff | | # hwut=<version> sources=<digest> revision=rN dir=TEST sig=<signature> | | # hwut=<version> sources=<digest> revision=rN dir=TEST
+      e.g. services/TEST/test-verify-ssh.sh--ssh
+           GOOD:     | # hwut=<version> sources=<digest> revision=r1 dir=TEST sig=<signature>
+           OUT:      | # hwut=<version> sources=<digest> revision=r1 dir=TEST
+      e.g. services/TEST/test-verify.sh--signed
+           GOOD:     | # hwut=<version> sources=<digest> revision=r1 dir=TEST sig=<signature>
+           OUT:      | # hwut=<version> sources=<digest> revision=r1 dir=TEST
+GROUP    2  stderr | test-urgency.sh: line N: kill: (N) - No such process | 
+      e.g. services/TEST/test-urgency.sh--early-term
+           test-urgency.sh: line 140: kill: (18934) - No such process
+      e.g. services/TEST/test-urgency.sh--endings
+           test-urgency.sh: line 158: kill: (19071) - No such process
+GROUP    2  diff | foot: <FN>=help <FN>=tolerance <FN>=$EDITOR u=undo r=redo s=save q=quit <space>=range | 
+      e.g. services/lib/viewers/keyed/TEST/test-screen.py--asking
+           GOOD:     foot: <F1>=help  <F5>=tolerance  <F6>=$EDITOR  u=undo  r=redo  s=save  q=quit  <space>=range
+           OUT:  
+      e.g. services/lib/viewers/keyed/TEST/test-screen.py--quit
+           GOOD:     foot: <F1>=help  <F5>=tolerance  <F6>=$EDITOR  u=undo  r=redo  s=save  q=quit  <space>=range
+           OUT:  
+GROUP    1  diff | CHANGED +N -N a/x.txt | !! *a/x.txt: in the manifest, not in the bundle
+      e.g. adm/TEST/test-bundle.sh--base
+           GOOD:       CHANGED    +1     -1     a/x.txt
+           OUT:      !! *a/x.txt: in the manifest, not in the bundle
+GROUP    1  stderr | grep: warning: stray / before " | 
+      e.g. adm/TEST/test-import_graph.sh--formats
+           grep: warning: stray \ before "
+           grep: warning: stray \ before "
+GROUP    1  diff | FAULT: engine/plan/torn.py: invalid syntax (torn.py, line N) | FAULT: engine/plan/torn.py: invalid syntax (engine/plan/torn.py, line N)
+      e.g. adm/TEST/test-import_graph.sh--unreadable
+           GOOD:     FAULT: engine/plan/torn.py: invalid syntax (torn.py, line 1)
+           OUT:      FAULT: engine/plan/torn.py: invalid syntax (engine/plan/torn.py, line 1)
+GROUP    1  diff | ## EN N multiple-imports-on-one-line | ## EN N multiple-imports-on-one-line
+      e.g. adm/TEST/test-static-analysis.sh
+           GOOD: ##     E401           1  multiple-imports-on-one-line
+           OUT:  ##     E401           2  multiple-imports-on-one-line
+GROUP    1  stderr | cat: a/b/short.txt: No such file or directory | 
+      e.g. adm/TEST/test-bundle.sh--self
+           cat: a/b/short.txt: No such file or directory
+GROUP    1  diff | CHANGED +N -N a/b/edited.txt | !! *a/b/edited.txt: in the manifest, not in the bundle
+      e.g. adm/TEST/test-bundle.sh--self
+           GOOD:       CHANGED    +1     -1     a/b/edited.txt
+           OUT:      !! *a/b/edited.txt: in the manifest, not in the bundle
+GROUP    1  diff | --- the faces --- | <end>
+      e.g. adm/packaging/TEST/test-one-list.py--faces
+           GOOD: --- the faces ---
+           OUT:  <end>
+GROUP    1  diff | --- an interpreter without the modules: 'hwut.help' --- | <end>
+      e.g. adm/packaging/TEST/test-one-list.py--help-missing
+           GOOD: --- an interpreter without the modules: 'hwut.help' ---
+           OUT:  <end>
+GROUP    1  diff | --- the wheel's dependencies are the list's census modules --- | <end>
+      e.g. adm/packaging/TEST/test-one-list.py--requirements
+           GOOD: --- the wheel's dependencies are the list's census modules ---
+           OUT:  <end>
+GROUP    1  diff | --- the version --- | <end>
+      e.g. adm/packaging/TEST/test-one-list.py--version
+           GOOD: --- the version ---
+           OUT:  <end>
+GROUP    1  stderr | 'tool' is no program found -- searched: 'env.path' of HWUT_ROOT/setup.conf, then PATH | 
+      e.g. auxiliary/TEST/test-command.py--resolve
+           % (line.strip(), expanded[0], ROOT_CONF_NAME))
+           hwut.auxiliary.command.CommandRefused: $ tool '| not a pipe'
+           'tool' is no program found -- searched: 'env.path' of HWUT_ROOT/setup.conf, then PATH
+GROUP    1  diff | --- a fresh directory --- | 
+      e.g. engine/bookkeeper/TEST/test-group_table.py--persisted
+           GOOD: --- a fresh directory ---
+           OUT:  
+GROUP    1  diff | recorded test;choice;stain;test_id;choice_id | demo;basic;;N;N | 
+      e.g. engine/bookkeeper/TEST/test-bookkeeper.py--platform
+           GOOD: recorded                   test;choice;stain;test_id;choice_id | demo;basic;;0;0
+           OUT:  
+GROUP    1  diff | INSPECT: [N] test-parse.py | 
+      e.g. engine/bookkeeper/TEST/test-test_id_db.py--allocation
+           GOOD: INSPECT: [0] test-parse.py
+           OUT:  
+GROUP    1  diff | [N] test-parse.py | 
+      e.g. engine/bookkeeper/TEST/test-test_id_db.py--face
+           GOOD: [0] test-parse.py
+           OUT:  
+GROUP    1  diff | no version line -> TestIdFault | 
+      e.g. engine/bookkeeper/TEST/test-test_id_db.py--faults
+           GOOD:          no version line                        -> TestIdFault
+           OUT:  
+GROUP    1  diff | INSPECT: [N] 'test-parse.py' -> 'test-parser.py' | 
+      e.g. engine/bookkeeper/TEST/test-test_id_db.py--healing
+           GOOD: INSPECT: [0] 'test-parse.py' -> 'test-parser.py'
+           OUT:  
+GROUP    1  diff | INSPECT: removed 'test-parse.py'; register now: | 
+      e.g. engine/bookkeeper/TEST/test-test_id_db.py--retire
+           GOOD: INSPECT: removed 'test-parse.py'; register now:
+           OUT:  
+GROUP    1  diff | | ##VUT-TEST-IDS N | 
+      e.g. engine/bookkeeper/TEST/test-test_id_db.py--tables
+           GOOD:          | ##VUT-TEST-IDS 5
+           OUT:  
+GROUP    1  diff | INSPECT: vanished: () | 
+      e.g. engine/bookkeeper/TEST/test-test_id_db.py--vanished
+           GOOD: INSPECT: vanished: ()
+           OUT:  
+GROUP    1  diff | region booked : true | 
+      e.g. engine/bookkeeper/TEST/test-unaccepted.py--booked
+           GOOD:          region booked : true
+           OUT:  
+GROUP    1  diff | hwut.help exit N: hwut.help -- what failed below here for a reason that is not a plain | hwut.help exit N: MISSING: the shared library 'vterm' (absent) -- testing terminal programs ('hwut_vterm').
+      e.g. bin/TEST/test-launchers.sh--answer
+           GOOD: hwut.help          exit 0: hwut.help -- what failed below here for a reason that is not a plain
+           OUT:  hwut.help          exit 0: MISSING: the shared library 'vterm' (absent) -- testing terminal programs ('hwut_vterm').
+GROUP    1  diff | --- no '--records' --- | 
+      e.g. engine/coverage/TEST/test-affected.py--refused
+           GOOD: --- no '--records' ---
+           OUT:  
+GROUP    1  diff | --- coverage.py runs the application: its call scheme --- | 
+      e.g. engine/coverage/readers/TEST/test-readers.py--calls
+           GOOD: --- coverage.py runs the application: its call scheme ---
+           OUT:  
+GROUP    1  diff | --- the annotation, read --- | 
+      e.g. engine/coverage/readers/TEST/test-readers.py--ghdl
+           GOOD: --- the annotation, read ---
+           OUT:  
+GROUP    1  diff | --- the call: kcov before the script, its output in OUT/COVERAGE --- | 
+      e.g. engine/coverage/readers/TEST/test-readers.py--kcov
+           GOOD: --- the call: kcov before the script, its output in OUT/COVERAGE ---
+           OUT:  
+GROUP    1  diff | --- the resultset, read --- | 
+      e.g. engine/coverage/readers/TEST/test-readers.py--resultset
+           GOOD: --- the resultset, read ---
+           OUT:  
+GROUP    1  diff | piped, nothing spoken : plain | FAULT: the fixture's nominal of 'test-ok.sh' was not recorded
+      e.g. engine/display/TEST/test-run.sh--colour
+           GOOD: piped, nothing spoken     : plain
+           OUT:  FAULT: the fixture's nominal of 'test-ok.sh' was not recorded
+GROUP    1  diff | == --jobs=N == | FAULT: the fixture's nominal of 'test-one.sh' was not recorded
+      e.g. engine/display/TEST/test-run.sh--jobs-budget
+           GOOD: == --jobs=2 ==
+           OUT:  FAULT: the fixture's nominal of 'test-one.sh' was not recorded
+GROUP    1  diff | --- bare: the standard label is silent (no test-two runs) | FAULT: the fixture's nominal of 'test-one.sh' was not recorded
+      e.g. engine/display/TEST/test-run.sh--labels
+           GOOD: --- bare: the standard label is silent (no test-two runs)
+           OUT:  FAULT: the fixture's nominal of 'test-one.sh' was not recorded
+GROUP    1  diff | == --deterministic --jobs=N == | FAULT: the fixture's nominal of 'test-one.sh' was not recorded
+      e.g. engine/display/TEST/test-run.sh--linear-raw
+           GOOD: == --deterministic --jobs=1 ==
+           OUT:  FAULT: the fixture's nominal of 'test-one.sh' was not recorded
+DIRFAIL  259  services/TEST
+DIRFAIL   54  engine/orchestrator/run/TEST
+DIRFAIL   19  services/lib/support/TEST
+DIRFAIL   16  engine/bookkeeper/TEST
+DIRFAIL   16  engine/display/TEST
+DIRFAIL   13  engine/procsitter/TEST
+DIRFAIL   10  adm/TEST
+DIRFAIL    9  engine/operations/run/TEST
+DIRFAIL    9  support/test_writing/bash/TEST
+DIRFAIL    9  support/test_writing/python/TEST
+DIRFAIL    8  engine/operations/TEST
+DIRFAIL    7  support/demo/bash/TEST
+DIRFAIL    6  services/lib/config/TEST
+DIRFAIL    6  services/lib/features/TEST
+DIRFAIL    5  adm/packaging/TEST
+DIRFAIL    5  engine/orchestrator/exploration/TEST
+DIRFAIL    5  support/remote/model/TEST
+DIRFAIL    4  engine/coverage/readers/TEST
+DIRFAIL    4  engine/platforms/TEST
+DIRFAIL    4  support/demo/python/TEST
+DIRFAIL    3  auxiliary/TEST
+DIRFAIL    3  services/lib/pype/TEST
+DIRFAIL    3  services/lib/viewers/keyed/TEST
+DIRFAIL    2  engine/orchestrator/plan/TEST
+DIRFAIL    1  bin/TEST
+DIRFAIL    1  engine/coverage/TEST

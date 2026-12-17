@@ -1,0 +1,8 @@
+    env.path before PATH               None
+    PATH where env.path has none       None
+    PATH alone                         None
+    nowhere                            None
+    a file that cannot be started      None
+    with a separator: from cwd         None
+    with a separator: never searched   None
+## run: the program started, no shell between

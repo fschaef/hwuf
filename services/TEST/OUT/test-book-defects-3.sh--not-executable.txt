@@ -1,0 +1,4 @@
+== hwut.run
+== hwut.play
+  RESOLVED   D:\a\hwuf\hwuf\tree\hwut\services\TEST\TMP\scratch\test-book-defects-3.sh--not-executable\tmp.Ag1xDH4lhH\TEST\test-n.py: NOT FOUND on PATH
+<hwut-end>

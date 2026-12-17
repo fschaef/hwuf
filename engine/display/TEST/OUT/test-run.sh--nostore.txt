@@ -1,0 +1,1 @@
+FAULT: the fixture's nominal of 'test-ok.sh' was not recorded

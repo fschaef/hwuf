@@ -1,0 +1,33 @@
+STIMULUS  a walk: hwut.diff (test-b.sh equivalent, test-app.sh differs)
+          exit code : 0
+
+STIMULUS  named: hwut.diff test-b.sh
+          exit code : 0
+          stderr: NOTE: 1 selected case(s) have no recording -- 'hwut.play' records one
+          stderr: nothing differs: 0 case(s) judged, every candidate equivalent to its nominal
+
+STIMULUS  a glob: hwut.diff --glob 'test-*.sh' --all
+          exit code : 0
+
+STIMULUS  a file by hand: hwut.diff test-b.sh --subject by-hand.txt
+          exit code : 0
+              =[ test-b.sh ]====================================== round 1
+              S           | ## <no line in OUTPUT here>
+              N         1 | [##! unaccepted]
+              S    1      | [unsteady]
+              N         2 | [--?--]
+              S           | ## <no line in OUTPUT here>
+              N         3 | [####]
+                   2    4 | <hwut-end>
+
+STIMULUS  '--subject' with no case named
+          exit code : 2
+          stderr: REFUSED: '--subject' judges a file as a NAMED case => name the test and its choice
+          stderr: usage: hwut.diff SUBJECT NOMINAL | FILE | [<wish>] [<test> [<choice>]] [--subject FILE] [--directory D] [--all] [--console] [-y] [--width N] [--plain] [--format=text|json]
+
+STIMULUS  hwut.merge test-b.sh --force: named, equivalent
+          exit code : 0
+          GOOD/test-b.sh.txt unchanged
+
+SUCCESS: a named case is shown; a walk shows what differs.
+<hwut-end>

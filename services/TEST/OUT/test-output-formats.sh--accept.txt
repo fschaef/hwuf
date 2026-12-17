@@ -1,0 +1,3 @@
+$ hwut.accept --force test-w.sh a [exit 1]
+REFUSED: 'test-w.sh a' -- no recording -- 'hwut.play' records it; accept runs nothing
+<hwut-end>

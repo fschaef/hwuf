@@ -1,0 +1,16 @@
+INSPECT: region GOOD carries unaccepted: False
+
+         region booked : None
+
+         plain  GOOD carries unaccepted: False
+
+         plain  booked : None
+
+  FAIL: a GOOD with a '##! potpourri' region is booked accepted
+
+  FAIL: a GOOD carrying '##! unaccepted' is booked aspirant
+
+FAILURE: accept books by the bookkeeper's own test.
+
+<hwut-end>
+

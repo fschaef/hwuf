@@ -1,0 +1,7 @@
+--- before 'git mv'
+EXIT: 1
+    RESULTS: 0 ok, 5 fail
+--- after the move
+EXIT: 1
+    RESULTS: 0 ok, 5 fail
+<hwut-end>

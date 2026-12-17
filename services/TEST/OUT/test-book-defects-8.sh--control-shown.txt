@@ -1,0 +1,5 @@
+$ hwut.play test-c.sh --plain [exit 1]
+--- the GOOD keeps the characters:
+$ hwut.diff test-c.sh --plain [exit 0]
+$ hwut.report.details test-c.sh [exit 0]
+<hwut-end>

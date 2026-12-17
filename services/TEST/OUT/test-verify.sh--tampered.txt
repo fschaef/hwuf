@@ -1,0 +1,4 @@
+STATUS: 1
+    TEST\BOOK\r1.csv  unsigned
+    RESULTS: 0 signed ok, 1 unsigned, 0 broken, 0 differs
+<hwut-end>

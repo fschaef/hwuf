@@ -1,0 +1,48 @@
+STIMULUS  hwut.diff --console --directory=tree/suite/TEST --all --plain -y --width 70
+REACTION  stdout {
+              
+              =[ test-app.sh one ]================================ round 1
+              setup | numeric=exact | analogy=on '((..))' | whitespace=tolerant | ignored '##..##'
+              --[ LINE_SEQUENCE/LINE_SEQUENCE ]--
+                 1 [changed ]line for one        |    1 line for one
+              --[ CLOSING-TOKEN ]--
+                 2 <hwut-end>                         2 <hwut-end>
+              ============================================================
+              
+              =[ test-app.sh two ]================================ round 1
+              setup | numeric=exact | analogy=on '((..))' | whitespace=tolerant | ignored '##..##'
+              --[ LINE_SEQUENCE/LINE_SEQUENCE ]--
+                 1 [changed ]line for two        |    1 line for two
+              --[ CLOSING-TOKEN ]--
+                 2 <hwut-end>                         2 <hwut-end>
+              ============================================================
+          }
+          exit code : 0
+
+STIMULUS  the checklist: 'printf 2\n' picks case 2 and goes
+          exit code : 0
+          stderr (the checklist) {
+              differing cases -- a number to work it, <enter> for the marked one, q to quit
+                [ ]  1 <enter> test-app.sh one
+                [ ]  2         test-app.sh two
+              > 
+              differing cases -- a number to work it, <enter> for the marked one, q to quit
+                [ ]  1 <enter> test-app.sh one
+                [X]  2         test-app.sh two
+              > 
+          }
+          shown: =[ test-app.sh two ]================================ round 1
+
+STIMULUS  a path word enters the directory: hwut.diff tree/suite/TEST/test-app.sh one
+          exit code : 0
+              =[ test-app.sh one ]================================ round 1
+              S    1      | [changed ]line for one
+              N         1 | line for one
+
+STIMULUS  named and equivalent: test-b.sh (shown, E-227)
+          exit code : 0   stderr: NOTE  test-b.sh: equivalent to its nominal -- shown, as it was named (E-227)
+
+The store answers the wish; compare's engine says what differs,
+now; the checklist lets the author pick; the view is the same.
+SUCCESS: one selection language on the diff face too.
+<hwut-end>

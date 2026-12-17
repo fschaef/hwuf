@@ -1,0 +1,17 @@
+STATUS: 0
+STDOUT {
+    <?xml version="1.0" encoding="UTF-8"?>
+    <testsuites tests="2" failures="2">
+      <testsuite name="tree/suite/TEST" tests="2" failures="2">
+        <testcase classname="tree/suite/TEST" name="test-app.sh">
+          <failure type="not in book" message="NOMINAL -- error in GOOD file: GOOD file stands; case not in BOOK/book.csv"/>
+        </testcase>
+        <testcase classname="tree/suite/TEST" name="test-diff.sh">
+          <failure type="not in book" message="NOMINAL -- error in GOOD file: GOOD file stands; case not in BOOK/book.csv"/>
+        </testcase>
+      </testsuite>
+    </testsuites>
+}
+--- and it parses:
+    testsuites tests=2 failures=2
+<hwut-end>

@@ -1,0 +1,9 @@
+$ hwut.run -p linux --exclude-local   [exit 4]
+    RESULTS: 0 ok, 0 fail, 2 skip, <t>
+    NOTE: platform 'linux' NOT AVAILABLE (check): image 'hwut-dev' absent and no recipe; 2 case(s) skipped, not booked; take it out: '--exclude-platform linux'.
+    g's book: no row
+    g's record: no row
+    i's book: no row
+    i's record: no row
+SUCCESS: a tool the image lacks is the platform's, never the test's.
+<hwut-end>

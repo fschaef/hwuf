@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "D:\a\hwuf\hwuf\tree\hwut\engine\orchestrator\run\TEST\test-abort-first-fail.py", line 152, in <module>
+    {"waiting": test_waiting, "running": test_running,
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     "without": test_without}[sys.argv[1]]()
+     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "D:\a\hwuf\hwuf\tree\hwut\engine\orchestrator\run\TEST\test-abort-first-fail.py", line 134, in test_running
+    with open(os.path.join(root, "c", "TEST", "pid.txt")) as fh:
+         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'D:\\a\\hwuf\\hwuf\\tree\\hwut\\engine\\orchestrator\\run\\TEST\\TMP\\scratch\\test-abort-first-fail.py--running\\hwut_abort_yqfysd95\\c\\TEST\\pid.txt'

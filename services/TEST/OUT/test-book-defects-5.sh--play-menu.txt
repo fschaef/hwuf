@@ -1,0 +1,8 @@
+== answer '1'
+== answer 'a'
+== answer 'x'
+== answer 'EOF'
+== no terminal
+REFUSED: '' selects no choice of 'test-two.sh' -- nothing played
+exit 2
+<hwut-end>

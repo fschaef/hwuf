@@ -1,0 +1,61 @@
+--- traditional
+STATUS: 0
+STDOUT {
+    ======================================================================
+    
+    tree/suite/TEST                                      YYYYyMMmDDd hhhmm
+    ----------------------------------------------------------------------
+    
+     * The flip:
+    
+            test-app.sh ................................ unstable [FAIL]
+    
+    ======================================================================
+    
+    SUMMARY:
+    
+        Fails: Untested: N: Verdict:          Directory:
+    
+             1           1    [FAIL]   tree/suite/TEST
+    
+    ----------------------------------------------------------------------
+                                                                  (1 test)
+    
+    ======================================================================
+    HINTS
+    ----------------------------------------------------------------------
+    BOOK -- book and tree disagree
+        tree/suite/TEST
+            test-app.sh   UNSTABLE -- not run
+    
+    ======================================================================
+    
+    
+    RESULTS: 0 ok, 1 fail
+    |                                fail                                |
+}
+--- junit
+STATUS: 0
+STDOUT {
+    <?xml version="1.0" encoding="UTF-8"?>
+    <testsuites tests="1" failures="1">
+      <testsuite name="tree/suite/TEST" tests="1" failures="1">
+        <testcase classname="tree/suite/TEST" name="test-app.sh">
+          <failure type="unstable" message="BOOK -- book and tree disagree: UNSTABLE -- not run"/>
+        </testcase>
+      </testsuite>
+    </testsuites>
+}
+--- tap
+STATUS: 0
+STDOUT {
+    TAP version 13
+    1..1
+    not ok 1 - tree/suite/TEST: test-app.sh
+      ---
+      reason: unstable
+      category: BOOK -- book and tree disagree
+      message: UNSTABLE -- not run
+      ...
+}
+<hwut-end>

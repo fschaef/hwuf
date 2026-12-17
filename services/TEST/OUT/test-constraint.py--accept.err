@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "D:\a\hwuf\hwuf\tree\hwut\services\TEST\test-constraint.py", line 332, in <module>
+    CHOICE_DB[sys.argv[1] if len(sys.argv) > 1 else "good"]()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "D:\a\hwuf\hwuf\tree\hwut\services\TEST\test-constraint.py", line 200, in test_accept
+    print("-- GOOD/ holds: %s" % sorted(n for n in os.listdir(
+                                                   ~~~~~~~~~~^
+                                    os.path.join(test, "GOOD"))
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [WinError 3] The system cannot find the path specified: 'D:\\a\\hwuf\\hwuf\\tree\\hwut\\services\\TEST\\TMP\\scratch\\test-constraint.py--accept\\hwut_constraint_0svkc3e7\\TEST\\GOOD'

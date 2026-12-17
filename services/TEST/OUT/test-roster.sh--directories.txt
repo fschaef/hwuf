@@ -1,0 +1,15 @@
+--- moved, nothing run
+ROSTER {
+}
+    ./render/TEST/test-screen.sh start : screens
+    :/: win                            : screens
+--- moved again, and run since
+EXIT: 1
+    RESULTS: 0 ok, 5 fail
+--- forget
+ROSTER {
+}
+--- forget a directory that stands: refused
+REFUSED: forget input/TEST -- not a test directory hwut explores
+STATUS: 1
+<hwut-end>

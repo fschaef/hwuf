@@ -1,0 +1,35 @@
+--- by default the error stream is not shown
+STATUS: 1
+STDOUT {
+    
+    EXPLAIN  test-noisy.sh, choice None
+      REQUEST    ['D:\\a\\hwuf\\hwuf\\tree\\hwut\\services\\TEST\\TMP\\scratch\\test-play.sh--stderr\\tmp.sCkDNkCItV\\suite\\TEST\\test-noisy.sh']
+      RESOLVED   D:\a\hwuf\hwuf\tree\hwut\services\TEST\TMP\scratch\test-play.sh--stderr\tmp.sCkDNkCItV\suite\TEST\test-noisy.sh: NOT FOUND on PATH
+      CWD        D:\a\hwuf\hwuf\tree\hwut\services\TEST\TMP\scratch\test-play.sh--stderr\tmp.sCkDNkCItV\suite\TEST
+      call[0]    containment fail-launch   exit None   wall <t>s
+      REPORT     interpreter-not-found
+      stderr          0 bytes
+      stdout          0 bytes
+}
+STDERR {
+    FAULT: the application would not launch
+    NOT RECORDED: the run did not complete, and a partial subject is never stored as if whole
+}
+--- '--stderr' shows it, marked as never tested
+STATUS: 1
+STDOUT {
+    
+    EXPLAIN  test-noisy.sh, choice None
+      REQUEST    ['D:\\a\\hwuf\\hwuf\\tree\\hwut\\services\\TEST\\TMP\\scratch\\test-play.sh--stderr\\tmp.sCkDNkCItV\\suite\\TEST\\test-noisy.sh']
+      RESOLVED   D:\a\hwuf\hwuf\tree\hwut\services\TEST\TMP\scratch\test-play.sh--stderr\tmp.sCkDNkCItV\suite\TEST\test-noisy.sh: NOT FOUND on PATH
+      CWD        D:\a\hwuf\hwuf\tree\hwut\services\TEST\TMP\scratch\test-play.sh--stderr\tmp.sCkDNkCItV\suite\TEST
+      call[0]    containment fail-launch   exit None   wall <t>s
+      REPORT     interpreter-not-found
+      stderr          0 bytes
+      stdout          0 bytes
+}
+STDERR {
+    FAULT: the application would not launch
+    NOT RECORDED: the run did not complete, and a partial subject is never stored as if whole
+}
+<hwut-end>

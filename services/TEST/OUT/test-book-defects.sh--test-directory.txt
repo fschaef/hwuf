@@ -1,0 +1,9 @@
+--- standing in 'lib/alpha/checks'
+DIR  lib/alpha/checks                                                         
+SKIP  test-x.py  one ................................ no GOOD file [FAIL]  ||0
+NOTE: verdicts for revision=fixture
+--- standing at the root
+DIR  lib/alpha/checks                                                         
+SKIP  test-x.py  one ................................ no GOOD file [FAIL]  ||0
+NOTE: verdicts for revision=fixture
+<hwut-end>

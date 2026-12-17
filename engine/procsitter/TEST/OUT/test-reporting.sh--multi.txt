@@ -1,0 +1,17 @@
+STATUS: 1
+HINTS {
+    EXECUTION -- application invocation error
+     suite/TEST
+     test-multi.sh a_first killed by supervisor
+     : b_blow not run; process already dead
+     : c_after :
+     : d_last :
+    
+}
+  FAIL: the choice before the offence passed
+  FAIL: the offending choice is named with its cap
+  FAIL: the choice after it says the process had already died
+  OK  : and is NOT reported as killed
+  FAIL: 'killed by supervisor' appears nowhere
+FAILURE: the multi road lost the story.
+<hwut-end>

@@ -1,0 +1,47 @@
+--- the run's HINTS end with the pointer:
+--- hwut.help:
+STATUS: 0
+    MISSING: the shared library 'vterm' (absent) -- testing terminal programs
+        ('hwut_vterm').
+        Debian/Ubuntu:  sudo apt install libvterm0
+    
+    <hwut-system>
+    face:    hwut.help
+    problem: requirements of hwut are missing
+    os:      Windows (Windows 2025Server, AMD64)
+    python:  3.13.17 C:\hostedtoolcache\windows\Python\3.13.17\x64\python3.exe (system)
+    pip:     26.3.1
+    hwut:    D:\a\hwuf\hwuf\tree\hwut (clone, commit d108252)
+    on PATH: absent
+    cores:   4
+    missing: library vterm (absent) apt: libvterm0
+    </hwut-system>
+    
+    Pass the lines from <hwut-system> to </hwut-system> to your AI assistant: they say what this machine is and what went wrong on it.
+    The last results hold 4 case(s) that failed for 1 reason(s) other than a
+    plain difference from GOOD. Every one of them has a known cause and a known
+    remedy: the paragraphs below explain each reason once, say how to heal it,
+    and name the cases concerned.
+    
+    NOMINAL -- error in GOOD file
+    
+        not in book -- GOOD file stands; case not in BOOK/book.csv  [4 case(s)]
+        
+            A GOOD file stands for this case, and 'BOOK/book.csv' has no row for
+            it: it was accepted outside the book -- by a commit, a copy, another
+            machine -- and has not been run here since (E-41).
+        
+            In order to heal, run it: 'hwut.run <test> [<choice>]' enters the
+            case and judges it.
+        
+            'hwut.sanitize.propose --books' proposes 'book <test> [<choice>]',
+            which enters the standing GOOD file as accepted; nothing runs,
+            nothing in GOOD/ moves.
+        
+            CONCERNED:
+                TEST
+                    test-dev.sh
+                    test-err.sh
+                    test-noend-a.sh
+                    test-noend-b.sh
+<hwut-end>

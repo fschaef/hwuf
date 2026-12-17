@@ -1,0 +1,5 @@
+--- the checklist offers every case, nominal or not
+STATUS: 1
+--- 't' on test-ok.sh: the nominal is the candidate whole
+--- 'q' on test-two.sh a: no nominal was written
+<hwut-end>

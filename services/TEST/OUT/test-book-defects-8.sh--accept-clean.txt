@@ -1,0 +1,4 @@
+$ hwut.accept test-s.sh [exit 1]
+REFUSED: 'test-s.sh a' -- no recording -- 'hwut.play' records it; accept runs nothing
+REFUSED: 'test-s.sh b' -- no recording -- 'hwut.play' records it; accept runs nothing
+<hwut-end>

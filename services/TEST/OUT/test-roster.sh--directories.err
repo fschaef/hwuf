@@ -1,0 +1,4 @@
+REFUSED: move render/TEST gfx/TEST -- not a test directory hwut explores
+grep: HWUT_ROOT/directories.txt: No such file or directory
+REFUSED: forget gfx/TEST -- not a test directory hwut explores
+grep: HWUT_ROOT/directories.txt: No such file or directory

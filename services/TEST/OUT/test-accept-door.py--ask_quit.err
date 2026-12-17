@@ -1,0 +1,22 @@
+Traceback (most recent call last):
+  File "D:\a\hwuf\hwuf\tree\hwut\services\TEST\test-accept-door.py", line 171, in <module>
+    }).run()
+       ~~~^^
+  File "D:\a\hwuf\hwuf\tree\hwut\support\test_writing\python\hwut_runner.py", line 129, in run
+    do()
+    ~~^^
+  File "D:\a\hwuf\hwuf\tree\hwut\support\test_writing\python\hwut_runner.py", line 178, in MODE_run_test
+    self.__run_choice(self.choice)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "D:\a\hwuf\hwuf\tree\hwut\support\test_writing\python\hwut_runner.py", line 402, in __run_choice
+    test_function()
+    ~~~~~~~~~~~~~^^
+  File "D:\a\hwuf\hwuf\tree\hwut\services\TEST\test-accept-door.py", line 164, in <lambda>
+    "ask_quit": lambda: door([E_Act.TAKE_ALL, E_Act.ASK_QUIT,
+                        ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                              E_Act.YES]),
+                              ^^^^^^^^^^^
+  File "D:\a\hwuf\hwuf\tree\hwut\services\TEST\test-accept-door.py", line 110, in door
+    print("  GOOD before : %s" % open(good).read().splitlines()[0])
+                                 ~~~~^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'D:\\a\\hwuf\\hwuf\\tree\\hwut\\services\\TEST\\TMP\\scratch\\test-accept-door.py--ask_quit\\hwut-door-h1yanu64\\suite\\TEST\\GOOD\\test-v.sh.txt'

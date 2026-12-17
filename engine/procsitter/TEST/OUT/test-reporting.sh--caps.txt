@@ -1,0 +1,11 @@
+STATUS: 4
+HINTS {
+}
+  FAIL: wall-clock: named
+  FAIL: cpu-time: named
+  FAIL: memory: named
+  FAIL: file-size: named
+  FAIL: process count: named
+  OK  : 'killed by supervisor' appears nowhere
+FAILURE: a containment reached the reader untranslated.
+<hwut-end>

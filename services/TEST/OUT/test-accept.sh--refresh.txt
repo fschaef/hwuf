@@ -1,0 +1,8 @@
+--- the source edited, NO play: the merge reads the recording
+STATUS: 1
+    RUN lines: 0
+--- the recording is what the old source printed
+--- 'hwut.play' records the edit; the merge now shows it
+STATUS: 1
+    RUN lines: 0
+<hwut-end>

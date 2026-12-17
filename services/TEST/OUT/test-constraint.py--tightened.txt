@@ -1,0 +1,12 @@
+-- accepted under 'load <= 200'
+   REFUSED: 't.py a' -- no recording -- 'hwut.play' records it; accept runs nothing
+   REFUSED: 't.py b' -- no recording -- 'hwut.play' records it; accept runs nothing
+   REFUSED: 't.py c' -- no recording -- 'hwut.play' records it; accept runs nothing
+-- the constraint tightened to 'load <= 100'; OUTPUT unchanged
+-- first run
+       t.py  b   no GOOD file; not accepted, not run
+   RESULTS: 0 ok, 1 fail, 2 skip
+-- second run
+       t.py  b   no GOOD file; not accepted, not run
+   RESULTS: 0 ok, 1 fail, 2 skip
+-- GOOD of 'b'

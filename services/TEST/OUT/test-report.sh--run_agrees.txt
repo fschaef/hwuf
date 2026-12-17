@@ -1,0 +1,27 @@
+RUN STATUS: 4
+REPORT STATUS: 0
+RUN FAILS {
+    test-broken.sh
+    test-ch.sh one
+    test-dep.sh
+    test-new.sh
+    test-ok.sh
+}
+REPORT FAILS {
+    test-broken.sh
+    test-ch.sh one
+    test-dep.sh
+    test-diff.sh
+    test-new.sh
+    test-ok.sh
+}
+the same: NO
+PAGE {
+            test-broken.sh ................................. spec [FAIL]
+            test-ch.sh one ......................... no GOOD file [FAIL]
+            test-dep.sh .................................. no-dep [FAIL]
+            test-diff.sh ............................ not in book [FAIL]
+            test-new.sh ............................ no GOOD file [FAIL]
+            test-ok.sh ............................. no GOOD file [FAIL]
+}
+<hwut-end>

@@ -1,0 +1,4 @@
+$ hwut.play test-g.sh --plain [exit 1]
+  call[0]    containment fail-launch   exit None   wall <t>
+NOT RECORDED: the run did not complete, and a partial subject is never stored as if whole
+<hwut-end>

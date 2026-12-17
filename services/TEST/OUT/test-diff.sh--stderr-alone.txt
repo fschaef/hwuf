@@ -1,0 +1,22 @@
+STIMULUS  stderr tolerated, stdout as accepted: hwut.diff
+          exit code : 0
+          NOTE: 1 selected case(s) have no recording -- 'hwut.play' records one
+          nothing differs: 0 case(s) judged, every candidate equivalent to its nominal
+
+STIMULUS  the tolerance withdrawn, stdout as accepted: hwut.run
+STIMULUS  hwut.diff
+          exit code : 0
+          NOTE: 1 selected case(s) have no recording -- 'hwut.play' records one
+          nothing differs: 0 case(s) judged, every candidate equivalent to its nominal
+STIMULUS  hwut.merge --console --all
+          exit code : 0
+          NOTE: 1 selected case(s) have no recording -- 'hwut.play' records one
+          nothing to accept: 0 case(s) judged, every candidate equivalent to its nominal
+
+STIMULUS  thirteen lines on stderr: hwut.diff
+          exit code : 0
+          NOTE: 1 selected case(s) have no recording -- 'hwut.play' records one
+          nothing differs: 0 case(s) judged, every candidate equivalent to its nominal
+
+SUCCESS: a case that fails on stderr alone is said, never 'nothing differs'.
+<hwut-end>

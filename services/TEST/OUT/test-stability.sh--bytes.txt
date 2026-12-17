@@ -1,0 +1,15 @@
+--- the default: the tolerance settles it, nothing is said
+STATUS: 3
+STDOUT {
+}
+STDERR {
+    EMPTY: the wish selects no test in 'tree'
+}
+--- asked for by name
+STATUS: 3
+STDOUT {
+}
+STDERR {
+    EMPTY: the wish selects no test in 'tree'
+}
+<hwut-end>

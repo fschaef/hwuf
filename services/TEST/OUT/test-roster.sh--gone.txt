@@ -1,0 +1,8 @@
+--- run
+EXIT: 1
+    RESULTS: 0 ok, 3 fail
+--- report
+    RESULTS: 0 ok, 3 fail
+--- help
+    CONCERNED:
+<hwut-end>

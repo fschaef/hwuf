@@ -1,0 +1,11 @@
+$ hwut.run --plain test-f.sh [exit 1]
+SKIP  test-f.sh ..................................... no GOOD file [FAIL]
+   x/TEST . . . . . . . . . . . . . . . . . . . . . . . . .    [FAIL]      0/1
+RESULTS: 0 ok, 1 fail, 1 skip, <t> [sec], <t> [sec] total
+NOTE: verdicts for revision=fixture
+$ hwut.run --plain test-n.sh [exit 1]
+SKIP  test-n.sh  n .................................. no GOOD file [FAIL]
+   x/TEST . . . . . . . . . . . . . . . . . . . . . . . . .    [FAIL]      0/1
+RESULTS: 0 ok, 1 fail, 1 skip, <t> [sec], <t> [sec] total
+NOTE: verdicts for revision=fixture
+<hwut-end>

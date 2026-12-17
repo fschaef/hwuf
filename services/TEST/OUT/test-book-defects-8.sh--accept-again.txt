@@ -1,0 +1,2 @@
+$ hwut.accept test-s.sh a [exit 1]
+<hwut-end>

@@ -1,0 +1,22 @@
+INSPECT: source_file = parse.c
+
+         stem        = parse
+
+         runs in     = /tests/parser
+
+         builds in   = \tests\parser\BUILD\parse.c
+
+         outputs to  = \tests\parser\OUT
+
+  OK  : the stem drops the extension
+
+  FAIL: the build directory is BUILD/<file> under the test directory
+
+  FAIL: outputs go to OUT/ beside BUILD/
+
+  OK  : a build writes nowhere near the application's output
+
+FAILURE: three roles, three directories, all derived.
+
+<hwut-end>
+

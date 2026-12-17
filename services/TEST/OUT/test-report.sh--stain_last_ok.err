@@ -1,0 +1,2 @@
+cut: tree/suite/TEST/BOOK/book.csv: No such file or directory
+cut: tree/suite/TEST/BOOK/fixture.csv: No such file or directory

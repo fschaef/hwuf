@@ -1,0 +1,40 @@
+INSPECT: the call, plain:     python3 -u demo.py
+
+         under the tool:      python3 -u demo.py --witness
+
+INSPECT: the run came to: ok
+
+         book entry: <none>
+
+         record: TMP\store\demo.py.cover  (binary; shown converted)
+
+           | ##VUT-COVERAGE 4
+
+           | ##run:      0.0
+
+           | ##language: python
+
+           | ##tool:     witness
+
+           | ##format:   witness-json
+
+           | ##counts:   no
+
+           | SF:demo.py
+
+           | EX:1+6
+
+  OK  : the step concluded OK
+
+  FAIL: the record lives in the store's own ground, never in OUT/
+
+  OK  : the record is SEATED with the run id handed in
+
+  OK  : and carries what the reader read
+
+  OK  : the book holds no entry of the run: nothing was judged
+
+FAILURE: one coverage run harvests, seats and stores; the record is the whole product.
+
+<hwut-end>
+

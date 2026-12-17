@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "D:\a\hwuf\hwuf\tree\hwut\services\TEST\test-not-utf8.py", line 157, in <module>
+    stored_bytes(ROOT, "OUT", "blob.bin")
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\a\hwuf\hwuf\tree\hwut\services\TEST\test-not-utf8.py", line 129, in stored_bytes
+    with open(path, "rb") as fh:
+         ~~~~^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'D:\\a\\hwuf\\hwuf\\tree\\hwut\\services\\TEST\\TMP\\scratch\\test-not-utf8.py--file\\hwut_not_utf8_j0xyd8_u\\x\\TEST\\OUT\\test-f.sh.blob.bin'

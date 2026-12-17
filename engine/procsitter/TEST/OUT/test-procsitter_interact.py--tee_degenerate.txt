@@ -1,0 +1,12 @@
+INSPECT: one-consumer saw 'a\r\nb\r\nc\r\n'; zero -> OK_COMPLETED, one -> OK_COMPLETED
+
+  FAIL: tee(one) delivers the COMPLETE production to the single consumer
+
+  OK  : the one-consumer run completed cleanly
+
+  OK  : tee() -- the empty sum -- discards, yet the run completes
+
+FAIL: the tee algebra holds at its borders: identity and empty sum. (see above)
+
+<hwut-end>
+
