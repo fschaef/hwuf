@@ -91,6 +91,35 @@ index 2c2ab02..ab9146a 100644
              if relative in REGISTRY or relative.startswith(REGISTRY_TREE) \
                 or _is_record(relative): continue
              try:
+diff --git a/hwut/auxiliary/TEST/BOOK/book.csv b/hwut/auxiliary/TEST/BOOK/book.csv
+index b1e39cb..c1c98bd 100644
+--- a/hwut/auxiliary/TEST/BOOK/book.csv
++++ b/hwut/auxiliary/TEST/BOOK/book.csv
+@@ -1,5 +1,11 @@
+-# vut-register 5 generation:14 apps:2 marks:0=8,1=4
++# vut-register 5 generation:21 apps:3 marks:0=8,1=4,2=6
+ test;choice;stain;test_id;choice_id
++test-command.py;env;;2;1
++;pieces;;2;0
++;refused;;2;2
++;resolve;;2;3
++;systems;;2;5
++;words;;2;4
+ test-directory-mutex.py;age;;0;0
+ ;dead;;0;1
+ ;foreign;;0;2
+diff --git a/hwut/auxiliary/TEST/test-command.py b/hwut/auxiliary/TEST/test-command.py
+index e6a5ed4..bff2f95 100755
+--- a/hwut/auxiliary/TEST/test-command.py
++++ b/hwut/auxiliary/TEST/test-command.py
+@@ -166,6 +166,7 @@ def env():
+                 answer = command.project_env(root)
+                 for directory in answer.path_tuple:
+                     print("    path  %s" % (os.path.relpath(directory, os.path.realpath(root))
++                          .replace(os.sep, "/")
+                           if directory.startswith(os.path.realpath(root)) else directory))
+                 for name, value in answer.variable_db.items():
+                     print("    %-5s %s" % (name, value))
 diff --git a/hwut/auxiliary/shown_path.py b/hwut/auxiliary/shown_path.py
 new file mode 100644
 index 0000000..b3d6e78
@@ -133,8 +162,36 @@ index 0000000..b3d6e78
 +    text = os.fspath(path) if not isinstance(path, str) else path
 +    if SEPARATOR == "/": return text
 +    return text.replace(SEPARATOR, "/")
+diff --git a/hwut/engine/bookkeeper/TEST/test-book-place.py b/hwut/engine/bookkeeper/TEST/test-book-place.py
+index 814355b..bf472f6 100644
+--- a/hwut/engine/bookkeeper/TEST/test-book-place.py
++++ b/hwut/engine/bookkeeper/TEST/test-book-place.py
+@@ -116,7 +116,8 @@ def readers():
+         def said(label):
+             path = standing_book_path(directory)
+             print("    %-24s %s" % (label, "None" if path is None
+-                                    else os.path.relpath(str(path), directory)))
++                                    else os.path.relpath(str(path), directory)
++                                        .replace(os.sep, "/")))
+         said("no book")
+         with open(os.path.join(directory, "GOOD", "book.csv"), "w") as fh:
+             fh.write(LEGACY_BOOK)
+diff --git a/hwut/engine/bookkeeper/TEST/test-traces.py b/hwut/engine/bookkeeper/TEST/test-traces.py
+index e83dcec..51bb3e0 100755
+--- a/hwut/engine/bookkeeper/TEST/test-traces.py
++++ b/hwut/engine/bookkeeper/TEST/test-traces.py
+@@ -181,7 +181,8 @@ def test_place():
+     with open(old, "w", encoding="utf-8") as fh:
+         fh.write(";".join(traces.COLUMN_TUPLE) + "\n"
+                  + LINUX + ";test-old.py;;Run;2026-01-01;77;;\n")
+-    print("  the path:  %s" % os.path.relpath(db.path, directory))
++    print("  the path:  %s" % os.path.relpath(db.path, directory)
++                                  .replace(os.sep, "/"))
+     before = db.read()
+     db.note("test-new.py", None, "Run", duration_ms=5)
+     after  = db.read()
 diff --git a/hwut/engine/bookkeeper/good_link.py b/hwut/engine/bookkeeper/good_link.py
-index 5032a38..0055d56 100644
+index 5032a38..8505c55 100644
 --- a/hwut/engine/bookkeeper/good_link.py
 +++ b/hwut/engine/bookkeeper/good_link.py
 @@ -45,6 +45,7 @@ from ...auxiliary.no_entry import (OUT_DIRECTORY_NAME, TRANSIENT_DIRECTORY_NAME,
@@ -145,7 +202,7 @@ index 5032a38..0055d56 100644
  LINK_SUFFIX    = "link"
  TEXT_SUFFIX    = "txt"
  
-@@ -65,11 +66,11 @@ class NominalLinked(Exception):
+@@ -65,18 +66,18 @@ class NominalLinked(Exception):
      def __init__(self, link):
          self.link = Path(link)
          try:
@@ -159,6 +216,14 @@ index 5032a38..0055d56 100644
                                     self.target_text))
  
  
+ def _said(path):
+     """RETURN: str, 'path' from where hwut was called -- every message
+                names a file the way the caller typed toward it."""
+-    return os.path.relpath(os.path.abspath(str(path)))
++    return shown_path(os.path.relpath(os.path.abspath(str(path))))
+ 
+ 
+ def link_path_of(nominal_path):
 @@ -168,8 +169,8 @@ def boundary_fault(link_directory, target_directory):
         or (target_root != link_root
             and not target_root.startswith(link_root.rstrip(os.sep) + os.sep)):
@@ -212,6 +277,26 @@ index d0de9bd..2007314 100644
  
          directory_db = {reachable(directory): sorted(self.silent_db.get(
                                                           directory, []))
+diff --git a/hwut/engine/operations/build_action.py b/hwut/engine/operations/build_action.py
+index 59022e8..fe409a3 100644
+--- a/hwut/engine/operations/build_action.py
++++ b/hwut/engine/operations/build_action.py
+@@ -23,6 +23,7 @@ DESCRIPTION
+        failed test (README 8).
+ ______________________________________________________________________________
+ """
++from hwut.auxiliary.shown_path import shown_path
+ import os
+ import re
+ from   dataclasses import dataclass, field
+@@ -218,6 +219,7 @@ def _build_detail(said, log):
+                  if _ERROR_RE.search(l)), None) or last_line_of(said)
+     if line is None and log is None: return None
+     if log is None: return line
++    log = shown_path(log)
+     return "%s (%s)" % (line, log) if line else "see %s" % log
+ 
+ 
 diff --git a/hwut/engine/operations/consume/equivalence_check.py b/hwut/engine/operations/consume/equivalence_check.py
 index a8f20c1..38d209a 100644
 --- a/hwut/engine/operations/consume/equivalence_check.py
@@ -568,6 +653,20 @@ index 295406c..4a9cf1a 100644
      return "stored"
  
  
+diff --git a/hwut/services/lib/config/TEST/test-ignore.sh b/hwut/services/lib/config/TEST/test-ignore.sh
+index f502d8e..68f1cce 100755
+--- a/hwut/services/lib/config/TEST/test-ignore.sh
++++ b/hwut/services/lib/config/TEST/test-ignore.sh
+@@ -244,7 +244,8 @@ for v, expected in (("sys.pypes", by_pype),
+                          [os.path.join(work, "lib")]))):
+     got = file_set(v, d)
+     print("    %-50s %s  %s" % (v, "equal" if got == expected else "DIFFER",
+-          " ".join(sorted(os.path.relpath(p, work) for p in got))))
++          " ".join(sorted(os.path.relpath(p, work).replace(os.sep, "/")
++                           for p in got))))
+ PY
+     ;;
+ refused)
 diff --git a/hwut/services/lib/config/ignore.py b/hwut/services/lib/config/ignore.py
 index f8cbacc..fafef0d 100644
 --- a/hwut/services/lib/config/ignore.py
@@ -619,6 +718,20 @@ index 2180692..06b824c 100644
      where = "" if where == "." else where.replace(os.sep, "/")
      def local_f(key):
          head, _, tail = key[0].rpartition("/")
+diff --git a/hwut/services/lib/features/TEST/test-faces.py b/hwut/services/lib/features/TEST/test-faces.py
+index 7c548d0..6c9e124 100755
+--- a/hwut/services/lib/features/TEST/test-faces.py
++++ b/hwut/services/lib/features/TEST/test-faces.py
+@@ -274,7 +274,8 @@ def run_label():
+         try:
+             found = feature_link.feature_label_case_set(root, name)
+             print("    %-20s %s" % (name, ", ".join(sorted(
+-                "%s [%s]" % (os.path.relpath(test, root), choice)
++                "%s [%s]" % (os.path.relpath(test, root).replace(os.sep, "/"),
++                              choice)
+                 for test, choice in found)) or "(none)"))
+         except SelectionError as error:
+             print("    %-20s REFUSED: %s" % (name, error))
 diff --git a/hwut/services/lib/preferences.py b/hwut/services/lib/preferences.py
 index d7817f9..f214661 100644
 --- a/hwut/services/lib/preferences.py
@@ -772,7 +885,7 @@ index 469fc7c..87037ad 100644
  
  
 diff --git a/hwut/services/lib/sanitize/command.py b/hwut/services/lib/sanitize/command.py
-index e79062d..c633c55 100644
+index e79062d..ad906c8 100644
 --- a/hwut/services/lib/sanitize/command.py
 +++ b/hwut/services/lib/sanitize/command.py
 @@ -22,6 +22,7 @@ THE ACTING IS SPLIT FROM THE SAYING (E-103): 'execute' answers a CDone
@@ -794,6 +907,16 @@ index e79062d..c633c55 100644
              if os.path.normpath(standing) == directory:
                  #  A ROOT WITHOUT 'get_data' IS COMPLETED (intend/53 V-19):
                  #  the block of the repository found, nothing else moved.
+@@ -622,7 +623,8 @@ class CContext:
+             return CDone(E_Done.NOTHING if not refused else E_Done.REFUSED,
+                          "its caps name no platform its tests do not run "
+                          "on" if not refused
+-                         else refused[0].replace(self.base + os.sep, ""))
++                         else refused[0].replace(shown_path(self.base) + "/",
++                                                 ""))
+         if issue.word_tuple[1] != platform:
+             return CDone(E_Done.REFUSED, "its tests run on '%s', not '%s'"
+                                          % (issue.word_tuple[1], platform))
 diff --git a/hwut/services/remove.py b/hwut/services/remove.py
 index ef0e96b..b8d5a31 100644
 --- a/hwut/services/remove.py
@@ -848,7 +971,7 @@ index 6978cb0..7f514a6 100644
      def text(self) -> str:
          """RETURN: str, 'app [choice] -> [dir/]app' [choice]', as
 diff --git a/hwut/services/sanitize.py b/hwut/services/sanitize.py
-index 5d08eef..61055a8 100644
+index 5d08eef..73495a6 100644
 --- a/hwut/services/sanitize.py
 +++ b/hwut/services/sanitize.py
 @@ -119,6 +119,7 @@ SOURCE_EXTENSION_SET   = frozenset((
@@ -877,6 +1000,15 @@ index 5d08eef..61055a8 100644
      try:
          db = feature_db_of(top)
      except FeatureDbFault as fault:
+@@ -1047,7 +1048,7 @@ def caps_issue_list(directory, result):
+         if len(bound_set) != 1:
+             note_list.append("%s: caps name %s; its tests run on %s -- "
+                              "write the blocks per platform yourself"
+-                             % (os.path.join(directory, file),
++                             % (shown_path(os.path.join(directory, file)),
+                                 ", ".join("'%s'" % n for n in foreign),
+                                 ", ".join("'%s'" % n
+                                           for n in sorted(bound_set))))
 @@ -1271,7 +1272,8 @@ def command_main(verb, argv=None, write=None, ask=None, help_text=""):
          if standing is not None:
              if os.path.abspath(standing) == os.path.abspath(base):
@@ -920,3 +1052,33 @@ index 51df909..4a8940a 100644
      if header_db.get("dir") != standing:
          return CFinding(shown, DIFFERS, "dir=%s, the record stands in %s"
                          % (header_db.get("dir"), standing))
+diff --git a/hwut/support/remote/model/TEST/BOOK/book.csv b/hwut/support/remote/model/TEST/BOOK/book.csv
+index cf97681..7101cd7 100644
+--- a/hwut/support/remote/model/TEST/BOOK/book.csv
++++ b/hwut/support/remote/model/TEST/BOOK/book.csv
+@@ -17,9 +17,9 @@ test-line.py;bytes;;2;0
+ ;crc;;2;2
+ ;encode;;2;3
+ ;noise;;2;1
+-test-list.py;directory;stderr-untolerated;3;1
+-;given;stderr-untolerated;3;2
+-;nothing;stderr-untolerated;3;0
++test-list.py;directory;;3;1
++;given;;3;2
++;nothing;;3;0
+ test-plugin.py;absent;;1;0
+ ;file;;1;1
+ ;keys;;1;5
+diff --git a/hwut/support/remote/model/TEST/test-list.py b/hwut/support/remote/model/TEST/test-list.py
+index 50baf1c..ae82c61 100644
+--- a/hwut/support/remote/model/TEST/test-list.py
++++ b/hwut/support/remote/model/TEST/test-list.py
+@@ -41,7 +41,7 @@ def tree(root, attached_f=True):
+     """RETURN: (serial_dir, net_dir), a fake device tree under 'root'; a
+     fake 'jtagconfig' first on PATH, 'openFPGALoader' and 'pyvisa' absent."""
+     os.chdir(root)                         # paths relative: no machine fact
+-    serial = os.path.join("dev", "serial", "by-id")
++    serial = "dev/serial/by-id"          # as a configuration file says it
+     net    = os.path.join("sys", "class", "net")
+     tool   = os.path.join(root, "bin")
+     for directory in (serial, net, tool): os.makedirs(directory)
