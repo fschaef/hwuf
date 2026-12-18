@@ -1,0 +1,922 @@
+diff --git a/hwut/adm/book_stain.py b/hwut/adm/book_stain.py
+index 6f2ce0b..e04992f 100644
+--- a/hwut/adm/book_stain.py
++++ b/hwut/adm/book_stain.py
+@@ -15,6 +15,7 @@ in the new form is left alone, so a second run does nothing.
+ 
+ ONCE, BEFOREHAND: the framework reads the new form only.
+ """
++from hwut.auxiliary.shown_path import shown_path
+ import os
+ import sys
+ 
+@@ -79,7 +80,7 @@ def main(argv):
+         new = converted_text(text)
+         if new is None: continue
+         changed_n += 1
+-        print("%s  %s" % ("converted" if apply_f else "would convert", path))
++        print("%s  %s" % ("converted" if apply_f else "would convert", shown_path(path)))
+         if apply_f:
+             with open(path, "w", encoding="utf-8") as fh: fh.write(new)
+     print("%d book(s) %s" % (changed_n, "converted" if apply_f
+diff --git a/hwut/adm/fail_book.py b/hwut/adm/fail_book.py
+index 2412ea7..5e776e4 100755
+--- a/hwut/adm/fail_book.py
++++ b/hwut/adm/fail_book.py
+@@ -22,6 +22,7 @@ import sys
+ import csv
+ import time
+ import subprocess
++from hwut.auxiliary.shown_path import shown_path
+ 
+ _cur = os.path.abspath(os.path.dirname(__file__))
+ while os.path.basename(_cur) != "hwut":
+@@ -104,7 +105,7 @@ def main(argv):
+         print("== %s  %s%s" % (directory, test,
+                                "" if choice is None else " " + choice))
+         if not os.path.isfile(csv_path):
+-            print("   NO book.csv in %s" % os.path.relpath(good, base))
++            print("   NO book.csv in %s" % shown_path(os.path.relpath(good, base)))
+         else:
+             age = time.time() - os.path.getmtime(csv_path)
+             print("   book header : %s" % head)
+diff --git a/hwut/adm/good_audit.py b/hwut/adm/good_audit.py
+index 0075442..24b22bb 100755
+--- a/hwut/adm/good_audit.py
++++ b/hwut/adm/good_audit.py
+@@ -33,6 +33,7 @@ ______________________________________________________________________________
+ """
+ import os
+ import sys
++from hwut.auxiliary.shown_path import shown_path
+ 
+ 
+ def subsequence_f(small, large):
+@@ -107,7 +108,7 @@ def main(argv):
+               "UNREADABLE": []}
+     for good, candidate, stem in pair_list_of(directory):
+         bin_db[shape_of(good, candidate)].append(
+-            (os.path.relpath(good, directory), stem))
++            (shown_path(os.path.relpath(good, directory)), stem))
+ 
+     for kind, note in (("GREW", "extra lines; every recorded line "
+                                 "stands, in order"),
+diff --git a/hwut/adm/support_layout.py b/hwut/adm/support_layout.py
+index 2c2ab02..ab9146a 100644
+--- a/hwut/adm/support_layout.py
++++ b/hwut/adm/support_layout.py
+@@ -38,6 +38,7 @@ HWUT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(
+            __file__)), ".."))
+ sys.path.insert(0, os.path.dirname(HWUT))
+ from hwut.auxiliary import hwut_hocon      # noqa: E402
++from hwut.auxiliary.shown_path import shown_path
+ 
+ SUPPORT       = os.path.join("support", "test_writing")
+ LANGUAGE_FILE = os.path.join(SUPPORT, "LANGUAGES.conf")
+@@ -118,7 +119,7 @@ def _link_fault_list(hwut_dir, db, reference_list):
+                            for a in allowed):
+                     fault_list.append("'%s' links beyond its port and the "
+                                       "reference: '%s'"
+-                                      % (os.path.relpath(link, hwut_dir),
++                                      % (shown_path(os.path.relpath(link, hwut_dir)),
+                                          target))
+     return fault_list
+ 
+@@ -141,7 +142,7 @@ def _naming_fault_list(hwut_dir, departing_list):
+                              if d not in SKIP_DIR_SET and d != "GOOD")
+         for f in sorted(filenames):
+             path     = os.path.join(dirpath, f)
+-            relative = os.path.relpath(path, hwut_dir)
++            relative = shown_path(os.path.relpath(path, hwut_dir))
+             if relative in REGISTRY or relative.startswith(REGISTRY_TREE) \
+                or _is_record(relative): continue
+             try:
+diff --git a/hwut/auxiliary/shown_path.py b/hwut/auxiliary/shown_path.py
+new file mode 100644
+index 0000000..b3d6e78
+--- /dev/null
++++ b/hwut/auxiliary/shown_path.py
+@@ -0,0 +1,36 @@
++"""SPDX-License: MIT; Project HWUT; (C) Frank-Rene Schaefer
++______________________________________________________________________________
++
++PURPOSE: A PATH AS hwut WRITES IT IN ITS OWN TEXT (intend/59 N-11).
++
++hwut names a path in what it says -- a diff's head, 'forgotten:', a
++listing, a STAIN, a REFUSED -- with '/' on every system. A GOOD that shows
++hwut's output then holds on Linux, macOS and Windows alike; '/' is
++understood by Windows too.
++
++    shown_path("GOOD\\demo.py--basic.txt")   ->  "GOOD/demo.py--basic.txt"
++                                                 (on Windows; elsewhere as is)
++
++What a TEST APPLICATION prints is not hwut's text: a path there is marked
++'((://<path>))' by the application (compare C-28).
++
++MEASURED before (d108252, windows-latest): 49 failing cases of hwut's own
++tree differed in nothing but the separator of a path hwut had written.
++______________________________________________________________________________
++"""
++import os
++
++#  The separator hwut replaces: the system's own, where it is not '/'.
++SEPARATOR = os.sep
++
++
++def shown_path(path):
++    """
++    RETURN: str, 'path' (a str or a Path) with every separator of this
++            system written '/'; unchanged where the system's separator is
++            '/' already; None, where 'path' is None.
++    """
++    if path is None: return None
++    text = os.fspath(path) if not isinstance(path, str) else path
++    if SEPARATOR == "/": return text
++    return text.replace(SEPARATOR, "/")
+diff --git a/hwut/engine/bookkeeper/good_link.py b/hwut/engine/bookkeeper/good_link.py
+index 5032a38..0055d56 100644
+--- a/hwut/engine/bookkeeper/good_link.py
++++ b/hwut/engine/bookkeeper/good_link.py
+@@ -45,6 +45,7 @@ from ...auxiliary.no_entry import (OUT_DIRECTORY_NAME, TRANSIENT_DIRECTORY_NAME,
+                                    own_ground_f)
+ 
+ from hwut.auxiliary.no_entry import ROOT_CONF_NAME       # noqa: E402  (E-235)
++from hwut.auxiliary.shown_path import shown_path
+ LINK_SUFFIX    = "link"
+ TEXT_SUFFIX    = "txt"
+ 
+@@ -65,11 +66,11 @@ class NominalLinked(Exception):
+     def __init__(self, link):
+         self.link = Path(link)
+         try:
+-            self.target_text = os.path.relpath(str(link_target(self.link)))
++            self.target_text = shown_path(os.path.relpath(str(link_target(self.link))))
+         except LinkFault as fault:
+             self.target_text = "(%s)" % fault
+         super().__init__("'%s' links '%s' -- writing would change that "
+-                         "GOOD" % (os.path.relpath(str(self.link)),
++                         "GOOD" % (shown_path(os.path.relpath(str(self.link))),
+                                    self.target_text))
+ 
+ 
+@@ -168,8 +169,8 @@ def boundary_fault(link_directory, target_directory):
+        or (target_root != link_root
+            and not target_root.startswith(link_root.rstrip(os.sep) + os.sep)):
+         return "the target stands beyond the link's root '%s'" \
+-               % os.path.normpath(os.path.join(os.path.relpath(link_root),
+-                                               ROOT_CONF_NAME))
++               % shown_path(os.path.normpath(os.path.join(os.path.relpath(link_root),
++                                               ROOT_CONF_NAME)))
+     return None
+ 
+ 
+diff --git a/hwut/engine/compare/engine/constraint_namespace.py b/hwut/engine/compare/engine/constraint_namespace.py
+index 6e5bae3..93abc49 100644
+--- a/hwut/engine/compare/engine/constraint_namespace.py
++++ b/hwut/engine/compare/engine/constraint_namespace.py
+@@ -63,6 +63,7 @@ import os
+ import sys
+ 
+ from fnmatch import fnmatchcase
++from hwut.auxiliary.shown_path import shown_path
+ 
+ 
+ def glob(value, pattern):
+@@ -457,7 +458,7 @@ _LOADED_DB = {}
+ def _shown(module_path):
+     """RETURN: str, 'module_path' as a reader finds it: from where the face
+                stands where it lies below, else absolute."""
+-    relative = os.path.relpath(module_path)
++    relative = shown_path(os.path.relpath(module_path))
+     return module_path if relative.startswith("..") else relative
+ 
+ 
+diff --git a/hwut/engine/display/plain.py b/hwut/engine/display/plain.py
+index d0de9bd..2007314 100644
+--- a/hwut/engine/display/plain.py
++++ b/hwut/engine/display/plain.py
+@@ -47,6 +47,7 @@ from datetime import datetime
+ from enum     import Enum
+ 
+ from ..protocol.receiver import CRunReportReceiver
++from hwut.auxiliary.shown_path import shown_path
+ from ..protocol.summary  import fold
+ from .word                       import CInk
+ from .vocabulary                 import RUN_VOCABULARY
+@@ -1804,7 +1805,7 @@ class CPlainFlow(CRunReportReceiver):
+         """
+         def reachable(directory):
+             """RETURN: str, 'directory' as seen from the call directory."""
+-            return os.path.relpath(os.path.join(self.root or "", directory))
++            return shown_path(os.path.relpath(os.path.join(self.root or "", directory)))
+ 
+         directory_db = {reachable(directory): sorted(self.silent_db.get(
+                                                          directory, []))
+diff --git a/hwut/engine/operations/consume/equivalence_check.py b/hwut/engine/operations/consume/equivalence_check.py
+index a8f20c1..38d209a 100644
+--- a/hwut/engine/operations/consume/equivalence_check.py
++++ b/hwut/engine/operations/consume/equivalence_check.py
+@@ -24,6 +24,7 @@ DESCRIPTION
+        nominal that IS named and cannot be read is a FAULT, not a pass.
+ ______________________________________________________________________________
+ """
++from hwut.auxiliary.shown_path import shown_path
+ from   dataclasses import dataclass, field
+ from   typing      import Mapping, Optional
+ 
+@@ -98,7 +99,7 @@ def nominal_utf8_fault_of(nominal):
+         column = error.start - (data.rfind(b"\n", 0, error.start) + 1) + 1
+         import os
+         return "%s:%i: not UTF-8 (byte 0x%02x at column %i)" \
+-               % (os.path.relpath(str(path)), line_n, data[error.start],
++               % (shown_path(os.path.relpath(str(path))), line_n, data[error.start],
+                   column)
+ 
+ 
+diff --git a/hwut/engine/orchestrator/exploration/tree_explorer.py b/hwut/engine/orchestrator/exploration/tree_explorer.py
+index 44c3ba6..6b49515 100755
+--- a/hwut/engine/orchestrator/exploration/tree_explorer.py
++++ b/hwut/engine/orchestrator/exploration/tree_explorer.py
+@@ -70,6 +70,7 @@ from .          import reader
+ from .explorer  import explore, governed, conf_fault_f
+ from .fault     import Fault, E_FaultKind
+ from .configuration_tree import DirectorySpec
++from hwut.auxiliary.shown_path import shown_path
+ from ....auxiliary.no_entry import (TRANSIENT_DIRECTORY_NAME,
+                                     below_no_entry_f, no_entry_f,
+                                     own_ground_f, entered,
+@@ -636,7 +637,7 @@ class OldRootConf(RootConfMissing):
+         """RETURN: None. 'directory' holds the old 'HWUT_ROOT/setup.conf'."""
+         self.directory = directory
+         #  SHOWN FROM WHERE HWUT WAS CALLED, as every refusal names a path.
+-        shown = os.path.relpath(os.path.join(directory, OLD_ROOT_CONF_NAME))
++        shown = shown_path(os.path.relpath(os.path.join(directory, OLD_ROOT_CONF_NAME)))
+         Exception.__init__(self,
+             "'%s' is the old place of '%s' => hwut.renovate"
+             % (shown.replace(os.sep, "/"), ROOT_CONF_NAME))
+diff --git a/hwut/engine/orchestrator/plan/bubble.py b/hwut/engine/orchestrator/plan/bubble.py
+index 86d73f3..8b2f0ca 100644
+--- a/hwut/engine/orchestrator/plan/bubble.py
++++ b/hwut/engine/orchestrator/plan/bubble.py
+@@ -58,6 +58,7 @@ above (R-3). A directory is named by its path from the top, '.' for the
+ top itself.
+ ______________________________________________________________________________
+ """
++from hwut.auxiliary.shown_path import shown_path
+ import os
+ import platform as platform_module
+ import re
+@@ -169,7 +170,7 @@ def decision_tuple(top, wish):
+             refusal_list.append(
+                 "%s/hwut.conf: 'platform' stands in the root alone (%s); "
+                 "here say 'requires = [ <tool> ... ]' (intend/26 o-53)"
+-                % (name, os.path.join(outermost, ROOT_CONF_NAME)))
++                % (name, shown_path(os.path.join(outermost, ROOT_CONF_NAME))))
+         if conf_spec.requires_tuple:
+             read_list.append((path, name, conf_spec.requires_tuple))
+     refusal_list.extend(_unexplained_tuple(outermost, declared, read_list))
+diff --git a/hwut/engine/orchestrator/run/orchestrate.py b/hwut/engine/orchestrator/run/orchestrate.py
+index 03b5355..1638b9f 100644
+--- a/hwut/engine/orchestrator/run/orchestrate.py
++++ b/hwut/engine/orchestrator/run/orchestrate.py
+@@ -28,6 +28,7 @@ and an UNSUPPORTED node each get their 'run-ended', verdict and cause
+ named (O-3).
+ ______________________________________________________________________________
+ """
++from hwut.auxiliary.shown_path import shown_path
+ import asyncio
+ import os
+ import re
+@@ -1847,11 +1848,11 @@ def pending_move_note_tuple(tree_plan):
+         if test in Bookkeeper(os.path.join(root, directory)).tests(): continue
+         there = [d for d in vanished_db.get(test, ()) if d != directory]
+         if len(there) != 1: continue
+-        source = "%s/%s" % (directory, test)
+-        target = "%s/%s" % (there[0], test)
++        source = "%s/%s" % (shown_path(directory), test)
++        target = "%s/%s" % (shown_path(there[0]), test)
+         result.append("NOTE: pending move? '%s' stands, and its records "
+                       "stand in '%s' => git mv %s %s"
+-                      % (source, there[0], source, target))
++                      % (source, shown_path(there[0]), source, target))
+     return tuple(result)
+ 
+ 
+diff --git a/hwut/engine/orchestrator/scheduler/disk_guard.py b/hwut/engine/orchestrator/scheduler/disk_guard.py
+index 902ebc4..94b7bb4 100644
+--- a/hwut/engine/orchestrator/scheduler/disk_guard.py
++++ b/hwut/engine/orchestrator/scheduler/disk_guard.py
+@@ -26,6 +26,7 @@ what it reserved, and the free space shows it; counted twice, the guard
+ delays a start it might have allowed. It never admits one it should not.
+ ______________________________________________________________________________
+ """
++from hwut.auxiliary.shown_path import shown_path
+ import asyncio
+ import os
+ import shutil
+@@ -48,7 +49,7 @@ class CDiskAnswer:
+                 needs 200 MB above the floor of 128 MB'.
+         """
+         return ("free %.0f MB on %s; needs %.0f MB above the floor of "
+-                "%.0f MB" % (self.free_mb or 0.0, self.mount,
++                "%.0f MB" % (self.free_mb or 0.0, shown_path(self.mount),
+                              self.need_mb, self.floor_mb))
+ 
+ 
+diff --git a/hwut/engine/procsitter/procsitter.py b/hwut/engine/procsitter/procsitter.py
+index ec9d4b4..71ef0bc 100644
+--- a/hwut/engine/procsitter/procsitter.py
++++ b/hwut/engine/procsitter/procsitter.py
+@@ -82,6 +82,7 @@ from   typing      import Awaitable, Callable, Optional, Sequence
+ from   ..configuration.procsitter import ProcsitterConfig        # noqa: F401
+ from   .capability    import capability_db
+ from   ...auxiliary   import command as command_line
++from   ...auxiliary.shown_path import shown_path
+ 
+ try:                import resource
+ except ImportError: resource = None      # e.g. Windows
+@@ -533,7 +534,7 @@ class Procsitter:
+                 except OSError:
+                     continue
+                 for entry in entry_list:
+-                    shown = (os.path.relpath(entry.path, root)
++                    shown = (shown_path(os.path.relpath(entry.path, root))
+                              if under_work_f else entry.path)
+                     #  The work dir's own 'TMP/' is the FRAMEWORK'S
+                     #  ground (E-24): sinks and records written beside
+@@ -841,7 +842,7 @@ class Procsitter:
+                     with os.scandir(path) as entry_iter:
+                         for entry in entry_iter:
+                             with suppress(OSError):
+-                                shown = os.path.relpath(entry.path, root)
++                                shown = shown_path(os.path.relpath(entry.path, root))
+                                 if under_work_f and shown == "TMP": continue
+                                 st = entry.stat(follow_symlinks=False)
+                                 if not under_work_f \
+diff --git a/hwut/services/_accept_common.py b/hwut/services/_accept_common.py
+index 6c7cb7b..6b35262 100644
+--- a/hwut/services/_accept_common.py
++++ b/hwut/services/_accept_common.py
+@@ -23,6 +23,7 @@ DESCRIPTION
+        '_accept.py' beside 'accept.py' would read as a near-duplicate.
+ ______________________________________________________________________________
+ """
++from hwut.auxiliary.shown_path import shown_path as _shown_path
+ import io
+ import os
+ 
+@@ -141,7 +142,7 @@ def stain_line_list(label, stain, witness_path=None, shown_path=None):
+     text      = read_text(witness_path) or ""
+     line_list = text.splitlines()
+     result.append("STAIN: %s -- stdout equivalent; stderr SPOKE, "
+-                  "untolerated: '%s'" % (label, shown_path))
++                  "untolerated: '%s'" % (label, _shown_path(shown_path)))
+     result   += ["    | %s" % line for line in line_list[:STDERR_SHOWN_LINE_N]]
+     if len(line_list) > STDERR_SHOWN_LINE_N:
+         result.append("    : %i more line(s)"
+diff --git a/hwut/services/_cases.py b/hwut/services/_cases.py
+index fac0fc4..180b7bb 100644
+--- a/hwut/services/_cases.py
++++ b/hwut/services/_cases.py
+@@ -33,6 +33,7 @@ from ..engine.bookkeeper.api import Store
+ from ._accept_common import stderr_ignored_f_of
+ from .lib.labels import view_at
+ from .lib.labels._file import LabelFileError
++from hwut.auxiliary.shown_path import shown_path
+ from   ._target                                       import entered
+ from   ._exit                                         import E_ExitCode
+ 
+@@ -76,7 +77,8 @@ def select(wish, word_list, directory, directory_said_f, write, usage):
+     if found is None: return None, E_ExitCode.REFUSED
+     directory, word_list = found
+     if not os.path.isdir(directory):
+-        write("REFUSED: the directory '%s' does not exist" % directory)
++        write("REFUSED: the directory '%s' does not exist"
++              % shown_path(directory))
+         write(usage)
+         return None, E_ExitCode.REFUSED
+     try:
+@@ -326,7 +328,7 @@ def differing_keys(selected, write, stained_list=None,
+                             else "%s/%s" % (where, name), stain,
+                             None if witness is None else str(witness),
+                             None if witness is None
+-                            else os.path.relpath(str(witness))))
++                            else shown_path(os.path.relpath(str(witness)))))
+                         continue      # a stain is said, never shown (E-141)
+                 if not named_f: continue
+             key_list.append(DifferingKey(where, test, choice, subject_text,
+@@ -359,7 +361,7 @@ def region_fault_line(name, error, out_path="output", good_path="GOOD file"):
+                -- and compare's own message with its line number."""
+     path = out_path if getattr(error, "side", None) == "subject" \
+            else good_path
+-    if os.path.isabs(path): path = os.path.relpath(path)
++    if os.path.isabs(path): path = shown_path(os.path.relpath(path))
+     return "FAULT: '%s' -- broken region framing in '%s': %s" \
+            % (name, path, error)
+ 
+diff --git a/hwut/services/_target.py b/hwut/services/_target.py
+index a380d66..4afa77a 100644
+--- a/hwut/services/_target.py
++++ b/hwut/services/_target.py
+@@ -25,6 +25,7 @@ is NOT a path: it is a WISH GLOB with a path member (E-15), and is
+ left to the wish. The base name may glob either way:
+ 'a/TEST/test-*.py' enters 'a/TEST' and asks for 'test-*.py'.
+ """
++from hwut.auxiliary.shown_path import shown_path
+ from .lib.face import write_refusal
+ import os
+ 
+@@ -66,7 +67,7 @@ def split_words(word_list, directory="."):
+             found = where
+         elif found != where:
+             raise TargetError("the words name two directories: '%s' and "
+-                              "'%s'" % (found, where))
++                              "'%s'" % (shown_path(found), shown_path(where)))
+         out.append(name)
+     if found is None:
+         return directory, out
+diff --git a/hwut/services/accept.py b/hwut/services/accept.py
+index 4586706..469a0f0 100644
+--- a/hwut/services/accept.py
++++ b/hwut/services/accept.py
+@@ -73,6 +73,7 @@ from ..engine.orchestrator.run.adapter import \
+                                                        test_configuration_of
+ from   ._exit                                          import E_ExitCode
+ from   ._target                                        import entered
++from hwut.auxiliary.shown_path import shown_path
+ from .lib.cmdline import (face_parser, usage_of,
+                                         parse_or_refuse)
+ 
+@@ -287,7 +288,7 @@ class CKey:
+                    called; '(<why>)' where it cannot be followed."""
+         from ..engine.bookkeeper.api import LinkFault, link_target
+         try:
+-            return os.path.relpath(str(link_target(self.link_path)))
++            return shown_path(os.path.relpath(str(link_target(self.link_path))))
+         except LinkFault as fault:
+             return "(%s)" % fault
+ 
+@@ -629,7 +630,8 @@ def _brief_label(directory, key):
+            if key.name.endswith((".stdout", ".stderr")) \
+            or " ." in key.name else key.name
+     test, _, choice = name.partition(" ")
+-    return (os.path.relpath(directory, os.getcwd()), test, choice.strip())
++    return (shown_path(os.path.relpath(directory, os.getcwd())), test,
++            choice.strip())
+ 
+ 
+ def _grouped(entry_list):
+@@ -947,7 +949,7 @@ def propose(store, case_sequence, directory, line_n, write,
+     #  STDOUT -- what cannot: the cases a reader must open himself.
+     #  A proposal one has to strip before use is not a proposal.
+     said_n, unproposed_n = 0, 0
+-    where = os.path.relpath(directory, os.getcwd())
++    where = shown_path(os.path.relpath(directory, os.getcwd()))
+     #  ONE CONFIGURATION PER TEST, built as the run builds it, so the
+     #  tolerances a proposal honours are the ones the run honoured.
+     #  THE COMPARE SETUP IS THE CHOICE'S, not the test's: one scenario,
+@@ -1195,7 +1197,8 @@ def main(argv=None, write=None, read_line=None, propose_n=None,
+     if found is None: return E_ExitCode.REFUSED
+     directory, word_list = found
+     if not os.path.isdir(directory):
+-        write("REFUSED: the directory '%s' does not exist" % directory)
++        write("REFUSED: the directory '%s' does not exist"
++              % shown_path(directory))
+         write(USAGE)
+         return E_ExitCode.REFUSED
+ 
+@@ -1278,8 +1281,8 @@ def main(argv=None, write=None, read_line=None, propose_n=None,
+     for where in conf_refused_list:
+         write("REFUSED: '%s' -- its configuration does not read (the "
+               "FAULT above); nothing is accepted under it"
+-              % os.path.normpath(os.path.relpath(
+-                    os.path.join(directory, where), os.getcwd())))
++              % shown_path(os.path.normpath(os.path.relpath(
++                    os.path.join(directory, where), os.getcwd()))))
+ 
+     #  THE CASES, GROUPED BY THE DIRECTORY THEY WERE FOUND IN -- walk
+     #  order, which is the order a reader met them in the run's report.
+@@ -1329,7 +1332,7 @@ def main(argv=None, write=None, read_line=None, propose_n=None,
+         whole = os.path.normpath(os.path.join(directory, where))
+         if len(where_list) > 1 and propose_n is None and not brief_f:
+             write("")
+-            write("== %s" % os.path.relpath(whole, os.getcwd()))
++            write("== %s" % shown_path(os.path.relpath(whole, os.getcwd())))
+         code = accept_one(whole, result, bookkeeper, case_db[where],
+                           force_f,
+                           propose_n, write, read_line, put=put,
+@@ -1578,8 +1581,8 @@ def accept_one(directory, result, bookkeeper, case_sequence,
+             write("REFUSED link: '%s' -- its GOOD is '%s' -> '%s', another "
+                   "case's text => '--unlink' gives it its own file; "
+                   "'hwut.good.link.show %s' names who shares it"
+-                  % (key.name, os.path.relpath(str(link)),
+-                     key.link_target_text, os.path.relpath(str(link))))
++                  % (key.name, shown_path(os.path.relpath(str(link))),
++                     key.link_target_text, shown_path(os.path.relpath(str(link)))))
+             skipped_list.append(key)
+             refused_f = True
+             continue
+diff --git a/hwut/services/lib/accept/engine.py b/hwut/services/lib/accept/engine.py
+index 8d861fe..3834445 100644
+--- a/hwut/services/lib/accept/engine.py
++++ b/hwut/services/lib/accept/engine.py
+@@ -42,6 +42,7 @@ import os
+ from pathlib import Path
+ from ....engine.bookkeeper.api import carries_unaccepted_text_f, link_path_of
+ import sys
++from hwut.auxiliary.shown_path import shown_path
+ 
+ 
+ async def merge_text(subject_text, nominal_text, adapter,
+@@ -158,7 +159,7 @@ def run_sessions(key_list, store_of, adapter, err, setup=None,
+                                  "'hwut.good.isolate %s' gives it its own "
+                                  "file first; 'hwut.good.link.show %s' "
+                                  "names who shares it"
+-                                 % ((os.path.relpath(str(link)),) * 3)))
++                                 % ((shown_path(os.path.relpath(str(link))),) * 3)))
+             continue
+         #  THE STANDING REACHES THE SCREEN (B-14). Optional on the
+         #  contract, so this call is the same on every tier.
+diff --git a/hwut/services/lib/accept/keep.py b/hwut/services/lib/accept/keep.py
+index 295406c..4a9cf1a 100644
+--- a/hwut/services/lib/accept/keep.py
++++ b/hwut/services/lib/accept/keep.py
+@@ -63,6 +63,7 @@ from ....engine.orchestrator.run.tolerance_text import (leaf_db_of, text_of,
+                                                          value_text)
+ from ....engine.orchestrator.exploration import amend
+ from ....auxiliary.no_entry import TRANSIENT_DIRECTORY_NAME
++from hwut.auxiliary.shown_path import shown_path
+ 
+ QUESTION_HEAD = "tolerances were changed in memory for '%s' -- to copy:"
+ 
+@@ -85,7 +86,8 @@ def keep_question(adapter, key, directory, commit_f, err, ask):
+     err("")
+     for line in pretty_line_list(pair_list): err("    " + line)
+     err("")
+-    err("  [1]      store them in %s" % tmp_path(key.test, key.choice))
++    err("  [1]      store them in %s" % shown_path(tmp_path(key.test,
++                                                           key.choice)))
+     if commit_f:
+         err("  [2]      enter them into %s, where its other configuration "
+             "stands" % key.test)
+@@ -115,7 +117,7 @@ def keep_question(adapter, key, directory, commit_f, err, ask):
+             return "entered"
+         err("REFUSED: not entered into %s -- %s" % (key.test, reason))
+     path = store_tmp(directory, key.test, key.choice, options, page)
+-    err("stored in %s" % os.path.relpath(path, directory))
++    err("stored in %s" % shown_path(os.path.relpath(path, directory)))
+     return "stored"
+ 
+ 
+diff --git a/hwut/services/lib/config/ignore.py b/hwut/services/lib/config/ignore.py
+index f8cbacc..fafef0d 100644
+--- a/hwut/services/lib/config/ignore.py
++++ b/hwut/services/lib/config/ignore.py
+@@ -37,6 +37,7 @@ import sys
+ from   ..._exit  import E_ExitCode, guarded
+ from   ...lib.wallflowers                import (wallflower_list_paths,
+                                                   WALLFLOWERS_GLOB)
++from hwut.auxiliary.shown_path import shown_path
+ from ....engine.orchestrator.plan.wish import (wishlist_target_tuple,
+                                                   WishError)
+ 
+@@ -142,7 +143,7 @@ def do(path_list, ask_f=True, write=print, ask=input):
+         write("Nothing to do: every name stands under 'ignore' already.")
+         return E_ExitCode.OK
+     for conf_path, _, name_list in plan_list:
+-        write("%s:  ignore %s" % (conf_path, " ".join(name_list)))
++        write("%s:  ignore %s" % (shown_path(conf_path), " ".join(name_list)))
+     if ask_f:
+         answer = ask("write? [y/N] ")
+         if answer.strip().lower() not in ("y", "yes"):
+@@ -208,7 +209,7 @@ def main(argv):
+     if status is E_ExitCode.OK:
+         for list_path in wallflower_list:
+             os.remove(list_path)
+-            print("removed: %s" % os.path.relpath(list_path))
++            print("removed: %s" % shown_path(os.path.relpath(list_path)))
+     return status
+ 
+ 
+diff --git a/hwut/services/lib/config/show.py b/hwut/services/lib/config/show.py
+index 2180692..06b824c 100644
+--- a/hwut/services/lib/config/show.py
++++ b/hwut/services/lib/config/show.py
+@@ -42,6 +42,7 @@ from   hwut.engine.orchestrator.exploration.tree_explorer \
+                                                               root_conf_directory)
+ from ....engine.orchestrator.plan.label import STANDARD_LABEL
+ from ..labels import _file
++from hwut.auxiliary.shown_path import shown_path
+ from ....engine.bookkeeper.api import (Bookkeeper,
+                                                               TestIdFault)
+ from   ..._exit                                       import E_ExitCode
+@@ -159,7 +160,7 @@ def labels_line_tuple(directory, name):
+     except _file.LabelFileError as error:
+         return (), "FAULT: %s" % error
+ 
+-    where = os.path.relpath(os.path.abspath(directory), boundary)
++    where = shown_path(os.path.relpath(os.path.abspath(directory), boundary))
+     where = "" if where == "." else where.replace(os.sep, "/")
+     def local_f(key):
+         head, _, tail = key[0].rpartition("/")
+diff --git a/hwut/services/lib/preferences.py b/hwut/services/lib/preferences.py
+index d7817f9..f214661 100644
+--- a/hwut/services/lib/preferences.py
++++ b/hwut/services/lib/preferences.py
+@@ -41,6 +41,7 @@ DESCRIPTION
+        that key, and ONE line on stderr names what was ignored and where.
+ ______________________________________________________________________________
+ """
++from hwut.auxiliary.shown_path import shown_path
+ import os
+ import sys
+ 
+@@ -115,19 +116,21 @@ def _read(path, known_set):
+     if fault_list:
+         fault = fault_list[0]
+         return {}, ["NOTE: %s:%i: preferences ignored -- %s"
+-                    % (path, fault.position.line, fault.message)]
++                    % (shown_path(path), fault.position.line, fault.message)]
+     result, note_list = {}, []
+     for entry in document.entry_list:
+         if entry.key != "hwut" or not hasattr(entry.node, "entry_list"):
+             note_list.append("NOTE: %s:%i: '%s' ignored -- a preference "
+                              "file holds one 'hwut' block"
+-                             % (path, entry.key_position.line, entry.key))
++                             % (shown_path(path), entry.key_position.line,
++                                entry.key))
+             continue
+         for inner in entry.node.entry_list:
+             if inner.key != "colors" or not hasattr(inner.node, "entry_list"):
+                 note_list.append("NOTE: %s:%i: '%s' ignored -- not a "
+                                  "preference ('colors' is)"
+-                                 % (path, inner.key_position.line, inner.key))
++                                 % (shown_path(path), inner.key_position.line,
++                                    inner.key))
+                 continue
+             _collect(inner.node, "", path, known_set, result, note_list)
+     return result, note_list
+diff --git a/hwut/services/lib/remove/propose.py b/hwut/services/lib/remove/propose.py
+index 9975316..a0214cd 100644
+--- a/hwut/services/lib/remove/propose.py
++++ b/hwut/services/lib/remove/propose.py
+@@ -68,6 +68,7 @@ from ...sanitize import orphan_issue_list
+ from ....engine.orchestrator.exploration import selection
+ from ....engine.orchestrator.exploration.task_list import SelectionError
+ from ....engine.orchestrator.plan.wish import parse_wish
++from hwut.auxiliary.shown_path import shown_path
+ 
+ #  THE WISH WORDS THIS FACE TAKES: none -- it proposes over the tree, or
+ #  over the one directory '--directory' names. The wish's reader still
+@@ -130,7 +131,8 @@ def lost_case_list(directory, app_set, home_db=None, here=None):
+                      if os.path.normpath(w) != os.path.normpath(here or "")]
+         if not elsewhere: return "app absent"
+         return "app absent, possibly moved to %s" % ", ".join(
+-                   sorted(os.path.normpath(w) for w in elsewhere))
++                   sorted(shown_path(os.path.normpath(w))
++                          for w in elsewhere))
+ 
+     row_list = []
+     for issue in issue_list:
+@@ -204,7 +206,7 @@ def main(argv=None, write=None):
+             put("")
+             for where, result in found.result_db.items():
+                 whole = os.path.normpath(os.path.join(root, where))
+-                shown = os.path.relpath(whole, os.getcwd())
++                shown = shown_path(os.path.relpath(whole, os.getcwd()))
+                 if result.fault_list:
+                     #  A DIRECTORY THAT WOULD NOT EXPLORE CANNOT BE
+                     #  JUDGED: nothing in it is offered, so everything
+@@ -220,7 +222,7 @@ def main(argv=None, write=None):
+                     write("NOTE(%s) %s" % (shown, note.split(": ", 1)[-1]))
+                 for test, choice, reason in row_list:
+                     put("# %s" % reason)
+-                    put("%s%s" % (os.path.join(shown, test),
++                    put("%s%s" % (shown_path(os.path.join(shown, test)),
+                                   "" if choice is None else " " + choice))
+                     put("")
+                     said_n += 1
+diff --git a/hwut/services/lib/report/details.py b/hwut/services/lib/report/details.py
+index e1f3596..a7e3151 100644
+--- a/hwut/services/lib/report/details.py
++++ b/hwut/services/lib/report/details.py
+@@ -103,6 +103,7 @@ if __package__ in (None, ""):
+     import _config
+     __package__ = _config.PACKAGE + ".lib.report"
+ from ..._exit import E_ExitCode  # delayed past _config adoption
++from hwut.auxiliary.shown_path import shown_path
+ 
+ 
+ def bookkeeper_of(directory):
+@@ -275,9 +276,9 @@ def find_records(directory, application, choice):
+         path twice under two names."""
+         if section in found:                    return
+         if not path.is_file():                  return
+-        try:    relative = str(path.relative_to(root))
++        try:    relative = shown_path(path.relative_to(root))
+         except ValueError:
+-            relative = str(path)
++            relative = shown_path(path)
+         if relative in found.values():          return
+         found[section] = relative
+ 
+@@ -303,7 +304,7 @@ def find_records(directory, application, choice):
+     if link is not None:
+         take("good link", link)
+         try:               take("good stdout",
+-                                Path(os.path.relpath(str(link_target(link)))))
++                                Path(shown_path(os.path.relpath(str(link_target(link))))))
+         except LinkFault:  pass
+ 
+     #  THE ERROR WITNESS. 'OUT/' witnesses the LAST RUN, and where that
+diff --git a/hwut/services/lib/report/list.py b/hwut/services/lib/report/list.py
+index af652ab..9ca7f46 100644
+--- a/hwut/services/lib/report/list.py
++++ b/hwut/services/lib/report/list.py
+@@ -70,6 +70,7 @@ from ..._target import entered
+ from ..cmdline import (face_parser, usage_of,
+                                                              parse_or_refuse)
+ from ..face import Refused, Fault, answered
++from hwut.auxiliary.shown_path import shown_path
+ 
+ 
+ #  THE STANDARD READER (E-84): the parser IS the vocabulary and the
+@@ -127,7 +128,7 @@ def line_tuple_of(root, wish, warning_list=None, ground=None):
+         """RETURN: str, the wishlist line of a case of the walk's
+         directory 'where', written from 'ground'."""
+         if ground is not None:
+-            where = os.path.relpath(os.path.join(root, where), ground)
++            where = shown_path(os.path.relpath(os.path.join(root, where), ground))
+         return target_line(where, source_file, choice)
+ 
+     found = selection.of_tree(root, wish, view_at(root))
+diff --git a/hwut/services/lib/report/timings.py b/hwut/services/lib/report/timings.py
+index 469fc7c..87037ad 100644
+--- a/hwut/services/lib/report/timings.py
++++ b/hwut/services/lib/report/timings.py
+@@ -38,6 +38,7 @@ DESCRIPTION
+        and this face does not invent a row to say 'unmeasured'.
+ ______________________________________________________________________________
+ """
++from hwut.auxiliary.shown_path import shown_path
+ import os
+ import sys
+ 
+@@ -190,7 +191,7 @@ def do(directory=".", table_f=False, recursive_f=False, out_path=None,
+     except OSError as error:
+         write("REFUSED: '%s' cannot be written -- %s" % (out_path, error))
+         return E_ExitCode.REFUSED
+-    write("written: %s" % out_path)
++    write("written: %s" % shown_path(out_path))
+     return E_ExitCode.OK
+ 
+ 
+diff --git a/hwut/services/lib/sanitize/command.py b/hwut/services/lib/sanitize/command.py
+index e79062d..c633c55 100644
+--- a/hwut/services/lib/sanitize/command.py
++++ b/hwut/services/lib/sanitize/command.py
+@@ -22,6 +22,7 @@ THE ACTING IS SPLIT FROM THE SAYING (E-103): 'execute' answers a CDone
+ and prints nothing; the faces turn it into lines.
+ ______________________________________________________________________________
+ """
++from hwut.auxiliary.shown_path import shown_path
+ import re
+ import os
+ import shutil
+@@ -221,8 +222,8 @@ class CContext:
+         except RootConfMissing:
+             standing = None
+         if standing is not None:
+-            where = os.path.join(sanitize.shown(self.base, standing),
+-                                 _boundary.ROOT_CONF_NAME)
++            where = shown_path(os.path.join(sanitize.shown(self.base, standing),
++                                            _boundary.ROOT_CONF_NAME))
+             if os.path.normpath(standing) == directory:
+                 #  A ROOT WITHOUT 'get_data' IS COMPLETED (intend/53 V-19):
+                 #  the block of the repository found, nothing else moved.
+diff --git a/hwut/services/remove.py b/hwut/services/remove.py
+index ef0e96b..b8d5a31 100644
+--- a/hwut/services/remove.py
++++ b/hwut/services/remove.py
+@@ -64,6 +64,7 @@ from ..engine.bookkeeper.api import (Bookkeeper, STORE_DIRECTORY_NAME,
+                                            key_parts_of, link_path_of,
+                                            links_to)
+ from ..engine.bookkeeper.api import Store
++from hwut.auxiliary.shown_path import shown_path
+ from   ._follow                           import labels_forgotten
+ from   ._exit                             import E_ExitCode
+ from   ._target                           import split_words, TargetError
+@@ -184,7 +185,7 @@ def _shown(store, path):
+     """RETURN: str, the path as it reads from the test directory --
+     'GOOD/x.stdout' and 'TMP/store/x.stdout' are DIFFERENT files and
+     a basename alone would print them alike."""
+-    try:    return os.path.relpath(path, str(store.directory))
++    try:    return shown_path(os.path.relpath(path, str(store.directory)))
+     except ValueError: return path
+ 
+ 
+diff --git a/hwut/services/rename.py b/hwut/services/rename.py
+index 6978cb0..7f514a6 100644
+--- a/hwut/services/rename.py
++++ b/hwut/services/rename.py
+@@ -98,6 +98,7 @@ from   ._follow                  import labels_renamed
+ from   ._target                  import split_words, TargetError
+ from   ._exit                    import E_ExitCode
+ from .lib.cmdline import face_parser, parse_or_refuse
++from hwut.auxiliary.shown_path import shown_path
+ 
+ KEYWORD = "-to"
+ 
+@@ -146,8 +147,8 @@ def _shown(store: Store, path: Union[str, Path]) -> str:
+     -- 'GOOD/x.stdout' and 'TMP/store/x.stdout' are DIFFERENT files and
+     a basename alone would print them alike; a target in another
+     directory reads with that directory in front."""
+-    try:               return str(Path(path).relative_to(store.directory))
+-    except ValueError: return str(path)
++    try:               return shown_path(Path(path).relative_to(store.directory))
++    except ValueError: return shown_path(path)
+ 
+ 
+ def _same_place(a: Union[str, Path], b: Union[str, Path]) -> bool:
+@@ -203,7 +204,7 @@ class Rename:
+                 GOOD/x' in the block of what was done.
+         """
+         if not self.across_f: return _shown(self.source, path)
+-        return os.path.relpath(str(path))
++        return shown_path(os.path.relpath(str(path)))
+ 
+     def text(self) -> str:
+         """RETURN: str, 'app [choice] -> [dir/]app' [choice]', as
+diff --git a/hwut/services/sanitize.py b/hwut/services/sanitize.py
+index 5d08eef..61055a8 100644
+--- a/hwut/services/sanitize.py
++++ b/hwut/services/sanitize.py
+@@ -119,6 +119,7 @@ SOURCE_EXTENSION_SET   = frozenset((
+     "exe", "bat", "ps1", "js", "ts", "vhd", "v", "sv"))
+ 
+ #  THE TWO GROUNDS' NAMES ARE 'auxiliary/no_entry.py's, referred to.
++from hwut.auxiliary.shown_path import shown_path
+ from ..auxiliary.no_entry import (OUT_DIRECTORY_NAME,       # noqa: E402,F401
+                                       TRANSIENT_DIRECTORY_NAME,
+                                       OWN_GROUND_NAME_TUPLE)
+@@ -439,7 +440,7 @@ class DirectoryLive(Exception):
+ 
+ def shown(root, path):
+     """RETURN: str, the path as it reads from the run's root."""
+-    try:               return os.path.relpath(path, root)
++    try:               return shown_path(os.path.relpath(path, root))
+     except ValueError: return path
+ 
+ 
+@@ -880,7 +881,7 @@ def registry_issue_list(root):
+     if os.path.normpath(top) != os.path.normpath(os.path.abspath(root)):
+         return [], ["features: the root at '%s' governs here "
+                     "=> sanitize there"
+-                    % os.path.relpath(top, os.path.abspath(root))]
++                    % shown_path(os.path.relpath(top, os.path.abspath(root)))]
+     try:
+         db = feature_db_of(top)
+     except FeatureDbFault as fault:
+@@ -1271,7 +1272,8 @@ def command_main(verb, argv=None, write=None, ask=None, help_text=""):
+         if standing is not None:
+             if os.path.abspath(standing) == os.path.abspath(base):
+                 write("nothing to do: a root stands: '%s'"
+-                      % os.path.join(shown(base, standing), ROOT_CONF_NAME))
++                      % shown_path(os.path.join(shown(base, standing),
++                                                ROOT_CONF_NAME)))
+                 return E_ExitCode.OK
+             #  BELOW A ROOT, 'root' WOULD CUT A PROJECT OUT OF A TREE
+             #  (RQ-1, intend/45 R-3): refused (D-89, 2026-11-22).
+diff --git a/hwut/services/verify.py b/hwut/services/verify.py
+index 51df909..4a8940a 100644
+--- a/hwut/services/verify.py
++++ b/hwut/services/verify.py
+@@ -57,6 +57,7 @@ from dataclasses import dataclass
+ from ._exit    import E_ExitCode
+ from .lib.face import Refused, Empty, answered, write_refusal
+ from hwut.auxiliary import revision, signature
++from hwut.auxiliary.shown_path import shown_path
+ from hwut.engine.bookkeeper.api import (BOOK_DIRECTORY_NAME,
+                                         record_header_db_of,
+                                         record_signed_bytes, record_split)
+@@ -152,7 +153,7 @@ def _finding(path, root, sign_spec, hand_named_f):
+     RETURN: CFinding, what the record at 'path' is, under 'root' whose
+             'sign' is 'sign_spec' (None: states none).
+     """
+-    shown = os.path.relpath(path)
++    shown = shown_path(os.path.relpath(path))
+     part  = record_split(path)
+     if part is None:
+         return CFinding(shown, NO_HEADER, "cannot be read")
+@@ -164,9 +165,9 @@ def _finding(path, root, sign_spec, hand_named_f):
+     if header_db["revision"] != file_revision:
+         return CFinding(shown, DIFFERS, "revision=%s, the file names %s"
+                         % (header_db["revision"], file_revision))
+-    standing = os.path.relpath(os.path.realpath(os.path.dirname(
++    standing = shown_path(os.path.relpath(os.path.realpath(os.path.dirname(
+                    os.path.dirname(path))),
+-                   os.path.realpath(root)).replace(os.sep, "/")
++                   os.path.realpath(root))).replace(os.sep, "/")
+     if header_db.get("dir") != standing:
+         return CFinding(shown, DIFFERS, "dir=%s, the record stands in %s"
+                         % (header_db.get("dir"), standing))

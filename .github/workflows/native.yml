@@ -23,7 +23,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: fschaef/hwut
-          ref: d108252e13d26a365134169dcb5126c0d58f3391
+          ref: d4a0f6046f76cf77bad417053cb8a395914baede
           path: tree
       - uses: actions/checkout@v4
         with:
@@ -44,13 +44,13 @@ jobs:
         run: |
           export PYTHONPATH="$GITHUB_WORKSPACE/tree"
           cd tree/hwut && python "$GITHUB_WORKSPACE/probe-repo/probe/imports.py" "$GITHUB_WORKSPACE/tree"
-      - name: "census on d108252 + probe (a): #! read by hwut on Windows; /tmp fixed"
+      - name: "census on d4a0f60 + probe (b): hwut writes / in its own text"
         continue-on-error: true
         timeout-minutes: 45
         run: |
           set +e +o pipefail
           export PYTHONPATH="$GITHUB_WORKSPACE/tree"
-          ( cd tree && git apply --whitespace=nowarn "$GITHUB_WORKSPACE/probe-repo/probe/probe-a.patch"; echo "PATCH rc=$?" )
+          ( cd tree && git apply --whitespace=nowarn "$GITHUB_WORKSPACE/probe-repo/probe/probe-b.patch"; echo "PATCH rc=$?" )
           cd tree/hwut
           python -m hwut.services._launch hwut.services.run --plain > "$RUNNER_TEMP/census.txt" 2>&1 && rc=0 || rc=$?
           bash "$GITHUB_WORKSPACE/probe-repo/probe/summary.sh" CENSUS "$RUNNER_TEMP/census.txt" $rc
@@ -59,11 +59,11 @@ jobs:
           python "$GITHUB_WORKSPACE/probe-repo/probe/collect.py" "$RUNNER_TEMP/census.txt" . "$RUNNER_TEMP/out-tree"
           cp "$RUNNER_TEMP/failures.txt" "$RUNNER_TEMP/out-tree/"
           cd "$RUNNER_TEMP/out-tree"
-          git init -q . && git checkout -q -b "probe-out-a-$RUNNER_OS"
+          git init -q . && git checkout -q -b "probe-out-b-$RUNNER_OS"
           git config core.autocrlf false
           git -c user.name=probe -c user.email=probe@localhost add -A
           git -c user.name=probe -c user.email=probe@localhost commit -qm "probe: what the failing cases left on $RUNNER_OS"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/fschaef/hwuf.git" "probe-out-a-$RUNNER_OS" 2>&1 | tail -2
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/fschaef/hwuf.git" "probe-out-b-$RUNNER_OS" 2>&1 | tail -2
           echo "COLLECT pushed rc=$?"
       - uses: actions/upload-artifact@v4
         if: always()
