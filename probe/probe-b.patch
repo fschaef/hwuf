@@ -34,7 +34,7 @@ index a14cb05..ff66b3a 100644
 +HWUT-2318 ; engine.orchestrator.plan.probe_library
 +HWUT-2319 ; adm.requirement_per_system
 diff --git a/hwut/HWUT_ROOT/setup.conf b/hwut/HWUT_ROOT/setup.conf
-index f95d75c..e81bd62 100644
+index f95d75c..1648822 100644
 --- a/hwut/HWUT_ROOT/setup.conf
 +++ b/hwut/HWUT_ROOT/setup.conf
 @@ -86,7 +86,7 @@ hwut {
@@ -46,6 +46,15 @@ index f95d75c..e81bd62 100644
                   { name   = "linux"
                     kind   = "container"
                     image  = "hwut-dev"
+@@ -94,7 +94,7 @@ hwut {
+                    tools  = ["iverilog", "verilator", "ghdl", "gcc",
+                              "gfortran", "go", "rustc", "ghc", "erlang",
+                              "guile", "swipl", "java", "node", "perl",
+-                             "pwsh", "gcov", "lcov", "ssh-keygen"] } ]
++                             "pwsh", "gcov", "lcov", "ssh-keygen", "libvterm"] } ]
+ 
+     #  THE BOOTSTRAP IS NO TEST APPLICATION. Every TEST directory holds
+     #  'config.py' -- the path-finder every Python test imports -- and
 diff --git a/hwut/HWUT_ROOT/tools.rst b/hwut/HWUT_ROOT/tools.rst
 index 625e187..fce14cf 100644
 --- a/hwut/HWUT_ROOT/tools.rst
@@ -132,7 +141,7 @@ index 1131b73..5686f72 100755
  program  sh                    support:all            -   a program that stands
  program  no-such-program-x     support:erlang,prolog  -   a program that does not
 diff --git a/hwut/adm/WORK/intend/59-native-every-os.txt b/hwut/adm/WORK/intend/59-native-every-os.txt
-index 10436cd..908483b 100644
+index 10436cd..1911444 100644
 --- a/hwut/adm/WORK/intend/59-native-every-os.txt
 +++ b/hwut/adm/WORK/intend/59-native-every-os.txt
 @@ -69,8 +69,21 @@ N-10 A test application that prints a path subject to the system prints
@@ -145,7 +154,7 @@ index 10436cd..908483b 100644
 +     'auxiliary/shown_path.py', at about 85 sites in 45 modules;
 +     auxiliary RATIONALE-shown_path S-1. MEASURED on windows-latest:
 +     85 line forms differing by the separator alone (d108252 + cut 5)
-+     -> 0 (d4a0f60 + cut 7); census 1324 ok / 326 fail.
++     -> 0 (d4a0f60 + cut 7); census 1278 ok / 298 fail.
 +
 +RULED 2026-12-18, on the pages that need libvterm ("Actually, yes (b).
 +But the packager and the book writers also need to be aware of the
@@ -719,10 +728,10 @@ index 44c3ba6..6b49515 100755
              "'%s' is the old place of '%s' => hwut.renovate"
              % (shown.replace(os.sep, "/"), ROOT_CONF_NAME))
 diff --git a/hwut/engine/orchestrator/plan/RATIONALE.txt b/hwut/engine/orchestrator/plan/RATIONALE.txt
-index 97f1b15..196b3bc 100644
+index 97f1b15..f1f3fae 100644
 --- a/hwut/engine/orchestrator/plan/RATIONALE.txt
 +++ b/hwut/engine/orchestrator/plan/RATIONALE.txt
-@@ -579,3 +579,27 @@ COST      A system name is free: a misspelt one ('windwos') is never
+@@ -579,3 +579,32 @@ COST      A system name is free: a misspelt one ('windwos') is never
            a program name with a comma cannot be probed.
  GRAVEYARD One program per system without alternatives (D-12's letter):
            'pwsh, powershell' in its own example needs them.
@@ -741,8 +750,13 @@ index 97f1b15..196b3bc 100644
 +          'hwut_vterm' finds libvterm. Missing, the NOTE says 'not
 +          found', not 'not on PATH'. A toolbox lays no stand-in for it
 +          and does not probe it in its image. 'HWUT_ROOT/tools.rst':
-+          '[[libvterm]] probe: library:vterm'; 'local' announces it; the
-+          35 pages that use it state 'requires = ["libvterm"]'.
++          '[[libvterm]] probe: library:vterm'; 'local' and 'linux' (the
++          image holds it) announce it; the 35 pages that use it state
++          'requires = ["libvterm"]'. 'hwut.support' writes the same into
++          the root it makes. MEASURED: without 'linux' announcing it, a
++          port page requiring 'gcc' (its directory) and 'libvterm' (its
++          header) had no platform holding both -- 165 cases left the
++          census's count, neither run nor skipped.
 +          MEASURED (plan test-probe-system.py 'library').
 +COST      The page-level 'requires' (P-25) skips a page's 'missing'
 +          choice too where the library is absent; it runs wherever the
@@ -1826,6 +1840,96 @@ index f64b64d..9f2ce24 100644
          err(USAGE)
          return E_ExitCode.REFUSED
      if not aspect_set: aspect_set = set(sanitize.ASPECT_TUPLE)
+diff --git a/hwut/services/lib/support/core.py b/hwut/services/lib/support/core.py
+index 2512ae7..c15aa81 100644
+--- a/hwut/services/lib/support/core.py
++++ b/hwut/services/lib/support/core.py
+@@ -13,7 +13,11 @@ guile, haskell, prolog, fortran.
+ 
+ <dir> receives
+ 
+-    HWUT_ROOT/setup.conf      the template a new root receives
++    HWUT_ROOT/setup.conf      the template a new root receives, its
++                              'local' platform announcing 'libvterm'
++    HWUT_ROOT/tools.rst       'libvterm' probed ('library:vterm'): the
++                              screen page is skipped where it is absent;
++                              every other tool the copy requires, named
+     <language>/         the language's test writing support
+     <required>/         each port it stands on ('requires' in LANGUAGES.conf,
+                         e.g. 'c' below 'cpp')
+@@ -319,14 +323,70 @@ def written(language, target, replacement=None):
+                          replacement or "../%s" % language)
+         _caps_platform_local(test)
+         _demo_features_written(language, target)
+-        #  THE ROOT IS THE TEMPLATE (services E-25, D-43).
++        #  THE ROOT IS THE TEMPLATE (services E-25, D-43) -- and the tool
++        #  the demonstration's screen page requires (plan P-30).
+         from ..._boundary import written as root_written
+-        root_written(target)
++        _libvterm_announced(root_written(target))
+         return test, entry
+     finally:
+         shutil.rmtree(temp_dir, ignore_errors=True)
+ 
+ 
++#  THE TOOL A 'hwut_vterm' PAGE REQUIRES (intend/59 N-12, plan P-30): the
++#  'local' platform announces it, 'HWUT_ROOT/tools.rst' probes it -- where
++#  libvterm is absent the screen page is skipped, not red.
++LIBVTERM_PLATFORM_LINE = \
++    '    platform = [ { name = "local", tools = ["libvterm"] } ]\n'
++LIBVTERM_TOOLS_TEXT = """\
++[[libvterm]]
++    libvterm -- the terminal 'hwut_vterm' reads a program's screen
++    through. Not on Windows: 'hwut_vterm' needs a POSIX pseudo-terminal.
++    'HWUT_LIBVTERM' names the library's file where the loader does not
++    find it.
++    probe: library:vterm
++"""
++
++#  A TOOL THE COPY REQUIRES besides: once 'tools.rst' stands it binds, and
++#  every tool a conf of the copy requires must be explained there.
++OTHER_TOOL_TEXT = """
++[[%s]]
++    Required by the copied support ('requires'); not probed: taken as
++    declared.
++"""
++
++_REQUIRES_RE = re.compile(r"\brequires\s*=\s*\[([^\]]*)\]")
++
++
++def _libvterm_announced(setup_path):
++    """
++    RETURN: None. The root conf 'setup_path' (the template, just written)
++            has its 'local' platform announce 'libvterm', and
++            'HWUT_ROOT/tools.rst' beside it probes it and explains every
++            other tool a file below the root requires.
++    """
++    with open(setup_path, encoding="utf-8") as fh: text = fh.read()
++    head, mark, tail = text.partition("\nhwut {\n")
++    with open(setup_path, "w", encoding="utf-8") as fh:
++        fh.write(head + mark + LIBVTERM_PLATFORM_LINE + tail)
++    root  = os.path.dirname(os.path.dirname(setup_path))
++    other = []
++    for directory, _, name_list in os.walk(root):
++        for name in name_list:
++            try:
++                with open(os.path.join(directory, name),
++                          encoding="utf-8") as fh:
++                    found = _REQUIRES_RE.findall(fh.read())
++            except (OSError, UnicodeDecodeError):
++                continue
++            for word_list in found:
++                other.extend(re.findall(r'"([^"]+)"', word_list))
++    with open(os.path.join(os.path.dirname(setup_path), "tools.rst"), "w",
++              encoding="utf-8") as fh:
++        fh.write(LIBVTERM_TOOLS_TEXT + "".join(
++            OTHER_TOOL_TEXT % tool for tool in sorted(set(other))
++            if tool != "libvterm"))
++
++
+ def importable_lines(entry, target):
+     """
+     RETURN: list[str], the MAKE IT IMPORTABLE block for 'entry' with
 diff --git a/hwut/services/lib/viewers/keyed/TEST/test-screen.py b/hwut/services/lib/viewers/keyed/TEST/test-screen.py
 index 91c7b3f..c30d381 100755
 --- a/hwut/services/lib/viewers/keyed/TEST/test-screen.py
