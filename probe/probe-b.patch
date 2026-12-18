@@ -91,6 +91,46 @@ index 2c2ab02..ab9146a 100644
              if relative in REGISTRY or relative.startswith(REGISTRY_TREE) \
                 or _is_record(relative): continue
              try:
+diff --git a/hwut/auxiliary/RATIONALE-shown_path.txt b/hwut/auxiliary/RATIONALE-shown_path.txt
+new file mode 100644
+index 0000000..bbcb480
+--- /dev/null
++++ b/hwut/auxiliary/RATIONALE-shown_path.txt
+@@ -0,0 +1,34 @@
++==============================================================================
++auxiliary/shown_path.py -- RATIONALE
++==============================================================================
++
++S-1  hwut WRITES '/' IN ITS OWN TEXT (intend/59 N-11, 2026-12-18)
++
++PROBLEM:
++  On Windows hwut named paths with '\' -- a diff's head, 'forgotten:',
++  a listing, a STAIN, a REFUSED. A GOOD that shows hwut's output holds
++  '/', written on Linux. MEASURED (d108252 + probe (a), windows-latest):
++  85 line forms in 49 failing cases of hwut's own tree differed in
++  nothing but that separator.
++
++DECISION:
++  One function, 'shown_path(path)', turns the system's separator into
++  '/'. It is applied where a path is MADE for the reader (the
++  'relpath's that feed a message, '_shown', '_said', 'tmp_path' as
++  printed), not where it is printed, so a path passed on keeps one
++  spelling. On a system whose separator is '/' it changes nothing.
++  Windows takes '/' in a path, so a line can be copied and typed.
++
++  A test page that prints a path it built itself does the same with
++  '.replace(os.sep, "/")'. What a TEST APPLICATION prints is not hwut's
++  text: there the application marks it '((://<path>))' (compare C-28).
++
++COST:
++  About 60 sites in 32 modules. A new site that prints a path without
++  'shown_path' is found on Windows alone.
++
++GRAVEYARD:
++  - A default equivalence of '/' and '\' in the compare: struck by C-18;
++    it would hide a real difference in a subject's own output.
++  - Replacing '\' in everything hwut writes: it would alter the
++    subject's text a diff shows.
 diff --git a/hwut/auxiliary/TEST/BOOK/book.csv b/hwut/auxiliary/TEST/BOOK/book.csv
 index b1e39cb..c1c98bd 100644
 --- a/hwut/auxiliary/TEST/BOOK/book.csv
@@ -109,17 +149,20 @@ index b1e39cb..c1c98bd 100644
  ;dead;;0;1
  ;foreign;;0;2
 diff --git a/hwut/auxiliary/TEST/test-command.py b/hwut/auxiliary/TEST/test-command.py
-index e6a5ed4..bff2f95 100755
+index e6a5ed4..4310928 100755
 --- a/hwut/auxiliary/TEST/test-command.py
 +++ b/hwut/auxiliary/TEST/test-command.py
-@@ -166,6 +166,7 @@ def env():
+@@ -166,7 +166,9 @@ def env():
                  answer = command.project_env(root)
                  for directory in answer.path_tuple:
                      print("    path  %s" % (os.path.relpath(directory, os.path.realpath(root))
+-                          if directory.startswith(os.path.realpath(root)) else directory))
 +                          .replace(os.sep, "/")
-                           if directory.startswith(os.path.realpath(root)) else directory))
++                          if directory.startswith(os.path.realpath(root))
++                          else os.path.splitdrive(directory)[1].replace(os.sep, "/")))
                  for name, value in answer.variable_db.items():
                      print("    %-5s %s" % (name, value))
+                 if answer == command.NO_ENV: print("    (empty)")
 diff --git a/hwut/auxiliary/shown_path.py b/hwut/auxiliary/shown_path.py
 new file mode 100644
 index 0000000..b3d6e78
@@ -361,7 +404,7 @@ index 86d73f3..8b2f0ca 100644
              read_list.append((path, name, conf_spec.requires_tuple))
      refusal_list.extend(_unexplained_tuple(outermost, declared, read_list))
 diff --git a/hwut/engine/orchestrator/run/orchestrate.py b/hwut/engine/orchestrator/run/orchestrate.py
-index 03b5355..1638b9f 100644
+index 03b5355..462853f 100644
 --- a/hwut/engine/orchestrator/run/orchestrate.py
 +++ b/hwut/engine/orchestrator/run/orchestrate.py
 @@ -28,6 +28,7 @@ and an UNSUPPORTED node each get their 'run-ended', verdict and cause
@@ -372,6 +415,15 @@ index 03b5355..1638b9f 100644
  import asyncio
  import os
  import re
+@@ -1576,7 +1577,7 @@ def orchestrate(root, wish, build_interview=None, label_view=None):
+                                    os.path.abspath(root))
+             #  THE APPLICATION, not the case: 'requires' is its header's
+             #  (ruled 2026-12-08), so its choices say one thing, once.
+-            case = name
++            case = shown_path(name)
+             unexplained = unexplained_case_tuple(outermost, own)
+             if unexplained:
+                 return "%s %s requires %s; %s does not explain %s -- add " \
 @@ -1847,11 +1848,11 @@ def pending_move_note_tuple(tree_plan):
          if test in Bookkeeper(os.path.join(root, directory)).tests(): continue
          there = [d for d in vanished_db.get(test, ()) if d != directory]
@@ -438,6 +490,20 @@ index ec9d4b4..71ef0bc 100644
                                  if under_work_f and shown == "TMP": continue
                                  st = entry.stat(follow_symlinks=False)
                                  if not under_work_f \
+diff --git a/hwut/services/TEST/test-keep.py b/hwut/services/TEST/test-keep.py
+index 5751e1e..9f11859 100755
+--- a/hwut/services/TEST/test-keep.py
++++ b/hwut/services/TEST/test-keep.py
+@@ -99,7 +99,8 @@ def run(source_text, answer_list, commit_f=True, choice="one", unchanged_f=False
+         for root, _, file_list in sorted(os.walk(directory)):
+             for name in sorted(file_list):
+                 path = os.path.join(root, name)
+-                print("\n   == %s" % os.path.relpath(path, directory))
++                print("\n   == %s" % os.path.relpath(path, directory)
++                                          .replace(os.sep, "/"))
+                 with open(path) as file_handle:
+                     for line in file_handle.read().splitlines():
+                         print("   %s" % line)
 diff --git a/hwut/services/_accept_common.py b/hwut/services/_accept_common.py
 index 6c7cb7b..6b35262 100644
 --- a/hwut/services/_accept_common.py
@@ -521,7 +587,7 @@ index a380d66..4afa77a 100644
      if found is None:
          return directory, out
 diff --git a/hwut/services/accept.py b/hwut/services/accept.py
-index 4586706..469a0f0 100644
+index 4586706..8f2ceae 100644
 --- a/hwut/services/accept.py
 +++ b/hwut/services/accept.py
 @@ -73,6 +73,7 @@ from ..engine.orchestrator.run.adapter import \
@@ -560,6 +626,15 @@ index 4586706..469a0f0 100644
      #  ONE CONFIGURATION PER TEST, built as the run builds it, so the
      #  tolerances a proposal honours are the ones the run honoured.
      #  THE COMPARE SETUP IS THE CHOICE'S, not the test's: one scenario,
+@@ -990,7 +992,7 @@ def propose(store, case_sequence, directory, line_n, write,
+             #  spans the whole tree and the script resolves each line
+             #  where it belongs. A path-bearing glob is the wish's own
+             #  form (E-15), relative to the run's root.
+-            label = "%s%s" % (os.path.join(where, case.source_file),
++            label = "%s%s" % (shown_path(os.path.join(where, case.source_file)),
+                               "" if choice is None else " " + choice)
+             #  TOO BIG, OR UNREADABLE: ONE LINE AND NO TARGET. The
+             #  reader is told which case and that it exceeds the
 @@ -1195,7 +1197,8 @@ def main(argv=None, write=None, read_line=None, propose_n=None,
      if found is None: return E_ExitCode.REFUSED
      directory, word_list = found
@@ -601,6 +676,69 @@ index 4586706..469a0f0 100644
              skipped_list.append(key)
              refused_f = True
              continue
+diff --git a/hwut/services/execute.py b/hwut/services/execute.py
+index 19463e7..e0375f8 100644
+--- a/hwut/services/execute.py
++++ b/hwut/services/execute.py
+@@ -40,6 +40,7 @@ run never collides with a test run, or another target run, on the same
+ directory.
+ ______________________________________________________________________________
+ """
++from hwut.auxiliary.shown_path import shown_path
+ import os
+ import shutil
+ import sys
+@@ -176,7 +177,7 @@ def main(argv=None, write=None):
+     #  directory below 'nowhere' binds any target".
+     if not os.path.isdir(arguments["directory"]):
+         write("REFUSED: the directory '%s' does not exist"
+-              % arguments["directory"])
++              % shown_path(arguments["directory"]))
+         return E_ExitCode.REFUSED
+     if arguments["command"] is not None:
+         try:
+diff --git a/hwut/services/gate.py b/hwut/services/gate.py
+index 018f0df..bc50ef7 100644
+--- a/hwut/services/gate.py
++++ b/hwut/services/gate.py
+@@ -35,6 +35,7 @@ EXIT STATUS:
+     4  no-go: nothing failed, and a case is untested on R
+ ______________________________________________________________________________
+ """
++from hwut.auxiliary.shown_path import shown_path
+ import os
+ import sys
+ from dataclasses import dataclass, field
+@@ -241,7 +242,7 @@ def main(argv=None, write=None):
+     directory = directory or "."
+     if not os.path.isdir(directory):
+         write_refusal(write, "REFUSED: the directory '%s' does not exist"
+-                      % directory, USAGE)
++                      % shown_path(directory), USAGE)
+         return E_ExitCode.REFUSED
+     try:
+         answer = do(Request(directory, revision_name))
+diff --git a/hwut/services/help.py b/hwut/services/help.py
+index ccfd9b9..c4123d8 100644
+--- a/hwut/services/help.py
++++ b/hwut/services/help.py
+@@ -92,6 +92,7 @@ EXIT STATUS (E-1, services/_exit.py):
+     2  the command line cannot be read
+ ______________________________________________________________________________
+ """
++from hwut.auxiliary.shown_path import shown_path
+ import os
+ import sys
+ import textwrap
+@@ -661,7 +662,7 @@ def main(argv=None, write=None):
+     if found is None: return E_ExitCode.REFUSED
+     directory, word_list = found
+     if not os.path.isdir(directory):
+-        write("REFUSED: the directory '%s' does not exist" % directory)
++        write("REFUSED: the directory '%s' does not exist" % shown_path(directory))
+         write(USAGE)
+         return E_ExitCode.REFUSED
+     #  THE INSTALLATION CHECK (spec 24; ruled 2026-10-17, D-11 "(a)"):
 diff --git a/hwut/services/lib/accept/engine.py b/hwut/services/lib/accept/engine.py
 index 8d861fe..3834445 100644
 --- a/hwut/services/lib/accept/engine.py
@@ -718,6 +856,27 @@ index 2180692..06b824c 100644
      where = "" if where == "." else where.replace(os.sep, "/")
      def local_f(key):
          head, _, tail = key[0].rpartition("/")
+diff --git a/hwut/services/lib/cov/run.py b/hwut/services/lib/cov/run.py
+index 6e4297c..266b0f6 100644
+--- a/hwut/services/lib/cov/run.py
++++ b/hwut/services/lib/cov/run.py
+@@ -64,6 +64,7 @@ line cannot be read or the output directory may not be emptied, EMPTY
+ where the wish selects nothing.
+ ______________________________________________________________________________
+ """
++from hwut.auxiliary.shown_path import shown_path
+ from ..face import write_refusal
+ import asyncio
+ import os
+@@ -245,7 +246,7 @@ def main(argv=None, write=None, demand=None, write_error=None, ask=None):
+     directory, word_list = found
+     if not os.path.isdir(directory):
+         return _refused(write, "the directory '%s' does not exist"
+-                               % directory)
++                               % shown_path(directory))
+     directory = os.path.abspath(directory)
+ 
+     #  THE BOUNDARY BEFORE THE OUTPUT DIRECTORY: outside a tree the run
 diff --git a/hwut/services/lib/features/TEST/test-faces.py b/hwut/services/lib/features/TEST/test-faces.py
 index 7c548d0..6c9e124 100755
 --- a/hwut/services/lib/features/TEST/test-faces.py
@@ -732,8 +891,29 @@ index 7c548d0..6c9e124 100755
                  for test, choice in found)) or "(none)"))
          except SelectionError as error:
              print("    %-20s REFUSED: %s" % (name, error))
+diff --git a/hwut/services/lib/features/report.py b/hwut/services/lib/features/report.py
+index e735c1d..f2e1ec3 100644
+--- a/hwut/services/lib/features/report.py
++++ b/hwut/services/lib/features/report.py
+@@ -98,6 +98,7 @@ EXIT STATUS (the face's own, intend/55 o-6)
+     3    no TEST directory stands below the root
+ ______________________________________________________________________________
+ """
++from hwut.auxiliary.shown_path import shown_path
+ import os
+ import sys
+ from   dataclasses import dataclass
+@@ -373,7 +374,7 @@ def do(request):
+     directory = request.directory or "."
+     if not os.path.isdir(directory):
+         raise Refused("REFUSED: the directory '%s' does not exist"
+-                      % directory)
++                      % shown_path(directory))
+     root = os.path.abspath(directory)
+     try:
+         #  THE REVISION, ONCE (intend/53 V-4, V-19): a root that cannot
 diff --git a/hwut/services/lib/preferences.py b/hwut/services/lib/preferences.py
-index d7817f9..f214661 100644
+index d7817f9..ee21582 100644
 --- a/hwut/services/lib/preferences.py
 +++ b/hwut/services/lib/preferences.py
 @@ -41,6 +41,7 @@ DESCRIPTION
@@ -769,6 +949,16 @@ index d7817f9..f214661 100644
                  continue
              _collect(inner.node, "", path, known_set, result, note_list)
      return result, note_list
+@@ -141,7 +144,8 @@ def _collect(node, prefix, path, known_set, result, note_list):
+         if hasattr(entry.node, "entry_list"):
+             _collect(entry.node, role + ".", path, known_set, result, note_list)
+             continue
+-        where = "NOTE: %s:%i: colour '%s'" % (path, entry.key_position.line, role)
++        where = "NOTE: %s:%i: colour '%s'" % (shown_path(path),
++                                              entry.key_position.line, role)
+         if known_set is not None and role not in known_set:
+             note_list.append("%s ignored -- no such role" % where)
+             continue
 diff --git a/hwut/services/lib/remove/propose.py b/hwut/services/lib/remove/propose.py
 index 9975316..a0214cd 100644
 --- a/hwut/services/lib/remove/propose.py
@@ -843,7 +1033,7 @@ index e1f3596..a7e3151 100644
  
      #  THE ERROR WITNESS. 'OUT/' witnesses the LAST RUN, and where that
 diff --git a/hwut/services/lib/report/list.py b/hwut/services/lib/report/list.py
-index af652ab..9ca7f46 100644
+index af652ab..087431c 100644
 --- a/hwut/services/lib/report/list.py
 +++ b/hwut/services/lib/report/list.py
 @@ -70,6 +70,7 @@ from ..._target import entered
@@ -863,8 +1053,26 @@ index af652ab..9ca7f46 100644
          return target_line(where, source_file, choice)
  
      found = selection.of_tree(root, wish, view_at(root))
+@@ -222,7 +223,7 @@ def do(request):
+     """
+     directory = request.directory or "."
+     if not os.path.isdir(directory):
+-        raise Refused("REFUSED: the directory '%s' does not exist" % directory)
++        raise Refused("REFUSED: the directory '%s' does not exist" % shown_path(directory))
+     warning_list = []
+     try:
+         line_list = list(line_tuple_of(os.path.abspath(directory),
+@@ -308,7 +309,7 @@ def main(argv=None, write=None):
+     if found is None: return E_ExitCode.REFUSED
+     directory, word_list = found
+     if not os.path.isdir(directory):
+-        write("REFUSED: the directory '%s' does not exist" % directory)
++        write("REFUSED: the directory '%s' does not exist" % shown_path(directory))
+         write(USAGE)
+         return E_ExitCode.REFUSED
+ 
 diff --git a/hwut/services/lib/report/timings.py b/hwut/services/lib/report/timings.py
-index 469fc7c..87037ad 100644
+index 469fc7c..7bed475 100644
 --- a/hwut/services/lib/report/timings.py
 +++ b/hwut/services/lib/report/timings.py
 @@ -38,6 +38,7 @@ DESCRIPTION
@@ -875,6 +1083,15 @@ index 469fc7c..87037ad 100644
  import os
  import sys
  
+@@ -172,7 +173,7 @@ def do(directory=".", table_f=False, recursive_f=False, out_path=None,
+                                 output file cannot be written.
+     """
+     if not os.path.isdir(directory):
+-        write("REFUSED: the directory '%s' does not exist" % directory)
++        write("REFUSED: the directory '%s' does not exist" % shown_path(directory))
+         return E_ExitCode.REFUSED
+     row_list = row_list_of(directory_list_of(directory, recursive_f))
+     if not row_list:
 @@ -190,7 +191,7 @@ def do(directory=".", table_f=False, recursive_f=False, out_path=None,
      except OSError as error:
          write("REFUSED: '%s' cannot be written -- %s" % (out_path, error))
@@ -884,6 +1101,69 @@ index 469fc7c..87037ad 100644
      return E_ExitCode.OK
  
  
+diff --git a/hwut/services/lib/report/wallflowers.py b/hwut/services/lib/report/wallflowers.py
+index 4c81502..c2f2ea2 100644
+--- a/hwut/services/lib/report/wallflowers.py
++++ b/hwut/services/lib/report/wallflowers.py
+@@ -22,6 +22,7 @@ EXIT STATUS
+     3    no wallflower stands below the directory
+ ______________________________________________________________________________
+ """
++from hwut.auxiliary.shown_path import shown_path
+ import os
+ import sys
+ 
+@@ -59,7 +60,7 @@ def main(argv=None, write=None):
+             write(USAGE)
+             return E_ExitCode.REFUSED
+     if not os.path.isdir(directory):
+-        write("REFUSED: the directory '%s' does not exist" % directory)
++        write("REFUSED: the directory '%s' does not exist" % shown_path(directory))
+         write(USAGE)
+         return E_ExitCode.REFUSED
+ 
+diff --git a/hwut/services/lib/run/stability.py b/hwut/services/lib/run/stability.py
+index e24162c..9009dbc 100644
+--- a/hwut/services/lib/run/stability.py
++++ b/hwut/services/lib/run/stability.py
+@@ -69,6 +69,7 @@ EXIT STATUS (E-1, services/_exit.py):
+     3  the command line reads, and asks for nothing
+ ______________________________________________________________________________
+ """
++from hwut.auxiliary.shown_path import shown_path
+ from ..face import write_refusal
+ import asyncio
+ import os
+@@ -470,7 +471,7 @@ def main(argv=None, write=None, write_error=None):
+         write("REFUSED: %s" % error)
+         return E_ExitCode.REFUSED
+     if not os.path.isdir(directory):
+-        write("REFUSED: the directory '%s' does not exist" % directory)
++        write("REFUSED: the directory '%s' does not exist" % shown_path(directory))
+         write(USAGE)
+         return E_ExitCode.REFUSED
+     root = os.path.abspath(directory)
+diff --git a/hwut/services/lib/sanitize/apply.py b/hwut/services/lib/sanitize/apply.py
+index a77a972..c6923d8 100644
+--- a/hwut/services/lib/sanitize/apply.py
++++ b/hwut/services/lib/sanitize/apply.py
+@@ -37,6 +37,7 @@ one was refused by the tree or failed, REFUSED where the file cannot be
+ read or holds a line that spells no command, EMPTY where every line is
+ a comment or blank.
+ """
++from hwut.auxiliary.shown_path import shown_path
+ import os
+ import sys
+ 
+@@ -139,7 +140,7 @@ def main(argv=None, write=None):
+         write("         (write one with 'hwut.sanitize.propose -o <file>')")
+         return E_ExitCode.REFUSED
+     if not os.path.isdir(base):
+-        write("REFUSED: the directory '%s' does not exist" % base)
++        write("REFUSED: the directory '%s' does not exist" % shown_path(base))
+         return E_ExitCode.REFUSED
+     try:
+         command_list, refusal_list = command_list_of(file_name)
 diff --git a/hwut/services/lib/sanitize/command.py b/hwut/services/lib/sanitize/command.py
 index e79062d..ad906c8 100644
 --- a/hwut/services/lib/sanitize/command.py
@@ -917,8 +1197,29 @@ index e79062d..ad906c8 100644
          if issue.word_tuple[1] != platform:
              return CDone(E_Done.REFUSED, "its tests run on '%s', not '%s'"
                                           % (issue.word_tuple[1], platform))
+diff --git a/hwut/services/lib/sanitize/propose.py b/hwut/services/lib/sanitize/propose.py
+index f64b64d..9f2ce24 100644
+--- a/hwut/services/lib/sanitize/propose.py
++++ b/hwut/services/lib/sanitize/propose.py
+@@ -147,6 +147,7 @@ EXIT: OK where something was proposed, EMPTY where nothing is insane,
+ REFUSED where the command line cannot be read or names a target no
+ directory binds.
+ """
++from hwut.auxiliary.shown_path import shown_path
+ from hwut.engine.orchestrator.exploration.tree_explorer import inner_root_note_tuple
+ from ..face import write_refusal
+ import os
+@@ -263,7 +264,7 @@ def main(argv=None, write=None, err=None):
+                                        + sanitize.EXPLICIT_ASPECT_TUPLE
+                   if getattr(arguments, aspect)}
+     if not os.path.isdir(directory):
+-        err("REFUSED: the directory '%s' does not exist" % directory)
++        err("REFUSED: the directory '%s' does not exist" % shown_path(directory))
+         err(USAGE)
+         return E_ExitCode.REFUSED
+     if not aspect_set: aspect_set = set(sanitize.ASPECT_TUPLE)
 diff --git a/hwut/services/remove.py b/hwut/services/remove.py
-index ef0e96b..b8d5a31 100644
+index ef0e96b..2834d9c 100644
 --- a/hwut/services/remove.py
 +++ b/hwut/services/remove.py
 @@ -64,6 +64,7 @@ from ..engine.bookkeeper.api import (Bookkeeper, STORE_DIRECTORY_NAME,
@@ -938,8 +1239,17 @@ index ef0e96b..b8d5a31 100644
      except ValueError: return path
  
  
+@@ -334,7 +335,7 @@ def main(argv=None, write=None, read_line=None):
+         write("REFUSED: %s" % error)
+         return E_ExitCode.REFUSED
+     if not os.path.isdir(directory):
+-        write("REFUSED: the directory '%s' does not exist" % directory)
++        write("REFUSED: the directory '%s' does not exist" % shown_path(directory))
+         write(USAGE)
+         return E_ExitCode.REFUSED
+     if not word_list:
 diff --git a/hwut/services/rename.py b/hwut/services/rename.py
-index 6978cb0..7f514a6 100644
+index 6978cb0..024d825 100644
 --- a/hwut/services/rename.py
 +++ b/hwut/services/rename.py
 @@ -98,6 +98,7 @@ from   ._follow                  import labels_renamed
@@ -970,8 +1280,107 @@ index 6978cb0..7f514a6 100644
  
      def text(self) -> str:
          """RETURN: str, 'app [choice] -> [dir/]app' [choice]', as
+@@ -577,7 +578,7 @@ def _read(argv: list[str], write: Callable[[str], None]):
+     yes_f     = arguments.dont_ask
+     word_list = [KEYWORD if w == stand_in else w for w in arguments.word]
+     if not Path(directory).is_dir():
+-        write(f"REFUSED: the directory '{directory}' does not exist")
++        write(f"REFUSED: the directory '{shown_path(directory)}' does not exist")
+         write(USAGE)
+         return None, yes_f
+     if not word_list:
+@@ -620,7 +621,7 @@ def _read(argv: list[str], write: Callable[[str], None]):
+             target_dir, fresh_test = source_dir, fresh
+         fresh_choice = None
+         if not Path(target_dir).is_dir():
+-            write(f"REFUSED: the target directory '{target_dir}' does not exist")
++            write(f"REFUSED: the target directory '{shown_path(target_dir)}' does not exist")
+             return None, yes_f
+         #  A TEST MOVES INTO A TEST DIRECTORY ONLY (B-13, ruled
+         #  2026-12-11, exploration R-106). MEASURED before (07afff0 +
+diff --git a/hwut/services/renovate.py b/hwut/services/renovate.py
+index dafe970..230fd89 100644
+--- a/hwut/services/renovate.py
++++ b/hwut/services/renovate.py
+@@ -83,6 +83,7 @@ DESCRIPTION
+        TEST directory; FAULT where a write failed.
+ ______________________________________________________________________________
+ """
++from hwut.auxiliary.shown_path import shown_path
+ import os
+ import re
+ import sys
+@@ -169,7 +170,7 @@ def do(request):
+     """
+     root = request.directory or "."
+     if not os.path.isdir(root):
+-        raise Refused("REFUSED: the directory '%s' does not exist" % root)
++        raise Refused("REFUSED: the directory '%s' does not exist" % shown_path(root))
+     try:
+         tree = explore_tree(root)
+         top  = root_conf_directory(root)
+diff --git a/hwut/services/report.py b/hwut/services/report.py
+index 8ff38ea..4f600a3 100644
+--- a/hwut/services/report.py
++++ b/hwut/services/report.py
+@@ -72,6 +72,7 @@ EXIT STATUS (E-1, services/_exit.py):
+     3  the command line reads, and selects nothing
+ ______________________________________________________________________________
+ """
++from hwut.auxiliary.shown_path import shown_path
+ import os
+ import itertools
+ import shutil
+@@ -1167,7 +1168,7 @@ def do(request, sink):
+     """
+     directory = request.directory or "."
+     if not os.path.isdir(directory):
+-        raise Refused("REFUSED: the directory '%s' does not exist" % directory)
++        raise Refused("REFUSED: the directory '%s' does not exist" % shown_path(directory))
+     try:
+         #  THE REVISION, ONCE (intend/53 V-4, V-19): a root that cannot
+         #  say it is refused.
+@@ -1276,7 +1277,7 @@ def main(argv=None, write=None):
+     if found is None: return E_ExitCode.REFUSED
+     directory, word_list = found
+     if not os.path.isdir(directory):
+-        write("REFUSED: the directory '%s' does not exist" % directory)
++        write("REFUSED: the directory '%s' does not exist" % shown_path(directory))
+         write(USAGE)
+         return E_ExitCode.REFUSED
+ 
+diff --git a/hwut/services/run.py b/hwut/services/run.py
+index 2dc2389..5b5b77e 100644
+--- a/hwut/services/run.py
++++ b/hwut/services/run.py
+@@ -55,6 +55,7 @@ EXIT STATUS (E-1, services/_exit.py):
+        is incomplete (wins over 1)
+ ______________________________________________________________________________
+ """
++from hwut.auxiliary.shown_path import shown_path
+ import sys
+ #  A TAB IS ANSWERED BEFORE ANYTHING IS IMPORTED (services E-151): the
+ #  completer imports 'os' and 're' alone; the setup may import anything.
+@@ -464,7 +465,7 @@ def do(request: Request, sink=None, flow=None, write=None):
+     """
+     directory = request.directory or "."
+     if not os.path.isdir(directory):
+-        raise Refused("REFUSED: the directory '%s' does not exist" % directory)
++        raise Refused("REFUSED: the directory '%s' does not exist" % shown_path(directory))
+     directory = os.path.abspath(directory)
+ 
+     try:
+@@ -643,7 +644,7 @@ def _main(argv, write, write_error, captured_f, event_sink=None,
+     directory, word_list = found
+     
+     if not os.path.isdir(directory):
+-        return _abort(write, "the directory '%s' does not exist" % directory)
++        return _abort(write, "the directory '%s' does not exist" % shown_path(directory))
+ 
+     request = Request(
+         directory = directory,
 diff --git a/hwut/services/sanitize.py b/hwut/services/sanitize.py
-index 5d08eef..73495a6 100644
+index 5d08eef..6ca4515 100644
 --- a/hwut/services/sanitize.py
 +++ b/hwut/services/sanitize.py
 @@ -119,6 +119,7 @@ SOURCE_EXTENSION_SET   = frozenset((
@@ -1009,7 +1418,16 @@ index 5d08eef..73495a6 100644
                                  ", ".join("'%s'" % n for n in foreign),
                                  ", ".join("'%s'" % n
                                            for n in sorted(bound_set))))
-@@ -1271,7 +1272,8 @@ def command_main(verb, argv=None, write=None, ask=None, help_text=""):
+@@ -1255,7 +1256,7 @@ def command_main(verb, argv=None, write=None, ask=None, help_text=""):
+         else:
+             word_list.append(argument)
+     if not os.path.isdir(base):
+-        write("REFUSED: the directory '%s' does not exist" % base)
++        write("REFUSED: the directory '%s' does not exist" % shown_path(base))
+         write(usage)
+         return E_ExitCode.REFUSED
+     if word_list == ["root"]:
+@@ -1271,14 +1272,16 @@ def command_main(verb, argv=None, write=None, ask=None, help_text=""):
          if standing is not None:
              if os.path.abspath(standing) == os.path.abspath(base):
                  write("nothing to do: a root stands: '%s'"
@@ -1019,6 +1437,15 @@ index 5d08eef..73495a6 100644
                  return E_ExitCode.OK
              #  BELOW A ROOT, 'root' WOULD CUT A PROJECT OUT OF A TREE
              #  (RQ-1, intend/45 R-3): refused (D-89, 2026-11-22).
+             write("REFUSED: root -- a root stands above: '%s' => none "
+                   "below it: a root below a root is a project of its own, "
+                   "never run from above"
+-                  % os.path.join(shown(base, standing), ROOT_CONF_NAME))
++                  % shown_path(os.path.join(shown(base, standing),
++                                            ROOT_CONF_NAME)))
+             return E_ExitCode.REFUSED
+         if ask is None:
+             if not sys.stdin.isatty():
 diff --git a/hwut/services/verify.py b/hwut/services/verify.py
 index 51df909..4a8940a 100644
 --- a/hwut/services/verify.py
