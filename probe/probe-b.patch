@@ -1,3 +1,164 @@
+diff --git a/hwut/HWUT_ROOT/FEATURES/adm/requirement_per_system.txt b/hwut/HWUT_ROOT/FEATURES/adm/requirement_per_system.txt
+new file mode 100644
+index 0000000..f006ec5
+--- /dev/null
++++ b/hwut/HWUT_ROOT/FEATURES/adm/requirement_per_system.txt
+@@ -0,0 +1,2 @@
++A row of 'adm/requirement-list.txt' may name the systems it is a requirement on ('census@linux,macos,bsd,qnx'); elsewhere 'adm/requirement-check.sh' and 'hwut.help' do not look for it, and the Debian package's 'Depends' carries it only where it holds on Linux.
++Ruled 2026-12-18, intend/59 N-12.
+diff --git a/hwut/HWUT_ROOT/FEATURES/auxiliary/path_shown_with_slash.txt b/hwut/HWUT_ROOT/FEATURES/auxiliary/path_shown_with_slash.txt
+new file mode 100644
+index 0000000..6c58e91
+--- /dev/null
++++ b/hwut/HWUT_ROOT/FEATURES/auxiliary/path_shown_with_slash.txt
+@@ -0,0 +1,2 @@
++hwut writes '/' between the parts of a path wherever its own text names one -- a diff's head, 'forgotten:', a listing, a STAIN, a REFUSED -- on every system; what a test application prints is left as it is.
++Ruled 2026-12-17, intend/59 N-11; auxiliary RATIONALE-shown_path S-1.
+diff --git a/hwut/HWUT_ROOT/FEATURES/engine/orchestrator/plan/probe_library.txt b/hwut/HWUT_ROOT/FEATURES/engine/orchestrator/plan/probe_library.txt
+new file mode 100644
+index 0000000..a611882
+--- /dev/null
++++ b/hwut/HWUT_ROOT/FEATURES/engine/orchestrator/plan/probe_library.txt
+@@ -0,0 +1,2 @@
++A 'probe:' line in 'HWUT_ROOT/tools.rst' may name a shared library as 'library:<name>': found by the system's loader, or named by the variable 'HWUT_LIB<NAME>'; where it is not, every case requiring the tool is skipped, never booked, and the NOTE says 'not found'.
++Ruled 2026-12-18, intend/59 N-12.
+diff --git a/hwut/HWUT_ROOT/feature_db.csv b/hwut/HWUT_ROOT/feature_db.csv
+index a14cb05..ff66b3a 100644
+--- a/hwut/HWUT_ROOT/feature_db.csv
++++ b/hwut/HWUT_ROOT/feature_db.csv
+@@ -2315,3 +2315,6 @@ HWUT-2313 ; adm.bundle_refuses_another_branch
+ HWUT-2314 ; auxiliary.env_section_per_system
+ HWUT-2315 ; engine.operations.run.shebang_read_by_hwut
+ HWUT-2316 ; engine.compare.path_region
++HWUT-2317 ; auxiliary.path_shown_with_slash
++HWUT-2318 ; engine.orchestrator.plan.probe_library
++HWUT-2319 ; adm.requirement_per_system
+diff --git a/hwut/HWUT_ROOT/setup.conf b/hwut/HWUT_ROOT/setup.conf
+index f95d75c..e81bd62 100644
+--- a/hwut/HWUT_ROOT/setup.conf
++++ b/hwut/HWUT_ROOT/setup.conf
+@@ -86,7 +86,7 @@ hwut {
+            verify: "$(ssh-keygen -Y verify -f HWUT_ROOT/allowed_signers -I hwut-release -n hwut-record -s \"$HWUT_SIGNATURE\")" }
+ 
+     platform = [ { name  = "local"
+-                   tools = ["iverilog", "ssh-keygen"] }
++                   tools = ["iverilog", "ssh-keygen", "libvterm"] }
+                  { name   = "linux"
+                    kind   = "container"
+                    image  = "hwut-dev"
+diff --git a/hwut/HWUT_ROOT/tools.rst b/hwut/HWUT_ROOT/tools.rst
+index 625e187..fce14cf 100644
+--- a/hwut/HWUT_ROOT/tools.rst
++++ b/hwut/HWUT_ROOT/tools.rst
+@@ -31,6 +31,18 @@ alternatives, any one enough. A part that does not read refuses the run.
+ A tool is probed where it runs: a remote host's by its daemon, on the
+ host; a toolbox's stand-ins take the ``linux`` names.
+ 
++A ``library:<name>`` among the programs is a shared library: found by the
++system's loader, or named by the variable ``HWUT_LIB<NAME>`` (``HWUT_LIBVTERM``)
++as the test writing support names it. The NOTE then says ``not found``.
++
++[[libvterm]]
++    libvterm -- the terminal the test writing support's ``hwut_vterm``
++    reads a program's screen through (support/test_writing, support/demo,
++    the keyed merge screen's own page). ``hwut_vterm`` needs a POSIX
++    pseudo-terminal besides: Windows has none, and the library is no
++    requirement there (adm/requirement-list.txt, ``census@linux,...``).
++    probe: library:vterm
++
+ [[iverilog]]
+     Icarus Verilog -- ``iverilog`` and its runtime ``vvp``: the simulator
+     under which the remote agent and its prototype are tested
+diff --git a/hwut/adm/TEST/GOOD/test-requirement-check.sh--system.txt b/hwut/adm/TEST/GOOD/test-requirement-check.sh--system.txt
+new file mode 100644
+index 0000000..716ee06
+--- /dev/null
++++ b/hwut/adm/TEST/GOOD/test-requirement-check.sh--system.txt
+@@ -0,0 +1,5 @@
++ok       program sh              census -                      stands, a requirement here
++
++every requirement of the census stands.
++exit: 0
++<hwut-end>
+diff --git a/hwut/adm/TEST/test-requirement-check.sh b/hwut/adm/TEST/test-requirement-check.sh
+index 1131b73..5686f72 100755
+--- a/hwut/adm/TEST/test-requirement-check.sh
++++ b/hwut/adm/TEST/test-requirement-check.sh
+@@ -4,7 +4,12 @@
+ # @hwut {
+ #     title    = "adm/requirement-check.sh: ok, MISSING, OLD; exit 1 for the census and the test writing support"
+ #     features = ["adm.requirement_check"]
+-#     choices  = ["census", "road", "support"]
++#     choices {
++#         census  { features = ["adm.requirement_check"] }
++#         road    { features = ["adm.requirement_check"] }
++#         support { features = ["adm.requirement_check"] }
++#         system  { features = ["adm.requirement_per_system"] }
++#     }
+ # }
+ #
+ # ---------------------------------------------------------------------------
+@@ -23,6 +28,11 @@
+ #            E-217), with the kinds 'perl' (a module: 'strict' stands) and
+ #            'header' ('stdio.h' stands): the missing ones name the
+ #            languages that go red, exit 1.
++#   system   rows naming systems ('census@<systems>', ruled 2026-12-18,
++#            intend/59 N-12): one naming this system and another holds
++#            here; one naming another system alone is not looked for --
++#            its absent program counts nowhere, exit 0. 'libvterm' is
++#            such a row: no requirement on Windows.
+ # ---------------------------------------------------------------------------
+ HERE=$(cd "$(dirname "$0")" && pwd)
+ 
+@@ -34,7 +44,19 @@ cp "$HERE/../requirement-check.sh" "$WORK/"
+ #  the suite runs (the census installs through it); its version is far
+ #  below 999 and far above 0.1.
+ need=$1
+-if [ "$need" = support ]; then
++if [ "$need" = system ]; then
++#  THIS SYSTEM and ANOTHER, as the script names them.
++case "$(uname -s)" in
++    Linux) this=linux ;; Darwin) this=macos ;; *BSD|DragonFly) this=bsd ;;
++    QNX) this=qnx ;; MINGW*|MSYS*|CYGWIN*) this=windows ;; *) this=unknown ;;
++esac
++other=qnx; [ "$this" = qnx ] && other=bsd
++cat > "$WORK/requirement-list.txt" <<EOF
++program  sh                    census@$other,$this  -   stands, a requirement here
++program  no-such-program-x     census@$other        -   absent, a requirement elsewhere only
++program  no-such-program-y     road@$other          -   the same, of a road
++EOF
++elif [ "$need" = support ]; then
+ cat > "$WORK/requirement-list.txt" <<EOF
+ program  sh                    support:all            -   a program that stands
+ program  no-such-program-x     support:erlang,prolog  -   a program that does not
+diff --git a/hwut/adm/WORK/intend/59-native-every-os.txt b/hwut/adm/WORK/intend/59-native-every-os.txt
+index 10436cd..908483b 100644
+--- a/hwut/adm/WORK/intend/59-native-every-os.txt
++++ b/hwut/adm/WORK/intend/59-native-every-os.txt
+@@ -69,8 +69,21 @@ N-10 A test application that prints a path subject to the system prints
+      prints such paths itself, the marker cannot be printed: the test
+      filters the output ('sed' or so) -- for the book writers.
+ N-11 hwut writes '/' in its OWN text where it names a path (diff headers,
+-     'forgotten:', listings, STAIN, REFUSED). NOT YET BUILT: about 25
+-     modules, verifiable on Windows alone.
++     'forgotten:', listings, STAIN, REFUSED). BUILT, cut 7: one function,
++     'auxiliary/shown_path.py', at about 85 sites in 45 modules;
++     auxiliary RATIONALE-shown_path S-1. MEASURED on windows-latest:
++     85 line forms differing by the separator alone (d108252 + cut 5)
++     -> 0 (d4a0f60 + cut 7); census 1324 ok / 326 fail.
++
++RULED 2026-12-18, on the pages that need libvterm ("Actually, yes (b).
++But the packager and the book writers also need to be aware of the
++restriction"; on the package: "Os dependent requirement"):
++N-12 A page using 'hwut_vterm' states 'requires = ["libvterm"]'; the
++     probe names a shared library ('library:vterm'). A row of
++     'adm/requirement-list.txt' may name the systems it holds on;
++     libvterm holds on linux, macos, bsd, qnx -- not on Windows, where
++     'hwut_vterm' finds no POSIX pseudo-terminal. BUILT, cut 8: plan
++     RATIONALE P-30; packaging README; README-hwut_vterm section 4.
+ 
+ COMPONENTS CONCERNED:
+   auxiliary                    revision.py ('get_data'), signature.py
 diff --git a/hwut/adm/book_stain.py b/hwut/adm/book_stain.py
 index 6f2ce0b..e04992f 100644
 --- a/hwut/adm/book_stain.py
@@ -61,6 +222,112 @@ index 0075442..24b22bb 100755
  
      for kind, note in (("GREW", "extra lines; every recorded line "
                                  "stands, in order"),
+diff --git a/hwut/adm/import_graph.py b/hwut/adm/import_graph.py
+index 523991b..f67752d 100755
+--- a/hwut/adm/import_graph.py
++++ b/hwut/adm/import_graph.py
+@@ -134,7 +134,11 @@ def imported_tuple(root, module_path):
+     whole = os.path.join(root, module_path)
+     try:
+         with open(whole, "r", encoding="utf-8") as file_handle:
+-            tree = ast.parse(file_handle.read(), filename=whole)
++            #  THE FILE'S OWN NAME, on every system: Python names it by its
++            #  last part after the SYSTEM's separator, and 'whole' mixes
++            #  both on Windows (intend/59 N-11).
++            tree = ast.parse(file_handle.read(),
++                             filename=module_path.rsplit("/", 1)[-1])
+     except (SyntaxError, UnicodeDecodeError, OSError) as error:
+         return (), "%s: %s" % (module_path, error)
+ 
+diff --git a/hwut/adm/packaging/README.txt b/hwut/adm/packaging/README.txt
+index 5249d9d..f4d14bb 100644
+--- a/hwut/adm/packaging/README.txt
++++ b/hwut/adm/packaging/README.txt
+@@ -84,6 +84,26 @@ README.md, the book -- and a reader compares it once:
+     ssh-keygen -lf hwut/HWUT_ROOT/allowed_signers
+ 
+ 
++WHAT A PACKAGE REQUIRES, AND WHERE
++______________________________________________________________________________
++
++The wheel's dependencies and the Debian package's 'Depends' are read off
++'adm/requirement-list.txt' ('services/lib/requirements.py'), never
++restated. A row may name the systems it holds on ('census@linux,macos,
++bsd,qnx', intend/59 N-12): 'libvterm' is such a row. It serves the test
++writing support's 'hwut_vterm' alone -- hwut itself never loads it -- and
++'hwut_vterm' needs a POSIX pseudo-terminal, which Windows has not. So:
++
++    Debian 'Depends'    libvterm0 (the row holds on Linux)
++    wheel               no library: a wheel carries none
++    hwut.help           names libvterm as missing on Linux, macOS, BSD,
++                        QNX; on Windows it does not look for it
++    a page using it     'requires = ["libvterm"]': skipped where absent
++
++A packager for another system names the library as that system's
++package does; for Windows there is nothing to bring.
++
++
+ ROTATING THE KEY
+ ______________________________________________________________________________
+ 
+diff --git a/hwut/adm/requirement-check.sh b/hwut/adm/requirement-check.sh
+index 2798739..17d0f82 100755
+--- a/hwut/adm/requirement-check.sh
++++ b/hwut/adm/requirement-check.sh
+@@ -38,9 +38,24 @@ sys.exit(0 if ctypes.util.find_library('$2') else 1)" > /dev/null 2>&1 ;;
+     esac
+ }
+ 
++#  THIS SYSTEM as a row names it ('census@linux,macos'): a row naming
++#  other systems alone is no requirement here.
++case "$(uname -s)" in
++    Linux)                    system=linux ;;
++    Darwin)                   system=macos ;;
++    *BSD|DragonFly)           system=bsd ;;
++    QNX)                      system=qnx ;;
++    MINGW*|MSYS*|CYGWIN*)     system=windows ;;
++    *)                        system=unknown ;;
++esac
++
+ missing_n=0
+ red_list=""             #  the languages of a missing 'support:' row
+ while read -r kind name need package rest; do
++    case "$need" in
++        *@*) case ",${need#*@}," in *",$system,"*) need=${need%%@*} ;;
++                                    *) continue ;; esac ;;
++    esac
+     #  AN ENTRY IS A LINE WHOSE FIRST AND THIRD WORDS ARE OF THE LIST'S
+     #  OWN VOCABULARY; everything else is the list's prose.
+     case "$kind" in program|python|library|perl|header) ;; *) continue ;; esac
+diff --git a/hwut/adm/requirement-list.txt b/hwut/adm/requirement-list.txt
+index 4bd1aaf..8b6f022 100644
+--- a/hwut/adm/requirement-list.txt
++++ b/hwut/adm/requirement-list.txt
+@@ -24,6 +24,10 @@ THE COLUMNS, separated by blanks; '#' opens a comment:
+               numbers it
+     need      census    'bin/hwut.run' over the tree is red without it
+               road      one road of hwut wants it; the census does not
++              census@<system>,...   (also 'road@...') a requirement on
++                        the systems named alone -- 'windows', 'linux',
++                        'macos', 'bsd', 'qnx'; elsewhere it is not
++                        looked for, and 'hwut.help' does not name it
+               support:<language>,...
+                         the test writing support of those languages and
+                         their demonstrations ('support/') are red without
+@@ -70,9 +74,11 @@ python   psutil>=5.9.8           census  python3-psutil>=5.9.8           hwut im
+ python   pint>=0.26.2            census  python3-pint                    quantities with units ('quantity(...)' in pype)
+ #        RQ-7, measured with 0.26.2 only; Debian's numbering not measured
+ 
+-library  vterm           census  libvterm0              testing terminal programs ('hwut_vterm')
++library  vterm           census@linux,macos,bsd,qnx  libvterm0  testing terminal programs ('hwut_vterm')
+ #        read by 'support/test_writing/python/hwut_vterm.py'; red without it:
+-#        'test-hwut_vterm.py', 'keyed/TEST/test-screen.py'
++#        'test-hwut_vterm.py', 'keyed/TEST/test-screen.py'. Not on Windows:
++#        'hwut_vterm' needs a POSIX pseudo-terminal, which Windows has not;
++#        a page using it states 'requires = ["libvterm"]' (HWUT_ROOT/tools.rst)
+ 
+ program  pdflatex        road    texlive-latex-base     'hwut.cov.conv.to_pdf'
+ program  latexmk         road    latexmk                the same
 diff --git a/hwut/adm/support_layout.py b/hwut/adm/support_layout.py
 index 2c2ab02..ab9146a 100644
 --- a/hwut/adm/support_layout.py
@@ -93,7 +360,7 @@ index 2c2ab02..ab9146a 100644
              try:
 diff --git a/hwut/auxiliary/RATIONALE-shown_path.txt b/hwut/auxiliary/RATIONALE-shown_path.txt
 new file mode 100644
-index 0000000..bbcb480
+index 0000000..9132eb7
 --- /dev/null
 +++ b/hwut/auxiliary/RATIONALE-shown_path.txt
 @@ -0,0 +1,34 @@
@@ -123,7 +390,7 @@ index 0000000..bbcb480
 +  text: there the application marks it '((://<path>))' (compare C-28).
 +
 +COST:
-+  About 60 sites in 32 modules. A new site that prints a path without
++  About 85 sites in 45 modules. A new site that prints a path without
 +  'shown_path' is found on Windows alone.
 +
 +GRAVEYARD:
@@ -131,23 +398,32 @@ index 0000000..bbcb480
 +    it would hide a real difference in a subject's own output.
 +  - Replacing '\' in everything hwut writes: it would alter the
 +    subject's text a diff shows.
-diff --git a/hwut/auxiliary/TEST/BOOK/book.csv b/hwut/auxiliary/TEST/BOOK/book.csv
-index b1e39cb..c1c98bd 100644
---- a/hwut/auxiliary/TEST/BOOK/book.csv
-+++ b/hwut/auxiliary/TEST/BOOK/book.csv
-@@ -1,5 +1,11 @@
--# vut-register 5 generation:14 apps:2 marks:0=8,1=4
-+# vut-register 5 generation:21 apps:3 marks:0=8,1=4,2=6
- test;choice;stain;test_id;choice_id
-+test-command.py;env;;2;1
-+;pieces;;2;0
-+;refused;;2;2
-+;resolve;;2;3
-+;systems;;2;5
-+;words;;2;4
- test-directory-mutex.py;age;;0;0
- ;dead;;0;1
- ;foreign;;0;2
+diff --git a/hwut/auxiliary/TEST/GOOD/test-shown_path.py--posix.txt b/hwut/auxiliary/TEST/GOOD/test-shown_path.py--posix.txt
+new file mode 100644
+index 0000000..3312c1c
+--- /dev/null
++++ b/hwut/auxiliary/TEST/GOOD/test-shown_path.py--posix.txt
+@@ -0,0 +1,6 @@
++    'GOOD/test-a.sh--x.txt'              -> 'GOOD/test-a.sh--x.txt'
++    'name\\with\\backslash'              -> 'name\\with\\backslash'
++    ''                                   -> ''
++    None                                 -> None
++    PurePosixPath('GOOD/x.txt')          -> 'GOOD/x.txt'
++<hwut-end>
+diff --git a/hwut/auxiliary/TEST/GOOD/test-shown_path.py--windows.txt b/hwut/auxiliary/TEST/GOOD/test-shown_path.py--windows.txt
+new file mode 100644
+index 0000000..bb81750
+--- /dev/null
++++ b/hwut/auxiliary/TEST/GOOD/test-shown_path.py--windows.txt
+@@ -0,0 +1,8 @@
++    'GOOD\\test-a.sh--x.txt'             -> 'GOOD/test-a.sh--x.txt'
++    '..\\..\\a\\TEST'                    -> '../../a/TEST'
++    'TMP/store\\x.stdout'                -> 'TMP/store/x.stdout'
++    'plain'                              -> 'plain'
++    ''                                   -> ''
++    None                                 -> None
++    PurePosixPath('GOOD/test-a.sh--x.link') -> 'GOOD/test-a.sh--x.link'
++<hwut-end>
 diff --git a/hwut/auxiliary/TEST/test-command.py b/hwut/auxiliary/TEST/test-command.py
 index e6a5ed4..4310928 100755
 --- a/hwut/auxiliary/TEST/test-command.py
@@ -163,6 +439,66 @@ index e6a5ed4..4310928 100755
                  for name, value in answer.variable_db.items():
                      print("    %-5s %s" % (name, value))
                  if answer == command.NO_ENV: print("    (empty)")
+diff --git a/hwut/auxiliary/TEST/test-shown_path.py b/hwut/auxiliary/TEST/test-shown_path.py
+new file mode 100755
+index 0000000..5176f8c
+--- /dev/null
++++ b/hwut/auxiliary/TEST/test-shown_path.py
+@@ -0,0 +1,54 @@
++#! /usr/bin/env python3
++#
++# @hwut {
++#     title    = "A path as hwut writes it in its own text: '/' on every system"
++#     choices {
++#         windows   { features = ["auxiliary.path_shown_with_slash"] }
++#         posix     { features = ["auxiliary.path_shown_with_slash"] }
++#     }
++# }
++#
++"""SPDX-License: MIT; Project HWUT; (C) Frank-Rene Schaefer
++______________________________________________________________________________
++
++PURPOSE: 'auxiliary/shown_path' (intend/59 N-11, ruled 2026-12-17;
++         auxiliary RATIONALE-shown_path S-1).
++         MEASURED before (d108252, windows-latest): 85 line forms in 49
++         failing cases of hwut's own tree differed in nothing but the
++         separator of a path hwut had written itself.
++
++CHOICES:
++
++windows   the system's separator is '\\' (set by the page, so that any
++          system shows it): every '\\' becomes '/'; a Path is taken; None
++          stays None; a '/' already there stays.
++posix     the system's separator is '/': nothing changes, a '\\' in a
++          name included -- on Linux it is a character, not a separator.
++______________________________________________________________________________
++"""
++import os
++import sys
++from   pathlib import PurePosixPath
++
++sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
++                                "..", "..", ".."))
++from hwut.auxiliary import shown_path as module                # noqa: E402
++
++
++def shown_list(separator, path_list):
++    """RETURN: None. Prints each path and what 'shown_path' makes of it,
++               with the system's separator set to 'separator'."""
++    module.SEPARATOR = separator
++    for path in path_list:
++        print("    %-36r -> %r" % (path, module.shown_path(path)))
++
++
++if __name__ == "__main__":
++    if sys.argv[1] == "windows":
++        shown_list("\\", ["GOOD\\test-a.sh--x.txt", "..\\..\\a\\TEST",
++                          "TMP/store\\x.stdout", "plain", "", None,
++                          PurePosixPath("GOOD/test-a.sh--x.link")])
++    elif sys.argv[1] == "posix":
++        shown_list("/", ["GOOD/test-a.sh--x.txt", "name\\with\\backslash",
++                         "", None, PurePosixPath("GOOD/x.txt")])
++    print("<hwut-end>")
 diff --git a/hwut/auxiliary/shown_path.py b/hwut/auxiliary/shown_path.py
 new file mode 100644
 index 0000000..b3d6e78
@@ -382,8 +718,134 @@ index 44c3ba6..6b49515 100755
          Exception.__init__(self,
              "'%s' is the old place of '%s' => hwut.renovate"
              % (shown.replace(os.sep, "/"), ROOT_CONF_NAME))
+diff --git a/hwut/engine/orchestrator/plan/RATIONALE.txt b/hwut/engine/orchestrator/plan/RATIONALE.txt
+index 97f1b15..196b3bc 100644
+--- a/hwut/engine/orchestrator/plan/RATIONALE.txt
++++ b/hwut/engine/orchestrator/plan/RATIONALE.txt
+@@ -579,3 +579,27 @@ COST      A system name is free: a misspelt one ('windwos') is never
+           a program name with a comma cannot be probed.
+ GRAVEYARD One program per system without alternatives (D-12's letter):
+           'pwsh, powershell' in its own example needs them.
++
++
++P-30 A 'probe:' MAY NAME A SHARED LIBRARY                     (2026-12-18)
++     (intend/59 N-12: "Actually, yes (b)"; "Os dependent requirement")
++----------------------------------------------------------------------------
++PROBLEM   The pages of the test writing support that use 'hwut_vterm'
++          went red wherever libvterm is absent -- 27 of 53 sandbox
++          failures measured 2026-12-15, 20 cases on windows-latest. A
++          probe knew programs on PATH alone; a library is on none.
++DECISION  An item 'library:<name>' of a 'probe:' line is a shared
++          library: found where 'HWUT_LIB<NAME>' names it, else where the
++          system's loader finds it (ctypes.util.find_library), as
++          'hwut_vterm' finds libvterm. Missing, the NOTE says 'not
++          found', not 'not on PATH'. A toolbox lays no stand-in for it
++          and does not probe it in its image. 'HWUT_ROOT/tools.rst':
++          '[[libvterm]] probe: library:vterm'; 'local' announces it; the
++          35 pages that use it state 'requires = ["libvterm"]'.
++          MEASURED (plan test-probe-system.py 'library').
++COST      The page-level 'requires' (P-25) skips a page's 'missing'
++          choice too where the library is absent; it runs wherever the
++          library stands, by naming no file.
++GRAVEYARD A label and a label expression for the Windows run: chosen by
++          hand per run, and Linux without the library stays red.
++
+diff --git a/hwut/engine/orchestrator/plan/TEST/GOOD/test-probe-system.py--library.txt b/hwut/engine/orchestrator/plan/TEST/GOOD/test-probe-system.py--library.txt
+new file mode 100644
+index 0000000..cb5b147
+--- /dev/null
++++ b/hwut/engine/orchestrator/plan/TEST/GOOD/test-probe-system.py--library.txt
+@@ -0,0 +1,13 @@
++--- no such library
++$ probe: library:hwutnolib
++  on PATH:    [exit 4]
++    RESULTS: 0 ok, 0 fail, 1 skip, <t>
++    NOTE: platform 'local' NOT PROVIDED (provide): a declared tool its probe finds missing (platform local does not provide tool pwsh (not found: library:hwutnolib; HWUT_ROOT/tools.rst probe)); 1 case(s) skipped, not booked; take it out: '--exclude-local'.
++--- the library named by HWUT_LIBHWUTNOLIB
++$ probe: library:hwutnolib
++  on PATH:    [exit 0]
++    END   test-t.sh .................................................... [OK]
++    RESULTS: 1 ok, 0 fail, <t>
++    NOTE: verdicts for revision=fixture
++SUCCESS: a probe resolves its programs for the system it runs on.
++<hwut-end>
+diff --git a/hwut/engine/orchestrator/plan/TEST/test-probe-system.py b/hwut/engine/orchestrator/plan/TEST/test-probe-system.py
+index 75ffe27..3982493 100755
+--- a/hwut/engine/orchestrator/plan/TEST/test-probe-system.py
++++ b/hwut/engine/orchestrator/plan/TEST/test-probe-system.py
+@@ -6,6 +6,7 @@
+ #         system       { features = ["engine.orchestrator.plan.probe_per_system"] }
+ #         alternatives { features = ["engine.orchestrator.plan.probe_per_system"] }
+ #         fault        { features = ["engine.orchestrator.plan.probe_per_system"] }
++#         library      { features = ["engine.orchestrator.plan.probe_library"] }
+ #     }
+ #     tolerance { eq_pattern = ["SUCCESS.*"] }
+ # }
+@@ -27,7 +28,7 @@
+ # needed; 'pwsh | windows: pwsh, powershell' probed the programs 'pwsh',
+ # '|', 'windows:', 'pwsh,' and 'powershell'.
+ #
+-# CHOICES: system, alternatives, fault;
++# CHOICES: system, alternatives, fault, library;
+ #
+ # system        tools.rst: 'probe: hwut-p-general | <this system>:
+ #               hwut-p-mine | elsewhere: hwut-p-other'. Only hwut-p-mine
+@@ -39,6 +40,11 @@
+ #               PATH: runs; hwut-b alone: skipped, 'hwut-a1 or hwut-a2'.
+ # fault         'probe: hwut-x | windows hwut-y' (no ':'): the run is
+ #               refused before it begins, the tool and the part named.
++# library       'probe: library:hwutnolib' (ruled 2026-12-18, intend/59
++#               N-12: a page using 'hwut_vterm' requires 'libvterm'): no
++#               such library: skipped, the NOTE saying 'not found', not
++#               'not on PATH'; then 'HWUT_LIBHWUTNOLIB' naming a file, as
++#               'HWUT_LIBVTERM' names libvterm's: the case runs.
+ import os
+ import platform
+ import re
+@@ -76,9 +82,10 @@ def tree(probe):
+     return root
+ 
+ 
+-def run(probe, program_list, title):
++def run(probe, program_list, title, variable_db=None):
+     """RETURN: None. 'hwut.run' over a new tree whose probe is 'probe',
+-    the programs 'program_list' alone laid on PATH."""
++    the programs 'program_list' alone laid on PATH, the variables
++    'variable_db' set."""
+     root, bin_dir = tree(probe), tempfile.mkdtemp(prefix="hwut_probe_bin_")
+     for name in program_list:
+         with open(os.path.join(bin_dir, name), "w") as fh:
+@@ -86,7 +93,8 @@ def run(probe, program_list, title):
+         os.chmod(os.path.join(bin_dir, name), 0o755)
+     environment = dict(os.environ,
+                        PATH=bin_dir + os.pathsep + os.environ["PATH"],
+-                       PYTHONPATH=os.path.dirname(config.HWUT_DIRECTORY))
++                       PYTHONPATH=os.path.dirname(config.HWUT_DIRECTORY),
++                       **(variable_db or {}))
+     try:
+         done = subprocess.run([sys.executable, "-m", "hwut.services.run",
+                                "--plain", "--jobs=1", "--deterministic"],
+@@ -130,8 +138,17 @@ def test_fault():
+         "a system part without ':'")
+ 
+ 
++def test_library():
++    """RETURN: None. A 'library:' item is looked for by the loader, or
++    named by 'HWUT_LIB<NAME>'."""
++    run("library:hwutnolib", [], "no such library")
++    run("library:hwutnolib", [], "the library named by HWUT_LIBHWUTNOLIB",
++        {"HWUT_LIBHWUTNOLIB": os.path.abspath(__file__)})
++
++
+ {"system":       test_system,
+  "alternatives": test_alternatives,
+- "fault":        test_fault}[sys.argv[1]]()
++ "fault":        test_fault,
++ "library":      test_library}[sys.argv[1]]()
+ print("SUCCESS: a probe resolves its programs for the system it runs on.")
+ print("<hwut-end>")
 diff --git a/hwut/engine/orchestrator/plan/bubble.py b/hwut/engine/orchestrator/plan/bubble.py
-index 86d73f3..8b2f0ca 100644
+index 86d73f3..31ecd08 100644
 --- a/hwut/engine/orchestrator/plan/bubble.py
 +++ b/hwut/engine/orchestrator/plan/bubble.py
 @@ -58,6 +58,7 @@ above (R-3). A directory is named by its path from the top, '.' for the
@@ -403,6 +865,73 @@ index 86d73f3..8b2f0ca 100644
          if conf_spec.requires_tuple:
              read_list.append((path, name, conf_spec.requires_tuple))
      refusal_list.extend(_unexplained_tuple(outermost, declared, read_list))
+@@ -287,9 +288,12 @@ def tool_absent_reason(decision, required, platform=None):
+     if not pair_list: return None
+     program_list = list(dict.fromkeys(p for _, lacking in pair_list
+                                       for p in lacking))
+-    return "platform %s does not provide tool %s (not on PATH: %s; %s probe)" \
+-           % (platform, ", ".join(t for t, _ in pair_list), ", ".join(program_list),
+-              TOOLS_FILE_NAME)
++    #  A LIBRARY is not looked for on PATH: the words say so.
++    where = "not found" if any(LIBRARY_MARK in p for p in program_list) \
++            else "not on PATH"
++    return "platform %s does not provide tool %s (%s: %s; %s probe)" \
++           % (platform, ", ".join(t for t, _ in pair_list), where,
++              ", ".join(program_list), TOOLS_FILE_NAME)
+ 
+ 
+ def application_required_tuple(app_set, test):
+@@ -568,7 +572,10 @@ def platform_of(defined, name, outermost):
+     #  A TOOLBOX PROBES ITS TOOLS IN ITS IMAGE AT LAUNCH (U-43, P-5): the
+     #  'linux' names of each tool's 'probe:' line.
+     if hasattr(platform, "probe_item_db"):
+-        platform.probe_item_db = {tool: db[tool].program_tuple("linux")
++        platform.probe_item_db = {tool: tuple(
++                                      item for item in
++                                      db[tool].program_tuple("linux")
++                                      if not item[0].startswith(LIBRARY_MARK))
+                                   for tool in spec.get("tools", ())
+                                   if tool in db}
+     return platform
+@@ -692,7 +699,7 @@ class CProbe:
+         which = which or shutil.which
+         return tuple(" or ".join(item)
+                      for item in self.program_tuple(system)
+-                     if all(which(name) is None for name in item))
++                     if all(_found(name, which) is None for name in item))
+ 
+     def name_tuple(self, system=None):
+         """
+@@ -701,7 +708,28 @@ class CProbe:
+                 for.
+         """
+         return tuple(name for item in self.program_tuple(system)
+-                     for name in item)
++                     for name in item if not name.startswith(LIBRARY_MARK))
++
++
++#  A SHARED LIBRARY IN A 'probe:' LINE: 'library:vterm' -- found by the
++#  system's loader (ctypes.util.find_library), or named by the variable
++#  'HWUT_LIB<NAME>' ('HWUT_LIBVTERM'), as the test writing support names it.
++LIBRARY_MARK = "library:"
++
++
++def _found(name, which):
++    """
++    RETURN: str, where the program or library 'name' of a 'probe:' line
++            stands -- a program by 'which', a 'library:<x>' by the
++            variable 'HWUT_LIB<X>' or the system's loader;
++            None, where it is not found.
++    """
++    if not name.startswith(LIBRARY_MARK): return which(name)
++    library = name[len(LIBRARY_MARK):]
++    named   = os.environ.get("HWUT_LIB" + library.upper())
++    if named: return named
++    import ctypes.util
++    return ctypes.util.find_library(library)
+ 
+ 
+ def here_platform_tuple(defined, here=None):
 diff --git a/hwut/engine/orchestrator/run/orchestrate.py b/hwut/engine/orchestrator/run/orchestrate.py
 index 03b5355..462853f 100644
 --- a/hwut/engine/orchestrator/run/orchestrate.py
@@ -1122,6 +1651,85 @@ index 4c81502..c2f2ea2 100644
          write(USAGE)
          return E_ExitCode.REFUSED
  
+diff --git a/hwut/services/lib/requirements.py b/hwut/services/lib/requirements.py
+index f499523..492c9db 100644
+--- a/hwut/services/lib/requirements.py
++++ b/hwut/services/lib/requirements.py
+@@ -22,20 +22,49 @@ LIST_PATH = os.path.normpath(os.path.join(os.path.dirname(
+                 "requirement-list.txt"))
+ 
+ _ROW_RE = re.compile(r"^(program|python|library)\s+(\S+)\s+(census|road)"
+-                     r"\s+(\S+)\s*(.*)$")
++                     r"(?:@([a-z,]+))?\s+(\S+)\s*(.*)$")
++
++#  THE SYSTEMS A ROW MAY NAME ('census@linux,macos'), named as 'env { }'
++#  names them (auxiliary RATIONALE-command C-4).
++SYSTEM_TUPLE = ("windows", "linux", "macos", "bsd", "qnx")
++
++
++def system_name():
++    """
++    RETURN: str, this machine's system as a row names it: 'windows',
++            'linux', 'macos', 'bsd' or 'qnx'; None, where it is none of
++            them.
++    """
++    import sys
++    platform = sys.platform
++    if platform.startswith("win"):    return "windows"
++    if platform.startswith("linux"):  return "linux"
++    if platform == "darwin":          return "macos"
++    if "bsd" in platform:             return "bsd"
++    if platform.startswith("qnx"):    return "qnx"
++    return None
+ _LEAST_RE = re.compile(r"^([^><=\s]+)(?:>=(\S+))?$")
+ 
+ 
+ class Row:
+     """One entry of the list: 'kind', 'name' (the module, program or
+     library), 'least' (pip's oldest version measured to work, or None),
+-    'need', 'debian' (the package), 'debian_least' (Debian's numbering,
+-    or None), 'note'."""
+-    def __init__(self, kind, name_word, need, debian_word, note):
++    'need', 'system_tuple' (the systems it is a requirement on, None for
++    every one), 'debian' (the package), 'debian_least' (Debian's
++    numbering, or None), 'note'."""
++    def __init__(self, kind, name_word, need, systems, debian_word, note):
+         self.kind, self.need, self.note = kind, need, note
++        self.system_tuple = tuple(systems.split(",")) if systems else None
+         self.name,   self.least        = _LEAST_RE.match(name_word).groups()
+         self.debian, self.debian_least = _LEAST_RE.match(debian_word).groups()
+ 
++    def holds_on(self, system):
++        """
++        RETURN: True, if the row is a requirement on 'system' -- it names
++                no system, or names this one; False, else.
++        """
++        return self.system_tuple is None or system in self.system_tuple
++
+ 
+ def rows(path=LIST_PATH):
+     """
+@@ -93,7 +122,7 @@ def debian_depends(path=LIST_PATH):
+     """
+     return ", ".join("%s (>= %s)" % (r.debian, r.debian_least)
+                      if r.debian_least else r.debian
+-                     for r in user_rows(path))
++                     for r in user_rows(path) if r.holds_on("linux"))
+ 
+ 
+ #  THE REFERENCE ENVIRONMENT (intend/54 P-2): the version of every Python
+@@ -215,7 +244,11 @@ def missing(path=LIST_PATH):
+     import importlib.util
+     import shutil
+     result = []
++    system = system_name()
+     for r in help_rows(path):
++        #  A REQUIREMENT OF OTHER SYSTEMS is none here: 'libvterm' serves
++        #  'hwut_vterm', which needs a POSIX pseudo-terminal.
++        if not r.holds_on(system): continue
+         if r.kind == "program":
+             if r.name != "python3" and shutil.which(r.name) is None:
+                 result.append((r, "absent"))
 diff --git a/hwut/services/lib/run/stability.py b/hwut/services/lib/run/stability.py
 index e24162c..9009dbc 100644
 --- a/hwut/services/lib/run/stability.py
@@ -1218,6 +1826,18 @@ index f64b64d..9f2ce24 100644
          err(USAGE)
          return E_ExitCode.REFUSED
      if not aspect_set: aspect_set = set(sanitize.ASPECT_TUPLE)
+diff --git a/hwut/services/lib/viewers/keyed/TEST/test-screen.py b/hwut/services/lib/viewers/keyed/TEST/test-screen.py
+index 91c7b3f..c30d381 100755
+--- a/hwut/services/lib/viewers/keyed/TEST/test-screen.py
++++ b/hwut/services/lib/viewers/keyed/TEST/test-screen.py
+@@ -2,6 +2,7 @@
+ #
+ # @hwut {
+ #     title      = "The keyed merge screen AS DRAWN: 'hwut.merge' in a terminal."
++#     requires   = ["libvterm"]
+ #     choices {
+ #         asking { features = ["services.lib.keyed.leave_asks"] }
+ #         open   { features = ["services.lib.keyed.screen_titles", "services.lib.keyed.foot_keys"] }
 diff --git a/hwut/services/remove.py b/hwut/services/remove.py
 index ef0e96b..2834d9c 100644
 --- a/hwut/services/remove.py
@@ -1350,17 +1970,17 @@ index 8ff38ea..4f600a3 100644
          return E_ExitCode.REFUSED
  
 diff --git a/hwut/services/run.py b/hwut/services/run.py
-index 2dc2389..5b5b77e 100644
+index 2dc2389..a20d30d 100644
 --- a/hwut/services/run.py
 +++ b/hwut/services/run.py
-@@ -55,6 +55,7 @@ EXIT STATUS (E-1, services/_exit.py):
-        is incomplete (wins over 1)
- ______________________________________________________________________________
- """
+@@ -73,6 +73,7 @@ import time
+ from   contextlib import contextmanager
+ from   datetime import datetime, timezone
+ from   dataclasses import dataclass, field
 +from hwut.auxiliary.shown_path import shown_path
- import sys
- #  A TAB IS ANSWERED BEFORE ANYTHING IS IMPORTED (services E-151): the
- #  completer imports 'os' and 're' alone; the setup may import anything.
+ 
+ from .lib.face import write_refusal
+ from .lib import preferences
 @@ -464,7 +465,7 @@ def do(request: Request, sink=None, flow=None, write=None):
      """
      directory = request.directory or "."
@@ -1479,23 +2099,199 @@ index 51df909..4a8940a 100644
      if header_db.get("dir") != standing:
          return CFinding(shown, DIFFERS, "dir=%s, the record stands in %s"
                          % (header_db.get("dir"), standing))
-diff --git a/hwut/support/remote/model/TEST/BOOK/book.csv b/hwut/support/remote/model/TEST/BOOK/book.csv
-index cf97681..7101cd7 100644
---- a/hwut/support/remote/model/TEST/BOOK/book.csv
-+++ b/hwut/support/remote/model/TEST/BOOK/book.csv
-@@ -17,9 +17,9 @@ test-line.py;bytes;;2;0
- ;crc;;2;2
- ;encode;;2;3
- ;noise;;2;1
--test-list.py;directory;stderr-untolerated;3;1
--;given;stderr-untolerated;3;2
--;nothing;stderr-untolerated;3;0
-+test-list.py;directory;;3;1
-+;given;;3;2
-+;nothing;;3;0
- test-plugin.py;absent;;1;0
- ;file;;1;1
- ;keys;;1;5
+diff --git a/hwut/support/demo/bash/TEST/screen.sh b/hwut/support/demo/bash/TEST/screen.sh
+index 50c03da..f1c50e8 100755
+--- a/hwut/support/demo/bash/TEST/screen.sh
++++ b/hwut/support/demo/bash/TEST/screen.sh
+@@ -2,6 +2,7 @@
+ #
+ # @hwut {
+ #     title     = "Demo: a terminal program's screen, as a person sees it"
++#     requires  = ["libvterm"]
+ #     tolerance { regions    = false
+ #                 comment    = false
+ #                 whitespace = false }
+diff --git a/hwut/support/demo/c/TEST/screen.c b/hwut/support/demo/c/TEST/screen.c
+index 2ad54ad..26fc598 100644
+--- a/hwut/support/demo/c/TEST/screen.c
++++ b/hwut/support/demo/c/TEST/screen.c
+@@ -1,5 +1,6 @@
+ /* @hwut {
+  *     title     = "Demo: a terminal program's screen, as a person sees it"
++ *     requires  = ["libvterm"]
+  *     build     { framework = "make", target = "%.exe" }
+  *     tolerance { regions    = false
+  *                 comment    = false
+diff --git a/hwut/support/demo/cpp/TEST/screen.cpp b/hwut/support/demo/cpp/TEST/screen.cpp
+index 6ee2815..c298241 100644
+--- a/hwut/support/demo/cpp/TEST/screen.cpp
++++ b/hwut/support/demo/cpp/TEST/screen.cpp
+@@ -1,5 +1,6 @@
+ /* @hwut {
+  *     title     = "Demo: a terminal program's screen, as a person sees it"
++ *     requires  = ["libvterm"]
+  *     build     { framework = "make", target = "%.exe" }
+  *     tolerance { regions    = false
+  *                 comment    = false
+diff --git a/hwut/support/demo/erlang/TEST/screen.erl b/hwut/support/demo/erlang/TEST/screen.erl
+index 1ab3b36..4e4542f 100644
+--- a/hwut/support/demo/erlang/TEST/screen.erl
++++ b/hwut/support/demo/erlang/TEST/screen.erl
+@@ -1,5 +1,6 @@
+ %% @hwut {
+ %%     title     = "Demo: a terminal program's screen, as a person sees it"
++%%     requires  = ["libvterm"]
+ %%     tolerance { regions    = false
+ %%                 comment    = false
+ %%                 whitespace = false }
+diff --git a/hwut/support/demo/fortran/TEST/screen.f90 b/hwut/support/demo/fortran/TEST/screen.f90
+index de4c0cf..5387c72 100644
+--- a/hwut/support/demo/fortran/TEST/screen.f90
++++ b/hwut/support/demo/fortran/TEST/screen.f90
+@@ -1,5 +1,6 @@
+ ! @hwut {
+ !     title     = "Demo: a terminal program's screen, as a person sees it"
++!     requires  = ["libvterm"]
+ !     build     { framework = "make", target = "%.exe" }
+ !     tolerance { regions    = false
+ !                 comment    = false
+diff --git a/hwut/support/demo/go/TEST/screen.go b/hwut/support/demo/go/TEST/screen.go
+index ec72039..c78eab2 100644
+--- a/hwut/support/demo/go/TEST/screen.go
++++ b/hwut/support/demo/go/TEST/screen.go
+@@ -1,5 +1,6 @@
+ // @hwut {
+ //     title     = "Demo: a terminal program's screen, as a person sees it"
++//     requires  = ["libvterm"]
+ //     build     { framework = "make", target = "%.exe"
+ //                 caps { platform { linux { file_size_mb = 256 } } } }
+ //     tolerance { regions    = false
+diff --git a/hwut/support/demo/guile/TEST/screen.scm b/hwut/support/demo/guile/TEST/screen.scm
+index dbab7ab..faef0f0 100755
+--- a/hwut/support/demo/guile/TEST/screen.scm
++++ b/hwut/support/demo/guile/TEST/screen.scm
+@@ -2,6 +2,7 @@
+ !#
+ ;; @hwut {
+ ;;     title     = "Demo: a terminal program's screen, as a person sees it"
++;;     requires  = ["libvterm"]
+ ;;     tolerance { regions    = false
+ ;;                 comment    = false
+ ;;                 whitespace = false }
+diff --git a/hwut/support/demo/haskell/TEST/screen.hs b/hwut/support/demo/haskell/TEST/screen.hs
+index a32ca8b..7d83ccf 100644
+--- a/hwut/support/demo/haskell/TEST/screen.hs
++++ b/hwut/support/demo/haskell/TEST/screen.hs
+@@ -1,5 +1,6 @@
+ -- @hwut {
+ --     title     = "Demo: a terminal program's screen, as a person sees it"
++--     requires  = ["libvterm"]
+ --     build     { framework = "make", target = "%.exe" }
+ --     tolerance { regions    = false
+ --                 comment    = false
+diff --git a/hwut/support/demo/java/TEST/screen.java b/hwut/support/demo/java/TEST/screen.java
+index cc76575..43d9dc5 100644
+--- a/hwut/support/demo/java/TEST/screen.java
++++ b/hwut/support/demo/java/TEST/screen.java
+@@ -1,5 +1,6 @@
+ /* @hwut {
+  *     title     = "Demo: a terminal program's screen, as a person sees it"
++ *     requires  = ["libvterm"]
+  *     build     { framework = "make", target = "%.exe" }
+  *     tolerance { regions    = false
+  *                 comment    = false
+diff --git a/hwut/support/demo/node/TEST/screen.js b/hwut/support/demo/node/TEST/screen.js
+index 5244990..0e084a7 100755
+--- a/hwut/support/demo/node/TEST/screen.js
++++ b/hwut/support/demo/node/TEST/screen.js
+@@ -2,6 +2,7 @@
+ //
+ // @hwut {
+ //     title     = "Demo: a terminal program's screen, as a person sees it"
++//     requires  = ["libvterm"]
+ //     tolerance { regions    = false
+ //                 comment    = false
+ //                 whitespace = false }
+diff --git a/hwut/support/demo/perl/TEST/screen.pl b/hwut/support/demo/perl/TEST/screen.pl
+index af31fda..939c216 100755
+--- a/hwut/support/demo/perl/TEST/screen.pl
++++ b/hwut/support/demo/perl/TEST/screen.pl
+@@ -2,6 +2,7 @@
+ #
+ # @hwut {
+ #     title     = "Demo: a terminal program's screen, as a person sees it"
++#     requires  = ["libvterm"]
+ #     tolerance { regions    = false
+ #                 comment    = false
+ #                 whitespace = false }
+diff --git a/hwut/support/demo/powershell/TEST/screen.ps1 b/hwut/support/demo/powershell/TEST/screen.ps1
+index 0c37dbd..7b890b4 100755
+--- a/hwut/support/demo/powershell/TEST/screen.ps1
++++ b/hwut/support/demo/powershell/TEST/screen.ps1
+@@ -2,6 +2,7 @@
+ #
+ # @hwut {
+ #     title     = "Demo: a terminal program's screen, as a person sees it"
++#     requires  = ["libvterm"]
+ #     tolerance { regions    = false
+ #                 comment    = false
+ #                 whitespace = false }
+diff --git a/hwut/support/demo/prolog/TEST/screen.pro b/hwut/support/demo/prolog/TEST/screen.pro
+index 906ecbe..f673a36 100644
+--- a/hwut/support/demo/prolog/TEST/screen.pro
++++ b/hwut/support/demo/prolog/TEST/screen.pro
+@@ -1,5 +1,6 @@
+ % @hwut {
+ %     title     = "Demo: a terminal program's screen, as a person sees it"
++%     requires  = ["libvterm"]
+ %     tolerance { regions    = false
+ %                 comment    = false
+ %                 whitespace = false }
+diff --git a/hwut/support/demo/python/TEST/screen.py b/hwut/support/demo/python/TEST/screen.py
+index 46c41d9..31d2a0c 100755
+--- a/hwut/support/demo/python/TEST/screen.py
++++ b/hwut/support/demo/python/TEST/screen.py
+@@ -2,6 +2,7 @@
+ #
+ # @hwut {
+ #     title     = "Demo: a terminal program's screen, as a person sees it"
++#     requires  = ["libvterm"]
+ #     tolerance { regions    = false
+ #                 comment    = false
+ #                 whitespace = false }
+diff --git a/hwut/support/demo/rust/TEST/screen.rs b/hwut/support/demo/rust/TEST/screen.rs
+index 13186df..06a20a6 100644
+--- a/hwut/support/demo/rust/TEST/screen.rs
++++ b/hwut/support/demo/rust/TEST/screen.rs
+@@ -1,5 +1,6 @@
+ // @hwut {
+ //     title     = "Demo: a terminal program's screen, as a person sees it"
++//     requires  = ["libvterm"]
+ //     build     { framework = "make", target = "%.exe"
+ //                 caps { platform { linux { timeout_sec = 900 } } } }
+ //     tolerance { regions    = false
+diff --git a/hwut/support/demo/verilog/TEST/screen.sv b/hwut/support/demo/verilog/TEST/screen.sv
+index 0c59f02..3f35c00 100644
+--- a/hwut/support/demo/verilog/TEST/screen.sv
++++ b/hwut/support/demo/verilog/TEST/screen.sv
+@@ -1,5 +1,6 @@
+ // @hwut {
+ //     title     = "Demo: a terminal program's screen, as a person sees it"
++//     requires  = ["libvterm"]
+ //     build     { framework = "make", target = "%.exe"
+ //                 caps { platform { linux { memory_mb = 2048  file_size_mb = 256  disk_mb = 1024 } } } }
+ //     tolerance { regions    = false
+diff --git a/hwut/support/demo/vhdl/TEST/screen.vhd b/hwut/support/demo/vhdl/TEST/screen.vhd
+index 4ca7169..4c5f372 100644
+--- a/hwut/support/demo/vhdl/TEST/screen.vhd
++++ b/hwut/support/demo/vhdl/TEST/screen.vhd
+@@ -1,5 +1,6 @@
+ -- @hwut {
+ --     title     = "Demo: a terminal program's screen, as a person sees it"
++--     requires  = ["libvterm"]
+ --     build     { framework = "make", target = "%.exe" }
+ --     tolerance { regions    = false
+ --                 comment    = false
 diff --git a/hwut/support/remote/model/TEST/test-list.py b/hwut/support/remote/model/TEST/test-list.py
 index 50baf1c..ae82c61 100644
 --- a/hwut/support/remote/model/TEST/test-list.py
@@ -1509,3 +2305,220 @@ index 50baf1c..ae82c61 100644
      net    = os.path.join("sys", "class", "net")
      tool   = os.path.join(root, "bin")
      for directory in (serial, net, tool): os.makedirs(directory)
+diff --git a/hwut/support/test_writing/bash/TEST/test-hwut_vterm.sh b/hwut/support/test_writing/bash/TEST/test-hwut_vterm.sh
+index 6dd0cf6..727b594 100644
+--- a/hwut/support/test_writing/bash/TEST/test-hwut_vterm.sh
++++ b/hwut/support/test_writing/bash/TEST/test-hwut_vterm.sh
+@@ -2,6 +2,7 @@
+ #
+ # @hwut {
+ #     title      = "A terminal's screen read by a test: libvterm through the C port, a coprocess."
++#     requires   = ["libvterm"]
+ #     choices {
+ #         attributes { features = ["test_writing_support.bash.vterm"] }
+ #         colours    { features = ["test_writing_support.bash.vterm"] }
+diff --git a/hwut/support/test_writing/c/TEST/test-hwut_vterm.c b/hwut/support/test_writing/c/TEST/test-hwut_vterm.c
+index 3c79e2a..6075652 100644
+--- a/hwut/support/test_writing/c/TEST/test-hwut_vterm.c
++++ b/hwut/support/test_writing/c/TEST/test-hwut_vterm.c
+@@ -1,5 +1,6 @@
+ /* @hwut {
+  *     title      = "A terminal's screen read by a test: libvterm through dlopen."
++ *     requires   = ["libvterm"]
+  *     build      { framework = "make", target = "%.exe" }
+  *     choices {
+  *         attributes { features = ["test_writing_support.c.vterm"] }
+diff --git a/hwut/support/test_writing/cpp/TEST/test-hwut_vterm.cpp b/hwut/support/test_writing/cpp/TEST/test-hwut_vterm.cpp
+index 58b4e48..7d5fe23 100644
+--- a/hwut/support/test_writing/cpp/TEST/test-hwut_vterm.cpp
++++ b/hwut/support/test_writing/cpp/TEST/test-hwut_vterm.cpp
+@@ -1,5 +1,6 @@
+ /* @hwut {
+  *     title      = "A terminal's screen read by a test: libvterm, loaded at run time."
++ *     requires   = ["libvterm"]
+  *     build      { framework = "make", target = "%.exe" }
+  *     choices {
+  *         attributes { features = ["test_writing_support.cpp.vterm"] }
+diff --git a/hwut/support/test_writing/erlang/TEST/test-hwut_vterm.erl b/hwut/support/test_writing/erlang/TEST/test-hwut_vterm.erl
+index 62ddb42..bdc0d41 100644
+--- a/hwut/support/test_writing/erlang/TEST/test-hwut_vterm.erl
++++ b/hwut/support/test_writing/erlang/TEST/test-hwut_vterm.erl
+@@ -1,5 +1,6 @@
+ %% @hwut {
+ %%     title      = "A terminal's screen read by a test: libvterm through an Erlang port."
++%%     requires   = ["libvterm"]
+ %%     choices {
+ %%         attributes { features = ["test_writing_support.erlang.vterm"] }
+ %%         colours    { features = ["test_writing_support.erlang.vterm"] }
+diff --git a/hwut/support/test_writing/fortran/TEST/test-hwut_vterm.f90 b/hwut/support/test_writing/fortran/TEST/test-hwut_vterm.f90
+index 19a117e..d63232b 100644
+--- a/hwut/support/test_writing/fortran/TEST/test-hwut_vterm.f90
++++ b/hwut/support/test_writing/fortran/TEST/test-hwut_vterm.f90
+@@ -1,5 +1,6 @@
+ ! @hwut {
+ !     title      = "A terminal's screen read by a test: libvterm through ISO_C_BINDING."
++!     requires   = ["libvterm"]
+ !     build      { framework = "make", target = "%.exe" }
+ !     choices {
+ !         attributes { features = ["test_writing_support.fortran.vterm"] }
+diff --git a/hwut/support/test_writing/go/TEST/test-hwut_vterm.go b/hwut/support/test_writing/go/TEST/test-hwut_vterm.go
+index 532ee64..a51d6c0 100644
+--- a/hwut/support/test_writing/go/TEST/test-hwut_vterm.go
++++ b/hwut/support/test_writing/go/TEST/test-hwut_vterm.go
+@@ -1,5 +1,6 @@
+ // @hwut {
+ //     title      = "A terminal's screen read by a test: libvterm through cgo."
++//     requires   = ["libvterm"]
+ //     build      { framework = "make", target = "%.exe"
+ //                  caps { platform { linux { file_size_mb = 256 } } } }
+ //     choices {
+diff --git a/hwut/support/test_writing/guile/TEST/test-hwut_vterm.scm b/hwut/support/test_writing/guile/TEST/test-hwut_vterm.scm
+index 318ab4f..41f0005 100644
+--- a/hwut/support/test_writing/guile/TEST/test-hwut_vterm.scm
++++ b/hwut/support/test_writing/guile/TEST/test-hwut_vterm.scm
+@@ -1,5 +1,6 @@
+ ;; @hwut {
+ ;;     title      = "A terminal's screen read by a test: libvterm through (system foreign)."
++;;     requires   = ["libvterm"]
+ ;;     choices {
+ ;;         attributes { features = ["test_writing_support.guile.vterm"] }
+ ;;         colours    { features = ["test_writing_support.guile.vterm"] }
+diff --git a/hwut/support/test_writing/haskell/TEST/test-hwut_vterm.hs b/hwut/support/test_writing/haskell/TEST/test-hwut_vterm.hs
+index 6633f18..61a82f6 100644
+--- a/hwut/support/test_writing/haskell/TEST/test-hwut_vterm.hs
++++ b/hwut/support/test_writing/haskell/TEST/test-hwut_vterm.hs
+@@ -1,5 +1,6 @@
+ -- @hwut {
+ --     title      = "A terminal's screen read by a test: libvterm through the FFI."
++--     requires   = ["libvterm"]
+ --     build      { framework = "make", target = "%.exe" }
+ --     choices {
+ --         attributes { features = ["test_writing_support.haskell.vterm"] }
+diff --git a/hwut/support/test_writing/java/TEST/test-hwut_vterm.java b/hwut/support/test_writing/java/TEST/test-hwut_vterm.java
+index 094662d..2538601 100644
+--- a/hwut/support/test_writing/java/TEST/test-hwut_vterm.java
++++ b/hwut/support/test_writing/java/TEST/test-hwut_vterm.java
+@@ -1,5 +1,6 @@
+ /* @hwut {
+  *     title      = "A terminal's screen read by a test: libvterm through the Foreign Function & Memory API."
++ *     requires   = ["libvterm"]
+  *     build      { framework = "make", target = "%.exe" }
+  *     choices {
+  *         attributes { features = ["test_writing_support.java.vterm"] }
+diff --git a/hwut/support/test_writing/node/TEST/test-hwut_vterm.js b/hwut/support/test_writing/node/TEST/test-hwut_vterm.js
+index 8d0d1a3..266bb6b 100644
+--- a/hwut/support/test_writing/node/TEST/test-hwut_vterm.js
++++ b/hwut/support/test_writing/node/TEST/test-hwut_vterm.js
+@@ -1,5 +1,6 @@
+ // @hwut {
+ //     title      = "A terminal's screen read by a test: libvterm through koffi."
++//     requires   = ["libvterm"]
+ //     choices {
+ //         attributes { features = ["test_writing_support.node.vterm"] }
+ //         colours    { features = ["test_writing_support.node.vterm"] }
+diff --git a/hwut/support/test_writing/perl/TEST/test-hwut_vterm.pl b/hwut/support/test_writing/perl/TEST/test-hwut_vterm.pl
+index 89977aa..6a99b00 100755
+--- a/hwut/support/test_writing/perl/TEST/test-hwut_vterm.pl
++++ b/hwut/support/test_writing/perl/TEST/test-hwut_vterm.pl
+@@ -2,6 +2,7 @@
+ #
+ # @hwut {
+ #     title      = "A terminal's screen read by a test: libvterm through FFI::Platypus."
++#     requires   = ["libvterm"]
+ #     choices {
+ #         attributes { features = ["test_writing_support.perl.vterm"] }
+ #         colours    { features = ["test_writing_support.perl.vterm"] }
+diff --git a/hwut/support/test_writing/powershell/TEST/test-hwut_vterm.ps1 b/hwut/support/test_writing/powershell/TEST/test-hwut_vterm.ps1
+index 2cf9aaf..c76d0f6 100644
+--- a/hwut/support/test_writing/powershell/TEST/test-hwut_vterm.ps1
++++ b/hwut/support/test_writing/powershell/TEST/test-hwut_vterm.ps1
+@@ -1,5 +1,6 @@
+ # @hwut {
+ #     title      = "A terminal's screen read by a test: libvterm through P/Invoke."
++#     requires   = ["libvterm"]
+ #     choices {
+ #         attributes { features = ["test_writing_support.powershell.vterm"] }
+ #         colours    { features = ["test_writing_support.powershell.vterm"] }
+diff --git a/hwut/support/test_writing/prolog/TEST/test-hwut_vterm.pro b/hwut/support/test_writing/prolog/TEST/test-hwut_vterm.pro
+index 4fda5c4..3dd6875 100644
+--- a/hwut/support/test_writing/prolog/TEST/test-hwut_vterm.pro
++++ b/hwut/support/test_writing/prolog/TEST/test-hwut_vterm.pro
+@@ -1,5 +1,6 @@
+ % @hwut {
+ %     title      = "A terminal's screen read by a test: libvterm through the C port, a foreign library."
++%     requires   = ["libvterm"]
+ %     choices {
+ %         attributes { features = ["test_writing_support.prolog.vterm"] }
+ %         colours    { features = ["test_writing_support.prolog.vterm"] }
+diff --git a/hwut/support/test_writing/python/README-hwut_vterm.txt b/hwut/support/test_writing/python/README-hwut_vterm.txt
+index 2767d8d..ce92a9b 100644
+--- a/hwut/support/test_writing/python/README-hwut_vterm.txt
++++ b/hwut/support/test_writing/python/README-hwut_vterm.txt
+@@ -205,6 +205,22 @@ stands in the difference:
+ The development container ('adm/container/Containerfile') holds the
+ library, so a census run inside it never meets this message.
+ 
++A PAGE THAT USES THIS MODULE states it in its header, so that where the
++library is absent its cases are SKIPPED, never booked, instead of red
++(intend/59 N-12; 'HWUT_ROOT/tools.rst' explains the tool):
++
++    #     requires   = ["libvterm"]
++
++The NOTE of such a run names it: 'platform local does not provide tool
++libvterm (not found: library:vterm; ...)'. 'HWUT_LIBVTERM' counts there
++as it counts here.
++
++WHERE IT RUNS. 'Screen' needs the library alone. 'Terminal' (section 2)
++runs the application on a POSIX pseudo-terminal besides, which Windows
++has not: on Windows this module is not offered, and libvterm is no
++requirement of hwut there ('adm/requirement-list.txt', a row
++'census@linux,macos,bsd,qnx').
++
+ 
+ 5  WHY libvterm
+ ______________________________________________________________________________
+diff --git a/hwut/support/test_writing/python/TEST/test-hwut_vterm.py b/hwut/support/test_writing/python/TEST/test-hwut_vterm.py
+index 6c8e763..0219b20 100755
+--- a/hwut/support/test_writing/python/TEST/test-hwut_vterm.py
++++ b/hwut/support/test_writing/python/TEST/test-hwut_vterm.py
+@@ -2,6 +2,7 @@
+ #
+ # @hwut {
+ #     title      = "A terminal's screen read by a test: libvterm through ctypes."
++#     requires   = ["libvterm"]
+ #     choices {
+ #         attributes { features = ["test_writing_support.python.vterm_cell_attributes"] }
+ #         colours    { features = ["test_writing_support.python.vterm_cell_colours"] }
+diff --git a/hwut/support/test_writing/rust/TEST/test-hwut_vterm.rs b/hwut/support/test_writing/rust/TEST/test-hwut_vterm.rs
+index 5015fe5..21079d6 100644
+--- a/hwut/support/test_writing/rust/TEST/test-hwut_vterm.rs
++++ b/hwut/support/test_writing/rust/TEST/test-hwut_vterm.rs
+@@ -1,5 +1,6 @@
+ // @hwut {
+ //     title      = "A terminal's screen read by a test: libvterm through dlopen."
++//     requires   = ["libvterm"]
+ //     build      { framework = "make", target = "%.exe" }
+ //     choices {
+ //         attributes { features = ["test_writing_support.rust.vterm"] }
+diff --git a/hwut/support/test_writing/verilog/TEST/test-hwut_vterm.sv b/hwut/support/test_writing/verilog/TEST/test-hwut_vterm.sv
+index 43b3385..07770a9 100644
+--- a/hwut/support/test_writing/verilog/TEST/test-hwut_vterm.sv
++++ b/hwut/support/test_writing/verilog/TEST/test-hwut_vterm.sv
+@@ -1,5 +1,6 @@
+ // @hwut {
+ //     title      = "A terminal's screen read by a test: libvterm through DPI-C."
++//     requires   = ["libvterm"]
+ //     build      { framework = "make", target = "%.exe"
+ //                  caps { platform { linux { memory_mb = 2048 } } } }
+ //     choices {
+diff --git a/hwut/support/test_writing/vhdl/TEST/test-hwut_vterm.vhd b/hwut/support/test_writing/vhdl/TEST/test-hwut_vterm.vhd
+index 721adb0..b7e4cf0 100644
+--- a/hwut/support/test_writing/vhdl/TEST/test-hwut_vterm.vhd
++++ b/hwut/support/test_writing/vhdl/TEST/test-hwut_vterm.vhd
+@@ -1,5 +1,6 @@
+ -- @hwut {
+ --     title      = "A terminal's screen read by a test: libvterm through dlopen."
++--     requires   = ["libvterm"]
+ --     build      { framework = "make", target = "%.exe" }
+ --     choices {
+ --         attributes { features = ["test_writing_support.vhdl.vterm"] }
