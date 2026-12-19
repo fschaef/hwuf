@@ -62,6 +62,50 @@ index ab9146a..35d667b 100644
      reference_list = [name for name, (_, ref_f) in db.items() if ref_f]
      if len(reference_list) != 1:
          fault_list.append("%i ports say 'reference = true' -- exactly one "
+diff --git a/hwut/auxiliary/RATIONALE-shown_path.txt b/hwut/auxiliary/RATIONALE-shown_path.txt
+index 9132eb7..4b4bb3b 100644
+--- a/hwut/auxiliary/RATIONALE-shown_path.txt
++++ b/hwut/auxiliary/RATIONALE-shown_path.txt
+@@ -32,3 +32,39 @@ GRAVEYARD:
+     it would hide a real difference in a subject's own output.
+   - Replacing '\' in everything hwut writes: it would alter the
+     subject's text a diff shows.
++
++
++S-2  A TEST PAGE MARKS THE PATH IT PRINTS, AND MASKS THE ROOT IN EVERY
++     SPELLING (intend/59 N-14, 2026-12-19)
++
++PROBLEM:
++  After S-1, about 65 failing cases on windows-latest still differed in
++  a separator, or in a root the page had masked by one spelling only:
++  the page printed a path it had built ('<dir>\out'), or masked
++  'D:\a\...\tmp' where hwut now wrote 'D:/a/.../tmp'. A shell page
++  knows its directory by MSYS's spelling ('/d/a/...'), which Python
++  never writes.
++
++DECISION:
++  'marked_path(path, root, name)' gives '((://<name>/<rest>))': the page
++  prints a path that depends on the system marked (compare C-28), the
++  machine part masked, the rest relative to it. The page's checks read
++  'shown_path(path)', not 'str(path)'. 'root_masked(text, root, name)'
++  writes 'name' for the root as the system and as hwut spell it.
++  'python3 -m hwut.auxiliary.shown_path <name> <directory> ...' is the
++  same as a filter for a shell page: Python receives the directory in
++  the system's spelling and masks every form of it.
++
++  ("use that and use HWUT_ROOT relative paths", 2026-12-19.)
++
++  The modules of 'engine/platforms' import nothing beyond the engine
++  (test-container.py 'imports'): '_shown' there writes '/' itself.
++
++COST:
++  23 GOOD files moved on Linux, 64 lines, each one a path wrapped in
++  '((://...))' and nothing else (checked with the marker stripped).
++
++GRAVEYARD:
++  - The page printing its own path with '/' ('shown_path'): leaves the
++    GOOD as it was, but hides that the path is the system's; struck in
++    favour of the marker the compare already reads.
 diff --git a/hwut/auxiliary/directory_mutex.py b/hwut/auxiliary/directory_mutex.py
 index 449a18c..42cb3ea 100644
 --- a/hwut/auxiliary/directory_mutex.py
@@ -175,6 +219,29 @@ index b3d6e78..66c0068 100644
 +
 +if __name__ == "__main__":
 +    sys.exit(main(sys.argv[1:]))
+diff --git a/hwut/doc/HOWTO-HWUT-BRAINSTORM.txt b/hwut/doc/HOWTO-HWUT-BRAINSTORM.txt
+index 932ed9a..84e96a1 100644
+--- a/hwut/doc/HOWTO-HWUT-BRAINSTORM.txt
++++ b/hwut/doc/HOWTO-HWUT-BRAINSTORM.txt
+@@ -970,3 +970,18 @@ back and 'hwut.accept' run -- it blessed the crash as the first GOOD,
+ and the page then failed on the fixed code. After a positive control,
+ 'hwut.play' again on the restored tree and read OUT before any accept;
+ or run the control in a throwaway copy, never in the tree you bless.
++
++A SWEEP THAT ADDS AN IMPORT MUST KNOW WHERE CODE ENDS (2026-12-19,
++intend/59 N-14). A script put 'from hwut.auxiliary.shown_path import ...'
++after the last line that began with 'import' -- in 'test-cov_run.py' that
++line ('import json, os, sys') stood inside a program text the page writes
++to disk. Seven choices died with a NameError; 'hwut.play' printed no
++complaint and the census showed them as moved GOODs. After any sweep,
++'py_compile' is not enough: run each touched page once and read the
++first failing choice's '.err' before reading its diff.
++
++A MOVE MEANT TO BE A WRAP IS CHECKED AS A WRAP (2026-12-19, N-14). When
++a change is meant only to mark paths '((://...))', every moved GOOD line
++is compared mechanically with the marker stripped: 64 lines in 23 files
++were equal to the old ones, nothing else moved. Any line that differs
++after the strip is a defect, not a re-record.
 diff --git a/hwut/engine/bookkeeper/TEST/GOOD/test-bookkeeper.py--naming.txt b/hwut/engine/bookkeeper/TEST/GOOD/test-bookkeeper.py--naming.txt
 index 7347189..6e071cb 100644
 --- a/hwut/engine/bookkeeper/TEST/GOOD/test-bookkeeper.py--naming.txt
@@ -291,6 +358,28 @@ index 6239c9d..75a32e5 100755
  
      print("REACTION  status %s   stderr %i line(s)"
            % (status, len(err.splitlines())))
+diff --git a/hwut/engine/coverage/affected.py b/hwut/engine/coverage/affected.py
+index 3cf768c..c9c0784 100644
+--- a/hwut/engine/coverage/affected.py
++++ b/hwut/engine/coverage/affected.py
+@@ -71,6 +71,8 @@ ______________________________________________________________________________
+ import os
+ import sys
+ 
++from ...auxiliary.shown_path import shown_path
++
+ from .database.api import (ranges_of, index_of)
+ from .output       import (DEFAULT_DIRECTORY_NAME, RUN_ID_FILE, Output,
+                            OutputRefused)
+@@ -283,7 +285,7 @@ def main(argv, write=None, error=None):
+               "tests.\n" % DEFAULT_DIRECTORY_NAME)
+         return E_ExitCode.REFUSED
+     if not os.path.isdir(root):
+-        error("REFUSED: '%s' is no directory\n" % root)
++        error("REFUSED: '%s' is no directory\n" % shown_path(root))
+         return E_ExitCode.REFUSED
+ 
+     try:
 diff --git a/hwut/engine/coverage/output.py b/hwut/engine/coverage/output.py
 index b5be68f..1c72390 100644
 --- a/hwut/engine/coverage/output.py
@@ -510,6 +599,72 @@ index 175c43d..26b6765 100755
           "the record lives in the store's own ground, never in OUT/"),
          (record.run == frozenset([TestRunId(0, 0)]),
           "the record is SEATED with the run id handed in"),
+diff --git a/hwut/engine/orchestrator/exploration/fault.py b/hwut/engine/orchestrator/exploration/fault.py
+index 3588cd5..11aae56 100644
+--- a/hwut/engine/orchestrator/exploration/fault.py
++++ b/hwut/engine/orchestrator/exploration/fault.py
+@@ -10,6 +10,7 @@ ______________________________________________________________________________
+ """
+ from dataclasses import dataclass
+ from enum        import Enum, auto
++from ....auxiliary.shown_path import shown_path
+ 
+ 
+ class E_FaultKind(Enum):
+@@ -41,6 +42,6 @@ class Fault:
+ 
+     def __str__(self):
+         """RETURN: str, 'file:line:column: KIND: message'."""
+-        where = "%s:%s" % (self.file, self.position) if self.position \
+-                else self.file
++        where = "%s:%s" % (shown_path(self.file), self.position) \
++                if self.position else shown_path(self.file)
+         return "%s: %s: %s" % (where, self.kind.name, self.message)
+diff --git a/hwut/engine/orchestrator/exploration/printer.py b/hwut/engine/orchestrator/exploration/printer.py
+index 494a873..64c638e 100644
+--- a/hwut/engine/orchestrator/exploration/printer.py
++++ b/hwut/engine/orchestrator/exploration/printer.py
+@@ -48,6 +48,7 @@ ______________________________________________________________________________
+ from .relation      import RELATION, default_of, doc_of
+ from .configuration_tree import E_Origin, NO_LIMIT
+ from .configuration_tree import KEY_TO_FIELD, ROOT_ONLY_KEY_SET
++from ....auxiliary.shown_path import shown_path
+ 
+ _INDENT      = "    "
+ _VALUE_COLUMN = 46
+@@ -305,7 +306,7 @@ def _gnu_place(file, position):
+             None, there is no position to name.
+     """
+     if position is None: return None
+-    return "%s:%d:%d:" % (file, position.line, position.column)
++    return "%s:%d:%d:" % (shown_path(file), position.line, position.column)
+ 
+ 
+ def _inherited(pair_list, enclosing_place):
+diff --git a/hwut/engine/orchestrator/exploration/provenance.py b/hwut/engine/orchestrator/exploration/provenance.py
+index ecd063a..49121c6 100644
+--- a/hwut/engine/orchestrator/exploration/provenance.py
++++ b/hwut/engine/orchestrator/exploration/provenance.py
+@@ -23,6 +23,7 @@ from dataclasses    import dataclass
+ 
+ from .relation      import RELATION
+ from .configuration_tree import KEY_TO_FIELD, E_Origin
++from ....auxiliary.shown_path import shown_path
+ 
+ 
+ @dataclass(frozen=True, slots=True)
+@@ -57,8 +58,9 @@ class Provenance:
+                 place.
+         """
+         if self.file is None: return self.text
+-        if self.column is None: return "%s:%d" % (self.file, self.line)
+-        return "%s:%d:%d" % (self.file, self.line, self.column)
++        if self.column is None: return "%s:%d" % (shown_path(self.file),
++                                                  self.line)
++        return "%s:%d:%d" % (shown_path(self.file), self.line, self.column)
+ 
+ 
+ def of_choice(spec, choice, app_defaults, directory_spec, directory=None):
 diff --git a/hwut/engine/orchestrator/exploration/tree_explorer.py b/hwut/engine/orchestrator/exploration/tree_explorer.py
 index 6b49515..932bdee 100755
 --- a/hwut/engine/orchestrator/exploration/tree_explorer.py
@@ -1572,7 +1727,7 @@ index e043137..1d91444 100644
  
  def main(argv=None, write=None):
 diff --git a/hwut/services/lib/cov/conv/to_humans.py b/hwut/services/lib/cov/conv/to_humans.py
-index 6e196c6..0727341 100644
+index 6e196c6..efc0ca5 100644
 --- a/hwut/services/lib/cov/conv/to_humans.py
 +++ b/hwut/services/lib/cov/conv/to_humans.py
 @@ -23,6 +23,7 @@ A record that cannot be read is refused by name and nothing is
@@ -1583,6 +1738,15 @@ index 6e196c6..0727341 100644
  import sys
  
  from .....engine.coverage.api import (parse_record, format_record,
+@@ -124,7 +125,7 @@ def main(argv=None, write=None, write_bytes=None):
+     except OSError as fault:
+         #  SAID IN WORDS (B-9): the file and what is wrong with it.
+         write("FAULT: '%s' cannot be read -- %s"
+-              % (file_list[0], fault.strerror or fault))
++              % (shown_path(file_list[0]), fault.strerror or fault))
+         return E_ExitCode.FAULT
+     guessed_f = source_form is None
+     if source_form is None:
 @@ -132,7 +133,7 @@ def main(argv=None, write=None, write_bytes=None):
          if source_form is None:
              write("FAULT: '%s' is no coverage record -- a record ends in "
@@ -1773,7 +1937,7 @@ index 4270b04..bbb82bd 100644
          raise LabelFileError(
              "%s:%d: '%s' carries a glob; this file holds LITERAL "
 diff --git a/hwut/services/lib/pype/TEST/test-pype.py b/hwut/services/lib/pype/TEST/test-pype.py
-index 8f8843b..2ae8de6 100755
+index 8f8843b..59596a8 100755
 --- a/hwut/services/lib/pype/TEST/test-pype.py
 +++ b/hwut/services/lib/pype/TEST/test-pype.py
 @@ -92,6 +92,7 @@ from hwut.support.test_writing.python.script_runner import CRunScript as _CRunSc
@@ -1784,6 +1948,24 @@ index 8f8843b..2ae8de6 100755
  
  
  #  EVERY SCOPE COPES WITH THE END OF THE INPUT (pype D-39, services
+@@ -1198,7 +1199,7 @@ def run_boundaries_stack():
+             print("}")
+             print("TRACE, %s (stderr): {" % label)
+             for line in result.stderr.splitlines():
+-                print("    " + line.replace(os.path.abspath(script_path),
++                print("    " + root_masked(line, os.path.abspath(script_path),
+                                             "tmp-trace.pype"))
+             print("}")
+ 
+@@ -1221,7 +1222,7 @@ def run_boundaries_stack():
+             capture_output = True, text = True)
+         print("TRACE, filtered to DEEP (stderr): {")
+         for line in result.stderr.splitlines():
+-            print("    " + line.replace(os.path.abspath(script_path),
++            print("    " + root_masked(line, os.path.abspath(script_path),
+                                         "tmp-trace-filter.pype"))
+         print("}")
+ 
 @@ -1358,7 +1359,7 @@ def run_imports():
              print("UNEXPECTED: parse returned")
          except PypeError as e:
