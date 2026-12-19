@@ -1,22 +1,2014 @@
-diff --git a/hwut/support/test_writing/python/hwut_runner.py b/hwut/support/test_writing/python/hwut_runner.py
-index 8166d52..13901a9 100644
---- a/hwut/support/test_writing/python/hwut_runner.py
-+++ b/hwut/support/test_writing/python/hwut_runner.py
-@@ -276,8 +276,15 @@ class HwutRunner:
-         barrier for the app's own writes; writes of processes spawned by
-         the choice are the choice's concern (see README, BARRIER).
-         """
--        out_fd = os.open(sink_out, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o644)
--        err_fd = os.open(sink_err, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o644)
-+        #  BINARY ON WINDOWS: a descriptor 'os.open' gives there is in TEXT
-+        #  mode, its C library writes every '\n' as '\r\n' -- after
-+        #  Python's own stream did so already: '\r\r\n', read back as
-+        #  two line ends (MEASURED windows-latest, 49 cases, every line
-+        #  doubled). 'O_BINARY' is 0 where it does not exist.
-+        flag_set = os.O_WRONLY | os.O_CREAT | os.O_TRUNC \
-+                   | getattr(os, "O_BINARY", 0)
-+        out_fd = os.open(sink_out, flag_set, 0o644)
-+        err_fd = os.open(sink_err, flag_set, 0o644)
+diff --git a/hwut/adm/TEST/test-book_stain.py b/hwut/adm/TEST/test-book_stain.py
+index 0065f55..25669bd 100755
+--- a/hwut/adm/TEST/test-book_stain.py
++++ b/hwut/adm/TEST/test-book_stain.py
+@@ -25,6 +25,7 @@ import tempfile
+ HERE   = os.path.dirname(os.path.abspath(__file__))
+ SCRIPT = os.path.join(HERE, "..", "book_stain.py")
+ sys.path.insert(0, os.path.abspath(os.path.join(HERE, "..", "..", "..")))
++from hwut.auxiliary.shown_path import root_masked  # noqa E402
  
-         sys.stdout.flush(); sys.stderr.flush()
-         saved_1 = os.dup(1)
+ OLD_BOOK = ("# vut-register 5 generation:5 apps:1 marks:0=4\n"
+             "test;choice;verdict;report;coverage;stderr;"
+@@ -49,7 +50,7 @@ def call(*word_list):
+                           capture_output=True, text=True)
+     root = word_list[0]
+     for line in done.stdout.splitlines():
+-        print("   %s" % line.replace(root + os.sep, ""))
++        print("   %s" % root_masked(line, root + os.sep, ""))
+ 
+ 
+ def test_convert():
+diff --git a/hwut/adm/support_layout.py b/hwut/adm/support_layout.py
+index ab9146a..35d667b 100644
+--- a/hwut/adm/support_layout.py
++++ b/hwut/adm/support_layout.py
+@@ -61,11 +61,12 @@ def language_db(hwut_dir=HWUT):
+         line_list = [hwut_hocon.SourceLine(text, i + 1, 0)
+                      for i, text in enumerate(fh.read().split("\n"))]
+     document, parse_fault_list = hwut_hocon.parse(line_list, path)
+-    fault_list = ["%s:%i: %s" % (LANGUAGE_FILE, f.position.line, f.message)
++    fault_list = ["%s:%i: %s" % (shown_path(LANGUAGE_FILE), f.position.line,
++                                 f.message)
+                   for f in parse_fault_list]
+     result = {}
+     for entry in document.entry_list:
+-        where = "%s:%i: '%s'" % (LANGUAGE_FILE, entry.key_position.line,
++        where = "%s:%i: '%s'" % (shown_path(LANGUAGE_FILE), entry.key_position.line,
+                                  entry.key)
+         node = entry.node
+         home = node.get("home") if hasattr(node, "get") else None
+@@ -153,7 +154,8 @@ def _naming_fault_list(hwut_dir, departing_list):
+             if hit:
+                 line = text.count("\n", 0, hit.start()) + 1
+                 fault_list.append("'%s':%i names the 'home = support' port "
+-                                  "'%s'" % (relative, line, hit.group(1)))
++                                  "'%s'" % (shown_path(relative), line,
++                                            hit.group(1)))
+     return fault_list
+ 
+ 
+@@ -171,11 +173,11 @@ def check(hwut_dir=HWUT):
+     for name in present:
+         if name not in db and not any("'%s'" % name in f for f in fault_list):
+             fault_list.append("'%s/%s' is not listed in LANGUAGES.conf"
+-                              % (SUPPORT, name))
++                              % (shown_path(SUPPORT), name))
+     for name in db:
+         if name not in present:
+             fault_list.append("'%s' is listed, but '%s/%s' does not stand"
+-                              % (name, SUPPORT, name))
++                              % (name, shown_path(SUPPORT), name))
+     reference_list = [name for name, (_, ref_f) in db.items() if ref_f]
+     if len(reference_list) != 1:
+         fault_list.append("%i ports say 'reference = true' -- exactly one "
+diff --git a/hwut/auxiliary/directory_mutex.py b/hwut/auxiliary/directory_mutex.py
+index 449a18c..42cb3ea 100644
+--- a/hwut/auxiliary/directory_mutex.py
++++ b/hwut/auxiliary/directory_mutex.py
+@@ -46,6 +46,7 @@ DESCRIPTION
+                           broken. Default None: liveness alone decides.
+ ______________________________________________________________________________
+ """
++from hwut.auxiliary.shown_path import shown_path
+ import json
+ import os
+ import time
+@@ -159,10 +160,10 @@ def busy_text(directory, busy):
+     pid = getattr(busy, "pid", None)
+     if getattr(busy, "orphan_f", False):
+         return "the directory '%s' is held by an orphan of an earlier " \
+-               "run%s -- end it, then run again" % (directory,
++               "run%s -- end it, then run again" % (shown_path(directory),
+                                                    holder_text(pid))
+     return "the directory '%s' is held by a live process%s" \
+-           % (directory, holder_text(pid))
++           % (shown_path(directory), holder_text(pid))
+ 
+ 
+ def holder_text(pid):
+diff --git a/hwut/auxiliary/shown_path.py b/hwut/auxiliary/shown_path.py
+index b3d6e78..66c0068 100644
+--- a/hwut/auxiliary/shown_path.py
++++ b/hwut/auxiliary/shown_path.py
+@@ -19,6 +19,7 @@ tree differed in nothing but the separator of a path hwut had written.
+ ______________________________________________________________________________
+ """
+ import os
++import sys
+ 
+ #  The separator hwut replaces: the system's own, where it is not '/'.
+ SEPARATOR = os.sep
+@@ -34,3 +35,75 @@ def shown_path(path):
+     text = os.fspath(path) if not isinstance(path, str) else path
+     if SEPARATOR == "/": return text
+     return text.replace(SEPARATOR, "/")
++
++
++def marked_path(path, root=None, name="<root>"):
++    """
++    RETURN: str, '((://<path>))', the path as a TEST APPLICATION prints it
++            (compare C-28): where 'root' is given and the path lies in
++            it, the root is written 'name' and the rest follows it; the
++            separators as the system wrote them, for the comparison
++            reads the parts; None, where 'path' is None.
++
++    A nominal recorded on Linux then holds on Windows and macOS: the
++    random or machine part is masked, the separator is no difference.
++    """
++    if path is None: return None
++    text = os.fspath(path) if not isinstance(path, str) else path
++    if root is not None: text = root_masked(text, root, name)
++    return "((://%s))" % text
++
++
++def root_masked(text, root, name="<root>"):
++    """
++    RETURN: str, 'text' with every spelling of the directory 'root' -- as
++            the system writes it, and with '/' as hwut writes it in its
++            own text (shown_path) -- replaced by 'name'.
++    """
++    root = os.fspath(root) if not isinstance(root, str) else root
++    for spelling in sorted({root, shown_path(root)}, key=len, reverse=True):
++        text = text.replace(spelling, name)
++    return text
++
++
++def spelling_list(directory):
++    """
++    RETURN: list of str, every spelling under which 'directory' may stand
++            in a text -- as given, normalised, absolute, resolved; each
++            with the system's separator and with '/' -- longest first.
++    """
++    candidate_set = set()
++    for form in (directory, os.path.normpath(directory),
++                 os.path.abspath(directory), os.path.realpath(directory)):
++        candidate_set.update((form, shown_path(form)))
++    candidate_set.discard("")
++    return sorted(candidate_set, key=len, reverse=True)
++
++
++def main(argv):
++    """
++    RETURN: int, 0 where standard input went to standard output with
++            every spelling of each '<directory>' written '<name>'; 2,
++            else (the arguments are not pairs).
++
++    For a SHELL test page: a directory the shell knows by its own spelling
++    (MSYS writes '/d/a/x' where Python writes 'D:\\a\\x') is masked in
++    hwut's output by the system's spellings, which Python knows:
++
++        ... | python3 -m hwut.auxiliary.shown_path '$WORK' "$WORK"
++    """
++    if not argv or len(argv) % 2:
++        sys.stderr.write("usage: python3 -m hwut.auxiliary.shown_path "
++                         "<name> <directory> [<name> <directory>...]\n")
++        return 2
++    pair_list = [(argv[i], argv[i + 1]) for i in range(0, len(argv), 2)]
++    text = sys.stdin.buffer.read().decode("utf-8", "surrogateescape")
++    for name, directory in pair_list:
++        for spelling in spelling_list(directory):
++            text = text.replace(spelling, name)
++    sys.stdout.buffer.write(text.encode("utf-8", "surrogateescape"))
++    return 0
++
++
++if __name__ == "__main__":
++    sys.exit(main(sys.argv[1:]))
+diff --git a/hwut/engine/bookkeeper/TEST/GOOD/test-bookkeeper.py--naming.txt b/hwut/engine/bookkeeper/TEST/GOOD/test-bookkeeper.py--naming.txt
+index 7347189..6e071cb 100644
+--- a/hwut/engine/bookkeeper/TEST/GOOD/test-bookkeeper.py--naming.txt
++++ b/hwut/engine/bookkeeper/TEST/GOOD/test-bookkeeper.py--naming.txt
+@@ -1,8 +1,8 @@
+-INSPECT: with choice = GOOD/parse--basic.txt
+-         no choice   = GOOD/parse.txt
+-         candidate   = OUT/parse--basic.txt
+-         raw         = TMP/store/parse--basic.stdout.raw
+-         cadence     = TMP/store/parse--basic.stdout.times
++INSPECT: with choice = ((://GOOD/parse--basic.txt))
++         no choice   = ((://GOOD/parse.txt))
++         candidate   = ((://OUT/parse--basic.txt))
++         raw         = ((://TMP/store/parse--basic.stdout.raw))
++         cadence     = ((://TMP/store/parse--basic.stdout.times))
+   OK  : the choice is part of the key, so choices never collide
+   OK  : a test without choices carries no choice part
+   OK  : nominals and candidates live in SEPARATE key spaces: 'GOOD/' and 'OUT/', one name, two grounds
+diff --git a/hwut/engine/bookkeeper/TEST/GOOD/test-stream_store.py--keys.txt b/hwut/engine/bookkeeper/TEST/GOOD/test-stream_store.py--keys.txt
+index 133c0d5..63ef216 100644
+--- a/hwut/engine/bookkeeper/TEST/GOOD/test-stream_store.py--keys.txt
++++ b/hwut/engine/bookkeeper/TEST/GOOD/test-stream_store.py--keys.txt
+@@ -1,6 +1,6 @@
+-INSPECT: with choice = GOOD/parse--basic.txt
+-         no choice   = GOOD/parse.txt
+-         candidate   = OUT/parse--basic.txt
++INSPECT: with choice = ((://GOOD/parse--basic.txt))
++         no choice   = ((://GOOD/parse.txt))
++         candidate   = ((://OUT/parse--basic.txt))
+   OK  : the choice is part of the key, so choices never collide
+   OK  : a test without choices carries no choice part
+   OK  : nominals and candidates live in SEPARATE key spaces: 'GOOD/' and 'OUT/', one name, two grounds
+diff --git a/hwut/engine/bookkeeper/TEST/test-bookkeeper.py b/hwut/engine/bookkeeper/TEST/test-bookkeeper.py
+index 4491c9b..bd008ac 100755
+--- a/hwut/engine/bookkeeper/TEST/test-bookkeeper.py
++++ b/hwut/engine/bookkeeper/TEST/test-bookkeeper.py
+@@ -71,6 +71,7 @@ from hwut.engine.operations.result import E_TestRunResult  # noqa F401,E402
+ from hwut.engine.operations.run.core import Run             # noqa E402
+ from hwut.engine.operations.session import E_Goal           # noqa E402
+ from hwut.engine.procsitter.api import ProcsitterConfig # noqa E402
++from hwut.auxiliary.shown_path import marked_path, shown_path  # noqa E402
+ 
+ 
+ def _check(pair_list):
+@@ -153,17 +154,17 @@ def test_naming():
+     raw         = book.raw_path("parse", "basic", "stdout")
+     cadence     = book.timing_path("parse", "basic", "stdout")
+ 
+-    print("INSPECT: with choice = %s" % os.path.relpath(with_choice, "/place"))
+-    print("         no choice   = %s" % os.path.relpath(without, "/place"))
+-    print("         candidate   = %s" % os.path.relpath(candidate, "/place"))
+-    print("         raw         = %s" % os.path.relpath(raw, "/place"))
+-    print("         cadence     = %s" % os.path.relpath(cadence, "/place"))
++    print("INSPECT: with choice = %s" % marked_path(os.path.relpath(with_choice, "/place")))
++    print("         no choice   = %s" % marked_path(os.path.relpath(without, "/place")))
++    print("         candidate   = %s" % marked_path(os.path.relpath(candidate, "/place")))
++    print("         raw         = %s" % marked_path(os.path.relpath(raw, "/place")))
++    print("         cadence     = %s" % marked_path(os.path.relpath(cadence, "/place")))
+     ok = _check([
+-        (str(with_choice).endswith("GOOD/parse--basic.txt"),
++        (shown_path(with_choice).endswith("GOOD/parse--basic.txt"),
+          "the choice is part of the key, so choices never collide"),
+-        (str(without).endswith("GOOD/parse.txt"),
++        (shown_path(without).endswith("GOOD/parse.txt"),
+          "a test without choices carries no choice part"),
+-        (str(candidate).endswith("OUT/parse--basic.txt"),
++        (shown_path(candidate).endswith("OUT/parse--basic.txt"),
+          "nominals and candidates live in SEPARATE key spaces: "
+          "'GOOD/' and 'OUT/', one name, two grounds"),
+         (str(raw).endswith(".stdout.raw")
+diff --git a/hwut/engine/bookkeeper/TEST/test-stream_store.py b/hwut/engine/bookkeeper/TEST/test-stream_store.py
+index 7e51ad8..60a4b38 100755
+--- a/hwut/engine/bookkeeper/TEST/test-stream_store.py
++++ b/hwut/engine/bookkeeper/TEST/test-stream_store.py
+@@ -54,6 +54,7 @@ from hwut.engine.bookkeeper.stream_store import (Store,                # noqa E4
+                                            DirectoryLock,
+                                            liveness_can_be_asked,
+                                            LOCK_DIRECTORY_NAME)
++from hwut.auxiliary.shown_path import marked_path, shown_path  # noqa E402
+ 
+ 
+ def _check(pair_list):
+@@ -88,9 +89,9 @@ def test_keys():
+     no_choice   = store.nominal_path("parse", None, "stdout")
+     candidate   = store.candidate_path("parse", "basic", "stdout")
+ 
+-    print("INSPECT: with choice = %s" % os.path.relpath(with_choice, directory))
+-    print("         no choice   = %s" % os.path.relpath(no_choice, directory))
+-    print("         candidate   = %s" % os.path.relpath(candidate, directory))
++    print("INSPECT: with choice = %s" % marked_path(os.path.relpath(with_choice, directory)))
++    print("         no choice   = %s" % marked_path(os.path.relpath(no_choice, directory)))
++    print("         candidate   = %s" % marked_path(os.path.relpath(candidate, directory)))
+     ok = _check([
+         (with_choice.name == "parse--basic.txt",
+          "the choice is part of the key, so choices never collide"),
+diff --git a/hwut/engine/coverage/TEST/test-affected.py b/hwut/engine/coverage/TEST/test-affected.py
+index 6239c9d..75a32e5 100755
+--- a/hwut/engine/coverage/TEST/test-affected.py
++++ b/hwut/engine/coverage/TEST/test-affected.py
+@@ -66,6 +66,7 @@ from hwut.engine.coverage.database.binary import pack_record
+ from hwut.engine.bookkeeper.api import TestRunId
+ from hwut.engine.coverage.affected import (change_db_of_diff, main,
+                                           E_ExitCode)
++from hwut.auxiliary.shown_path import root_masked  # noqa E402
+ 
+ 
+ DIFF = """diff --git a/parser/core.py b/parser/core.py
+@@ -197,7 +198,7 @@ def show(status, out, err, root=None):
+     """
+     def masked(text):
+         """RETURN: str, with the machine-chosen root spoken as '<work>'."""
+-        return text if root is None else text.replace(root, "<work>")
++        return text if root is None else root_masked(text, root, "<work>")
+ 
+     print("REACTION  status %s   stderr %i line(s)"
+           % (status, len(err.splitlines())))
+diff --git a/hwut/engine/coverage/output.py b/hwut/engine/coverage/output.py
+index b5be68f..1c72390 100644
+--- a/hwut/engine/coverage/output.py
++++ b/hwut/engine/coverage/output.py
+@@ -67,6 +67,7 @@ name -- a mistyped '-o' must not cost a directory of somebody's files.
+ HIT COUNTS ARE NOT CARRIED: a line was executed or it was not.
+ ______________________________________________________________________________
+ """
++from hwut.auxiliary.shown_path import shown_path
+ import csv
+ import os
+ import shutil
+@@ -112,7 +113,7 @@ def prepared(output_directory, root):
+     path = os.path.abspath(str(output_directory))
+     if os.path.exists(path):
+         if not os.path.isdir(path):
+-            raise OutputRefused("'%s' is no directory" % path)
++            raise OutputRefused("'%s' is no directory" % shown_path(path))
+         if os.listdir(path) \
+            and not os.path.isfile(os.path.join(path, MARKER_FILE)):
+             raise OutputRefused(
+diff --git a/hwut/engine/coverage/readers/TEST/GOOD/test-readers.py--calls.txt b/hwut/engine/coverage/readers/TEST/GOOD/test-readers.py--calls.txt
+index ca4d82f..361f2ce 100644
+--- a/hwut/engine/coverage/readers/TEST/GOOD/test-readers.py--calls.txt
++++ b/hwut/engine/coverage/readers/TEST/GOOD/test-readers.py--calls.txt
+@@ -5,7 +5,7 @@
+          coverage run --branch --data-file=OUT/COVERAGE/.coverage -- test-parse.py
+ 
+ --- and names a SECOND call: what the run left is a database ---
+-         coverage json --data-file=<work>/OUT/COVERAGE/.coverage -o <work>/OUT/COVERAGE/coverage.json -q
++         coverage json --data-file=((://<work>/OUT/COVERAGE/.coverage)) -o ((://<work>/OUT/COVERAGE/coverage.json)) -q
+ 
+ --- gcov is not on the command line -- it instruments at BUILD time ---
+          None
+diff --git a/hwut/engine/coverage/readers/TEST/test-readers.py b/hwut/engine/coverage/readers/TEST/test-readers.py
+index 472cb22..2ae5039 100755
+--- a/hwut/engine/coverage/readers/TEST/test-readers.py
++++ b/hwut/engine/coverage/readers/TEST/test-readers.py
+@@ -213,8 +213,20 @@ from hwut.support.test_writing.python.hwut_runner import HwutRunner
+ from hwut.engine.coverage.configuration import CoverageConfig
+ from hwut.engine.coverage.database.record import format_record, line_n
+ from hwut.engine.coverage.readers.reader import framework_of, registered_tuple
++from hwut.auxiliary.shown_path import marked_path  # noqa E402
+ 
+ 
++
++def word_shown(word, root):
++    """
++    RETURN: str, a word of a command line as the page shows it: a path
++            under 'root' -- alone or after an option's '=' -- marked
++            '((://<work>/...))' (compare C-28); any other word as it is.
++    """
++    head, equal, tail = word.rpartition("=")
++    if root not in tail: return word
++    return head + equal + marked_path(tail, root, "<work>")
++
+ def raised(action):
+     """
+     RETURN: str, the name of the exception 'action' raised.
+@@ -1559,8 +1571,7 @@ def test_calls():
+ 
+         banner("and names a SECOND call: what the run left is a database")
+         second = framework_of("coverage").report_argv(config, root)
+-        print("         %s" % " ".join(
+-            w.replace(root, "<work>") for w in second))
++        print("         %s" % " ".join(word_shown(w, root) for w in second))
+ 
+         banner("gcov is not on the command line -- it instruments at "
+                "BUILD time")
+diff --git a/hwut/engine/display/TEST/test-run.sh b/hwut/engine/display/TEST/test-run.sh
+index 1a71549..7ba9e1d 100755
+--- a/hwut/engine/display/TEST/test-run.sh
++++ b/hwut/engine/display/TEST/test-run.sh
+@@ -91,7 +91,8 @@ mask() {                # THE RAW PATH's deterministicalization: the
+                         # about the subject. The DIGESTED path is
+                         # masked by 'test-run.pype', which swallows
+                         # these and the flow's own columns besides.
+-    sed -E "s/[0-9]{2}:[0-9]{2}:[0-9]{2}/hh:mm:ss/g; s|$WORK|WORK|g;
++    python3 -m hwut.auxiliary.shown_path 'WORK' "$WORK" \
++      | sed -E "s/[0-9]{2}:[0-9]{2}:[0-9]{2}/hh:mm:ss/g; s|$WORK|WORK|g;
+             s/held by a live process, pid [0-9]+/held by a live process, pid <n>/"
+     #  The holder's pid (services E-243, B-15) is the machine's.
+ }
+diff --git a/hwut/engine/display/plain.py b/hwut/engine/display/plain.py
+index 2007314..15280bb 100644
+--- a/hwut/engine/display/plain.py
++++ b/hwut/engine/display/plain.py
+@@ -1686,7 +1686,7 @@ class CPlainFlow(CRunReportReceiver):
+                   else "--exclude-platform %s" % name
+             write("NOTE: platform '%s' %s (%s): %s; take it out: "
+                   "'%s'." % (name, failure, step, text, way))
+-            if log: write("      See %s" % log)
++            if log: write("      See %s" % shown_path(log))
+ 
+     def _write_untested(self, write, w):
+         """
+diff --git a/hwut/engine/operations/TEST/GOOD/test-build_action.py--success.txt b/hwut/engine/operations/TEST/GOOD/test-build_action.py--success.txt
+index 5331990..ac6d410 100644
+--- a/hwut/engine/operations/TEST/GOOD/test-build_action.py--success.txt
++++ b/hwut/engine/operations/TEST/GOOD/test-build_action.py--success.txt
+@@ -1,4 +1,4 @@
+-INSPECT: ran in    = BUILD/demo.c
++INSPECT: ran in    = ((://BUILD/demo.c))
+          report    = ok
+          built     = ['app']
+          missing   = []
+diff --git a/hwut/engine/operations/TEST/GOOD/test-configuration.py--places.txt b/hwut/engine/operations/TEST/GOOD/test-configuration.py--places.txt
+index f916cc3..da9bdc4 100644
+--- a/hwut/engine/operations/TEST/GOOD/test-configuration.py--places.txt
++++ b/hwut/engine/operations/TEST/GOOD/test-configuration.py--places.txt
+@@ -1,8 +1,8 @@
+ INSPECT: source_file = parse.c
+          stem        = parse
+-         runs in     = /tests/parser
+-         builds in   = /tests/parser/BUILD/parse.c
+-         outputs to  = /tests/parser/OUT
++         runs in     = ((:///tests/parser))
++         builds in   = ((:///tests/parser/BUILD/parse.c))
++         outputs to  = ((:///tests/parser/OUT))
+   OK  : the stem drops the extension
+   OK  : the build directory is BUILD/<file> under the test directory
+   OK  : outputs go to OUT/ beside BUILD/
+diff --git a/hwut/engine/operations/TEST/GOOD/test-coverage_provision.py--harvested.txt b/hwut/engine/operations/TEST/GOOD/test-coverage_provision.py--harvested.txt
+index 0b01f6f..b7f60b7 100644
+--- a/hwut/engine/operations/TEST/GOOD/test-coverage_provision.py--harvested.txt
++++ b/hwut/engine/operations/TEST/GOOD/test-coverage_provision.py--harvested.txt
+@@ -2,7 +2,7 @@ INSPECT: the call, plain:     python3 -u demo.py
+          under the tool:      python3 -u demo.py --witness
+ INSPECT: the run came to: ok
+          book entry: <none>
+-         record: TMP/store/demo.py.cover  (binary; shown converted)
++         record: ((://TMP/store/demo.py.cover))  (binary; shown converted)
+            | ##VUT-COVERAGE 4
+            | ##run:      0.0
+            | ##language: python
+diff --git a/hwut/engine/operations/TEST/test-build_action.py b/hwut/engine/operations/TEST/test-build_action.py
+index 1700051..e22f070 100755
+--- a/hwut/engine/operations/TEST/test-build_action.py
++++ b/hwut/engine/operations/TEST/test-build_action.py
+@@ -43,6 +43,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "..", "..
+ 
+ from   config import HwutRunner                                  # noqa F401,E402
+ 
++from hwut.auxiliary.shown_path import marked_path  # noqa E402
+ from hwut.engine.operations.result import E_TestRunResult  # noqa E402
+ from hwut.engine.procsitter.api import ProcsitterConfig # noqa E402
+ from hwut.engine.operations.build_action import (BuildConfig,    # noqa E402
+@@ -150,7 +151,7 @@ def test_success():
+     outcome = asyncio.run(build(configuration))
+     where   = os.path.relpath(configuration.build_directory, directory)
+ 
+-    print("INSPECT: ran in    = %s" % where)
++    print("INSPECT: ran in    = %s" % marked_path(where))
+     print("         report    = %s" % outcome.report)
+     print("         built     = %s" % list(outcome.built_target_list))
+     print("         missing   = %s" % list(outcome.missing_target_list))
+diff --git a/hwut/engine/operations/TEST/test-configuration.py b/hwut/engine/operations/TEST/test-configuration.py
+index 6038885..a8c0fd8 100755
+--- a/hwut/engine/operations/TEST/test-configuration.py
++++ b/hwut/engine/operations/TEST/test-configuration.py
+@@ -52,6 +52,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "..", "..
+ from   config import HwutRunner                                  # noqa F401,E402
+ from   dataclasses import FrozenInstanceError                    # noqa E402
+ 
++from hwut.auxiliary.shown_path import marked_path, shown_path  # noqa E402
+ from hwut.engine.procsitter.api import ProcsitterConfig  # noqa E402
+ from hwut.engine.operations.configuration import (                # noqa E402
+                                         TestConfiguration,
+@@ -100,15 +101,15 @@ def test_places():
+     c = _compiled()
+     print("INSPECT: source_file = %s" % c.source_file)
+     print("         stem        = %s" % c.stem)
+-    print("         runs in     = %s" % c.test_directory)
+-    print("         builds in   = %s" % c.build_directory)
+-    print("         outputs to  = %s" % c.output_directory)
++    print("         runs in     = %s" % marked_path(c.test_directory))
++    print("         builds in   = %s" % marked_path(c.build_directory))
++    print("         outputs to  = %s" % marked_path(c.output_directory))
+     ok = _check([
+         (c.stem == "parse",
+          "the stem drops the extension"),
+-        (str(c.build_directory) == "/tests/parser/BUILD/parse.c",
++        (shown_path(c.build_directory) == "/tests/parser/BUILD/parse.c",
+          "the build directory is BUILD/<file> under the test directory"),
+-        (str(c.output_directory) == "/tests/parser/OUT",
++        (shown_path(c.output_directory) == "/tests/parser/OUT",
+          "outputs go to OUT/ beside BUILD/"),
+         (c.build_directory != c.output_directory,
+          "a build writes nowhere near the application's output"),
+diff --git a/hwut/engine/operations/TEST/test-coverage_provision.py b/hwut/engine/operations/TEST/test-coverage_provision.py
+index 175c43d..26b6765 100755
+--- a/hwut/engine/operations/TEST/test-coverage_provision.py
++++ b/hwut/engine/operations/TEST/test-coverage_provision.py
+@@ -58,6 +58,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "..", "..
+ 
+ from   config import HwutRunner                                  # noqa F401,E402
+ 
++from hwut.auxiliary.shown_path import marked_path, shown_path  # noqa E402
+ from hwut.engine.procsitter.api import ProcsitterConfig # noqa E402
+ from hwut.engine.operations.configuration import (              # noqa E402
+                                                    TestConfiguration,
+@@ -186,7 +187,7 @@ def _show(token, bookkeeper, directory):
+         print("         record: <none>")
+         return
+     print("         record: %s  (binary; shown converted)"
+-          % os.path.relpath(path, directory))
++          % marked_path(os.path.relpath(path, directory)))
+     for line in format_record(unpack_record(path.read_bytes())) \
+                     .splitlines()[:8]:
+         print("           | %s" % line)
+@@ -206,7 +207,7 @@ def test_harvested():
+     ok = _check([
+         (token is E_CoverageResult.OK,
+          "the step concluded OK"),
+-        (str(path).endswith(os.path.join("TMP/store", "demo.py.cover")),
++        (shown_path(path).endswith("TMP/store/demo.py.cover"),
+          "the record lives in the store's own ground, never in OUT/"),
+         (record.run == frozenset([TestRunId(0, 0)]),
+          "the record is SEATED with the run id handed in"),
+diff --git a/hwut/engine/orchestrator/exploration/tree_explorer.py b/hwut/engine/orchestrator/exploration/tree_explorer.py
+index 6b49515..932bdee 100755
+--- a/hwut/engine/orchestrator/exploration/tree_explorer.py
++++ b/hwut/engine/orchestrator/exploration/tree_explorer.py
+@@ -703,7 +703,7 @@ def root_conf_directory(start):
+         if parent == here or transient_ground_f(here):
+             raise RootConfMissing(
+                 "no '%s' stands in or above '%s' -- the tree has no "
+-                "boundary%s" % (ROOT_CONF_NAME, start,
++                "boundary%s" % (ROOT_CONF_NAME, shown_path(start),
+                                 "" if parent == here else
+                                 " (the climb ends at the transient "
+                                 "ground 'TMP/', E-24)"))
+diff --git a/hwut/engine/orchestrator/run/TEST/test-bubble.py b/hwut/engine/orchestrator/run/TEST/test-bubble.py
+index d6dadba..f300d89 100755
+--- a/hwut/engine/orchestrator/run/TEST/test-bubble.py
++++ b/hwut/engine/orchestrator/run/TEST/test-bubble.py
+@@ -187,6 +187,7 @@ from hwut.engine.orchestrator.run.orchestrate import orchestrate  # noqa E402
+ from hwut.engine.orchestrator.exploration.task_list import \
+                                               SelectionError      # noqa E402
+ from hwut.support.test_writing.python import fixture_root   # noqa: E402
++from hwut.auxiliary.shown_path import root_masked  # noqa E402
+ 
+ LINUX = ('{ name = "linux", kind = "container", image = "hwut-dev", '
+          'recipe = "Containerfile", tools = ["iverilog", "ghdl"] }')
+@@ -272,7 +273,7 @@ def decided(root, argv, path=None, label_view=None):
+     except SelectionError as error:
+         print("    REFUSED: %s"
+               % re.sub(r"\S*/hwut_bubble_\w+", "<root>",
+-                       str(error).replace(root, "<root>")))
++                       root_masked(str(error), root, "<root>")))
+         print("    EXPLORED: %s" % (sorted(counted.count_db) or "nothing"))
+         return
+     finally:
+@@ -281,7 +282,7 @@ def decided(root, argv, path=None, label_view=None):
+     for decision in tree_plan.not_run_tuple:
+         print("    not-run  %-14s %-10s %-9s %s"
+               % (decision.name, decision.platform or "''", decision.reason,
+-                 decision.text.replace(root, "<root>")))
++                 root_masked(decision.text, root, "<root>")))
+     for platform in tree_plan.platform_tuple:
+         print("    toolbox  %-10s %-9s programs: %s"
+               % (platform.name, platform.stage.name,
+@@ -439,7 +440,7 @@ def test_header():
+                 if (show_f or line.startswith("RESULTS")) and line.strip() \
+                    and not line.startswith("="):
+                     print("    %s"
+-                          % seconds_cut(line.replace(root, "<root>")))
++                          % seconds_cut(root_masked(line, root, "<root>")))
+                 if line.startswith("RESULTS") or "test-g.sh" in line:
+                     show_f = False
+             print("    the container was asked: %s"
+@@ -453,7 +454,7 @@ def test_header():
+         print("$ (none/TEST) hwut.play --exclude-platform linux test-g.sh   "
+               "[exit %i]" % done.returncode)
+         for line in (done.stdout + done.stderr).splitlines():
+-            print("    %s" % line.replace(root, "<root>"))
++            print("    %s" % root_masked(line, root, "<root>"))
+     finally:
+         shutil.rmtree(root); shutil.rmtree(bin_dir)
+     print("SUCCESS: outside the wish silent; an application on another "
+@@ -487,7 +488,7 @@ def test_excluded():
+                or "platform 'linux'" in line or "<- " in line \
+                or line.startswith("      See "):
+                 line = re.sub(r"\S*hwut_bubble_\w+", "<root>",
+-                              line.replace(root, "<root>"))
++                              root_masked(line, root, "<root>"))
+                 print("    %s" % seconds_cut(re.sub(r"\s*\|\|\d+$", "",
+                                                     line)))
+     finally:
+@@ -541,7 +542,7 @@ def test_untouched():
+             for line in done.stdout.splitlines():
+                 if line.startswith(("NOTE  ", "RESULTS", "    (no directory",
+                                     "REFUSED", "         =>")):
+-                    print("    %s" % seconds_cut(line.replace(root, "<root>")))
++                    print("    %s" % seconds_cut(root_masked(line, root, "<root>")))
+             after = listing(root, below_tuple)
+             print("    below %s: %i file(s) before, %i after%s"
+                   % (", ".join(below_tuple), len(before), len(after),
+@@ -872,7 +873,7 @@ def test_label():
+         shown_f = False
+         for line in done.stdout.splitlines():
+             shown_f = shown_f or line.startswith("PLATFORM")
+-            if shown_f: print("    %s" % line.replace(root, "<root>"))
++            if shown_f: print("    %s" % root_masked(line, root, "<root>"))
+     finally:
+         shutil.rmtree(root); shutil.rmtree(bin_dir)
+     print("SUCCESS: what the label selects decides what is needed.")
+diff --git a/hwut/engine/orchestrator/run/TEST/test-provision-unbooked.py b/hwut/engine/orchestrator/run/TEST/test-provision-unbooked.py
+index 901e887..3e19d48 100755
+--- a/hwut/engine/orchestrator/run/TEST/test-provision-unbooked.py
++++ b/hwut/engine/orchestrator/run/TEST/test-provision-unbooked.py
+@@ -53,6 +53,7 @@ import sys
+ import tempfile
+ import config                                                     # noqa F401
+ from hwut.support.test_writing.python import fixture_root   # noqa: E402
++from hwut.auxiliary.shown_path import root_masked  # noqa E402
+ 
+ 
+ def tree(setup="hwut {\n}\n"):
+@@ -92,7 +93,7 @@ def run(root):
+            or line.startswith("NOTE: "):
+             line = re.sub(r", [0-9.]+ \[sec\].*$", "", line)
+             line = re.sub(r"free \d+ MB", "free <n> MB", line)
+-            line = re.sub(r"\s+\|\|\d+$", "", line.replace(root, "<root>"))
++            line = re.sub(r"\s+\|\|\d+$", "", root_masked(line, root, "<root>"))
+             print("    %s" % line.rstrip())
+ 
+ 
+diff --git a/hwut/engine/orchestrator/scheduler/TEST/test-disk_guard.py b/hwut/engine/orchestrator/scheduler/TEST/test-disk_guard.py
+index 96651ed..682b581 100755
+--- a/hwut/engine/orchestrator/scheduler/TEST/test-disk_guard.py
++++ b/hwut/engine/orchestrator/scheduler/TEST/test-disk_guard.py
+@@ -41,6 +41,7 @@ import tempfile
+ from config import HwutRunner                                # noqa: F401
+ 
+ from hwut.engine.orchestrator.scheduler.disk_guard import CDiskGuard
++from hwut.auxiliary.shown_path import root_masked  # noqa E402
+ 
+ 
+ def banner(label):
+@@ -52,7 +53,7 @@ def banner(label):
+ def said(answer):
+     """RETURN: str, an answer as a line: granted, or refused and why."""
+     if answer.granted_f: return "granted %.0f MB" % answer.need_mb
+-    return "REFUSED: " + answer.text().replace(answer.mount, "<disk>")
++    return "REFUSED: " + root_masked(answer.text(), answer.mount, "<disk>")
+ 
+ 
+ def test_room():
+diff --git a/hwut/engine/platforms/container.py b/hwut/engine/platforms/container.py
+index 577e294..7b2261c 100644
+--- a/hwut/engine/platforms/container.py
++++ b/hwut/engine/platforms/container.py
+@@ -149,10 +149,12 @@ def _build(tool, image, recipe, root, log):
+ def _shown(recipe, root):
+     """
+     RETURN: str, 'recipe' as the tree names it: relative to the tree's
+-            top, '<root>/hwut' -- 'adm/container/Containerfile'.
++            top, '<root>/hwut' -- 'adm/container/Containerfile' -- with
++            '/' on every system (intend/59 N-11; the platforms import
++            nothing beyond the engine, so not 'shown_path' itself).
+     """
+     return os.path.relpath(os.path.abspath(recipe),
+-                           os.path.join(root, "hwut"))
++                           os.path.join(root, "hwut")).replace(os.sep, "/")
+ 
+ 
+ def _engine_text(spec):
+diff --git a/hwut/engine/procsitter/TEST/GOOD/test-procsitter_limits.py--created_files.txt b/hwut/engine/procsitter/TEST/GOOD/test-procsitter_limits.py--created_files.txt
+index 82f556f..8ddcc96 100644
+--- a/hwut/engine/procsitter/TEST/GOOD/test-procsitter_limits.py--created_files.txt
++++ b/hwut/engine/procsitter/TEST/GOOD/test-procsitter_limits.py--created_files.txt
+@@ -1,11 +1,11 @@
+ INSPECT: created_tuple ->
+-           <scratch>/handle_<random>
+-           <scratch>/leak_<random>
+-           <scratch>/leak_<random>/inside.txt
++           ((://<scratch>/handle_<random>))
++           ((://<scratch>/leak_<random>))
++           ((://<scratch>/leak_<random>/inside.txt))
+            left.txt
+            made
+-           made/deep
+-           made/deep/file.txt
++           ((://made/deep))
++           ((://made/deep/file.txt))
+   OK  : a file made beside the source is listed
+   OK  : a directory and what it holds, both listed
+   OK  : a file made and removed is NOT listed
+diff --git a/hwut/engine/procsitter/TEST/test-procsitter_limits.py b/hwut/engine/procsitter/TEST/test-procsitter_limits.py
+index a6880f9..d6d7bd3 100755
+--- a/hwut/engine/procsitter/TEST/test-procsitter_limits.py
++++ b/hwut/engine/procsitter/TEST/test-procsitter_limits.py
+@@ -111,6 +111,8 @@ import tempfile
+ 
+ from   config import HwutRunner                                   # noqa F401
+ 
++from hwut.auxiliary.shown_path import (marked_path, root_masked,  # noqa E402
++                                       shown_path)
+ import hwut.engine.procsitter.procsitter              as procsitter_module  # noqa E402
+ from hwut.engine.procsitter.procsitter import (Procsitter,   # noqa E402
+                                                        ProcsitterConfig,
+@@ -177,13 +179,14 @@ async def test_created_files():
+                   "open(os.path.join(d, 'inside.txt'), 'w').close()\n"
+                   "tempfile.mkstemp(prefix='handle_')\n")
+         result = await Procsitter(config, work).run(_argv(app))
+-        shown  = [(x.replace(scratch, "<scratch>") if x.startswith(scratch)
+-                   else x) for x in result.created_tuple]
++        shown  = [shown_path(root_masked(x, scratch, "<scratch>"))
++                  for x in result.created_tuple]
+         #  the scratch leak's random name is not for the record
+         shown  = [re.sub(r"(leak_|handle_)[A-Za-z0-9_]+", r"\1<random>", x)
+                   for x in shown]
+         print("INSPECT: created_tuple ->")
+-        for line in shown: print("           %s" % line)
++        for line in shown:
++            print("           %s" % (marked_path(line) if "/" in line else line))
+         ok = _check([
+             ("left.txt" in shown,
+              "a file made beside the source is listed"),
+diff --git a/hwut/services/TEST/GOOD/test-cov.py--cobertura.txt b/hwut/services/TEST/GOOD/test-cov.py--cobertura.txt
+index 3d35909..44eca47 100644
+--- a/hwut/services/TEST/GOOD/test-cov.py--cobertura.txt
++++ b/hwut/services/TEST/GOOD/test-cov.py--cobertura.txt
+@@ -1,4 +1,4 @@
+-$ hwut.cov.conv.to_cobertura <dir>/out
++$ hwut.cov.conv.to_cobertura ((://<dir>/out))
+     [43 line(s) written to stdout]
+     [status 0]
+     {
+diff --git a/hwut/services/TEST/GOOD/test-cov.py--html.txt b/hwut/services/TEST/GOOD/test-cov.py--html.txt
+index 2d08e9e..faa2f60 100644
+--- a/hwut/services/TEST/GOOD/test-cov.py--html.txt
++++ b/hwut/services/TEST/GOOD/test-cov.py--html.txt
+@@ -1,4 +1,4 @@
+-$ hwut.cov.conv.to_html <dir>/out
++$ hwut.cov.conv.to_html ((://<dir>/out))
+     COVERAGE PAGES: <dir>/out/html/index.html -- 1 source file(s)
+     [status 0]
+     index.html {
+@@ -82,7 +82,7 @@ $ hwut.cov.conv.to_html <dir>/out
+       </body>
+       </html>
+     }
+-$ hwut.cov.conv.to_html <dir>/out -o <dir>/pages
++$ hwut.cov.conv.to_html ((://<dir>/out)) -o ((://<dir>/pages))
+     COVERAGE PAGES: <dir>/pages/index.html -- 1 source file(s)
+     [status 0]
+   OK  : the index says 5 of 9 lines, 55.6%
+diff --git a/hwut/services/TEST/GOOD/test-cov.py--jacoco.txt b/hwut/services/TEST/GOOD/test-cov.py--jacoco.txt
+index 631c2a2..8a2ad9f 100644
+--- a/hwut/services/TEST/GOOD/test-cov.py--jacoco.txt
++++ b/hwut/services/TEST/GOOD/test-cov.py--jacoco.txt
+@@ -1,4 +1,4 @@
+-$ hwut.cov.conv.to_jacoco <dir>/out
++$ hwut.cov.conv.to_jacoco ((://<dir>/out))
+     [38 line(s) written to stdout]
+     [status 0]
+     {
+diff --git a/hwut/services/TEST/GOOD/test-cov.py--json.txt b/hwut/services/TEST/GOOD/test-cov.py--json.txt
+index 663703e..094f5e0 100644
+--- a/hwut/services/TEST/GOOD/test-cov.py--json.txt
++++ b/hwut/services/TEST/GOOD/test-cov.py--json.txt
+@@ -1,4 +1,4 @@
+-$ hwut.cov.conv.to_json <dir>/out
++$ hwut.cov.conv.to_json ((://<dir>/out))
+     [102 line(s) written to stdout]
+     [status 0]
+     {
+diff --git a/hwut/services/TEST/GOOD/test-cov.py--lcov.txt b/hwut/services/TEST/GOOD/test-cov.py--lcov.txt
+index 87b5cd2..9a67a28 100644
+--- a/hwut/services/TEST/GOOD/test-cov.py--lcov.txt
++++ b/hwut/services/TEST/GOOD/test-cov.py--lcov.txt
+@@ -1,10 +1,10 @@
+-$ hwut.cov.conv.to_lcov <dir>/out
++$ hwut.cov.conv.to_lcov ((://<dir>/out))
+     [27 line(s) written to stdout]
+     [status 0]
+     the tracefile {
+       # not rendered by hwut.cov.conv.to_lcov: toggle
+       TN:
+-      SF:<dir>/src/a.c
++      SF:((://<dir>/src/a.c))
+       BRDA:3,0,0,1
+       BRDA:3,0,1,1
+       BRDA:8,0,0,-
+@@ -30,12 +30,12 @@ $ hwut.cov.conv.to_lcov <dir>/out
+       LH:5
+       end_of_record
+     }
+-$ hwut.cov.conv.to_lcov <dir>/out -o <dir>/cov.info
++$ hwut.cov.conv.to_lcov ((://<dir>/out)) -o ((://<dir>/cov.info))
+     [status 0]
+-$ hwut.cov.conv.to_lcov <dir>/plain
++$ hwut.cov.conv.to_lcov ((://<dir>/plain))
+     FAULT: '<dir>/plain' carries no marker of a coverage run; name the '-o' directory of 'hwut.cov.run'
+     [status 1]
+-$ hwut.cov.conv.to_lcov <dir>/nowhere
++$ hwut.cov.conv.to_lcov ((://<dir>/nowhere))
+     FAULT: '<dir>/nowhere' is no directory
+     [status 1]
+ $ hwut.cov.conv.to_lcov
+diff --git a/hwut/services/TEST/GOOD/test-cov.py--pdf.txt b/hwut/services/TEST/GOOD/test-cov.py--pdf.txt
+index 758f12d..a40dfe8 100644
+--- a/hwut/services/TEST/GOOD/test-cov.py--pdf.txt
++++ b/hwut/services/TEST/GOOD/test-cov.py--pdf.txt
+@@ -1,7 +1,7 @@
+-$ hwut.cov.conv.to_pdf <dir>/out
++$ hwut.cov.conv.to_pdf ((://<dir>/out))
+     COVERAGE PDF: <dir>/out/coverage.pdf -- 1 source file(s)
+     [status 0]
+-$ hwut.cov.conv.to_pdf <dir>/out -o <dir>/styled.pdf --style <dir>/mystyle.sty
++$ hwut.cov.conv.to_pdf ((://<dir>/out)) -o ((://<dir>/styled.pdf)) --style ((://<dir>/mystyle.sty))
+     COVERAGE PDF: <dir>/styled.pdf -- 1 source file(s)
+     [status 0]
+     kept in the build directory: coverage.tex, hwut-coverage.sty, mystyle.sty
+diff --git a/hwut/services/TEST/GOOD/test-cov.py--refused.txt b/hwut/services/TEST/GOOD/test-cov.py--refused.txt
+index deb8423..ebf4520 100644
+--- a/hwut/services/TEST/GOOD/test-cov.py--refused.txt
++++ b/hwut/services/TEST/GOOD/test-cov.py--refused.txt
+@@ -1,12 +1,12 @@
+-$ hwut.cov.conv.to_humans --to yaml <dir>/a
++$ hwut.cov.conv.to_humans --to yaml ((://<dir>/a))
+     REFUSED: '--to' takes one of binary, text
+     usage: hwut.cov.conv.to_humans [--from binary|text] [--to binary|text] FILE | --help
+     [status 2]
+-$ hwut.cov.conv.to_humans --bogus <dir>/a
++$ hwut.cov.conv.to_humans --bogus ((://<dir>/a))
+     REFUSED: unknown option '--bogus'
+     usage: hwut.cov.conv.to_humans [--from binary|text] [--to binary|text] FILE | --help
+     [status 2]
+-$ hwut.cov.conv.to_humans <dir>/a <dir>/a
++$ hwut.cov.conv.to_humans ((://<dir>/a)) ((://<dir>/a))
+     REFUSED: hwut.cov.conv.to_humans takes exactly one FILE
+     usage: hwut.cov.conv.to_humans [--from binary|text] [--to binary|text] FILE | --help
+     [status 2]
+@@ -18,7 +18,7 @@ $ hwut.cov.conv.to_lcov --sideways
+     REFUSED: unknown option '--sideways'
+     usage: hwut.cov.conv.to_lcov [DIRECTORY] [-o FILE] | --help
+     [status 2]
+-$ hwut.cov.conv.to_lcov <dir>/a <dir>/a
++$ hwut.cov.conv.to_lcov ((://<dir>/a)) ((://<dir>/a))
+     REFUSED: hwut.cov.conv.to_lcov takes at most one DIRECTORY
+     usage: hwut.cov.conv.to_lcov [DIRECTORY] [-o FILE] | --help
+     [status 2]
+@@ -30,11 +30,11 @@ $ hwut.cov.conv.to_html --sideways
+     REFUSED: unknown option '--sideways'
+     usage: hwut.cov.conv.to_html [DIRECTORY] [-o OUTDIR] | --help
+     [status 2]
+-$ hwut.cov.conv.to_html <dir>/a <dir>/a
++$ hwut.cov.conv.to_html ((://<dir>/a)) ((://<dir>/a))
+     REFUSED: hwut.cov.conv.to_html takes at most one DIRECTORY
+     usage: hwut.cov.conv.to_html [DIRECTORY] [-o OUTDIR] | --help
+     [status 2]
+-$ hwut.cov.conv.to_html <dir>/none
++$ hwut.cov.conv.to_html ((://<dir>/none))
+     FAULT: '<dir>/none' is no directory
+     [status 1]
+ $ hwut.cov.conv.to_cobertura --sideways
+@@ -45,7 +45,7 @@ $ hwut.cov.conv.to_jacoco -o
+     REFUSED: '-o' takes one target, once
+     usage: hwut.cov.conv.to_jacoco [DIRECTORY] [-o FILE] | --help
+     [status 2]
+-$ hwut.cov.conv.to_json <dir>/a <dir>/a
++$ hwut.cov.conv.to_json ((://<dir>/a)) ((://<dir>/a))
+     REFUSED: hwut.cov.conv.to_json takes at most one DIRECTORY
+     usage: hwut.cov.conv.to_json [DIRECTORY] [-o FILE] | --help
+     [status 2]
+diff --git a/hwut/services/TEST/GOOD/test-cov.py--tex.txt b/hwut/services/TEST/GOOD/test-cov.py--tex.txt
+index f76a175..aac4d49 100644
+--- a/hwut/services/TEST/GOOD/test-cov.py--tex.txt
++++ b/hwut/services/TEST/GOOD/test-cov.py--tex.txt
+@@ -1,4 +1,4 @@
+-$ hwut.cov.conv.to_tex <dir>/out
++$ hwut.cov.conv.to_tex ((://<dir>/out))
+     [26 line(s) written to stdout]
+     [status 0]
+     {
+@@ -29,9 +29,9 @@ $ hwut.cov.conv.to_tex <dir>/out
+       \end{covlisting}
+       \end{document}
+     }
+-$ hwut.cov.conv.to_tex <dir>/out -o <dir>/cov.tex --style mystyle
++$ hwut.cov.conv.to_tex ((://<dir>/out)) -o ((://<dir>/cov.tex)) --style mystyle
+     [status 0]
+-$ hwut.cov.conv.to_tex <dir>/out --body-only
++$ hwut.cov.conv.to_tex ((://<dir>/out)) --body-only
+     [21 line(s) written to stdout]
+     [status 0]
+   OK  : a document over the package
+diff --git a/hwut/services/TEST/GOOD/test-cov.py--to_humans.txt b/hwut/services/TEST/GOOD/test-cov.py--to_humans.txt
+index a88bc4d..a7462eb 100644
+--- a/hwut/services/TEST/GOOD/test-cov.py--to_humans.txt
++++ b/hwut/services/TEST/GOOD/test-cov.py--to_humans.txt
+@@ -1,7 +1,7 @@
+-$ hwut.cov.conv.to_humans <dir>/r.cover.txt
++$ hwut.cov.conv.to_humans ((://<dir>/r.cover.txt))
+     [a binary record written to stdout]
+     [status 0]
+-$ hwut.cov.conv.to_humans <dir>/r.cover
++$ hwut.cov.conv.to_humans ((://<dir>/r.cover))
+     [13 line(s) written to stdout]
+     [status 0]
+     the text that came back {
+@@ -19,13 +19,13 @@ $ hwut.cov.conv.to_humans <dir>/r.cover
+       EX:
+       CV:
+     }
+-$ hwut.cov.conv.to_humans --from text --to text <dir>/r.cover.txt
++$ hwut.cov.conv.to_humans --from text --to text ((://<dir>/r.cover.txt))
+     [13 line(s) written to stdout]
+     [status 0]
+-$ hwut.cov.conv.to_humans <dir>/x
++$ hwut.cov.conv.to_humans ((://<dir>/x))
+     FAULT: '<dir>/x' is no coverage record -- a record ends in '.cover' and begins in either spelling; '--from' names the spelling where it is one
+     [status 1]
+-$ hwut.cov.conv.to_humans <dir>/missing
++$ hwut.cov.conv.to_humans ((://<dir>/missing))
+     FAULT: '<dir>/missing' cannot be read -- No such file or directory
+     [status 1]
+   OK  : the binary form is a zlib stream
+diff --git a/hwut/services/TEST/GOOD/test-cov_run.py--config.txt b/hwut/services/TEST/GOOD/test-cov_run.py--config.txt
+index 0512a66..430b3b5 100644
+--- a/hwut/services/TEST/GOOD/test-cov_run.py--config.txt
++++ b/hwut/services/TEST/GOOD/test-cov_run.py--config.txt
+@@ -1,7 +1,7 @@
+ $ hwut.cov.run -o <out> --silent
+     [status 1]
+-    <out> { hwut-coverage.marker, hwut.no-entry-here.marker, suite/TEST/py.py.cover, test_run_group_id_db.csv, test_run_id_db.csv }
+-      -- suite/TEST/py.py.cover
++    <out> { hwut-coverage.marker, hwut.no-entry-here.marker, ((://suite/TEST/py.py.cover)), test_run_group_id_db.csv, test_run_id_db.csv }
++      -- ((://suite/TEST/py.py.cover))
+       | ##VUT-COVERAGE 3
+       | ##source:   suite/TEST/py.py
+       | ##language: python
+@@ -23,8 +23,8 @@ $ hwut.cov.run -o <out> --silent
+     | ERROR HWUT_ROOT/setup.conf:3:9: VOCABULARY: coverage tool 'witnes' of language 'python' is unknown; tools hwut drives: 'coverage', 'gcov', 'kcov', 'witness'
+     | REFUSED: the configuration does not read -- the output directory is left as it stands; mend the line(s) above
+     [status 2]
+-    <out> { hwut-coverage.marker, hwut.no-entry-here.marker, suite/TEST/py.py.cover, test_run_group_id_db.csv, test_run_id_db.csv }
+-      -- suite/TEST/py.py.cover
++    <out> { hwut-coverage.marker, hwut.no-entry-here.marker, ((://suite/TEST/py.py.cover)), test_run_group_id_db.csv, test_run_id_db.csv }
++      -- ((://suite/TEST/py.py.cover))
+       | ##VUT-COVERAGE 3
+       | ##source:   suite/TEST/py.py
+       | ##language: python
+diff --git a/hwut/services/TEST/GOOD/test-cov_run.py--door.txt b/hwut/services/TEST/GOOD/test-cov_run.py--door.txt
+index ab89751..767787c 100644
+--- a/hwut/services/TEST/GOOD/test-cov_run.py--door.txt
++++ b/hwut/services/TEST/GOOD/test-cov_run.py--door.txt
+@@ -26,8 +26,8 @@ $ hwut.cov.run --glob test-py* -o <out>
+     | |       rec        |                 skip                 |      no rec      |
+     | COVERAGE DATA: <root>/out -- 1 test run(s), 1 source file(s)
+     [status 1]
+-    <out> { hwut-coverage.marker, hwut.no-entry-here.marker, suite/TEST/py.py.cover, test_run_group_id_db.csv, test_run_id_db.csv }
+-      -- suite/TEST/py.py.cover
++    <out> { hwut-coverage.marker, hwut.no-entry-here.marker, ((://suite/TEST/py.py.cover)), test_run_group_id_db.csv, test_run_id_db.csv }
++      -- ((://suite/TEST/py.py.cover))
+       | ##VUT-COVERAGE 3
+       | ##source:   suite/TEST/py.py
+       | ##language: python
+diff --git a/hwut/services/TEST/GOOD/test-cov_run.py--output.txt b/hwut/services/TEST/GOOD/test-cov_run.py--output.txt
+index d1c5d67..c4bb2c9 100644
+--- a/hwut/services/TEST/GOOD/test-cov_run.py--output.txt
++++ b/hwut/services/TEST/GOOD/test-cov_run.py--output.txt
+@@ -1,7 +1,7 @@
+ $ hwut.cov.run -o <out> --silent
+     [status 1]
+-    <out> { hwut-coverage.marker, hwut.no-entry-here.marker, suite/TEST/py.py.cover, test_run_group_id_db.csv, test_run_id_db.csv }
+-      -- suite/TEST/py.py.cover
++    <out> { hwut-coverage.marker, hwut.no-entry-here.marker, ((://suite/TEST/py.py.cover)), test_run_group_id_db.csv, test_run_id_db.csv }
++      -- ((://suite/TEST/py.py.cover))
+       | ##VUT-COVERAGE 3
+       | ##source:   suite/TEST/py.py
+       | ##language: python
+@@ -26,8 +26,8 @@ $ hwut.cov.run -o <out> --silent
+     per-case records: none
+ $ hwut.cov.run test-py.py a -o <out> --silent
+     [status 0]
+-    <out> { hwut-coverage.marker, hwut.no-entry-here.marker, suite/TEST/py.py.cover, test_run_group_id_db.csv, test_run_id_db.csv }
+-      -- suite/TEST/py.py.cover
++    <out> { hwut-coverage.marker, hwut.no-entry-here.marker, ((://suite/TEST/py.py.cover)), test_run_group_id_db.csv, test_run_id_db.csv }
++      -- ((://suite/TEST/py.py.cover))
+       | ##VUT-COVERAGE 3
+       | ##source:   suite/TEST/py.py
+       | ##language: python
+diff --git a/hwut/services/TEST/GOOD/test-cov_run.py--real.txt b/hwut/services/TEST/GOOD/test-cov_run.py--real.txt
+index 7b8c57a..8e578a2 100644
+--- a/hwut/services/TEST/GOOD/test-cov_run.py--real.txt
++++ b/hwut/services/TEST/GOOD/test-cov_run.py--real.txt
+@@ -15,8 +15,8 @@ $ hwut.cov.run -o <out>
+     | |                                    rec                                     |
+     | COVERAGE DATA: <root>/out -- 2 test run(s), 1 source file(s)
+     [status 0]
+-    <out> { hwut-coverage.marker, hwut.no-entry-here.marker, suite/TEST/test-real.py.cover, test_run_group_id_db.csv, test_run_id_db.csv }
+-      -- suite/TEST/test-real.py.cover
++    <out> { hwut-coverage.marker, hwut.no-entry-here.marker, ((://suite/TEST/test-real.py.cover)), test_run_group_id_db.csv, test_run_id_db.csv }
++      -- ((://suite/TEST/test-real.py.cover))
+       | ##VUT-COVERAGE 3
+       | ##source:   suite/TEST/test-real.py
+       | ##language: python
+diff --git a/hwut/services/TEST/GOOD/test-cov_run.py--run.txt b/hwut/services/TEST/GOOD/test-cov_run.py--run.txt
+index a01a700..fd5c18d 100644
+--- a/hwut/services/TEST/GOOD/test-cov_run.py--run.txt
++++ b/hwut/services/TEST/GOOD/test-cov_run.py--run.txt
+@@ -42,8 +42,8 @@ $ hwut.cov.run -o <out>
+       test-hang.py--x report ok                       coverage <absent>
+       test-new.py    report -                        coverage <no entry>
+     }
+-    <out> { hwut-coverage.marker, hwut.no-entry-here.marker, suite/TEST/py.py.cover, test_run_group_id_db.csv, test_run_id_db.csv }
+-      -- suite/TEST/py.py.cover
++    <out> { hwut-coverage.marker, hwut.no-entry-here.marker, ((://suite/TEST/py.py.cover)), test_run_group_id_db.csv, test_run_id_db.csv }
++      -- ((://suite/TEST/py.py.cover))
+       | ##VUT-COVERAGE 3
+       | ##source:   suite/TEST/py.py
+       | ##language: python
+diff --git a/hwut/services/TEST/GOOD/test-cov_run.py--unmeasurable.txt b/hwut/services/TEST/GOOD/test-cov_run.py--unmeasurable.txt
+index 4d0f3ab..4560ded 100644
+--- a/hwut/services/TEST/GOOD/test-cov_run.py--unmeasurable.txt
++++ b/hwut/services/TEST/GOOD/test-cov_run.py--unmeasurable.txt
+@@ -44,8 +44,8 @@ $ hwut.cov.run -o <out>
+     | |    rec     |                            no rec                             |
+     | COVERAGE DATA: <root>/out -- 1 test run(s), 1 source file(s)
+     [status 1]
+-    <out> { hwut-coverage.marker, hwut.no-entry-here.marker, suite/TEST/py.py.cover, test_run_group_id_db.csv, test_run_id_db.csv }
+-      -- suite/TEST/py.py.cover
++    <out> { hwut-coverage.marker, hwut.no-entry-here.marker, ((://suite/TEST/py.py.cover)), test_run_group_id_db.csv, test_run_id_db.csv }
++      -- ((://suite/TEST/py.py.cover))
+       | ##VUT-COVERAGE 3
+       | ##source:   suite/TEST/py.py
+       | ##language: python
+diff --git a/hwut/services/TEST/test-about.sh b/hwut/services/TEST/test-about.sh
+index 8da02e7..b772646 100755
+--- a/hwut/services/TEST/test-about.sh
++++ b/hwut/services/TEST/test-about.sh
+@@ -36,7 +36,8 @@ trap 'rm -rf "$WORK"' EXIT
+ cd "$WORK"
+ 
+ masked() {
+-    sed -e "s|$VUT|<package>|" \
++    PYTHONPATH="$VUT/.." python3 -m hwut.auxiliary.shown_path '<package>' "$VUT" \
++      | sed -e "s|$VUT|<package>|" \
+         -e "s|^\(    python     \).*|\1<python>|" \
+         -e "s|^\(    run by     \).*|\1<interpreter>|" \
+         -e "s|^\(    platform   \).*|\1<platform>|" \
+diff --git a/hwut/services/TEST/test-book-defects-3.sh b/hwut/services/TEST/test-book-defects-3.sh
+index a339222..de5e86c 100755
+--- a/hwut/services/TEST/test-book-defects-3.sh
++++ b/hwut/services/TEST/test-book-defects-3.sh
+@@ -122,7 +122,7 @@ printf 'hwut {\n    language-setup { bash { extensions = [".sh"] interpreter = "
+        | python3 -m hwut.support.test_writing.python.fixture_root HWUT_ROOT/setup.conf
+ cd TEST
+ shown() {
+-    sed -E "s|$WORK|\$WORK|g; s/[0-9]+\.[0-9]+ \[sec\]/<t> [sec]/g; s/, [0-9:]+$/, <t>/"
++    python3 -m hwut.auxiliary.shown_path '$WORK' "$WORK" | sed -E "s|$WORK|\$WORK|g; s/[0-9]+\.[0-9]+ \[sec\]/<t> [sec]/g; s/, [0-9:]+$/, <t>/"
+ }
+ record() {              # every case here recorded by play (E-165)
+     "$BIN/hwut.play" --all --plain > /dev/null 2>&1
+diff --git a/hwut/services/TEST/test-book-defects-5.sh b/hwut/services/TEST/test-book-defects-5.sh
+index eb32849..ad52b88 100755
+--- a/hwut/services/TEST/test-book-defects-5.sh
++++ b/hwut/services/TEST/test-book-defects-5.sh
+@@ -150,7 +150,7 @@ printf 'hwut {\n    language-setup { bash { extensions = [".sh"] interpreter = "
+        | python3 -m hwut.support.test_writing.python.fixture_root HWUT_ROOT/setup.conf
+ cd TEST
+ shown() {
+-    sed -E "s|$WORK|\$WORK|g; s/[0-9]+\.[0-9]+ \[sec\]/<t> [sec]/g; s/, [0-9:]+$/, <t>/;
++    python3 -m hwut.auxiliary.shown_path '$WORK' "$WORK" | sed -E "s|$WORK|\$WORK|g; s/[0-9]+\.[0-9]+ \[sec\]/<t> [sec]/g; s/, [0-9:]+$/, <t>/;
+             s/\(digest: [A-Za-z0-9_-]+\)/(digest: <tag>)/; s/wall [0-9.]+s/wall <t>s/;
+             s/ +\|\|[0-9]+$//"
+     #  ' ||N' ends a run line: how many runs stood at that instant -- the
+diff --git a/hwut/services/TEST/test-book-defects-8.sh b/hwut/services/TEST/test-book-defects-8.sh
+index 418a8c9..280fa7e 100755
+--- a/hwut/services/TEST/test-book-defects-8.sh
++++ b/hwut/services/TEST/test-book-defects-8.sh
+@@ -108,7 +108,7 @@ mkdir -p "$WORK/HWUT_ROOT" "$WORK/x/TEST"
+ echo 'hwut { }' | python3 -m hwut.support.test_writing.python.fixture_root "$WORK/HWUT_ROOT/setup.conf"
+ cd "$WORK/x/TEST"
+ shown() {
+-    sed -E "s|$WORK|\$WORK|g; s/[0-9]+\.[0-9]+ \[sec\]/<t> [sec]/g;
++    python3 -m hwut.auxiliary.shown_path '$WORK' "$WORK" | sed -E "s|$WORK|\$WORK|g; s/[0-9]+\.[0-9]+ \[sec\]/<t> [sec]/g;
+             s/ +\|\|[0-9]+$//; s/wall [0-9.]+s/wall <t>/;
+             s/(by hwut\.[a-z]+), [0-9-]+ [0-9:]+/\1, <t>/;
+             s/pid [0-9]+/pid <n>/; s/, [0-9:]+$/, <t>/;
+diff --git a/hwut/services/TEST/test-book-defects.sh b/hwut/services/TEST/test-book-defects.sh
+index da24c5d..c9f6c40 100755
+--- a/hwut/services/TEST/test-book-defects.sh
++++ b/hwut/services/TEST/test-book-defects.sh
+@@ -146,7 +146,8 @@ print("answer: %s" % output_directory_of(None, False, _terminal_ask))
+ 
+ cov-outside)
+     OUTSIDE=$(mktemp -d)
+-    ( cd "$OUTSIDE" && said hwut.cov.run --dont-ask ) | sed "s|$OUTSIDE|<outside>|"
++    ( cd "$OUTSIDE" && said hwut.cov.run --dont-ask ) \
++        | python3 -m hwut.auxiliary.shown_path '<outside>' "$OUTSIDE"
+     echo "entries written: $(ls -A "$OUTSIDE" | wc -l)"
+     rm -rf "$OUTSIDE"
+     ;;
+@@ -160,18 +161,19 @@ jobs-help)
+ help-outside)
+     OUTSIDE=$(mktemp -d)
+     ( cd "$OUTSIDE" && said hwut.help ) \
+-        | sed "s|$OUTSIDE|<outside>|; s/hwut [0-9][0-9a-z.]* --/hwut <version> --/"
++        | python3 -m hwut.auxiliary.shown_path '<outside>' "$OUTSIDE" \
++        | sed "s/hwut [0-9][0-9a-z.]* --/hwut <version> --/"
+     rm -rf "$OUTSIDE"
+     ;;
+ 
+ refused-remedy)
+     echo "--- no 'HWUT_ROOT/FEATURES/': the remedy is another command"
+-    said hwut.features.report | sed "s|$WORK|<tree>|"
++    said hwut.features.report | python3 -m hwut.auxiliary.shown_path '<tree>' "$WORK"
+     page a/TEST/test-r.py 'one { }' <<'EOF2'
+ print("x")
+ EOF2
+     echo "--- the same, asked of 'hwut.run -l f/shot'"
+-    said hwut.run -l f/shot | sed "s|$WORK|<tree>|"
++    said hwut.run -l f/shot | python3 -m hwut.auxiliary.shown_path '<tree>' "$WORK"
+     echo "--- a misspelt option: the usage names the spelling"
+     said hwut.features.report --test-to-featre
+     ;;
+diff --git a/hwut/services/TEST/test-config-show.py b/hwut/services/TEST/test-config-show.py
+index 13fb5b5..4c3868e 100755
+--- a/hwut/services/TEST/test-config-show.py
++++ b/hwut/services/TEST/test-config-show.py
+@@ -69,6 +69,7 @@ import tempfile
+ from config import HwutRunner                                # noqa: F401
+ 
+ from hwut.services.lib.config.show import main
++from hwut.auxiliary.shown_path import root_masked  # noqa E402
+ 
+ 
+ FILE_DB = {
+@@ -253,8 +254,8 @@ def test_labels():
+                        "--directory=%s" % directory],
+                       line_list.append)
+         for line in line_list:
+-            for piece in str(line).replace(directory,
+-                                           "WORK").split("\n"):
++            for piece in root_masked(str(line), directory,
++                                     "WORK").split("\n"):
+                 print("    %s" % piece if piece else "")
+         print("    [status %d]" % status)
+     finally:
+diff --git a/hwut/services/TEST/test-cov.py b/hwut/services/TEST/test-cov.py
+index 5715570..e42fbaf 100755
+--- a/hwut/services/TEST/test-cov.py
++++ b/hwut/services/TEST/test-cov.py
+@@ -70,6 +70,7 @@ refused    an unknown option, a form that is not one, two files, an
+ help       the text of each face.
+ ______________________________________________________________________________
+ """
++import json
+ import os
+ import shutil
+ import sys
+@@ -87,6 +88,8 @@ from hwut.services.lib.cov.conv.to_cobertura import main as cobertura_main  # no
+ from hwut.services.lib.cov.conv.to_jacoco import main as jacoco_main  # noqa E402
+ from hwut.services.lib.cov.conv.to_json import main as json_main    # noqa E402
+ from hwut.services.lib.cov.conv.to_tex import main as tex_main     # noqa E402
++from hwut.services.lib.cov.conv.to_tex import escaped as tex_escaped  # noqa E402
++from hwut.auxiliary.shown_path import marked_path, root_masked  # noqa E402
+ from hwut.services.lib.cov.conv.to_pdf import main as pdf_main     # noqa E402
+ from hwut.services.lib.cov.formats import main as formats_main # noqa E402
+ from hwut.engine.coverage.database.record import (CoverageRecord,     # noqa E402
+@@ -115,17 +118,19 @@ def call(face, argument_list, directory):
+     RETURN: bytes, what the face wrote to stdout's buffer. Shows the
+             command line, the lines the face writes, and the exit
+             status; a path under the temporary directory is shown as
+-            '<dir>'.
++            '<dir>', an argument that is a path marked '((://...))'
++            (compare C-28).
+     """
+     name, main, bytes_f = FACE_DB[face]
+-    shown = [a.replace(directory or "\0", "<dir>") for a in argument_list]
++    shown = [marked_path(a, directory, "<dir>")
++             if directory and directory in a else a
++             for a in argument_list]
+     print("$ %s %s" % (name, " ".join(shown)) if shown else "$ %s" % name)
+     line_list, chunk_list = [], []
+     if bytes_f: status = main(argument_list, line_list.append, chunk_list.append)
+     else:       status = main(argument_list, line_list.append)
+     for line in line_list:
+-        for piece in str(line).replace(directory or "\0", "<dir>") \
+-                              .split("\n"):
++        for piece in masked(str(line), directory).split("\n"):
+             print("    %s" % piece if piece else "")
+     data = b"".join(chunk_list)
+     if data and form_of_bytes(data) == "binary":
+@@ -227,7 +232,9 @@ def test_lcov():
+     data = call("to_lcov", [out], root)
+     print("    the tracefile {")
+     for line in data.decode().splitlines():
+-        print("      %s" % line.replace(root, "<dir>"))
++        if line.startswith("SF:"):          # the tool's own path
++            line = "SF:" + marked_path(line[3:], root, "<dir>")
++        print("      %s" % masked(line, root))
+     print("    }")
+     target = os.path.join(root, "cov.info")
+     call("to_lcov", [out, "-o", target], root)
+@@ -283,7 +290,7 @@ def test_html():
+         print("    %s {" % name.replace(os.sep, "/"))
+         with open(os.path.join(html_dir, name), encoding="utf-8") as fh:
+             for line in fh.read().splitlines():
+-                print("      %s" % line.replace(root, "<dir>"))
++                print("      %s" % masked(line, root))
+         print("    }")
+     #  A SOURCE THE ROOT NO LONGER HOLDS: the page stands, says so.
+     os.remove(os.path.join(root, "src", "a.c"))
+@@ -320,12 +327,24 @@ def test_html():
+                 "them.")
+ 
+ 
++def masked(text, root):
++    """
++    RETURN: str, 'text' with the temporary directory 'root' written
++            '<dir>' in every spelling a face gives it: the system's, with
++            '/' (hwut's own text), JSON-escaped, TeX-escaped; 'text'
++            unchanged where 'root' is None.
++    """
++    if not root: return text
++    for spelling in (json.dumps(root)[1:-1], tex_escaped(root)):
++        text = text.replace(spelling, "<dir>")
++    return root_masked(text, root, "<dir>")
++
++
+ def shown(data, root):
+     """RETURN: None. The bytes as text, indented, the root replaced."""
+     print("    {")
+-    tex_root = root.replace("_", "\\_")        # as 'to_tex' escapes it
+     for line in data.decode("utf-8").splitlines():
+-        print("      %s" % line.replace(root, "<dir>").replace(tex_root, "<dir>"))
++        print("      %s" % masked(line, root))
+     print("    }")
+ 
+ 
+diff --git a/hwut/services/TEST/test-cov_run.py b/hwut/services/TEST/test-cov_run.py
+index 206a9ee..c8d2ffc 100755
+--- a/hwut/services/TEST/test-cov_run.py
++++ b/hwut/services/TEST/test-cov_run.py
+@@ -135,6 +135,8 @@ from hwut.engine.coverage.api import (CCoverageFramework,
+                                                   artifact_directory_of)
+ from hwut.engine.coverage.api import Output, OutputRefused  # noqa E402
+ from hwut.engine.coverage.api import CoverageConfig       # noqa E402
++from hwut.auxiliary.shown_path import (marked_path, root_masked,  # noqa E402
++                                       shown_path)
+ 
+ DEMAND = CoverageConfig()                   # what THIS RUN gathers; the tool
+                                             # is the root conf's word (D-26)
+@@ -281,7 +283,7 @@ def call(face, argument_list, root, no_output_f=False):
+         for line in "\n".join(sink).splitlines():
+             line = re.sub(r"\d\d:\d\d:\d\d", "<h:m:s>", line)
+             line = re.sub(r"[0-9.]+ \[sec\]", "<s> [sec]", line)
+-            line = line.replace(root, "<root>")
++            line = root_masked(line, root, "<root>")
+             print("    | %s" % line.rstrip())
+     else:
+         status = run_main(argument_list + ["--directory=%s" % root,
+@@ -336,13 +338,14 @@ def show_output(root):
+     directory, relative and sorted, and the output read; prints the
+     files and every table and coverage file as it stands."""
+     out = os.path.join(root, "out")
+-    found = sorted(os.path.relpath(os.path.join(d, name), out)
++    found = sorted(shown_path(os.path.relpath(os.path.join(d, name), out))
+                    for d, _, name_list in os.walk(out)
+                    for name in name_list)
+-    print("    <out> { %s }" % ", ".join(found))
++    print("    <out> { %s }" % ", ".join(marked_path(name) if "/" in name
++                                       else name for name in found))
+     for name in found:
+         if name in (MARKER_FILE, NO_ENTRY_MARKER_FILE): continue
+-        print("      -- %s" % name)
++        print("      -- %s" % (marked_path(name) if "/" in name else name))
+         for line in shown(os.path.join(out, name)).splitlines():
+             print("      | %s" % line)
+     try:                  return found, Output(out)
+diff --git a/hwut/services/TEST/test-enter.sh b/hwut/services/TEST/test-enter.sh
+index 94a1ba5..70e66be 100755
+--- a/hwut/services/TEST/test-enter.sh
++++ b/hwut/services/TEST/test-enter.sh
+@@ -49,9 +49,9 @@ face() {                # <face> <args...> -- status and stdout
+     local f="$1"; shift
+     $f "$@" > out.txt 2> err.txt
+     echo "STATUS: $?"
+-    echo "STDOUT {"; sed "s|$WORK|\$WORK|g; s/^/    /" < out.txt; echo "}"
++    echo "STDOUT {"; python3 -m hwut.auxiliary.shown_path '$WORK' "$WORK" < out.txt | sed "s|$WORK|\$WORK|g; s/^/    /"; echo "}"
+     if [ -s err.txt ]; then
+-        echo "STDERR {"; sed "s|$WORK|\$WORK|g; s/^/    /" < err.txt; echo "}"
++        echo "STDERR {"; python3 -m hwut.auxiliary.shown_path '$WORK' "$WORK" < err.txt | sed "s|$WORK|\$WORK|g; s/^/    /"; echo "}"
+     fi
+ }
+ 
+diff --git a/hwut/services/TEST/test-exit.sh b/hwut/services/TEST/test-exit.sh
+index 82048d0..3d1f1ac 100755
+--- a/hwut/services/TEST/test-exit.sh
++++ b/hwut/services/TEST/test-exit.sh
+@@ -190,8 +190,9 @@ PYEOF
+         echo "          exit code : $1"
+         echo "          stdout {"; sed 's/^/              /' out.txt; echo "          }"
+         echo "          stderr {"
+-        sed -e "s#$WORK#<tmp>#g" -e 's#hwut-unraisable-[^/"]*\.txt#hwut-unraisable-<user>.txt#' \
+-            -e 's/at 0x[0-9a-f]*/at <address>/' err.txt | grep -v '^  ' | sed 's/^/              /'
++        python3 -m hwut.auxiliary.shown_path '<tmp>' "$WORK" < err.txt \
++          | sed -e "s#$WORK#<tmp>#g" -e 's#hwut-unraisable-[^/"]*\.txt#hwut-unraisable-<user>.txt#' \
++            -e 's/at 0x[0-9a-f]*/at <address>/' | grep -v '^  ' | sed 's/^/              /'
+         echo "          }"
+         echo "          tracebacks in stderr : $(grep -c Traceback err.txt)"
+     }
+diff --git a/hwut/services/TEST/test-face-records.py b/hwut/services/TEST/test-face-records.py
+index 879252e..14e03ed 100755
+--- a/hwut/services/TEST/test-face-records.py
++++ b/hwut/services/TEST/test-face-records.py
+@@ -50,6 +50,7 @@ from hwut.services.lib.face import (record_check, Refused, Fault,  # noqa: E402
+ from hwut.services._exit import E_ExitCode                      # noqa: E402
+ from hwut.engine.orchestrator.plan.wish import Wish              # noqa: E402
+ from hwut.support.test_writing.python import fixture_root   # noqa: E402
++from hwut.auxiliary.shown_path import root_masked  # noqa E402
+ 
+ ROOT = tempfile.mkdtemp(prefix="hwut-face-")
+ TEST = os.path.join(ROOT, "suite", "TEST")
+@@ -74,7 +75,7 @@ def masked(text):
+     """RETURN: str, 'text' with the fixture's temporary root spelled
+                '<ROOT>' -- the page must not carry a path that changes
+                with every run."""
+-    return text.replace(ROOT, "<ROOT>")
++    return root_masked(text, ROOT, "<ROOT>")
+ 
+ 
+ def banner(label):
+diff --git a/hwut/services/TEST/test-face-words.sh b/hwut/services/TEST/test-face-words.sh
+index 8c9b6fe..1917351 100755
+--- a/hwut/services/TEST/test-face-words.sh
++++ b/hwut/services/TEST/test-face-words.sh
+@@ -154,7 +154,7 @@ page() {                # <file> <header lines> <body line>
+     printf '#! /bin/bash\n# @hwut {\n%b# }\n%s\necho "<hwut-end>"\n' "$2" "$3" > "$1"
+     chmod +x "$1"
+ }
+-shown() { sed "s|$WORK|\$WORK|g"; }
++shown() { python3 -m hwut.auxiliary.shown_path '$WORK' "$WORK" | sed "s|$WORK|\$WORK|g"; }
+ 
+ #  ONE LINE PER FACE: what it said first, and how it left.
+ answered() {            # <launcher name> <argument>...
+diff --git a/hwut/services/TEST/test-header-words.sh b/hwut/services/TEST/test-header-words.sh
+index 59ef2a6..faf6cb8 100755
+--- a/hwut/services/TEST/test-header-words.sh
++++ b/hwut/services/TEST/test-header-words.sh
+@@ -133,7 +133,7 @@ page() {                # <file> <header lines> <body line>
+ }
+ #  The recording's tag (E-168) is a hash of the recording: masked, so a
+ #  page about header words does not hang on hash values.
+-shown() { sed "s|$WORK|\$WORK|g; s/(digest: [A-Za-z0-9_-]*)/(digest: <tag>)/"; }
++shown() { python3 -m hwut.auxiliary.shown_path '$WORK' "$WORK" | sed "s|$WORK|\$WORK|g; s/(digest: [A-Za-z0-9_-]*)/(digest: <tag>)/"; }
+ 
+ #  ONE WORD, ONE LINE: the word in a header, and the first line of what
+ #  'hwut.config.show --no-default' says of it -- the fault, or the key.
+diff --git a/hwut/services/TEST/test-preferences.py b/hwut/services/TEST/test-preferences.py
+index 3ba1e5b..3f53139 100755
+--- a/hwut/services/TEST/test-preferences.py
++++ b/hwut/services/TEST/test-preferences.py
+@@ -35,6 +35,7 @@ import tempfile
+ 
+ from   config import HwutRunner                                  # noqa F401,E402
+ from hwut.services.lib import preferences                     # noqa: E402
++from hwut.auxiliary.shown_path import root_masked  # noqa E402
+ 
+ os.environ["HOME"] = tempfile.mkdtemp(prefix="hwut-home-")
+ 
+@@ -58,7 +59,7 @@ def loaded(user_text):
+                               default=preferences.default_path(),
+                               err=note_list.append)
+     home = os.environ["HOME"]
+-    return result, [n.replace(home, "~") for n in note_list]
++    return result, [root_masked(n, home, "~") for n in note_list]
+ 
+ 
+ def test_defaults():
+diff --git a/hwut/services/TEST/test-report-timings.py b/hwut/services/TEST/test-report-timings.py
+index b8bbc7f..11277f4 100755
+--- a/hwut/services/TEST/test-report-timings.py
++++ b/hwut/services/TEST/test-report-timings.py
+@@ -48,6 +48,7 @@ import config                                                       # noqa: F401
+ from hwut.engine.bookkeeper.traces import system_key
+ from hwut.services.lib.report import timings
+ from hwut.support.test_writing.python.hwut_runner import HwutRunner
++from hwut.auxiliary.shown_path import root_masked  # noqa E402
+ 
+ 
+ ROW_TUPLE = (
+@@ -114,7 +115,7 @@ def run_table():
+         banner("--table")
+         line_list = timings.table_line_list_of(
+             timings.row_list_of([directory]))
+-        for line in line_list: print("    %s" % line.replace(directory, "."))
++        for line in line_list: print("    %s" % root_masked(line, directory, "."))
+         banner("the foreign machine's row stands in no line")
+         print("    'test-elsewhere.py' appears: %s"
+               % any("test-elsewhere" in line for line in line_list))
+@@ -129,13 +130,13 @@ def run_file():
+         status = timings.do(directory=directory, table_f=True,
+                             out_path=out_path,
+                             write=lambda text: print(
+-                                "    %s" % text.replace(directory, ".")))
++                                "    %s" % root_masked(text, directory, ".")))
+         banner("status")
+         print("    %s" % status.name)
+         banner("and the file holds the report")
+         with open(out_path, encoding="utf-8") as handle:
+             for line in handle.read().splitlines()[:3]:
+-                print("    %s" % line.replace(directory, "."))
++                print("    %s" % root_masked(line, directory, "."))
+     _in_fixture(body)
+ 
+ 
+@@ -146,14 +147,14 @@ def run_empty():
+         banner("no traces at all")
+         status = timings.do(directory=directory,
+                             write=lambda text: print(
+-                                "    %s" % text.replace(directory, ".")))
++                                "    %s" % root_masked(text, directory, ".")))
+         print("    status: %s" % status.name)
+ 
+         banner("traces of ANOTHER machine only (B-11)")
+         fixture(directory, system="some-other-machine")
+         status = timings.do(directory=directory,
+                             write=lambda text: print(
+-                                "    %s" % text.replace(directory, ".")))
++                                "    %s" % root_masked(text, directory, ".")))
+         print("    status: %s" % status.name)
+     finally:
+         shutil.rmtree(directory, ignore_errors=True)
+diff --git a/hwut/services/TEST/test-run-disk.sh b/hwut/services/TEST/test-run-disk.sh
+index bb96e4f..f76f6e6 100755
+--- a/hwut/services/TEST/test-run-disk.sh
++++ b/hwut/services/TEST/test-run-disk.sh
+@@ -52,7 +52,7 @@ conf() {                # <line of the root conf's own>
+            "$1" | python3 -m hwut.support.test_writing.python.fixture_root ../HWUT_ROOT/setup.conf
+ }
+ shown() {               # stdin -> stdout: no machine-chosen word
+-    sed "s|$WORK|\$WORK|g; s/free [0-9]* MB/free <n> MB/g; \
++    python3 -m hwut.auxiliary.shown_path '$WORK' "$WORK" | sed "s|$WORK|\$WORK|g; s/free [0-9]* MB/free <n> MB/g; \
+          s/floor of [0-9]* MB/floor of <n> MB/g; \
+          s/[0-9]*\.[0-9]* \[sec\]/<t> [sec]/g; s/, [0-9:]*$/, <t>/"
+ }
+diff --git a/hwut/services/TEST/test-sanitize-caps.py b/hwut/services/TEST/test-sanitize-caps.py
+index c0edd2b..3364458 100755
+--- a/hwut/services/TEST/test-sanitize-caps.py
++++ b/hwut/services/TEST/test-sanitize-caps.py
+@@ -54,6 +54,7 @@ import sys
+ import tempfile
+ import config                                                     # noqa F401
+ from hwut.support.test_writing.python import fixture_root   # noqa: E402
++from hwut.auxiliary.shown_path import root_masked  # noqa E402
+ sys.path.insert(0, os.path.dirname(config.HWUT_DIRECTORY))
+ 
+ ROOT_CONF = ('hwut {\n    platform = [ { name = "local" }\n'
+@@ -113,7 +114,7 @@ def face(root, where, module, *argument_list):
+                                    " ".join(argument_list),
+                                    done.returncode))
+     for line in (done.stdout + done.stderr).splitlines():
+-        line = line.replace(root, "<root>")
++        line = root_masked(line, root, "<root>")
+         line = re.sub(r"\d+\.\d+ \[sec\].*$", "<t>", line)
+         line = re.sub(r"\s+\|\|\d+$", "", line)
+         print("    %s" % line.rstrip())
+diff --git a/hwut/services/_exit.py b/hwut/services/_exit.py
+index 430b537..bc3a60d 100644
+--- a/hwut/services/_exit.py
++++ b/hwut/services/_exit.py
+@@ -37,6 +37,7 @@ suite's 'status == 2' keeps holding while the faces migrate.
+ ______________________________________________________________________________
+ """
+ from enum import IntEnum
++from hwut.auxiliary.shown_path import shown_path
+ 
+ 
+ class E_ExitCode(IntEnum):
+@@ -171,7 +172,7 @@ def unraisable_to_file(name):
+             try:
+                 with open(file_name, "a", encoding="utf-8") as fh:
+                     fh.write("".join(text_list))
+-                where = '=> "%s"' % file_name
++                where = '=> "%s"' % shown_path(file_name)
+             except OSError as error:
+                 where = "(not recorded: %s)" % error.strerror
+             if not said["f"]:
+diff --git a/hwut/services/_target.py b/hwut/services/_target.py
+index 4afa77a..eea052a 100644
+--- a/hwut/services/_target.py
++++ b/hwut/services/_target.py
+@@ -75,7 +75,8 @@ def split_words(word_list, directory="."):
+         base = os.path.abspath(directory)
+         if os.path.commonpath([base, found]) != base:
+             raise TargetError("the path '%s' lies outside "
+-                              "'--directory=%s'" % (found, directory))
++                              "'--directory=%s'" % (shown_path(found),
++                                                    shown_path(directory)))
+     return found, out
+ 
+ 
+diff --git a/hwut/services/about.py b/hwut/services/about.py
+index 9b39fe4..aa9308a 100644
+--- a/hwut/services/about.py
++++ b/hwut/services/about.py
+@@ -33,6 +33,7 @@ import sys
+ 
+ import hwut.adm.version         as     version
+ from ._exit import E_ExitCode
++from hwut.auxiliary.shown_path import shown_path
+ 
+ NAME    = "hwut.about"
+ USAGE   = "usage: %s [--version] [--format=text|json] | --help" % NAME
+@@ -72,7 +73,7 @@ def about_line_list():
+             "",
+             "THIS INSTALLATION",
+             "",
+-            "    package    %s" % package_directory(),
++            "    package    %s" % shown_path(package_directory()),
+             "    python     %s" % platform.python_version(),
+             "    run by     %s" % sys.executable,
+             "    platform   %s" % sys.platform,
+diff --git a/hwut/services/lib/config/show.py b/hwut/services/lib/config/show.py
+index 06b824c..cdd0a48 100644
+--- a/hwut/services/lib/config/show.py
++++ b/hwut/services/lib/config/show.py
+@@ -215,7 +215,7 @@ def got(argv, write):
+         write(USAGE)
+         return E_ExitCode.REFUSED
+     try:
+-        write(source_of(directory))
++        write(shown_path(source_of(directory)))
+     except RootConfMissing as error:
+         write("REFUSED: %s" % error)
+         return E_ExitCode.REFUSED
+diff --git a/hwut/services/lib/cov/conv/_face.py b/hwut/services/lib/cov/conv/_face.py
+index 2c34ed1..54d6bb7 100644
+--- a/hwut/services/lib/cov/conv/_face.py
++++ b/hwut/services/lib/cov/conv/_face.py
+@@ -14,6 +14,7 @@ PURPOSE: THE ONE COMMAND LINE of the converters over an output
+                 the ones that are many (a default beside the data)
+ ______________________________________________________________________________
+ """
++from hwut.auxiliary.shown_path import shown_path
+ import os
+ import sys
+ 
+@@ -87,11 +88,11 @@ def checked(directory, write):
+     """RETURN: True, 'directory' is an output directory of a coverage
+     run; False, 'write' said what it is instead."""
+     if not os.path.isdir(directory):
+-        write("FAULT: '%s' is no directory" % directory)
++        write("FAULT: '%s' is no directory" % shown_path(directory))
+         return False
+     if root_of(directory) is None:
+         write("FAULT: '%s' carries no marker of a coverage run; name "
+-              "the '-o' directory of 'hwut.cov.run'" % directory)
++              "the '-o' directory of 'hwut.cov.run'" % shown_path(directory))
+         return False
+     return True
+ 
+diff --git a/hwut/services/lib/cov/conv/to_html.py b/hwut/services/lib/cov/conv/to_html.py
+index e043137..1d91444 100644
+--- a/hwut/services/lib/cov/conv/to_html.py
++++ b/hwut/services/lib/cov/conv/to_html.py
+@@ -49,6 +49,7 @@ directory cannot be read or OUTDIR not written, REFUSED where the
+ command line cannot be read.
+ ______________________________________________________________________________
+ """
++from hwut.auxiliary.shown_path import shown_path
+ import html
+ import os
+ import sys
+@@ -296,7 +297,7 @@ def _build(root, summary_list, found, out_dir):
+         os.makedirs(os.path.dirname(path), exist_ok=True)
+         with open(path, "w", encoding="utf-8") as handle: handle.write(text)
+     return "COVERAGE PAGES: %s -- %i source file(s)" % (
+-        os.path.join(out_dir, "index.html"), len(summary_list))
++        shown_path(os.path.join(out_dir, "index.html")), len(summary_list))
+ 
+ 
+ def main(argv=None, write=None):
+diff --git a/hwut/services/lib/cov/conv/to_humans.py b/hwut/services/lib/cov/conv/to_humans.py
+index 6e196c6..0727341 100644
+--- a/hwut/services/lib/cov/conv/to_humans.py
++++ b/hwut/services/lib/cov/conv/to_humans.py
+@@ -23,6 +23,7 @@ A record that cannot be read is refused by name and nothing is
+ written; the exit status says so (E-1).
+ ______________________________________________________________________________
+ """
++from hwut.auxiliary.shown_path import shown_path
+ import sys
+ 
+ from .....engine.coverage.api import (parse_record, format_record,
+@@ -132,7 +133,7 @@ def main(argv=None, write=None, write_bytes=None):
+         if source_form is None:
+             write("FAULT: '%s' is no coverage record -- a record ends in "
+                   "'.cover' and begins in either spelling; '--from' names "
+-                  "the spelling where it is one" % file_list[0])
++                  "the spelling where it is one" % shown_path(file_list[0]))
+             return E_ExitCode.FAULT
+     if target_form is None:
+         target_form = "text" if source_form == "binary" else "binary"
+@@ -143,7 +144,7 @@ def main(argv=None, write=None, write_bytes=None):
+             #  A FILE THAT IS NO RECORD AT ALL (B-9) is named as such,
+             #  not by the decoder's words.
+             write("FAULT: '%s' is no coverage record -- a record ends in "
+-                  "'.cover' (%s)" % (file_list[0], fault))
++                  "'.cover' (%s)" % (shown_path(file_list[0]), fault))
+         else:
+             write("FAULT: %s" % fault)
+         return E_ExitCode.FAULT
+diff --git a/hwut/services/lib/cov/conv/to_pdf.py b/hwut/services/lib/cov/conv/to_pdf.py
+index 163656e..613861c 100644
+--- a/hwut/services/lib/cov/conv/to_pdf.py
++++ b/hwut/services/lib/cov/conv/to_pdf.py
+@@ -25,6 +25,7 @@ directory cannot be read, no engine stands, or the engine failed (its
+ last lines are shown), REFUSED where the command line cannot be.
+ ______________________________________________________________________________
+ """
++from hwut.auxiliary.shown_path import shown_path
+ import os
+ import shutil
+ import subprocess
+@@ -87,7 +88,8 @@ def _build(write):
+                     write("    | %s" % line)
+                 return None
+         shutil.copyfile(os.path.join(build_dir, "coverage.pdf"), target)
+-        return "COVERAGE PDF: %s -- %i source file(s)" % (target, len(summary_list))
++        return "COVERAGE PDF: %s -- %i source file(s)" % (shown_path(target),
++                                                          len(summary_list))
+     return build
+ 
+ 
+diff --git a/hwut/services/lib/cov/run.py b/hwut/services/lib/cov/run.py
+index 266b0f6..85951b4 100644
+--- a/hwut/services/lib/cov/run.py
++++ b/hwut/services/lib/cov/run.py
+@@ -187,7 +187,7 @@ def output_directory_of(stated, dont_ask_f, ask):
+     if dont_ask_f: return default
+     if ask is None: return None
+     answer = ask("no '-o <directory>': gather coverage data in '%s'? "
+-                 "Everything in it is removed. [y/N] " % default)
++                 "Everything in it is removed. [y/N] " % shown_path(default))
+     return default if answer.strip().lower() in ("y", "yes") else None
+ 
+ 
+@@ -323,7 +323,7 @@ def main(argv=None, write=None, demand=None, write_error=None, ask=None):
+             write("NOTE: '%s' lies outside '%s'; not gathered"
+                   % (source, directory))
+         write("COVERAGE DATA: %s -- %i test run(s), %i source file(s)"
+-              % (output, run_n, source_n))
++              % (shown_path(output), run_n, source_n))
+     #  WHAT THE TOOL DID NOT SAY (E-179): after the summary, where it is
+     #  read, and whatever the tier -- it qualifies the record.
+     for note in note_list:
+diff --git a/hwut/services/lib/dev/podman/_common.py b/hwut/services/lib/dev/podman/_common.py
+index 5839ca4..d2d37e2 100644
+--- a/hwut/services/lib/dev/podman/_common.py
++++ b/hwut/services/lib/dev/podman/_common.py
+@@ -16,6 +16,8 @@ ______________________________________________________________________________
+ """
+ import os
+ 
++from hwut.auxiliary.shown_path import shown_path
++
+ #  THE ENGINE AND THE ROOT ARE THE ENGINE'S (spec/42 section 4): a
+ #  platform of kind 'container' finds them the same way, and the engine
+ #  imports nothing of the faces.
+@@ -34,7 +36,7 @@ def hand_over(argv, write, run=None):
+             this process ('execvp'), so a shell entered is the shell
+             itself, not a child of python.
+     """
+-    write("$ " + " ".join(_quoted(word) for word in argv))
++    write("$ " + " ".join(_quoted(shown_path(word)) for word in argv))
+     if run is not None: return run(argv)
+     os.execvp(argv[0], argv)
+ 
+diff --git a/hwut/services/lib/features/TEST/GOOD/test-faces.py--db.txt b/hwut/services/lib/features/TEST/GOOD/test-faces.py--db.txt
+index d0ca786..095d9c0 100644
+--- a/hwut/services/lib/features/TEST/GOOD/test-faces.py--db.txt
++++ b/hwut/services/lib/features/TEST/GOOD/test-faces.py--db.txt
+@@ -7,7 +7,7 @@
+     link b.two    -> b.two
+     link ~b.two   -> None
+     NOTE  HWUT_ROOT/feature_db.csv:4: 'R-1' stands after 'b.two' -- the rows are sorted by ReqIF id
+-    path:  <root>/HWUT_ROOT/feature_db.csv
++    path:  ((://<root>/HWUT_ROOT/feature_db.csv))
+     glob 'a.*':  ('R-1',)
+     glob '*:*':  ('c.three',)
+     glob '[a]*': ()
+@@ -26,7 +26,7 @@
+         HWUT_ROOT/feature_db.csv:13: 3 cells -- a row is 'reqif_id ; (feature)'
+     }
+ --- 'features { source }' names another file --------------------
+-    <root>/HWUT_ROOT/ids/req.csv: DOORS.1, DOORS.2
++    ((://<root>/HWUT_ROOT/ids/req.csv)): DOORS.1, DOORS.2
+ >>> hwut.config.show --get features.source
+     <root>/HWUT_ROOT/ids/req.csv
+     exit 0
+diff --git a/hwut/services/lib/features/TEST/_fixture.py b/hwut/services/lib/features/TEST/_fixture.py
+index 065ba9c..28d4c22 100644
+--- a/hwut/services/lib/features/TEST/_fixture.py
++++ b/hwut/services/lib/features/TEST/_fixture.py
+@@ -10,6 +10,7 @@ import os
+ import shutil
+ import tempfile
+ from hwut.support.test_writing.python import fixture_root   # noqa: E402
++from hwut.auxiliary.shown_path import root_masked   # noqa: E402
+ 
+ _ROOT_LIST = []
+ 
+@@ -56,8 +57,8 @@ def removed():
+ def masked(text):
+     """RETURN: str, 'text' with every scratch root written '<root>'."""
+     for root in _ROOT_LIST:
+-        text = text.replace(os.path.realpath(root), "<root>") \
+-                   .replace(root, "<root>")
++        text = root_masked(root_masked(text, os.path.realpath(root), "<root>"),
++                           root, "<root>")
+     return text
+ 
+ 
+diff --git a/hwut/services/lib/features/TEST/test-faces.py b/hwut/services/lib/features/TEST/test-faces.py
+index 6c9e124..949691b 100755
+--- a/hwut/services/lib/features/TEST/test-faces.py
++++ b/hwut/services/lib/features/TEST/test-faces.py
+@@ -83,6 +83,7 @@ from hwut.services.lib.features import report, rename           # noqa E402
+ from hwut.engine.orchestrator.exploration import feature_db      # noqa E402
+ from hwut.engine.orchestrator.exploration import feature_link    # noqa E402
+ from hwut.support.test_writing.python import fixture_root   # noqa: E402
++from hwut.auxiliary.shown_path import marked_path   # noqa: E402
+ 
+ DB_HEAD = "reqif_id ; (feature)\n"
+ 
+@@ -153,7 +154,7 @@ def run_db():
+     for link in ("R-1", "a.one", "~a.one", "~R-1", "b.two", "~b.two"):
+         print("    link %-8s -> %s" % (link, db.row_of(link)))
+     for line in db.note_tuple: print("    " + line)
+-    print("    path:  %s" % fx.masked(db.path))
++    print("    path:  %s" % marked_path(fx.masked(db.path)))
+     print("    glob 'a.*':  %s" % (db.glob_tuple("a.*"),))
+     print("    glob '*:*':  %s" % (db.glob_tuple("*:*"),))
+     print("    glob '[a]*': %s" % (db.glob_tuple("[a]*"),))
+@@ -173,7 +174,7 @@ def run_db():
+             'hwut {\n    features { source = "ids/req.csv" }\n}\n'),
+         "HWUT_ROOT/ids/req.csv": db_text([("DOORS.1", ""), ("DOORS.2", "")])})
+     db = feature_db.feature_db_of(root)
+-    print("    %s: %s" % (fx.masked(db.path), ", ".join(db.id_tuple)))
++    print("    %s: %s" % (marked_path(fx.masked(db.path)), ", ".join(db.id_tuple)))
+ 
+     from hwut.services.lib.config import show
+     fx.call("hwut.config.show --get features.source", show,
+diff --git a/hwut/services/lib/labels/_file.py b/hwut/services/lib/labels/_file.py
+index 4270b04..bbb82bd 100644
+--- a/hwut/services/lib/labels/_file.py
++++ b/hwut/services/lib/labels/_file.py
+@@ -63,6 +63,7 @@ rewrite keeps it verbatim, in its order, with its comments; an entry
+ below the heading is refused by name.
+ ______________________________________________________________________________
+ """
++from hwut.auxiliary.shown_path import shown_path
+ import io
+ import re
+ import os
+@@ -322,7 +323,7 @@ def _order_derivations(path, kept):
+             circle = trail[trail.index(label):] + [label]
+             raise LabelFileError(
+                 "%s:%d: derived labels form a circle: %s"
+-                % (path, by_label[label][0], " -> ".join(circle)))
++                % (shown_path(path), by_label[label][0], " -> ".join(circle)))
+         state[label] = "open"
+         for name in label_name_tuple(by_label[label][3]):
+             if name in by_label: visit(name, trail + [label])
+@@ -526,7 +527,7 @@ def _key(path, number, target_text):
+     if not target_text.startswith("./"):
+         raise LabelFileError(
+             "%s:%d: a target starts './' -- the file's own ground -- "
+-            "and '%s' does not" % (path, number, target_text))
++            "and '%s' does not" % (shown_path(path), number, target_text))
+     if any(mark in target_text for mark in GLOB_MARK_TUPLE):
+         raise LabelFileError(
+             "%s:%d: '%s' carries a glob; this file holds LITERAL "
+diff --git a/hwut/services/lib/pype/TEST/test-pype.py b/hwut/services/lib/pype/TEST/test-pype.py
+index 8f8843b..2ae8de6 100755
+--- a/hwut/services/lib/pype/TEST/test-pype.py
++++ b/hwut/services/lib/pype/TEST/test-pype.py
+@@ -92,6 +92,7 @@ from hwut.support.test_writing.python.script_runner import CRunScript as _CRunSc
+ from hwut.engine.procsitter.api import spawn
+ from hwut.services.lib.pype.pype import parse as _parse, Interpreter, PypeError, generate_example_input
+ import re
++from hwut.auxiliary.shown_path import root_masked  # noqa E402
+ 
+ 
+ #  EVERY SCOPE COPES WITH THE END OF THE INPUT (pype D-39, services
+@@ -1358,7 +1359,7 @@ def run_imports():
+             print("UNEXPECTED: parse returned")
+         except PypeError as e:
+             print("PypeError (expected): %s"
+-                  % str(e).replace(work_dir, "WORK"))
++                  % root_masked(str(e), work_dir, "WORK"))
+ 
+         banner("missing import reported with the searched paths")
+         try:
+@@ -1368,7 +1369,7 @@ def run_imports():
+             print("UNEXPECTED: parse returned")
+         except PypeError as e:
+             print("PypeError (expected): %s"
+-                  % str(e).replace(work_dir, "WORK"))
++                  % root_masked(str(e), work_dir, "WORK"))
+ 
+         banner("import cycle rejected")
+         a_path = os.path.join(work_dir, "a.pype")
+@@ -1383,7 +1384,7 @@ def run_imports():
+             print("UNEXPECTED: parse returned")
+         except PypeError as e:
+             print("PypeError (expected): %s"
+-                  % str(e).replace(work_dir, "WORK"))
++                  % root_masked(str(e), work_dir, "WORK"))
+ 
+         #  RULED 2026-11-26: an imported file gives named scopes only;
+         #  the start scope is the script's own; ticks from an import only
+@@ -1399,7 +1400,7 @@ def run_imports():
+                 print("UNEXPECTED: parse returned")
+             except PypeError as e:
+                 print("PypeError (expected): %s"
+-                      % str(e).replace(work_dir, "WORK"))
++                      % root_masked(str(e), work_dir, "WORK"))
+ 
+         def lib(name, txt):
+             with open(os.path.join(work_dir, name), "w") as fh: fh.write(txt)
+diff --git a/hwut/services/lib/pype/TEST/test-service.sh b/hwut/services/lib/pype/TEST/test-service.sh
+index e0ad4f0..6cc9d1d 100755
+--- a/hwut/services/lib/pype/TEST/test-service.sh
++++ b/hwut/services/lib/pype/TEST/test-service.sh
+@@ -76,7 +76,7 @@ EOF
+     printf 'on: <else =>\n' > "$WORK/broken.pype"
+     $PYPE "$WORK/broken.pype" < /dev/null > /dev/null 2>"$WORK/err"
+     echo "          a broken script      -> exit code: $?"
+-    echo "REACTION  stderr says: $(head -1 "$WORK/err" | sed "s|$WORK|<work>|")"
++    echo "REACTION  stderr says: $(head -1 "$WORK/err" | python3 -m hwut.auxiliary.shown_path '<work>' "$WORK")"
+     echo "SUCCESS: zero on success, non-zero with a spoken reason."
+     echo "<hwut-end>"
+     ;;
+@@ -88,7 +88,7 @@ absent_script)
+     echo "STIMULUS  hwut.pype no-such.pype   (the file does not exist)"
+     echo "REACTION  exit code: $code"
+     echo "          stdout   : $(wc -c < "$WORK/out") bytes"
+-    echo "          stderr   : $(head -1 "$WORK/err" | sed "s|$WORK|<work>|")"
++    echo "          stderr   : $(head -1 "$WORK/err" | python3 -m hwut.auxiliary.shown_path '<work>' "$WORK")"
+     echo "SUCCESS: the fault is spoken on stderr; stdout stays clean."
+     echo "<hwut-end>"
+     ;;
+diff --git a/hwut/services/lib/pype/pype.py b/hwut/services/lib/pype/pype.py
+index 2fc6bef..4b7e79e 100644
+--- a/hwut/services/lib/pype/pype.py
++++ b/hwut/services/lib/pype/pype.py
+@@ -88,6 +88,8 @@ import sys
+ import textwrap
+ import time
+ 
++from hwut.auxiliary.shown_path import shown_path
++
+ # Compatibility policy: this file restricts itself to language features
+ # available across the widest practical range of Python 3 versions --
+ # no f-strings, no type annotations, no keyword-only arguments, no
+@@ -241,7 +243,7 @@ def parse(source_txt, file_name, search_dir_list=None, source_db=None,
+             if _os.path.isfile(candidate): return candidate
+         raise PypeError("%s: cannot find import '%s' (searched: %s)"
+                         % (where, path_txt,
+-                           ", ".join(candidate_list)))
++                           ", ".join(shown_path(c) for c in candidate_list)))
+ 
+     tick_where_db = {}        # absolute path -> where its first tick stands
+ 
+@@ -278,11 +280,11 @@ def parse(source_txt, file_name, search_dir_list=None, source_db=None,
+                 body.append(line_list[j])
+                 j += 1
+             raise PypeError("%s:%d: block opened here is never closed by '}'"
+-                            % (file_name, start_i))
++                            % (shown_path(file_name), start_i))
+ 
+         while i < len(line_list):
+             raw   = line_list[i]
+-            where = "%s:%d" % (file_name, i + 1)
++            where = "%s:%d" % (shown_path(file_name), i + 1)
+             text  = raw.strip()
+             if not text or text.startswith("#"):
+                 i += 1
+@@ -301,7 +303,7 @@ def parse(source_txt, file_name, search_dir_list=None, source_db=None,
+                 key = _os.path.abspath(imported)
+                 if key in import_stack:
+                     raise PypeError("%s: import cycle via '%s'"
+-                                    % (where, imported))
++                                    % (where, shown_path(imported)))
+                 if key not in seen_files:
+                     seen_files.add(key)
+                     with open(imported, "r") as fh:
+@@ -446,7 +448,8 @@ def parse(source_txt, file_name, search_dir_list=None, source_db=None,
+     if DEFAULT_SCOPE in scope_db:  start_scope_name = DEFAULT_SCOPE
+     elif first_scope_name is None:
+         raise PypeError("%s: script defines no scope of its own => "
+-                        "'is: SCOPE' takes an imported one" % file_name)
++                        "'is: SCOPE' takes an imported one"
++                        % shown_path(file_name))
+     else:                        start_scope_name = first_scope_name
+ 
+     _check_else_present(scope_db, start_scope_name, file_name)
+@@ -1148,7 +1151,7 @@ def _check_else_present(scope_db, start_scope_name, file_name):
+             raise PypeError("%s: scope '%s' has no <else> handler in its "
+                             "effective list; every activatable scope must "
+                             "state what happens to unmatched lines"
+-                            % (file_name, name))
++                            % (shown_path(file_name), name))
+ 
+ 
+ def _check_eof_present(scope_db, file_name):
+@@ -1168,7 +1171,7 @@ def _check_eof_present(scope_db, file_name):
+             raise PypeError("%s: scope '%s' has no <eof> handler in its "
+                             "effective list; every scope must state what "
+                             "happens at the end of the input"
+-                            % (file_name, shown))
++                            % (shown_path(file_name), shown))
+ 
+ 
+ def _resolve_inheritance(scope_db, file_name):
+@@ -1191,7 +1194,8 @@ def _resolve_inheritance(scope_db, file_name):
+     def resolve(scope, trail):
+         if scope.resolved_list is IN_PROGRESS:
+             raise PypeError("%s: inheritance cycle: %s"
+-                            % (file_name, " is: ".join(trail + [scope.name])))
++                            % (shown_path(file_name),
++                               " is: ".join(trail + [scope.name])))
+         if scope.resolved_list is not None:
+             return scope.resolved_list
+         scope.resolved_list = IN_PROGRESS
+diff --git a/hwut/services/lib/report/wallflowers.py b/hwut/services/lib/report/wallflowers.py
+index c2f2ea2..c9493f8 100644
+--- a/hwut/services/lib/report/wallflowers.py
++++ b/hwut/services/lib/report/wallflowers.py
+@@ -78,7 +78,7 @@ def main(argv=None, write=None):
+     path_list = sorted(os.path.normpath(os.path.join(where, name))
+                        for where, name_list in directory_db.items()
+                        for name in name_list)
+-    for path in path_list: write(path)
++    for path in path_list: write(shown_path(path))
+     return E_ExitCode.OK if path_list else E_ExitCode.EMPTY
+ 
+ 
+diff --git a/hwut/services/lib/run/play.py b/hwut/services/lib/run/play.py
+index 26366f0..b15e295 100644
+--- a/hwut/services/lib/run/play.py
++++ b/hwut/services/lib/run/play.py
+@@ -92,6 +92,7 @@ EXIT STATUS (E-1, services/_exit.py):
+     3  EMPTY    the choice produced no output to read
+ ______________________________________________________________________________
+ """
++from hwut.auxiliary.shown_path import shown_path
+ import asyncio
+ import os
+ import sys
+@@ -422,7 +423,8 @@ def _toolbox(directory, wish, app_set, source_file, write):
+     if started.good_f: started = platform.launch()
+     if not started.good_f:
+         write("REFUSED: %s" % missing_text(((name, started.remedy),)))
+-        if started.log_path: write("         See %s" % started.log_path)
++        if started.log_path:
++            write("         See %s" % shown_path(started.log_path))
+         return _REFUSED
+     return platform
+ 
+diff --git a/hwut/services/sanitize.py b/hwut/services/sanitize.py
+index 6ca4515..8e496f2 100644
+--- a/hwut/services/sanitize.py
++++ b/hwut/services/sanitize.py
+@@ -660,7 +660,7 @@ def orphan_issue_list(directory, app_set):
+             note_list.append("%s: the choice-less records of '%s' name no "
+                              "offered case; forgetting '%s' alone would "
+                              "take the whole test -- not proposed"
+-                             % (directory, test, test))
++                             % (shown_path(directory), test, test))
+         else:
+             issue_db[(test, choice)] = CIssue("orphan-choice", directory,
+                                               (test, choice))
+@@ -950,7 +950,7 @@ def books_issue_list(directory, app_set):
+         bookkeeper.roster()
+     except TestIdFault as error:
+         return [], ["%s: the register cannot be read -- %s"
+-                    % (directory, error)]
++                    % (shown_path(directory), error)]
+     result = []
+     for test, choice in sorted(offered_key_set(app_set),
+                                key=lambda k: (k[0], k[1] or "")):
+@@ -1123,7 +1123,8 @@ def directory_issue_list(root, directory, result, aspect_set, wanted_f):
+     if "books" in aspect_set and not result.fault_list:
+         found, refused = books_issue_list(directory, result.app_set)
+         issue_list.extend(found)
+-        note_list.extend(r.replace(directory, where, 1) for r in refused)
++        note_list.extend(r.replace(shown_path(directory), shown_path(where), 1)
++                         for r in refused)
+     if "constraints" in aspect_set and not result.fault_list:
+         issue_list.extend(constraint_issue_list(directory, result))
+     if "links" in aspect_set:
+@@ -1131,7 +1132,8 @@ def directory_issue_list(root, directory, result, aspect_set, wanted_f):
+     if "caps" in aspect_set and not result.fault_list:
+         found, refused = caps_issue_list(directory, result)
+         issue_list.extend(found)
+-        note_list.extend(r.replace(directory, where, 1) for r in refused)
++        note_list.extend(r.replace(shown_path(directory), shown_path(where), 1)
++                         for r in refused)
+ 
+     if "wallflowers" in aspect_set:
+         #  ONE LINE PER FILE NOBODY SPOKE FOR (R-102): the list the run
+@@ -1155,7 +1157,8 @@ def directory_issue_list(root, directory, result, aspect_set, wanted_f):
+         else:
+             found, refused = orphan_issue_list(directory, result.app_set)
+             issue_list.extend(found)
+-            note_list.extend(r.replace(directory, where, 1) for r in refused)
++            note_list.extend(r.replace(shown_path(directory), shown_path(where), 1)
++                         for r in refused)
+ 
+     return issue_list, note_list
+ 
