@@ -7,7 +7,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest]
+        os: [windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 75
     defaults:
@@ -23,7 +23,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: fschaef/hwut
-          ref: d4a0f6046f76cf77bad417053cb8a395914baede
+          ref: 1b9f08759ee36799e1c41acefbcfcfcdd7e17a4d
           path: tree
       - uses: actions/checkout@v4
         with:
@@ -44,7 +44,7 @@ jobs:
         run: |
           export PYTHONPATH="$GITHUB_WORKSPACE/tree"
           cd tree/hwut && python "$GITHUB_WORKSPACE/probe-repo/probe/imports.py" "$GITHUB_WORKSPACE/tree"
-      - name: "census on d4a0f60 + probe (b): hwut writes / in its own text"
+      - name: "census on 1b9f087 (bundle 73 applied)"
         continue-on-error: true
         timeout-minutes: 45
         run: |
