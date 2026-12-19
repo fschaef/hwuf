@@ -19,6 +19,25 @@ index 0065f55..25669bd 100755
  
  
  def test_convert():
+diff --git a/hwut/adm/WORK/intend/59-native-every-os.txt b/hwut/adm/WORK/intend/59-native-every-os.txt
+index 69ecfbe..25bc9d1 100644
+--- a/hwut/adm/WORK/intend/59-native-every-os.txt
++++ b/hwut/adm/WORK/intend/59-native-every-os.txt
+@@ -97,7 +97,13 @@ N-13 The terminal demonstration of each language stands apart:
+      follow.
+ N-14 A path a test page prints that depends on the system stands as
+      '((://<path>))', relative to the root ("use that and use HWUT_ROOT
+-     relative paths"). NOT YET BUILT.
++     relative paths"). BUILT, cut 10: auxiliary RATIONALE-shown_path S-2
++     ('marked_path', 'root_masked', and 'python3 -m
++     hwut.auxiliary.shown_path <name> <dir>' as a shell page's filter);
++     about 30 more sites of hwut's own text written with '/' (S-1). On
++     Linux 23 GOODs moved, 64 lines, each a path wrapped and nothing
++     else. MEASURED windows-latest: see 'claude/MEASURED-windows-
++     remaining-2026-12-19.md'.
+ N-15 Under the first revision named by hand, 'LUCA', a run's closing NOTE
+      (intend/53 V-6) is left out; a help text says so ("LUCA can be left
+      out; may be some help message says it"). BUILT, cut 9: services
 diff --git a/hwut/adm/support_layout.py b/hwut/adm/support_layout.py
 index ab9146a..35d667b 100644
 --- a/hwut/adm/support_layout.py
@@ -381,7 +400,7 @@ index 3cf768c..c9c0784 100644
  
      try:
 diff --git a/hwut/engine/coverage/output.py b/hwut/engine/coverage/output.py
-index b5be68f..1c72390 100644
+index b5be68f..53d6e99 100644
 --- a/hwut/engine/coverage/output.py
 +++ b/hwut/engine/coverage/output.py
 @@ -67,6 +67,7 @@ name -- a mistyped '-o' must not cost a directory of somebody's files.
@@ -392,7 +411,7 @@ index b5be68f..1c72390 100644
  import csv
  import os
  import shutil
-@@ -112,7 +113,7 @@ def prepared(output_directory, root):
+@@ -112,13 +113,13 @@ def prepared(output_directory, root):
      path = os.path.abspath(str(output_directory))
      if os.path.exists(path):
          if not os.path.isdir(path):
@@ -401,6 +420,13 @@ index b5be68f..1c72390 100644
          if os.listdir(path) \
             and not os.path.isfile(os.path.join(path, MARKER_FILE)):
              raise OutputRefused(
+                 "'%s' holds files and no '%s': not emptied. Name an "
+                 "empty directory, or one a coverage run made"
+-                % (path, MARKER_FILE))
++                % (shown_path(path), MARKER_FILE))
+         shutil.rmtree(path)
+     os.makedirs(path)
+     #  NO WALK ENTERS IT (exploration R-85): what stands below mirrors
 diff --git a/hwut/engine/coverage/readers/TEST/GOOD/test-readers.py--calls.txt b/hwut/engine/coverage/readers/TEST/GOOD/test-readers.py--calls.txt
 index ca4d82f..361f2ce 100644
 --- a/hwut/engine/coverage/readers/TEST/GOOD/test-readers.py--calls.txt
@@ -796,7 +822,7 @@ index 96651ed..682b581 100755
  
  def test_room():
 diff --git a/hwut/engine/platforms/container.py b/hwut/engine/platforms/container.py
-index 577e294..7b2261c 100644
+index 577e294..b3211c5 100644
 --- a/hwut/engine/platforms/container.py
 +++ b/hwut/engine/platforms/container.py
 @@ -149,10 +149,12 @@ def _build(tool, image, recipe, root, log):
@@ -814,6 +840,15 @@ index 577e294..7b2261c 100644
  
  
  def _engine_text(spec):
+@@ -237,7 +239,7 @@ class Container(Platform):
+             return _absent("image '%s' absent and no recipe" % image)
+         if not os.path.isfile(recipe):
+             return _absent("image '%s' absent and recipe '%s' not found"
+-                           % (image, recipe))
++                           % (image, recipe.replace(os.sep, "/")))
+         return CStepResult.passed()
+ 
+     def is_ready(self):
 diff --git a/hwut/engine/procsitter/TEST/GOOD/test-procsitter_limits.py--created_files.txt b/hwut/engine/procsitter/TEST/GOOD/test-procsitter_limits.py--created_files.txt
 index 82f556f..8ddcc96 100644
 --- a/hwut/engine/procsitter/TEST/GOOD/test-procsitter_limits.py--created_files.txt
@@ -1108,7 +1143,7 @@ index ab89751..767787c 100644
        | ##source:   suite/TEST/py.py
        | ##language: python
 diff --git a/hwut/services/TEST/GOOD/test-cov_run.py--output.txt b/hwut/services/TEST/GOOD/test-cov_run.py--output.txt
-index d1c5d67..c4bb2c9 100644
+index d1c5d67..44740ff 100644
 --- a/hwut/services/TEST/GOOD/test-cov_run.py--output.txt
 +++ b/hwut/services/TEST/GOOD/test-cov_run.py--output.txt
 @@ -1,7 +1,7 @@
@@ -1132,6 +1167,15 @@ index d1c5d67..c4bb2c9 100644
        | ##VUT-COVERAGE 3
        | ##source:   suite/TEST/py.py
        | ##language: python
+@@ -45,7 +45,7 @@ $ hwut.cov.run test-py.py a -o <out> --silent
+       -- test_run_id_db.csv
+       | directory;test;choice;test_run_id
+       | suite/TEST;test-py.py;a;00
+-$ hwut.cov.run -o <root>/mine --silent
++$ hwut.cov.run -o ((://<root>/mine)) --silent
+     | REFUSED: '<root>/mine' holds files and no 'hwut-coverage.marker': not emptied. Name an empty directory, or one a coverage run made
+     | usage: hwut.cov.run [--fail] [--untested] [--pass] [--since=<point>]
+     |                     [--until=<point>] [--glob <target>]...
 diff --git a/hwut/services/TEST/GOOD/test-cov_run.py--real.txt b/hwut/services/TEST/GOOD/test-cov_run.py--real.txt
 index 7b8c57a..8e578a2 100644
 --- a/hwut/services/TEST/GOOD/test-cov_run.py--real.txt
@@ -1383,7 +1427,7 @@ index 5715570..e42fbaf 100755
  
  
 diff --git a/hwut/services/TEST/test-cov_run.py b/hwut/services/TEST/test-cov_run.py
-index 206a9ee..c8d2ffc 100755
+index 206a9ee..ad7a337 100755
 --- a/hwut/services/TEST/test-cov_run.py
 +++ b/hwut/services/TEST/test-cov_run.py
 @@ -135,6 +135,8 @@ from hwut.engine.coverage.api import (CCoverageFramework,
@@ -1395,7 +1439,17 @@ index 206a9ee..c8d2ffc 100755
  
  DEMAND = CoverageConfig()                   # what THIS RUN gathers; the tool
                                              # is the root conf's word (D-26)
-@@ -281,7 +283,7 @@ def call(face, argument_list, root, no_output_f=False):
+@@ -267,7 +269,8 @@ def call(face, argument_list, root, no_output_f=False):
+         #  THE OUTPUT DIRECTORY: where every choice below reads what
+         #  the run gathered.
+         argument_list = argument_list + ["-o", "<out>"]
+-    shown = " ".join(argument_list).replace(root, "<root>")
++    shown = " ".join(marked_path(word, root, "<root>") if root in word
++                     else word for word in argument_list)
+     print("$ %s %s" % (face, shown) if shown else "$ %s" % face)
+     argument_list = [os.path.join(root, "out") if word == "<out>" else word
+                      for word in argument_list]
+@@ -281,7 +284,7 @@ def call(face, argument_list, root, no_output_f=False):
          for line in "\n".join(sink).splitlines():
              line = re.sub(r"\d\d:\d\d:\d\d", "<h:m:s>", line)
              line = re.sub(r"[0-9.]+ \[sec\]", "<s> [sec]", line)
@@ -1404,7 +1458,7 @@ index 206a9ee..c8d2ffc 100755
              print("    | %s" % line.rstrip())
      else:
          status = run_main(argument_list + ["--directory=%s" % root,
-@@ -336,13 +338,14 @@ def show_output(root):
+@@ -336,13 +339,14 @@ def show_output(root):
      directory, relative and sorted, and the output read; prints the
      files and every table and coverage file as it stands."""
      out = os.path.join(root, "out")
@@ -1937,7 +1991,7 @@ index 4270b04..bbb82bd 100644
          raise LabelFileError(
              "%s:%d: '%s' carries a glob; this file holds LITERAL "
 diff --git a/hwut/services/lib/pype/TEST/test-pype.py b/hwut/services/lib/pype/TEST/test-pype.py
-index 8f8843b..59596a8 100755
+index 8f8843b..2349547 100755
 --- a/hwut/services/lib/pype/TEST/test-pype.py
 +++ b/hwut/services/lib/pype/TEST/test-pype.py
 @@ -92,6 +92,7 @@ from hwut.support.test_writing.python.script_runner import CRunScript as _CRunSc
@@ -1948,6 +2002,15 @@ index 8f8843b..59596a8 100755
  
  
  #  EVERY SCOPE COPES WITH THE END OF THE INPUT (pype D-39, services
+@@ -675,7 +676,7 @@ def _run_pipe_file_inputs():
+              script_path, a_path, b_path],
+             capture_output=True, text=True)
+         for line in result.stderr.splitlines():
+-            print("    " + line.replace(work_dir + os.sep, ""))
++            print("    " + root_masked(line, work_dir + os.sep, ""))
+     finally:
+         import shutil
+         shutil.rmtree(work_dir, ignore_errors=True)
 @@ -1198,7 +1199,7 @@ def run_boundaries_stack():
              print("}")
              print("TRACE, %s (stderr): {" % label)
@@ -1966,7 +2029,19 @@ index 8f8843b..59596a8 100755
                                          "tmp-trace-filter.pype"))
          print("}")
  
-@@ -1358,7 +1359,7 @@ def run_imports():
+@@ -1254,8 +1255,9 @@ def run_boundaries_stack():
+              os.path.abspath(script_path)],
+             capture_output = True, text = True)
+         exit_shown(result)
+-        print("STDERR:", result.stderr.strip().replace(
+-            os.path.abspath(script_path), "tmp-dry-bad.pype"))
++        print("STDERR:", root_masked(result.stderr.strip(),
++                                     os.path.abspath(script_path),
++                                     "tmp-dry-bad.pype"))
+ 
+ 
+ def run_if_cause():
+@@ -1358,7 +1360,7 @@ def run_imports():
              print("UNEXPECTED: parse returned")
          except PypeError as e:
              print("PypeError (expected): %s"
@@ -1975,7 +2050,7 @@ index 8f8843b..59596a8 100755
  
          banner("missing import reported with the searched paths")
          try:
-@@ -1368,7 +1369,7 @@ def run_imports():
+@@ -1368,7 +1370,7 @@ def run_imports():
              print("UNEXPECTED: parse returned")
          except PypeError as e:
              print("PypeError (expected): %s"
@@ -1984,7 +2059,7 @@ index 8f8843b..59596a8 100755
  
          banner("import cycle rejected")
          a_path = os.path.join(work_dir, "a.pype")
-@@ -1383,7 +1384,7 @@ def run_imports():
+@@ -1383,7 +1385,7 @@ def run_imports():
              print("UNEXPECTED: parse returned")
          except PypeError as e:
              print("PypeError (expected): %s"
@@ -1993,7 +2068,7 @@ index 8f8843b..59596a8 100755
  
          #  RULED 2026-11-26: an imported file gives named scopes only;
          #  the start scope is the script's own; ticks from an import only
-@@ -1399,7 +1400,7 @@ def run_imports():
+@@ -1399,7 +1401,7 @@ def run_imports():
                  print("UNEXPECTED: parse returned")
              except PypeError as e:
                  print("PypeError (expected): %s"
