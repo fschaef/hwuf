@@ -1,0 +1,28 @@
+--- first run
+$ hwut.run -p local -p linux   [exit 1]
+    DIR  .
+    DIR  a/TEST
+    SKIP  test-a.sh ............................................. spec [FAIL]
+    DIR  b/TEST
+    SKIP  test-b.sh ............................................. spec [FAIL]
+    RESULTS: 0 ok, 2 fail, <t>
+    ERROR HWUT_ROOT/setup.conf:2:135: SYNTAX: '\a' is no escape; a backslash is written '\\'
+    ERROR HWUT_ROOT/setup.conf:2:137: SYNTAX: '\h' is no escape; a backslash is written '\\'
+    ERROR HWUT_ROOT/setup.conf:2:142: SYNTAX: '\h' is no escape; a backslash is written '\\'
+    ERROR HWUT_ROOT/setup.conf:2:152: SYNTAX: '\h' is no escape; a backslash is written '\\'
+    ERROR HWUT_ROOT/setup.conf:2:157: SYNTAX: '\e' is no escape; a backslash is written '\\'
+    ERROR HWUT_ROOT/setup.conf:2:164: SYNTAX: '\o' is no escape; a backslash is written '\\'
+    ERROR HWUT_ROOT/setup.conf:2:177: SYNTAX: '\r' is no escape; a backslash is written '\\'
+    ERROR HWUT_ROOT/setup.conf:2:181: SYNTAX: '\T' is no escape; a backslash is written '\\'
+    ERROR HWUT_ROOT/setup.conf:2:186: SYNTAX: '\T' is no escape; a backslash is written '\\'
+    ERROR HWUT_ROOT/setup.conf:2:190: SYNTAX: '\s' is no escape; a backslash is written '\\'
+    ERROR HWUT_ROOT/setup.conf:2:224: SYNTAX: '\h' is no escape; a backslash is written '\\'
+    NOTE: verdicts for revision=fixture
+    b's book here:  no row
+    b's record here: no row
+    b's OUT here:   False
+    b's OUT there:  False
+    daemon sent:    no
+    the command ran here: False
+SUCCESS: an ssh host's part runs there and is booked here.
+<hwut-end>

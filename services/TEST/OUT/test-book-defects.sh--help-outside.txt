@@ -1,0 +1,3 @@
+INSTALLED: hwut <version> -- no 'HWUT_ROOT/setup.conf' in or above 'D:\a\hwuf\hwuf\tree\hwut\services\TEST\TMP\scratch\test-book-defects.sh--help-outside\tmp.aljXxm5PnI' => hwut.sanitize.root
+exit 0
+<hwut-end>

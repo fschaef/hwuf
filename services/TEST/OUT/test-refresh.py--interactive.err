@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "D:\a\hwuf\hwuf\tree\hwut\services\TEST\test-refresh.py", line 200, in <module>
+    test_engine(choice)
+    ~~~~~~~~~~~^^^^^^^^
+  File "D:\a\hwuf\hwuf\tree\hwut\services\TEST\test-refresh.py", line 177, in test_engine
+    root, test = prepared(circumstance, built_f)
+                 ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\a\hwuf\hwuf\tree\hwut\services\TEST\test-refresh.py", line 130, in prepared
+    os.remove(candidate)
+    ~~~~~~~~~^^^^^^^^^^^
+FileNotFoundError: [WinError 3] The system cannot find the path specified: 'D:\\a\\hwuf\\hwuf\\tree\\hwut\\services\\TEST\\TMP\\scratch\\test-refresh.py--interactive\\hwut_refresh_j24y6zh0\\suite\\TEST\\OUT\\test-b.c--c.txt'

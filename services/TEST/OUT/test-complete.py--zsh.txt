@@ -1,0 +1,4 @@
+
+--- sourced after 'compinit': registered; a TAB answered ---
+    MISSING PRECONDITION: 'zsh' is not on PATH
+<hwut-end>

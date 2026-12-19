@@ -1,0 +1,21 @@
+Traceback (most recent call last):
+  File "D:\a\hwuf\hwuf\tree\hwut\engine\platforms\TEST\test-container.py", line 637, in <module>
+    ).run()
+      ~~~^^
+  File "D:\a\hwuf\hwuf\tree\hwut\support\test_writing\python\hwut_runner.py", line 129, in run
+    do()
+    ~~^^
+  File "D:\a\hwuf\hwuf\tree\hwut\support\test_writing\python\hwut_runner.py", line 178, in MODE_run_test
+    self.__run_choice(self.choice)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "D:\a\hwuf\hwuf\tree\hwut\support\test_writing\python\hwut_runner.py", line 409, in __run_choice
+    test_function()
+    ~~~~~~~~~~~~~^^
+  File "D:\a\hwuf\hwuf\tree\hwut\engine\platforms\TEST\test-container.py", line 461, in test_toolbox
+    launched = box.launch()
+  File "D:\a\hwuf\hwuf\tree\hwut\engine\platforms\platform.py", line 214, in launch
+    assert self.stage in (E_PlatformStage.PREPARED,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                          E_PlatformStage.ACTIVE), self._refusal("launch")
+                          ^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: platform 'linux': launch from stage UNPREPARED

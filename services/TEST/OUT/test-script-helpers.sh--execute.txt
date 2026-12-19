@@ -1,0 +1,7 @@
+REFUSED: sub/TEST: shebang interpreter '/bin/bash' is not executable
+REFUSED: nothing has run.
+STATUS: 1
+REFUSED: sub/TEST: shebang interpreter '/bin/bash' is not executable
+REFUSED: nothing has run.
+STATUS: 1
+<hwut-end>

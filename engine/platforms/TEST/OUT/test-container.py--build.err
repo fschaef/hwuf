@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "D:\a\hwuf\hwuf\tree\hwut\engine\platforms\TEST\test-container.py", line 637, in <module>
+    ).run()
+      ~~~^^
+  File "D:\a\hwuf\hwuf\tree\hwut\support\test_writing\python\hwut_runner.py", line 129, in run
+    do()
+    ~~^^
+  File "D:\a\hwuf\hwuf\tree\hwut\support\test_writing\python\hwut_runner.py", line 178, in MODE_run_test
+    self.__run_choice(self.choice)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "D:\a\hwuf\hwuf\tree\hwut\support\test_writing\python\hwut_runner.py", line 409, in __run_choice
+    test_function()
+    ~~~~~~~~~~~~~^^
+  File "D:\a\hwuf\hwuf\tree\hwut\engine\platforms\TEST\test-container.py", line 289, in test_build
+    (built_calls[-1][:4] == ["podman", "build", "-t", "hwut-dev"]
+     ~~~~~~~~~~~^^^^
+IndexError: list index out of range

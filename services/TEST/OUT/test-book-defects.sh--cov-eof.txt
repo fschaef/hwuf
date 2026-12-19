@@ -1,0 +1,4 @@
+no '-o <directory>': gather coverage data in 'D:\a\hwuf\hwuf\tree\hwut\services\TEST\TMP\scratch\test-book-defects.sh--cov-eof\tmp.qZg9ipDUkQ\hwut.coverage'? Everything in it is removed. [y/N]
+answer: None
+hwut.coverage written: 0
+<hwut-end>

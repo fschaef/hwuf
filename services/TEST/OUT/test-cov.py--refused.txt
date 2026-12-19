@@ -1,0 +1,69 @@
+$ hwut.cov.conv.to_humans --to yaml <dir>\a
+    REFUSED: '--to' takes one of binary, text
+    usage: hwut.cov.conv.to_humans [--from binary|text] [--to binary|text] FILE | --help
+    [status 2]
+$ hwut.cov.conv.to_humans --bogus <dir>\a
+    REFUSED: unknown option '--bogus'
+    usage: hwut.cov.conv.to_humans [--from binary|text] [--to binary|text] FILE | --help
+    [status 2]
+$ hwut.cov.conv.to_humans <dir>\a <dir>\a
+    REFUSED: hwut.cov.conv.to_humans takes exactly one FILE
+    usage: hwut.cov.conv.to_humans [--from binary|text] [--to binary|text] FILE | --help
+    [status 2]
+$ hwut.cov.conv.to_humans
+    REFUSED: hwut.cov.conv.to_humans takes exactly one FILE
+    usage: hwut.cov.conv.to_humans [--from binary|text] [--to binary|text] FILE | --help
+    [status 2]
+$ hwut.cov.conv.to_lcov --sideways
+    REFUSED: unknown option '--sideways'
+    usage: hwut.cov.conv.to_lcov [DIRECTORY] [-o FILE] | --help
+    [status 2]
+$ hwut.cov.conv.to_lcov <dir>\a <dir>\a
+    REFUSED: hwut.cov.conv.to_lcov takes at most one DIRECTORY
+    usage: hwut.cov.conv.to_lcov [DIRECTORY] [-o FILE] | --help
+    [status 2]
+$ hwut.cov.conv.to_lcov -o
+    REFUSED: '-o' takes one target, once
+    usage: hwut.cov.conv.to_lcov [DIRECTORY] [-o FILE] | --help
+    [status 2]
+$ hwut.cov.conv.to_html --sideways
+    REFUSED: unknown option '--sideways'
+    usage: hwut.cov.conv.to_html [DIRECTORY] [-o OUTDIR] | --help
+    [status 2]
+$ hwut.cov.conv.to_html <dir>\a <dir>\a
+    REFUSED: hwut.cov.conv.to_html takes at most one DIRECTORY
+    usage: hwut.cov.conv.to_html [DIRECTORY] [-o OUTDIR] | --help
+    [status 2]
+$ hwut.cov.conv.to_html <dir>\none
+    FAULT: '<dir>\none' is no directory
+    [status 1]
+$ hwut.cov.conv.to_cobertura --sideways
+    REFUSED: unknown option '--sideways'
+    usage: hwut.cov.conv.to_cobertura [DIRECTORY] [-o FILE] | --help
+    [status 2]
+$ hwut.cov.conv.to_jacoco -o
+    REFUSED: '-o' takes one target, once
+    usage: hwut.cov.conv.to_jacoco [DIRECTORY] [-o FILE] | --help
+    [status 2]
+$ hwut.cov.conv.to_json <dir>\a <dir>\a
+    REFUSED: hwut.cov.conv.to_json takes at most one DIRECTORY
+    usage: hwut.cov.conv.to_json [DIRECTORY] [-o FILE] | --help
+    [status 2]
+$ hwut.cov.conv.to_tex --style
+    REFUSED: '--style' takes one FILE, once
+    usage: hwut.cov.conv.to_tex [DIRECTORY] [-o FILE] [--style FILE] [--body-only] | --help
+    [status 2]
+$ hwut.cov.conv.to_tex --style a --style b
+    REFUSED: '--style' takes one FILE, once
+    usage: hwut.cov.conv.to_tex [DIRECTORY] [-o FILE] [--style FILE] [--body-only] | --help
+    [status 2]
+$ hwut.cov.conv.to_pdf --bogus
+    REFUSED: unknown option '--bogus'
+    usage: hwut.cov.conv.to_pdf [DIRECTORY] [-o FILE] [--style FILE] | --help
+    [status 2]
+$ hwut.cov.formats extra
+    REFUSED: hwut.cov.formats takes no argument
+    usage: hwut.cov.formats | --help
+    [status 2]
+SUCCESS: each door refuses by name, with its usage line.
+<hwut-end>

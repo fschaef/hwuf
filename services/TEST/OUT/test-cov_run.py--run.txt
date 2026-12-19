@@ -1,0 +1,57 @@
+$ hwut.cov.run -o <out>
+    | DIR  suite/TEST
+    | START test-hang.py  x                                                      ||1
+    | END   :             x ..................... not measurable [NO REC] [ ]    ||0
+    | START test-new.py                                                          ||1
+    | END   test-new.py ......................... not measurable [NO REC] [ ]    ||0
+    | START test-py.py  a                                                        ||1
+    | END   :           a ....................... not measurable [NO REC] [ ]    ||0
+    | START :           b                                                        ||1
+    | END   :           b ....................... not measurable [NO REC] [ ]    ||0
+    | NOTE  NOT MEASURABLE test-hang.py: coverage tool 'witness' of language 'python' is not on this machine => install it; no other tool is tried
+    | NOTE  NOT MEASURABLE test-new.py: coverage tool 'witness' of language 'python' is not on this machine => install it; no other tool is tried
+    | NOTE  NOT MEASURABLE test-py.py: coverage tool 'witness' of language 'python' is not on this machine => install it; no other tool is tried
+    | 
+    | ==============================================================================
+    | DIRECTORIES                                          0 rec, 4 no rec, <h:m:s>
+    | ------------------------------------------------------------------------------
+    |    suite/TEST . . . . . . . . . . . . . . . . . . . . . .   [OMITTED]      0/4
+    | 
+    | ==============================================================================
+    | HINTS
+    | ------------------------------------------------------------------------------
+    | SETUP -- no coverage run possible
+    |     suite/TEST
+    |         test-hang.py  x   no coverage tool serves the test
+    |         test-new.py       :
+    |         test-py.py  a     :
+    |         :           b     :
+    | 
+    | HINT: use 'hwut.help' for explanation of subtle issues.
+    | ==============================================================================
+    | 
+    | RESULTS: 0 rec, 4 no rec, <s> [sec], <s> [sec] total
+    | |                                   no rec                                   |
+    | COVERAGE DATA: <root>\out -- 0 test run(s), 0 source file(s)
+    [status 1]
+    the book {
+      test-py.py--a  report ok                       coverage <absent>
+      test-py.py--b  report ok                       coverage <absent>
+      test-hang.py--x report ok                       coverage <absent>
+      test-new.py    report -                        coverage <no entry>
+    }
+    <out> { hwut-coverage.marker, hwut.no-entry-here.marker, test_run_group_id_db.csv, test_run_id_db.csv }
+      -- test_run_group_id_db.csv
+      | # This file defines groups of test run ids: a group is a set of
+      | # test runs that executed some range of source together.
+      | # A group id and a test run id ('test_run_id_db.csv') never
+      | # overlap: an identifier stands in exactly one of the two files.
+      | test_run_group_id;test_run_ids
+      -- test_run_id_db.csv
+      | directory;test;choice;test_run_id
+  FAIL: a registered choice that left an artefact is the ONE test run of the output
+  FAIL: and the source it reached has its coverage file, under its path from the root
+  OK  : no per-case record is left in 'TMP/store'
+  OK  : 'BOOK/book.csv' did not move by a byte
+  OK  : and holds no coverage token
+  OK  : the exit status says a case is without a record

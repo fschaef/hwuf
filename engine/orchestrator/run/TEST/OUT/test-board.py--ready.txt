@@ -1,0 +1,4 @@
+check 'true'                                   (True, '')
+check 'echo no probe attached >&2; exit 2'     (True, '')
+SUCCESS: a board runs its tests here, one at a time.
+<hwut-end>

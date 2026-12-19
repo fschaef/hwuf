@@ -1,0 +1,4 @@
+$ hwut.run --plain [exit 0]
+$ hwut.run --plain [exit 0]
+RESULTS: 1 ok, 0 fail, <t> [sec], <t> [sec] total
+<hwut-end>

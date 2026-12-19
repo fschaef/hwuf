@@ -1,0 +1,20 @@
+--- the probe's program not on PATH
+$ --exclude-platform linux
+    PLANNED: TEST, both/TEST, none/TEST, none/deep/TEST
+    EXPLORED TEST               1
+    EXPLORED none/TEST          1
+    EXPLORED linux/TEST         0
+    EXPLORED linux/inner/TEST   0
+    EXPLORED both/TEST          1
+    SKIP     both/TEST test-d.sh -- platform local does not provide tool iverilog (not on PATH: hwut-bubble-probe; HWUT_ROOT/tools.rst probe)
+    SKIP     none/deep/TEST test-e.sh -- platform local does not provide tool iverilog (not on PATH: hwut-bubble-probe; HWUT_ROOT/tools.rst probe)
+--- a stand-in first on PATH
+$ --exclude-platform linux
+    PLANNED: TEST, both/TEST, none/TEST, none/deep/TEST
+    EXPLORED TEST               1
+    EXPLORED none/TEST          1
+    EXPLORED linux/TEST         0
+    EXPLORED linux/inner/TEST   0
+    EXPLORED both/TEST          1
+SUCCESS: a declared tool its probe misses skips its cases, named.
+<hwut-end>

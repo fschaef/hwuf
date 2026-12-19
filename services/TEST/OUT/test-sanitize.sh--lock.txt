@@ -1,0 +1,17 @@
+--- a holder that is gone:
+STATUS: 0
+COMMANDS {
+    remove tree/suite/TEST/TMP/lock
+}
+--- a holder that LIVES (this very shell):
+STATUS: 0
+COMMANDS {
+    remove tree/suite/TEST/TMP/lock
+}
+STATUS: 0
+STDOUT {
+    done: remove tree/suite/TEST/TMP/lock
+    TOUCHED (the re-run trigger): 1 test application(s)
+}
+the lock still stands: NO
+<hwut-end>

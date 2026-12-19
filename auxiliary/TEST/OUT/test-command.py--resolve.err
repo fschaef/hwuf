@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "D:\a\hwuf\hwuf\tree\hwut\auxiliary\TEST\test-command.py", line 226, in <module>
+    {"systems": systems, "words": words, "refused": refused, "pieces": pieces,
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     "resolve": resolve, "env": env}[sys.argv[1]]()
+     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "D:\a\hwuf\hwuf\tree\hwut\auxiliary\TEST\test-command.py", line 142, in resolve
+    result = command.run("tool '| not a pipe'", work, env)
+  File "D:\a\hwuf\hwuf\tree\hwut\auxiliary\command.py", line 265, in run
+    return subprocess.run(argv(line, cwd, env, call_db), cwd=cwd,
+                          ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\a\hwuf\hwuf\tree\hwut\auxiliary\command.py", line 210, in argv
+    raise CommandRefused(
+    ...<2 lines>...
+        % (line.strip(), expanded[0], ROOT_CONF_NAME))
+hwut.auxiliary.command.CommandRefused: $ tool '| not a pipe'
+         'tool' is no program found -- searched: 'env.path' of HWUT_ROOT/setup.conf, then PATH

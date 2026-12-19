@@ -1,0 +1,6 @@
+INSPECT: exit0 = OK_COMPLETED/0, exit3 = FAIL_COMPLETED/3, signal = FAIL_COMPLETED/3221226505
+  OK  : exit 0 -> OK_COMPLETED, the sole success
+  OK  : nonzero self-exit -> FAIL_COMPLETED, positive code preserved
+  FAIL: signal death -> FAIL_COMPLETED, negative signal number
+FAIL: self-termination classified by exit status alone. (see above)
+<hwut-end>

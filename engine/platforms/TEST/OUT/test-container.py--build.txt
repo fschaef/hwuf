@@ -1,0 +1,6 @@
+image stands
+    -> (False, 'no podman or docker on PATH'); 0 line(s) to the log
+image absent, built
+    -> (False, 'no podman or docker on PATH'); 0 line(s) to the log
+the build fails
+    -> (False, 'no podman or docker on PATH'); 0 line(s) to the log

@@ -1,0 +1,7 @@
+INSPECT: consumer = b'alpha\r\nbeta\r\ngamma\r\n'
+INSPECT: listener = b'alpha\r\nbeta\r\ngamma\r\n'
+  OK  : supervised call completed
+  FAIL: original consumer: complete
+  FAIL: added listener: complete
+FAIL: the tee copies; nobody is robbed. (see above)
+<hwut-end>

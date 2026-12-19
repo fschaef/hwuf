@@ -1,0 +1,3 @@
+$ run --plain   [exit 1]
+    END   test-u.sh ......................................... not-utf8 [FAIL]
+    RESULTS: 0 ok, 1 fail, <t>

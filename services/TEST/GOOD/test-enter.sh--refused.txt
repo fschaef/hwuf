@@ -1,0 +1,53 @@
+--- two words naming two directories
+STATUS: 2
+STDOUT {
+}
+STDERR {
+    REFUSED: the words name two directories: 'tree/storage/TEST' and 'tree/messaging/net/TEST'
+    usage: hwut.report.list [--fail] [--untested] [--pass] [--since=<point>]
+                            [--until=<point>] [--glob <target>]...
+                            [--exclude <target>]... [--dir <glob>]...
+                            [--exclude-dir <glob>]... [--wishlist <file>]...
+                            [-l|--label <expr>] [--language=<name>]...
+                            [--requires=<tool>[,<tool>]] [--faster-than=<sec>]
+                            [<file-glob> [choice-glob]...] [--revision=<R>]
+                            [--directory=<path>] [--format=text|json]
+}
+--- an absolute path outside '--directory'
+STATUS: 2
+STDOUT {
+}
+STDERR {
+    REFUSED: the path '$WORK/tree/messaging/net/TEST' lies outside '--directory=tree/storage'
+    usage: hwut.report.list [--fail] [--untested] [--pass] [--since=<point>]
+                            [--until=<point>] [--glob <target>]...
+                            [--exclude <target>]... [--dir <glob>]...
+                            [--exclude-dir <glob>]... [--wishlist <file>]...
+                            [-l|--label <expr>] [--language=<name>]...
+                            [--requires=<tool>[,<tool>]] [--faster-than=<sec>]
+                            [<file-glob> [choice-glob]...] [--revision=<R>]
+                            [--directory=<path>] [--format=text|json]
+}
+--- the same, on 'hwut.run'
+STATUS: 2
+STDOUT {
+}
+STDERR {
+    REFUSED: the path '$WORK/tree/messaging/net/TEST' lies outside '--directory=tree/storage'
+    usage: hwut.run [--fail] [--untested] [--pass] [--since=<point>]
+                    [--until=<point>] [--glob <target>]... [--exclude <target>]...
+                    [--dir <glob>]... [--exclude-dir <glob>]...
+                    [--wishlist <file>]... [-l|--label <expr>]
+                    [--language=<name>]... [--requires=<tool>[,<tool>]]
+                    [--faster-than=<sec>] [<file-glob> [choice-glob]...]
+                    [--no-store] [--timing] [--jobs=<n>] [--strategy=<name>]
+                    [--deterministic] [--lenient=<stage[,stage]>]
+                    [--abort-on-first-fail]
+                    [-v|--verbose|--plain|--quiet|--silent] [--colour|--no-colour]
+                    [--show-timing] [--show-jobs] [--show-details]
+                    [--no-failure-summary] [--brief] [--log <file>]
+                    [-p <platform>]... [--exclude-platform <platform>]...
+                    [--exclude-local] [--ignore=<cap>]... [--directory=<path>]
+                    [--format=text|json]
+}
+<hwut-end>

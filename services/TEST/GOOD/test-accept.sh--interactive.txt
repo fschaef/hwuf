@@ -1,0 +1,17 @@
+--- a plain accept refuses the change
+STATUS: 0
+--- interactive: the checklist (both marked), 't' takes 'a', 'q' leaves 'b'
+STATUS: 0
+--- the nominal of 'a' is what the run printed; 'b' stands
+    changed choice a
+    <hwut-end>
+    changed choice b
+    <hwut-end>
+--- the candidate stayed: the next run judges anew
+    END   test-ok.sh  [OK]  ||0
+    END   :            a  [OK]  ||0
+    END   :            b  [OK]  ||0
+       tree/suite/TEST  . . . . . . . . . . . . . . . . . . .       [OK]      3/3
+--- the book notes the acceptance of 'a' only
+    a: 1
+<hwut-end>

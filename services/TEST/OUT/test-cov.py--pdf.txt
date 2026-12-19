@@ -1,0 +1,13 @@
+$ hwut.cov.conv.to_pdf <dir>\out
+    FAULT: no TeX engine stands on this machine -- neither 'latexmk' nor 'pdflatex'; 'hwut.cov.conv.to_tex' writes the document for one elsewhere
+    [status 1]
+$ hwut.cov.conv.to_pdf <dir>\out -o <dir>\styled.pdf --style <dir>\mystyle.sty
+    FAULT: no TeX engine stands on this machine -- neither 'latexmk' nor 'pdflatex'; 'hwut.cov.conv.to_tex' writes the document for one elsewhere
+    [status 1]
+    kept in the build directory: 
+  FAIL: a TeX engine stands on this machine
+  FAIL: the PDF is written beside the data
+  FAIL: and where '-o' says
+  FAIL: the build keeps the document, the package and the style
+FAILURE: the document, compiled.
+<hwut-end>

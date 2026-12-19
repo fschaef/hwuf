@@ -1,0 +1,44 @@
+Traceback (most recent call last):
+  File "D:\a\hwuf\hwuf\tree\hwut\services\lib\features\TEST\test-faces.py", line 412, in <module>
+    ).run()
+      ~~~^^
+  File "D:\a\hwuf\hwuf\tree\hwut\support\test_writing\python\hwut_runner.py", line 129, in run
+    do()
+    ~~^^
+  File "D:\a\hwuf\hwuf\tree\hwut\support\test_writing\python\hwut_runner.py", line 178, in MODE_run_test
+    self.__run_choice(self.choice)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "D:\a\hwuf\hwuf\tree\hwut\support\test_writing\python\hwut_runner.py", line 409, in __run_choice
+    test_function()
+    ~~~~~~~~~~~~~^^
+  File "D:\a\hwuf\hwuf\tree\hwut\services\lib\features\TEST\test-faces.py", line 373, in run_sanitize
+    face("hwut.sanitize.propose", "--relations", "-o", "p.txt")
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\a\hwuf\hwuf\tree\hwut\services\lib\features\TEST\test-faces.py", line 365, in face
+    done = subprocess.run([os.path.join(bin_dir, argv[0])] + list(argv[1:]),
+                          cwd=root, capture_output=True, text=True,
+                          env=env)
+  File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\subprocess.py", line 555, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\subprocess.py", line 1040, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\subprocess.py", line 1555, in _execute_child
+    hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
+                       ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+                             # no special security
+                             ^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+                             cwd,
+                             ^^^^
+                             startupinfo)
+                             ^^^^^^^^^^^^
+OSError: [WinError 193] %1 is not a valid Win32 application

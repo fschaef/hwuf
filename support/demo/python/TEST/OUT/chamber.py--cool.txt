@@ -1,0 +1,65 @@
+## climate chamber, 40 degC -> 20 degC, one sample per second
+## '##' lines are for the reader: the comparison skips them.
+configuration, as loaded (YAML: whitespace is meaning):
+##! verbatim
+chamber:
+  plant:
+    time_constant_s: 300
+    heater_rate_K_per_s: 0.15
+  controller:
+    kind: PI
+    kp: 0.6
+    ki: 0.01
+    output: [-1.0, 1.0]
+  sensors: [top, middle, bottom, door]
+####
+sensors at the end, in K (the order is the bus's):
+    sensor  calibrated           reading_K
+##! table key=0 ignore=1 numeric={2:0.0005}
+    top     2026-12-19T15:23:24     293.26
+    middle  2026-12-19T15:23:24     293.18
+    bottom  2026-12-19T15:23:24     293.04
+    door    2026-12-19T15:23:24     292.77
+####
+step response, t in s against T in degC; envelope 19.5 .. 40.0:
+##! point-cloud limit=0.5 constraint={y >= 19.4 and y <= 40.1}
+        0   39.97
+       20   35.80
+       40   31.84
+       60   28.25
+       80   24.76
+      100   21.55
+      120   20.08
+      140   19.83
+      160   19.83
+      180   19.88
+      200   19.89
+      220   19.95
+      240   19.96
+      260   19.99
+      280   20.00
+      300   19.95
+      320   19.99
+      340   19.96
+      360   20.00
+      380   19.99
+      400   19.95
+####
+the same, as a picture ('|' the setpoint):
+##! ignore
+       0 s    |                                       *
+      40 s    |                       *
+      80 s    |         *
+     120 s    *
+     160 s    *
+     200 s    *
+     240 s    *
+     280 s    *
+     320 s    *
+     360 s    *
+     400 s    *
+####
+overshoot  ((overshoot: 0.21 K))          law <= 0.5 K
+settled    ((settle: 115 s))             law <= 4 min
+chamber    ((verdict: "settled"))
+<hwut-end>

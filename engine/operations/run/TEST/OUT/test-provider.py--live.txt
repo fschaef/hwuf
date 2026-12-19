@@ -1,0 +1,10 @@
+INSPECT: lines tapped, in order : ['first␛u000d', 'second␛u000d', '<hwut-end>␛u000d']
+         gap first->second       : at least 0.2s  (the program slept 0.25)
+         every tap before delivery: True
+         product same as untapped : True
+  FAIL: every raw line reaches the tap, in order
+  OK  : the second line arrives after the program's sleep, not with the first: lines flow as produced
+  OK  : each line is tapped before the delivery completes
+  OK  : the tap changes nothing in the product
+FAILURE: the raw stream flows as it is produced.
+<hwut-end>

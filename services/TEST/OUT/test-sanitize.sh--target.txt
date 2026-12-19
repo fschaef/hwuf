@@ -1,0 +1,30 @@
+--- a target NO directory binds:
+STATUS: 2
+COMMANDS {
+}
+STDERR {
+    REFUSED: no directory binds a target 'clean'
+}
+--- a target one directory binds:
+STATUS: 0
+COMMANDS {
+    book tree/suite/TEST/test-app.sh
+    run tree clean
+}
+STATUS: 1
+STDOUT {
+    ==============================================================================
+    EXECUTION:
+    ------------------------------------------------------------------------------
+     run tree clean ...................................................... [ERROR]
+          REFUSED: suite/TEST: shebang interpreter '/bin/bash' is not executable
+          REFUSED: nothing has run.
+    ==============================================================================
+    REPORT:
+    ------------------------------------------------------------------------------
+     run tree clean  the target failed
+    ==============================================================================
+    Done 0/1
+    TOUCHED (the re-run trigger): 1 test application(s)
+}
+<hwut-end>

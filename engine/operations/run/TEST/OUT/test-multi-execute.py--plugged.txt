@@ -1,0 +1,7 @@
+INSPECT: the proxy is an I_ExecuteProvider: True
+         canonicalised stdout = '   apple\r\n   zebra\r\nalpha speaks\r\n'
+         cadence              = None
+  FAIL: provide() delivers the canonicalised subject
+  OK  : a sink has no arrival: the cadence is absent, never empty
+FAILURE: behind the seam, the session is just an execute provider.
+<hwut-end>

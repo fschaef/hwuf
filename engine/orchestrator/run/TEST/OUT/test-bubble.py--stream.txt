@@ -1,0 +1,5 @@
+$ hwut.run --exclude-local -p linux   [exit 4] RESULTS: 0 ok, 0 fail, 3 skip
+the container was asked:
+stand-in directories left: none
+FAILURE: the applications run here; their tool runs in the container, which stands from the first case to the last.
+<hwut-end>

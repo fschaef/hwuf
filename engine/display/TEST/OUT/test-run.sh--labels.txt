@@ -1,0 +1,114 @@
+--- bare: the standard label is silent (no test-two runs)
+STATUS: 0
+STDOUT {
+    DIR  alpha/TEST                                                               
+    DONE  test-one.sh .................................................. [OK]  ||0
+    DIR  beta/TEST                                                                
+    DONE  test-one.sh .................................................. [OK]  ||0
+    DIR  gamma/TEST                                                               
+    DONE  test-one.sh .................................................. [OK]  ||0
+    
+    ==============================================================================
+    DIRECTORIES                                             3 ok, 0 fail, hh:mm:ss
+    ------------------------------------------------------------------------------
+       +--- alpha/TEST . . . . . . . . . . . . . . . . . . . .       [OK]      1/1
+       +--- beta/TEST . . . . . . . . . . . . . . . . . . . . .      [OK]      1/1
+       '--- gamma/TEST . . . . . . . . . . . . . . . . . . . .       [OK]      1/1
+    ==============================================================================
+    
+    RESULTS: 3 ok, 0 fail, 3 meta, 0.33 [sec], 0.35 [sec] total
+    |                                     ok                                     |
+}
+--- '--label meta' lifts the silence (only test-two runs)
+STATUS: 0
+STDOUT {
+    DIR  alpha/TEST                                                               
+    DONE  test-two.sh .................................................. [OK]  ||0
+    DIR  beta/TEST                                                                
+    DONE  test-two.sh .................................................. [OK]  ||0
+    DIR  gamma/TEST                                                               
+    DONE  test-two.sh .................................................. [OK]  ||0
+    
+    ==============================================================================
+    DIRECTORIES                                             3 ok, 0 fail, hh:mm:ss
+    ------------------------------------------------------------------------------
+       +--- alpha/TEST . . . . . . . . . . . . . . . . . . . .       [OK]      1/1
+       +--- beta/TEST . . . . . . . . . . . . . . . . . . . . .      [OK]      1/1
+       '--- gamma/TEST . . . . . . . . . . . . . . . . . . . .       [OK]      1/1
+    ==============================================================================
+    
+    RESULTS: 3 ok, 0 fail, 3 skip, 0.35 [sec], 0.38 [sec] total
+    |                  ok                  |                skip                 |
+}
+--- '--label all' is the universe
+STATUS: 0
+STDOUT {
+    DIR  alpha/TEST                                                               
+    DONE  test-one.sh .................................................. [OK]  ||0
+          test-two.sh .................................................. [OK]  ||0
+    DIR  beta/TEST                                                                
+    DONE  test-one.sh .................................................. [OK]  ||0
+          test-two.sh .................................................. [OK]  ||0
+    DIR  gamma/TEST                                                               
+    DONE  test-one.sh .................................................. [OK]  ||0
+          test-two.sh .................................................. [OK]  ||0
+    
+    ==============================================================================
+    DIRECTORIES                                             6 ok, 0 fail, hh:mm:ss
+    ------------------------------------------------------------------------------
+       +--- alpha/TEST . . . . . . . . . . . . . . . . . . . .       [OK]      2/2
+       +--- beta/TEST . . . . . . . . . . . . . . . . . . . . .      [OK]      2/2
+       '--- gamma/TEST . . . . . . . . . . . . . . . . . . . .       [OK]      2/2
+    ==============================================================================
+    
+    RESULTS: 6 ok, 0 fail, 0.51 [sec], 0.54 [sec] total
+    |                                     ok                                     |
+}
+--- a label that does not stand, refused by name
+STATUS: 2
+STDOUT {
+}
+STDERR {
+    REFUSED: no label 'cocnern' stands in 'HWUT_ROOT/labels.txt'
+}
+--- a LITERAL target overrides the silence
+STATUS: 0
+STDOUT {
+    DIR  tree/alpha/TEST                                                          
+    DONE  test-two.sh .................................................. [OK]  ||0
+    
+    ==============================================================================
+    DIRECTORIES                                             1 ok, 0 fail, hh:mm:ss
+    ------------------------------------------------------------------------------
+       tree/alpha/TEST . . . . . . . . . . . . . . . . . . . .       [OK]      1/1
+    ==============================================================================
+    
+    RESULTS: 1 ok, 0 fail, 1 skip, 0.15 [sec], 0.17 [sec] total
+    |                  ok                  |                skip                 |
+}
+--- a GLOB does not; wholly swallowed, it warns
+STATUS: 3
+STDOUT {
+    DIR  tree/alpha/TEST                                                          
+    
+    ==============================================================================
+    DIRECTORIES                                             0 ok, 0 fail, hh:mm:ss
+    ------------------------------------------------------------------------------
+       tree/alpha/TEST . . . . . . . . . . . . . . . . . . . .       [OK]      0/0
+    ==============================================================================
+    
+    RESULTS: 0 ok, 0 fail, 1 skip, 1 meta, 0.00 [sec], 0.02 [sec] total
+    |                                    skip                                    |
+}
+STDERR {
+    WARNING: the glob 'test-tw*.sh' met only runs the standard label silences -- a literal target reaches one, '--label meta' all of them
+    NOTE  the selection is empty: no test case answers the wish
+}
+--- a broken labels file is a FAULT at the door
+STATUS: 1
+STDOUT {
+}
+STDERR {
+    FAULT: D:\a\hwuf\hwuf\tree\hwut\engine\display\TEST\TMP\scratch\test-run.sh--labels\tmp.0R6zvK9je9\HWUT_ROOT/labels.txt:26: a target starts './' -- the file's own ground -- and 'x' does not
+}
+<hwut-end>

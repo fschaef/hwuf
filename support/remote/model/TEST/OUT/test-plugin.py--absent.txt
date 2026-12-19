@@ -1,0 +1,4 @@
+stdout: ''
+stderr: 'Traceback (most recent call last):\n  File "<string>", line 3, in <module>\n    with create_hub(\'serial\', \'/dev/serial/by-id/usb-no-such-board\', boot=1.0) as hub:\n         ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "D:\\a\\hwuf\\hwuf\\tree\\hwut\\support\\remote\\host\\hwut_remote\\session.py", line 140, in __enter__\n    self.open()\n    ~~~~~~~~~^^\n  File "D:\\a\\hwuf\\hwuf\\tree\\hwut\\support\\remote\\host\\hwut_remote\\session.py", line 177, in open\n    self._open()\n    ~~~~~~~~~~^^\n  File "D:\\a\\hwuf\\hwuf\\tree\\hwut\\support\\remote\\host\\hwut_remote\\session.py", line 238, in _open\n    self.link.open()\n    ~~~~~~~~~~~~~~^^\n  File "D:\\a\\hwuf\\hwuf\\tree\\hwut\\support\\remote\\host\\hwut_remote\\link.py", line 196, in open\n    import fcntl\nModuleNotFoundError: No module named \'fcntl\'\n'
+exit:   1
+<hwut-end>

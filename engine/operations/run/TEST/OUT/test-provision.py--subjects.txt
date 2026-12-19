@@ -1,0 +1,13 @@
+INSPECT: declared = ('stdout', 'emitted.txt')
+         report   = ok
+         subjects = ['emitted.txt', 'stderr', 'stdout']
+           emitted.txt  'to a file\n'
+           stderr       'to stderr\r\n'
+           stdout       'to stdout\r\n'
+         residue  = False
+  OK  : the DECLARED file is a subject, beside both channels
+  OK  : provision reports OK
+  OK  : one attribution record: one supervised call happened
+  OK  : read AND REMOVED: the carrier leaves no residue
+SUCCESS: a declared file is a subject; the channels always are.
+<hwut-end>

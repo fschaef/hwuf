@@ -1,0 +1,365 @@
+FAILURES cases=266 groups=161
+FAILURES word (diff)         175
+FAILURES word stderr         88
+FAILURES word cut-short      2
+FAILURES word killed         1
+GROUP   89  diff | <OUT has CR LF> | 
+      e.g. adm/TEST/test-book_stain.py--convert
+           GOOD: <OUT has CR LF>
+           OUT:  
+      e.g. adm/TEST/test-support-layout.py--bites
+           GOOD: <OUT has CR LF>
+           OUT:  
+      e.g. adm/packaging/TEST/test-one-list.py--deb
+           GOOD: <OUT has CR LF>
+           OUT:  
+GROUP   22  stderr | OSError | 
+      e.g. services/TEST/test-complete.py--entry
+           startupinfo)
+           ^^^^^^^^^^^^
+           OSError: [WinError 193] %1 is not a valid Win32 application
+      e.g. services/TEST/test-complete.py--setup
+           startupinfo)
+           ^^^^^^^^^^^^
+           OSError: [WinError 193] %1 is not a valid Win32 application
+      e.g. services/lib/features/TEST/test-faces.py--sanitize
+           startupinfo)
+           ^^^^^^^^^^^^
+           OSError: [WinError 193] %1 is not a valid Win32 application
+GROUP   14  diff | STATUS: N | STATUS: N
+      e.g. adm/TEST/test-bundle.sh--refused
+           GOOD: STATUS: 0
+           OUT:  STATUS: 2
+      e.g. adm/TEST/test-bundle.sh--branch
+           GOOD: STATUS: 0
+           OUT:  STATUS: 2
+      e.g. services/TEST/test-accept.sh--interactive
+           GOOD: STATUS: 0
+           OUT:  STATUS: 1
+GROUP   12  stderr | PermissionError | 
+      e.g. engine/orchestrator/run/TEST/test-bubble.py--header
+           os.unlink(fullname)
+           ~~~~~~~~~^^^^^^^^^^
+           PermissionError: [WinError 5] Access is denied: 'D:\\a\\hwuf\\hwuf\\tree\\hwut\\engine\\orchestrator\\run\\TEST\\TMP\\scratch\\test-bubble.py--header\\hwut_bubble_h69w6jka\\both\\TEST\\BOOK\\book.csv'
+      e.g. engine/orchestrator/run/TEST/test-bubble.py--untouched
+           os.unlink(fullname)
+           ~~~~~~~~~^^^^^^^^^^
+           PermissionError: [WinError 5] Access is denied: 'D:\\a\\hwuf\\hwuf\\tree\\hwut\\engine\\orchestrator\\run\\TEST\\TMP\\scratch\\test-bubble.py--untouched\\hwut_bubble_206emll7\\both\\TEST\\BOOK\\book.csv'
+      e.g. engine/orchestrator/run/TEST/test-bubble.py--excluded
+           os.unlink(fullname)
+           ~~~~~~~~~^^^^^^^^^^
+           PermissionError: [WinError 5] Access is denied: 'D:\\a\\hwuf\\hwuf\\tree\\hwut\\engine\\orchestrator\\run\\TEST\\TMP\\scratch\\test-bubble.py--excluded\\hwut_bubble_0awp2iyo\\both\\TEST\\BOOK\\book.csv'
+GROUP   11  diff | <separator differs only> | 
+      e.g. engine/bookkeeper/TEST/test-stream_store.py--keys
+           GOOD: <separator differs only>
+           OUT:  
+      e.g. engine/coverage/TEST/test-affected.py--refused
+           GOOD: <separator differs only>
+           OUT:  
+      e.g. engine/coverage/readers/TEST/test-readers.py--calls
+           GOOD: <separator differs only>
+           OUT:  
+GROUP    9  stderr | ModuleNotFoundError | 
+      e.g. engine/orchestrator/run/TEST/test-board.py--flash
+           File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\tty.py", line 5, in <module>
+           from termios import *
+           ModuleNotFoundError: No module named 'termios'
+      e.g. engine/orchestrator/run/TEST/test-board.py--lost
+           File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\tty.py", line 5, in <module>
+           from termios import *
+           ModuleNotFoundError: No module named 'termios'
+      e.g. engine/orchestrator/run/TEST/test-board.py--one-job
+           File "C:\hostedtoolcache\windows\Python\3.13.17\x64\Lib\tty.py", line 5, in <module>
+           from termios import *
+           ModuleNotFoundError: No module named 'termios'
+GROUP    5  stderr | FileNotFoundError | 
+      e.g. adm/packaging/TEST/test-one-list.py--help-missing
+           startupinfo)
+           ^^^^^^^^^^^^
+           FileNotFoundError: [WinError 2] The system cannot find the file specified
+      e.g. engine/orchestrator/run/TEST/test-bubble.py--sigterm
+           tool_pid = int(open(pid_path).read())
+           ~~~~^^^^^^^^^^
+           FileNotFoundError: [Errno 2] No such file or directory: 'D:\\a\\hwuf\\hwuf\\tree\\hwut\\engine\\orchestrator\\run\\TEST\\TMP\\scratch\\test-bubble.py--sigterm\\hwut_bubble_juia35vx\\tool.pid'
+      e.g. services/TEST/test-refresh.py--diff
+           os.remove(candidate)
+           ~~~~~~~~~^^^^^^^^^^^
+           FileNotFoundError: [WinError 3] The system cannot find the path specified: 'D:\\a\\hwuf\\hwuf\\tree\\hwut\\services\\TEST\\TMP\\scratch\\test-refresh.py--diff\\hwut_refresh_7ik19mif\\suite\\TEST\\OUT\\test-b.c--c.txt'
+GROUP    4  diff | BUILD build[make test-b.sh] | SKIP test-b.sh x .................................. no GOOD file [FAIL]
+      e.g. services/TEST/test-deploy.sh--absent
+           GOOD: BUILD build[make test-b.sh]
+           OUT:  SKIP  test-b.sh  x .................................. no GOOD file [FAIL]
+      e.g. services/TEST/test-deploy.sh--failed
+           GOOD: BUILD build[make test-b.sh]
+           OUT:  SKIP  test-b.sh  x .................................. no GOOD file [FAIL]
+      e.g. services/TEST/test-deploy.sh--flashed
+           GOOD: BUILD build[make test-b.sh]
+           OUT:  SKIP  test-b.sh  x .................................. no GOOD file [FAIL]
+GROUP    3  diff | TEST/BOOK/rN.csv signed ok | TEST/BOOK/rN.csv unsigned
+      e.g. services/TEST/test-verify.sh--copied
+           GOOD:     TEST/BOOK/r1.csv  signed ok
+           OUT:      TEST/BOOK/r1.csv  unsigned
+      e.g. services/TEST/test-verify.sh--moved
+           GOOD:     TEST/BOOK/r1.csv        signed ok
+           OUT:      TEST/BOOK/r1.csv        unsigned
+      e.g. services/TEST/test-verify.sh--revision
+           GOOD:     TEST/BOOK/r1.csv  signed ok
+           OUT:      TEST/BOOK/r1.csv  unsigned
+GROUP    3  no GOOD | txt | 
+      e.g. support/demo/bash/TEST/delivery.json
+      e.g. support/demo/bash/TEST/demo.sh--pool
+      e.g. support/demo/bash/TEST/shop.sh--sell
+GROUP    2  diff | SUCCESS: one file, atomically replaced, write-protected. | 
+      e.g. engine/bookkeeper/TEST/test-group_table.py--persisted
+           GOOD: SUCCESS: one file, atomically replaced, write-protected.
+           OUT:  
+      e.g. engine/bookkeeper/TEST/test-test_id_db.py--tables
+           GOOD: SUCCESS: one file, atomically replaced, write-protected.
+           OUT:  
+GROUP    2  stderr | IndexError | 
+      e.g. engine/orchestrator/run/TEST/test-bubble.py--gone
+           print("the container was last asked: %s" % call_list[-1])
+           ~~~~~~~~~^^^^
+           IndexError: list index out of range
+      e.g. engine/platforms/TEST/test-container.py--build
+           (built_calls[-1][:4] == ["podman", "build", "-t", "hwut-dev"]
+           ~~~~~~~~~~~^^^^
+           IndexError: list index out of range
+GROUP    2  stderr | AssertionError | 
+      e.g. engine/platforms/TEST/test-container.py--stages
+           assert self._checked_f, \
+           ^^^^^^^^^^^^^^^
+           AssertionError: platform 'linux': setup without a passed check
+      e.g. engine/platforms/TEST/test-container.py--toolbox
+           E_PlatformStage.ACTIVE), self._refusal("launch")
+           ^^^^^^^^^^^^^^^^^^^^^^^
+           AssertionError: platform 'linux': launch from stage UNPREPARED
+GROUP    2  diff | $ hwut.run --plain [exit N] | $ hwut.run --plain [exit N]
+      e.g. services/TEST/test-book-defects-8.sh--busy-pid
+           GOOD: $ hwut.run --plain [exit 1]
+           OUT:  $ hwut.run --plain [exit 0]
+      e.g. services/TEST/test-book-defects-8.sh--orphan-lock
+           GOOD: $ hwut.run --plain [exit 1]
+           OUT:  $ hwut.run --plain [exit 0]
+GROUP    2  stderr | grep: (standard input): binary file matches | 
+      e.g. services/TEST/test-book-defects.sh--affected
+           grep: (standard input): binary file matches
+      e.g. services/TEST/test-book-defects.sh--coverage-ground
+           grep: (standard input): binary file matches
+GROUP    2  diff | <out> { hwut-coverage.marker, hwut.no-entry-here.marker, suite/TEST/py.py.cover, test_run_group_id_db.csv, test_run_id_db.csv } | <out> { hwut-coverage.marker, hwut.no-entry-here.marker, test_run_group_id_db.csv, test_run_id_db.csv }
+      e.g. services/TEST/test-cov_run.py--config
+           GOOD:     <out> { hwut-coverage.marker, hwut.no-entry-here.marker, suite/TEST/py.py.cover, test_run_group_id_db.csv, test_run_id_db.csv }
+           OUT:      <out> { hwut-coverage.marker, hwut.no-entry-here.marker, test_run_group_id_db.csv, test_run_id_db.csv }
+      e.g. services/TEST/test-cov_run.py--output
+           GOOD:     <out> { hwut-coverage.marker, hwut.no-entry-here.marker, suite/TEST/py.py.cover, test_run_group_id_db.csv, test_run_id_db.csv }
+           OUT:      <out> { hwut-coverage.marker, hwut.no-entry-here.marker, test_run_group_id_db.csv, test_run_id_db.csv }
+GROUP    2  diff | | COVERAGE DATA: <root>/out -- N test run(s), N source file(s) | | COVERAGE DATA: <root>/out -- N test run(s), N source file(s)
+      e.g. services/TEST/test-cov_run.py--gcov
+           GOOD:     | COVERAGE DATA: <root>/out -- 2 test run(s), 1 source file(s)
+           OUT:      | COVERAGE DATA: <root>\out -- 2 test run(s), 1 source file(s)
+      e.g. services/TEST/test-cov_run.py--real
+           GOOD:     | COVERAGE DATA: <root>/out -- 2 test run(s), 1 source file(s)
+           OUT:      | COVERAGE DATA: <root>\out -- 2 test run(s), 1 source file(s)
+GROUP    2  diff | | END : x ......................... incomplete [NO REC] [DEV] ||N | | END : x ..................... not measurable [NO REC] [ ] ||N
+      e.g. services/TEST/test-cov_run.py--run
+           GOOD:     | END   :             x ......................... incomplete [NO REC] [DEV]  ||0
+           OUT:      | END   :             x ..................... not measurable [NO REC] [ ]    ||0
+      e.g. services/TEST/test-cov_run.py--unmeasurable
+           GOOD:     | END   :             x ......................... incomplete [NO REC] [DEV]  ||0
+           OUT:      | END   :             x ..................... not measurable [NO REC] [ ]    ||0
+GROUP    2  diff | | # hwut=<version> sources=<digest> revision=rN dir=TEST sig=<signature> | | # hwut=<version> sources=<digest> revision=rN dir=TEST
+      e.g. services/TEST/test-verify-ssh.sh--ssh
+           GOOD:     | # hwut=<version> sources=<digest> revision=r1 dir=TEST sig=<signature>
+           OUT:      | # hwut=<version> sources=<digest> revision=r1 dir=TEST
+      e.g. services/TEST/test-verify.sh--signed
+           GOOD:     | # hwut=<version> sources=<digest> revision=r1 dir=TEST sig=<signature>
+           OUT:      | # hwut=<version> sources=<digest> revision=r1 dir=TEST
+GROUP    2  stderr | test-urgency.sh: line N: kill: (N) - No such process | 
+      e.g. services/TEST/test-urgency.sh--early-term
+           test-urgency.sh: line 140: kill: (21296) - No such process
+      e.g. services/TEST/test-urgency.sh--endings
+           test-urgency.sh: line 158: kill: (21392) - No such process
+GROUP    1  diff | CHANGED +N -N a/x.txt | !! *a/x.txt: in the manifest, not in the bundle
+      e.g. adm/TEST/test-bundle.sh--base
+           GOOD:       CHANGED    +1     -1     a/x.txt
+           OUT:      !! *a/x.txt: in the manifest, not in the bundle
+GROUP    1  stderr | grep: warning: stray / before " | 
+      e.g. adm/TEST/test-import_graph.sh--formats
+           grep: warning: stray \ before "
+           grep: warning: stray \ before "
+GROUP    1  diff | ## EN N multiple-imports-on-one-line | ## EN N multiple-imports-on-one-line
+      e.g. adm/TEST/test-static-analysis.sh
+           GOOD: ##     E401           1  multiple-imports-on-one-line
+           OUT:  ##     E401           2  multiple-imports-on-one-line
+GROUP    1  stderr | cat: a/b/short.txt: No such file or directory | 
+      e.g. adm/TEST/test-bundle.sh--self
+           cat: a/b/short.txt: No such file or directory
+GROUP    1  diff | CHANGED +N -N a/b/edited.txt | !! *a/b/edited.txt: in the manifest, not in the bundle
+      e.g. adm/TEST/test-bundle.sh--self
+           GOOD:       CHANGED    +1     -1     a/b/edited.txt
+           OUT:      !! *a/b/edited.txt: in the manifest, not in the bundle
+GROUP    1  diff | --- an interpreter without the modules: 'hwut.help' --- | <end>
+      e.g. adm/packaging/TEST/test-one-list.py--help-missing
+           GOOD: --- an interpreter without the modules: 'hwut.help' ---
+           OUT:  <end>
+GROUP    1  stderr | 'tool' is no program found -- searched: 'env.path' of HWUT_ROOT/setup.conf, then PATH | 
+      e.g. auxiliary/TEST/test-command.py--resolve
+           % (line.strip(), expanded[0], ROOT_CONF_NAME))
+           hwut.auxiliary.command.CommandRefused: $ tool '| not a pipe'
+           'tool' is no program found -- searched: 'env.path' of HWUT_ROOT/setup.conf, then PATH
+GROUP    1  diff | INSPECT: with choice = GOOD/parse--basic.txt | INSPECT: with choice = GOOD/parse--basic.txt
+      e.g. engine/bookkeeper/TEST/test-bookkeeper.py--naming
+           GOOD: INSPECT: with choice = GOOD/parse--basic.txt
+           OUT:  INSPECT: with choice = GOOD\parse--basic.txt
+GROUP    1  diff | recorded test;choice;stain;test_id;choice_id | demo;basic;;N;N | 
+      e.g. engine/bookkeeper/TEST/test-bookkeeper.py--platform
+           GOOD: recorded                   test;choice;stain;test_id;choice_id | demo;basic;;0;0
+           OUT:  
+GROUP    1  diff | SUCCESS: an id is born at first sight, one above its scope's mark, from N. | 
+      e.g. engine/bookkeeper/TEST/test-test_id_db.py--allocation
+           GOOD: SUCCESS: an id is born at first sight, one above its scope's mark, from 0.
+           OUT:  
+GROUP    1  diff | SUCCESS: the register has a face, and it names what left. | 
+      e.g. engine/bookkeeper/TEST/test-test_id_db.py--face
+           GOOD: SUCCESS: the register has a face, and it names what left.
+           OUT:  
+GROUP    1  diff | no version line -> TestIdFault | 
+      e.g. engine/bookkeeper/TEST/test-test_id_db.py--faults
+           GOOD:          no version line                        -> TestIdFault
+           OUT:  
+GROUP    1  diff | SUCCESS: a rename touches one entry; every id stands. | 
+      e.g. engine/bookkeeper/TEST/test-test_id_db.py--healing
+           GOOD: SUCCESS: a rename touches one entry; every id stands.
+           OUT:  
+GROUP    1  diff | SUCCESS: removal deletes the name; the number is retired. | 
+      e.g. engine/bookkeeper/TEST/test-test_id_db.py--retire
+           GOOD: SUCCESS: removal deletes the name; the number is retired.
+           OUT:  
+GROUP    1  diff | SUCCESS: an unofficial disappearance is detected, not healed. | 
+      e.g. engine/bookkeeper/TEST/test-test_id_db.py--vanished
+           GOOD: SUCCESS: an unofficial disappearance is detected, not healed.
+           OUT:  
+GROUP    1  diff | | SF:blinker.vhdl | | SF:/home/claude/hdl-demo/vhdl/gcovwork/blinker.vhdl
+      e.g. engine/coverage/readers/TEST/test-readers.py--ghdl
+           GOOD:          | SF:blinker.vhdl
+           OUT:           | SF:/home/claude/hdl-demo/vhdl/gcovwork/blinker.vhdl
+GROUP    1  diff | standing here -> joined: True | standing here -> joined: False
+      e.g. engine/coverage/readers/TEST/test-readers.py--kcov
+           GOOD:          standing here -> joined: True
+           OUT:           standing here -> joined: False
+GROUP    1  diff | | SF:calc.rb | | SF:/home/claude/hdl-demo/ruby/calc.rb
+      e.g. engine/coverage/readers/TEST/test-readers.py--resultset
+           GOOD:          | SF:calc.rb
+           OUT:           | SF:/home/claude/hdl-demo/ruby/calc.rb
+GROUP    1  diff | ERROR DirectoryBusy: the directory 'WORK/tree/beta/TEST' is held by a live process, pid <n> | ERROR DirectoryBusy: the directory 'D:/a/hwuf/hwuf/tree/hwut/engine/display/TEST/TMP/scratch/test-run.sh--busy/tmp.OrhlyqNSQb/tree/beta/TEST' is held 
+      e.g. engine/display/TEST/test-run.sh--busy
+           GOOD:     ERROR DirectoryBusy: the directory 'WORK/tree/beta/TEST' is held by a live process, pid <n>
+           OUT:      ERROR DirectoryBusy: the directory 'D:\a\hwuf\hwuf\tree\hwut\engine\display\TEST\TMP\scratch\test-run.sh--busy\tmp.Orhlyq9SQb\tree\beta\TEST' is held by a live process, pid <n>
+GROUP    1  diff | RESULTS: N ok, N fail, N meta, N.N [sec], N.N [sec] total | RESULTS: N ok, N fail, N meta, N.N [sec], N.N [sec] total
+      e.g. engine/display/TEST/test-run.sh--labels
+           GOOD:     RESULTS: 3 ok, 0 fail, 3 meta, 0.13 [sec], 0.16 [sec] total
+           OUT:      RESULTS: 3 ok, 0 fail, 3 meta, 0.33 [sec], 0.35 [sec] total
+GROUP    1  diff | builds in = /tests/parser/BUILD/parse.c | builds in = /tests/parser/BUILD/parse.c
+      e.g. engine/operations/TEST/test-configuration.py--places
+           GOOD:          builds in   = /tests/parser/BUILD/parse.c
+           OUT:           builds in   = \tests\parser\BUILD\parse.c
+GROUP    1  diff | record: TMP/store/demo.py.cover (binary; shown converted) | record: TMP/store/demo.py.cover (binary; shown converted)
+      e.g. engine/operations/TEST/test-coverage_provision.py--harvested
+           GOOD:          record: TMP/store/demo.py.cover  (binary; shown converted)
+           OUT:           record: TMP\store\demo.py.cover  (binary; shown converted)
+GROUP    1  diff | cmd -> <dir>/cmd | cmd: NOT FOUND on PATH
+      e.g. engine/operations/TEST/test-diagnosis.py--resolution
+           GOOD:     cmd -> <dir>/cmd
+           OUT:      cmd: NOT FOUND on PATH
+GROUP    1  diff | the judged run and the stored one match: True | the judged run and the stored one match: False
+      e.g. engine/operations/TEST/test-session.py--recording
+           GOOD:          the judged run and the stored one match: True
+           OUT:           the judged run and the stored one match: False
+GROUP    1  diff | delta.csv = 'a,b/nN,N/n' | delta.csv = 'a,b/r/nN,N/r/n'
+      e.g. engine/operations/run/TEST/test-multi-execute.py--files
+           GOOD:          delta.csv = 'a,b\n1,2\n'
+           OUT:           delta.csv = 'a,b\r\n1,2\r\n'
+GROUP    1  diff | INSPECT: raw = 'zebra/napple/nmango/n' | INSPECT: raw = 'zebra/r/napple/r/nmango/r/n'
+      e.g. engine/operations/run/TEST/test-provision.py--canonicalisation
+           GOOD: INSPECT: raw           = 'zebra\napple\nmango\n'
+           OUT:  INSPECT: raw           = 'zebra\r\napple\r\nmango\r\n'
+GROUP    1  diff | INSPECT: lines tapped, in order : ['first', 'second', '<hwut-end>'] | INSPECT: lines tapped, in order : ['first␛uNd', 'second␛uNd', '<hwut-end>␛uNd']
+      e.g. engine/operations/run/TEST/test-provider.py--live
+           GOOD: INSPECT: lines tapped, in order : ['first', 'second', '<hwut-end>']
+           OUT:  INSPECT: lines tapped, in order : ['first␛u000d', 'second␛u000d', '<hwut-end>␛u000d']
+GROUP    1  diff | COMPILED stdout = 'compiled artifact ran/n' | 
+      e.g. engine/operations/run/TEST/test-provision.py--source_kinds
+           GOOD:          COMPILED stdout = 'compiled artifact ran\n'
+           OUT:  
+GROUP    1  diff | stderr 'to stderr/n' | stderr 'to stderr/r/n'
+      e.g. engine/operations/run/TEST/test-provision.py--subjects
+           GOOD:            stderr       'to stderr\n'
+           OUT:             stderr       'to stderr\r\n'
+GROUP    1  diff | canonicalised stdout = ' apple/n zebra/nalpha speaks/n' | canonicalised stdout = ' apple/r/n zebra/r/nalpha speaks/r/n'
+      e.g. engine/operations/run/TEST/test-multi-execute.py--plugged
+           GOOD:          canonicalised stdout = '   apple\n   zebra\nalpha speaks\n'
+           OUT:           canonicalised stdout = '   apple\r\n   zebra\r\nalpha speaks\r\n'
+GROUP    1  diff | old-app.py -> 'An hwut N.N application' choices: alpha, beta | old-app.py -> not a test application
+      e.g. engine/orchestrator/exploration/TEST/test-interview.py--procsitter
+           GOOD: old-app.py   -> 'An hwut 1.0 application'  choices: alpha, beta
+           OUT:  old-app.py   -> not a test application
+GROUP    1  diff | run ended by SIGTERM: exit N | 
+      e.g. engine/orchestrator/run/TEST/test-bubble.py--sigterm
+           GOOD: run ended by SIGTERM: exit 143
+           OUT:  
+GROUP    1  diff | REFUSED: free N MB on <disk>; needs N MB above the floor of N MB | REFUSED: free N MB on D:/a/hwuf/hwuf/tree/hwut/engine/orchestrator/scheduler/TEST/TMP/scratch/test-disk_guard.py/tmpttfwvNtw; needs N MB above the flo
+      e.g. engine/orchestrator/scheduler/TEST/test-disk_guard.py--refused
+           GOOD:     REFUSED: free 180 MB on <disk>; needs 200 MB above the floor of 128 MB
+           OUT:      REFUSED: free 180 MB on D:/a/hwuf/hwuf/tree/hwut/engine/orchestrator/scheduler/TEST/TMP/scratch/test-disk_guard.py/tmpttfwv8tw; needs 200 MB above the floor of 128 MB
+GROUP    1  diff | OK : recorded input traversed the whole chain | FAIL: recorded input traversed the whole chain
+      e.g. engine/procsitter/TEST/test-procsitter_interact.py--chain_stdin
+           GOOD:   OK  : recorded input traversed the whole chain
+           OUT:    FAIL: recorded input traversed the whole chain
+GROUP    1  diff | OK : the control dialogue ran to completion, in order | FAIL: the control dialogue ran to completion, in order
+      e.g. engine/procsitter/TEST/test-procsitter_interact.py--control_signals
+           GOOD:   OK  : the control dialogue ran to completion, in order
+           OUT:    FAIL: the control dialogue ran to completion, in order
+GROUP    1  diff | INSPECT: consumer = b'alpha/nbeta/ngamma/n' | INSPECT: consumer = b'alpha/r/nbeta/r/ngamma/r/n'
+      e.g. engine/procsitter/TEST/test-procsitter_interact.py--tee_copy
+           GOOD: INSPECT: consumer = b'alpha\nbeta\ngamma\n'
+           OUT:  INSPECT: consumer = b'alpha\r\nbeta\r\ngamma\r\n'
+GROUP    1  diff | INSPECT: one-consumer saw 'a/nb/nc/n'; zero -> OK_COMPLETED, one -> OK_COMPLETED | INSPECT: one-consumer saw 'a/r/nb/r/nc/r/n'; zero -> OK_COMPLETED, one -> OK_COMPLETED
+      e.g. engine/procsitter/TEST/test-procsitter_interact.py--tee_degenerate
+           GOOD: INSPECT: one-consumer saw 'a\nb\nc\n'; zero -> OK_COMPLETED, one -> OK_COMPLETED
+           OUT:  INSPECT: one-consumer saw 'a\r\nb\r\nc\r\n'; zero -> OK_COMPLETED, one -> OK_COMPLETED
+GROUP    1  diff | test-multi.sh b_blow killed; process cap exceeded | test-multi.sh b_blow unexpected stderr
+      e.g. engine/procsitter/TEST/test-reporting.sh--multi
+           GOOD:      test-multi.sh b_blow killed; process cap exceeded
+           OUT:       test-multi.sh b_blow unexpected stderr
+GROUP    1  diff | package <package> | package D:/a/hwuf/hwuf/tree/hwut
+      e.g. services/TEST/test-about.sh--page
+           GOOD:     package    <package>
+           OUT:      package    D:\a\hwuf\hwuf\tree\hwut
+GROUP    1  diff | INSPECT: containment = OK_COMPLETED, exit = N | INSPECT: containment = FAIL_COMPLETED, exit = N
+      e.g. engine/procsitter/TEST/test-procsitter_limits.py--clean_under_caps
+           GOOD: INSPECT: containment = OK_COMPLETED, exit = 0
+           OUT:  INSPECT: containment = FAIL_COMPLETED, exit = 1
+DIRFAIL  129  services/TEST
+DIRFAIL   38  engine/orchestrator/run/TEST
+DIRFAIL   19  services/lib/support/TEST
+DIRFAIL   12  engine/procsitter/TEST
+DIRFAIL   11  engine/bookkeeper/TEST
+DIRFAIL    9  adm/TEST
+DIRFAIL    6  engine/operations/run/TEST
+DIRFAIL    5  engine/operations/TEST
+DIRFAIL    5  support/demo/bash/TEST
+DIRFAIL    4  engine/coverage/readers/TEST
+DIRFAIL    4  engine/platforms/TEST
+DIRFAIL    4  support/remote/model/TEST
+DIRFAIL    3  services/lib/pype/TEST
+DIRFAIL    2  adm/packaging/TEST
+DIRFAIL    2  auxiliary/TEST
+DIRFAIL    2  engine/display/TEST
+DIRFAIL    2  engine/orchestrator/plan/TEST
+DIRFAIL    2  services/lib/features/TEST
+DIRFAIL    2  support/demo/python/TEST
+DIRFAIL    1  engine/coverage/TEST
+DIRFAIL    1  engine/orchestrator/exploration/TEST
+DIRFAIL    1  engine/orchestrator/scheduler/TEST
+DIRFAIL    1  services/lib/config/TEST
+DIRFAIL    1  support/test_writing/python/TEST

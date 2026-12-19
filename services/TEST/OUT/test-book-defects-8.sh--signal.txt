@@ -1,0 +1,4 @@
+$ hwut.play test-g.sh --plain [exit 1]
+  call[0]    containment fail-completed   exit 2816   wall <t>
+NOT RECORDED: the stream did not end with '<hwut-end>' -- empty, or cut short; a partial subject is never stored as if whole
+<hwut-end>
