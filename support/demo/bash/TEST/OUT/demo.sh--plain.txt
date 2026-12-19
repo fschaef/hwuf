@@ -1,0 +1,7 @@
+centroids (x y), in the order found:
+##! point-cloud limit=0.3 pair dist=Linf
+     4.95  4.04
+     8.98  0.96
+     0.98  0.96
+####
+<hwut-end>

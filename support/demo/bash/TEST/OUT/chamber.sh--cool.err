@@ -1,0 +1,5 @@
+chamber.sh: line 130: printf: `(': invalid format character
+awk: syntax error at source line 29
+ context is
+	intf "chamber    ((verdict: \"%s\"))\n", d >>>  <= <<<  BAND ? "settled" : "drifting"
+awk: illegal statement at source line 29

@@ -1,0 +1,57 @@
+######## a/hwut.conf: unknown key
+== hwut.run
+exit 1
+ERROR a/hwut.conf:2:5: VOCABULARY: unknown key 'no_such_key'
+SKIP  test-c.sh  x .......................................... spec [FAIL]
+      :          y .......................................... spec [FAIL]
+END   :          x ................................................. [OK]
+END   :          y ................................................. [OK]
+        test-c.sh  x   its configuration does not read
+RESULTS: 2 ok, 2 fail, <t> [sec], <t> [sec] total
+== hwut.report.list --fail
+./a/TEST/test-c.sh x
+./a/TEST/test-c.sh y
+== hwut.play a/TEST
+FAULT: /private$WORK/a/hwut.conf:2:5: VOCABULARY: unknown key 'no_such_key'
+nothing played: a directory that cannot be fully read cannot say what it offers
+exit 1
+== hwut.accept --directory=a/TEST
+FAULT: /private$WORK/a/hwut.conf:2:5: VOCABULARY: unknown key 'no_such_key'
+REFUSED: 'a/TEST' -- its configuration does not read (the FAULT above); nothing is accepted under it
+exit 1
+######## a/TEST/hwut.conf: unknown key
+== hwut.run
+exit 1
+ERROR hwut.conf:2:5: VOCABULARY: unknown key 'no_such_key'
+SKIP  test-c.sh  x .......................................... spec [FAIL]
+      :          y .......................................... spec [FAIL]
+END   :          x ................................................. [OK]
+END   :          y ................................................. [OK]
+        test-c.sh  x   its configuration does not read
+RESULTS: 2 ok, 2 fail, <t> [sec], <t> [sec] total
+== hwut.report.list --fail
+./a/TEST/test-c.sh x
+./a/TEST/test-c.sh y
+== hwut.play a/TEST
+FAULT: hwut.conf:2:5: VOCABULARY: unknown key 'no_such_key'
+nothing played: a directory that cannot be fully read cannot say what it offers
+exit 1
+== hwut.accept --directory=a/TEST
+FAULT: hwut.conf:2:5: VOCABULARY: unknown key 'no_such_key'
+REFUSED: 'a/TEST' -- its configuration does not read (the FAULT above); nothing is accepted under it
+exit 1
+######## HWUT_ROOT/setup.conf: 'caps' at the root
+== hwut.run
+exit 0
+END   :          x ................................................. [OK]
+END   :          y ................................................. [OK]
+END   :          x ................................................. [OK]
+END   :          y ................................................. [OK]
+RESULTS: 4 ok, 0 fail, <t> [sec], <t> [sec] total
+== hwut.report.list --fail
+== hwut.play a/TEST
+RECORDED: test-c.sh--x.txt (digest: <tag>)
+exit 0
+== hwut.accept --directory=a/TEST
+exit 0
+<hwut-end>

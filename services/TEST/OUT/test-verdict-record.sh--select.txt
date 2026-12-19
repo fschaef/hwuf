@@ -1,0 +1,26 @@
+## the record: 0.0 gone, 0.1 FAIL
+## BOOK/r1.csv
+    | # hwut=<version> sources=<digest> revision=r1 dir=TEST
+    | run;verdict;report;time
+    | 0.0;true;ok;<time>
+    | 0.1;false;not-equivalent;<time>
+## --untested
+STATUS: 3
+## --fail
+STATUS: 0
+    ./test-a.sh y
+## --fail --untested
+STATUS: 0
+    ./test-a.sh y
+## --pass --untested
+STATUS: 2
+    stderr: REFUSED: '--untested' beside '--pass' can want nothing
+    stderr: usage: hwut.report.list [--fail] [--untested] [--pass] [--since=<point>]
+    stderr:                         [--until=<point>] [--glob <target>]...
+    stderr:                         [--exclude <target>]... [--dir <glob>]...
+    stderr:                         [--exclude-dir <glob>]... [--wishlist <file>]...
+    stderr:                         [-l|--label <expr>] [--language=<name>]...
+    stderr:                         [--requires=<tool>[,<tool>]] [--faster-than=<sec>]
+    stderr:                         [<file-glob> [choice-glob]...] [--revision=<R>]
+    stderr:                         [--directory=<path>] [--format=text|json]
+<hwut-end>

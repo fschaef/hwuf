@@ -1,0 +1,53 @@
+--- the roots, not their pieces; 'other' is held by a live run
+STATUS: 0
+COMMANDS {
+    remove tree/suite/TEST/OUT
+    remove tree/suite/TEST/TMP
+}
+STDERR {
+    NOTE: other/TEST: 'TMP/lock' names a live holder (pid 36883); nothing here is touched
+}
+--- a bare proposal never takes them
+STATUS: 0
+COMMANDS {
+    book tree/other/TEST/test-app.sh
+    book tree/suite/TEST/test-app.sh
+    remove tree/suite/TEST/TMP/session
+    remove tree/suite/TEST/OUT
+}
+STDERR {
+    NOTE: other/TEST: 'TMP/lock' names a live holder (pid 36883); nothing here is touched
+}
+--- applied
+STATUS: 0
+STDOUT {
+    ==============================================================================
+    EXECUTION:
+    ------------------------------------------------------------------------------
+     remove tree/suite/TEST/OUT ........................................... [DONE]
+     remove tree/suite/TEST/TMP ........................................... [DONE]
+    ==============================================================================
+    Done 2/2
+    TOUCHED (the re-run trigger): 1 test application(s)
+}
+STANDING {
+    HWUT_ROOT
+    HWUT_ROOT/setup.conf
+    other
+    other/TEST
+    other/TEST/GOOD
+    other/TEST/GOOD/test-app.sh.txt
+    other/TEST/OUT
+    other/TEST/OUT/product.txt
+    other/TEST/test-app.sh
+    other/TEST/TMP
+    other/TEST/TMP/lock
+    other/TEST/TMP/lock/holder.json
+    suite
+    suite/TEST
+    suite/TEST/GOOD
+    suite/TEST/GOOD/test-app.sh.txt
+    suite/TEST/hwut.conf
+    suite/TEST/test-app.sh
+}
+<hwut-end>

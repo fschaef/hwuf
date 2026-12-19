@@ -1,0 +1,2 @@
+sed: -I or -i may not be used with stdin
+sed: 1: "s/# (numeric_ratio|eq_p ...": \1 not defined in the RE

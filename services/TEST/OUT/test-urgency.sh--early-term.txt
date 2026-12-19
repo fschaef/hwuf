@@ -1,0 +1,35 @@
+hwut.run, TERM to the launcher while the face imports: status 1
+stdout        0 bytes
+    stderr: Traceback (most recent call last):
+    stderr:   File "<frozen runpy>", line 203, in _run_module_as_main
+    stderr:   File "<frozen runpy>", line 88, in _run_code
+    stderr:   File "/Users/runner/work/hwuf/hwuf/tree/hwut/services/_launch.py", line 384, in <module>
+    stderr:     launch(_module)
+    stderr:     ~~~~~~^^^^^^^^^
+    stderr:   File "/Users/runner/work/hwuf/hwuf/tree/hwut/services/_launch.py", line 237, in launch
+    stderr:     run_face(module, face)
+    stderr:     ~~~~~~~~^^^^^^^^^^^^^^
+    stderr:   File "/Users/runner/work/hwuf/hwuf/tree/hwut/services/_launch.py", line 184, in run_face
+    stderr:     runpy.run_module(module, run_name="__main__", alter_sys=True)
+    stderr:     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    stderr:   File "<frozen runpy>", line 231, in run_module
+    stderr:   File "<frozen runpy>", line 98, in _run_module_code
+    stderr:   File "<frozen runpy>", line 88, in _run_code
+    stderr:   File "/Users/runner/work/hwuf/hwuf/tree/hwut/services/run.py", line 88, in <module>
+    stderr:     from   hwut.engine.orchestrator.exploration.tree_explorer \
+    stderr:     ...<2 lines>...
+    stderr:                                                                 root_conf_directory)
+    stderr:   File "/Users/runner/work/hwuf/hwuf/tree/hwut/engine/orchestrator/exploration/tree_explorer.py", line 69, in <module>
+    stderr:     from .          import reader
+    stderr:   File "/Users/runner/work/hwuf/hwuf/tree/hwut/engine/orchestrator/exploration/reader.py", line 22, in <module>
+    stderr:     from .      import validator
+    stderr:   File "/Users/runner/work/hwuf/hwuf/tree/hwut/engine/orchestrator/exploration/validator.py", line 29, in <module>
+    stderr:     from ...compare.api import constraint_fault_of
+    stderr:   File "/Users/runner/work/hwuf/hwuf/tree/hwut/engine/compare/api.py", line 47, in <module>
+    stderr:     from .contract.enums       import RegionSyntaxError, BAD_REGION_NAME_TUPLE
+    stderr:   File "/Users/runner/work/hwuf/hwuf/tree/hwut/engine/compare/contract/__init__.py", line 38, in <module>
+    stderr:     from .analogy_db        import AnalogyDb
+    stderr:   File "/Users/runner/work/hwuf/hwuf/tree/hwut/engine/compare/contract/analogy_db.py", line 47, in <module>
+    stderr:     from   bidict      import bidict
+    stderr: ImportError: cannot import name 'bidict' from 'bidict' (/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.lcaUvl4ceT/fake/bidict/__init__.py)
+<hwut-end>

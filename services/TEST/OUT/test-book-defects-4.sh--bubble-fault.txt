@@ -1,0 +1,10 @@
+== above: hwut.run 
+   TEST . . . . . . . . . . . . . . . . . . . . . . . . . .      [OK]      2/2
+RESULTS: 2 ok, 0 fail, <t> [sec], <t> [sec] total
+== inside: hwut.run 
+   TEST . . . . . . . . . . . . . . . . . . . . . . . . . .      [OK]      2/2
+RESULTS: 2 ok, 0 fail, <t> [sec], <t> [sec] total
+== above: hwut.run 
+   TEST . . . . . . . . . . . . . . . . . . . . . . . . . .      [OK]      2/2
+RESULTS: 2 ok, 0 fail, <t> [sec], <t> [sec] total
+<hwut-end>

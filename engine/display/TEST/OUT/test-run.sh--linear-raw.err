@@ -1,0 +1,2 @@
+sed: 1: "/^    usage: /,/^}$/{/^ ...": extra characters at the end of d command
+test-run.sh: line 101: echo: write error: Broken pipe

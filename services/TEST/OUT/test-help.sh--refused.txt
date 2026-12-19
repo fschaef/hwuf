@@ -1,0 +1,53 @@
+STATUS: 2
+    MISSING: the shared library 'vterm' (absent) -- testing terminal programs
+        ('hwut_vterm').
+        Debian/Ubuntu:  sudo apt install libvterm0
+    
+    <hwut-system>
+    face:    hwut.help
+    problem: requirements of hwut are missing
+    os:      Darwin (Darwin 25.6.0, arm64)
+    python:  3.13.17 /Library/Frameworks/Python.framework/Versions/3.13/bin/python3 (system)
+    pip:     26.3.1
+    hwut:    ~/work/hwuf/hwuf/tree/hwut (clone, commit 1b9f087)
+    on PATH: absent
+    cores:   3
+    missing: library vterm (absent) apt: libvterm0
+    </hwut-system>
+    
+    Pass the lines from <hwut-system> to </hwut-system> to your AI assistant: they say what this machine is and what went wrong on it.
+    REFUSED: 'hwut.help' does not take: --sideways
+    usage: hwut.help [--fail] [--untested] [--pass] [--since=<point>]
+                     [--until=<point>] [--glob <target>]...
+                     [--exclude <target>]... [--dir <glob>]...
+                     [--exclude-dir <glob>]... [--wishlist <file>]...
+                     [-l|--label <expr>] [--language=<name>]...
+                     [--requires=<tool>[,<tool>]] [--faster-than=<sec>]
+                     [<file-glob> [choice-glob]...] [--directory=<path>]
+STATUS: 2
+    MISSING: the shared library 'vterm' (absent) -- testing terminal programs
+        ('hwut_vterm').
+        Debian/Ubuntu:  sudo apt install libvterm0
+    
+    <hwut-system>
+    face:    hwut.help
+    problem: requirements of hwut are missing
+    os:      Darwin (Darwin 25.6.0, arm64)
+    python:  3.13.17 /Library/Frameworks/Python.framework/Versions/3.13/bin/python3 (system)
+    pip:     26.3.1
+    hwut:    ~/work/hwuf/hwuf/tree/hwut (clone, commit 1b9f087)
+    on PATH: absent
+    cores:   3
+    missing: library vterm (absent) apt: libvterm0
+    </hwut-system>
+    
+    Pass the lines from <hwut-system> to </hwut-system> to your AI assistant: they say what this machine is and what went wrong on it.
+    REFUSED: the directory 'nowhere' does not exist
+    usage: hwut.help [--fail] [--untested] [--pass] [--since=<point>]
+                     [--until=<point>] [--glob <target>]...
+                     [--exclude <target>]... [--dir <glob>]...
+                     [--exclude-dir <glob>]... [--wishlist <file>]...
+                     [-l|--label <expr>] [--language=<name>]...
+                     [--requires=<tool>[,<tool>]] [--faster-than=<sec>]
+                     [<file-glob> [choice-glob]...] [--directory=<path>]
+<hwut-end>

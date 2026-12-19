@@ -1,0 +1,23 @@
+STATUS: 0
+STDOUT {
+    ==============================================================================
+    EXECUTION:
+    ------------------------------------------------------------------------------
+     remove tree/suite/TEST/TMP/session ................................... [DONE]
+     remove tree/suite/TEST/OUT ........................................... [DONE]
+    ==============================================================================
+    Done 2/2
+    TOUCHED (the re-run trigger): 1 test application(s)
+}
+STANDING {
+    HWUT_ROOT
+    HWUT_ROOT/setup.conf
+    suite
+    suite/TEST
+    suite/TEST/GOOD
+    suite/TEST/GOOD/test-app.sh.txt
+    suite/TEST/TMP
+    suite/TEST/hwut.conf
+    suite/TEST/test-app.sh
+}
+<hwut-end>

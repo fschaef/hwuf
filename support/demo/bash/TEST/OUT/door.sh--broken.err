@@ -1,0 +1,2 @@
+door.sh: line 38: declare: -A: invalid option
+declare: usage: declare [-afFirtx] [-p] [name[=value] ...]

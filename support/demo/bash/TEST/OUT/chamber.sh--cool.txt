@@ -1,0 +1,16 @@
+## climate chamber, 40 degC -> 20 degC, one sample per second
+## '##' lines are for the reader: the comparison skips them.
+configuration, as loaded (YAML: whitespace is meaning):
+##! verbatim
+chamber:
+  plant:
+    time_constant_s: 300
+    heater_rate_K_per_s: 0.15
+  controller:
+    kind: PI
+    kp: 0.6
+    ki: 0.01
+    output: [-1.0, 1.0]
+  sensors: [top, middle, bottom, door]
+####
+<hwut-end>

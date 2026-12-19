@@ -1,0 +1,15 @@
+STATUS: 0
+    {
+      "blocking": [],
+      "case_n": 2,
+      "exit": 0,
+      "face": "hwut.gate",
+      "fail_n": 0,
+      "format": 1,
+      "go": true,
+      "hwut": "<version>",
+      "record_n": 0,
+      "revision": "r1",
+      "untested_n": 0
+    }
+<hwut-end>

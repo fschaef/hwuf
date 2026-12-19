@@ -1,0 +1,38 @@
+--- the header
+--- a receiver on the cut
+STATUS: 127
+STDOUT {
+}
+STDERR {
+    sh: ../b.sh: No such file or directory
+}
+--- a receiver one commit later
+STATUS: 127
+STDOUT {
+}
+STDERR {
+    sh: ../b.sh: No such file or directory
+}
+--- a receiver that knows the cut and stands beside it
+STATUS: 127
+STDOUT {
+}
+STDERR {
+    sh: ../b.sh: No such file or directory
+}
+--- a receiver that does not know the cut
+STATUS: 127
+STDOUT {
+}
+STDERR {
+    sh: ../b.sh: No such file or directory
+}
+--- a receiver that is no git working tree: nothing refused
+STATUS: 127
+STDOUT {
+}
+STDERR {
+    sh: ../b.sh: No such file or directory
+}
+--- '--base' names another commit; one it does not know is refused
+<hwut-end>

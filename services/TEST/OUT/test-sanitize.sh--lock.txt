@@ -1,0 +1,17 @@
+--- a holder that is gone:
+STATUS: 0
+COMMANDS {
+    remove tree/suite/TEST/TMP/lock
+}
+--- a holder that LIVES (this very shell):
+STATUS: 3
+COMMANDS {
+}
+STATUS: 1
+STDOUT {
+}
+STDERR {
+    REFUSED: remove tree/suite/TEST/TMP/lock -- the holder (pid 36503) lives, or cannot be told
+}
+the lock still stands: yes
+<hwut-end>

@@ -1,0 +1,4 @@
+build.sh: line 37: app/plugins: division by 0 (error token is "s")
+build.sh: line 38: lib/num.c: syntax error: invalid arithmetic operator (error token is ".c")
+build.sh: line 39: app/plugins: division by 0 (error token is "s")
+build.sh: line 52: lib/str.c: syntax error: invalid arithmetic operator (error token is ".c")

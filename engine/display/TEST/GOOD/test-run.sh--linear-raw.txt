@@ -1,0 +1,46 @@
+== --deterministic --jobs=1 ==
+STATUS: 1
+STDOUT {
+    DIR  alpha/TEST                                                               
+    START test-one.sh                                                          ||1
+    END   test-one.sh .................................................. [OK]  ||0
+    START test-two.sh                                                          ||1
+    END   test-two.sh .................................................. [OK]  ||0
+    DIR  beta/TEST                                                                
+    START test-one.sh                                                          ||1
+    END   test-one.sh .................................................. [OK]  ||0
+    START test-two.sh                                                          ||1
+    END   test-two.sh ................................................ [FAIL]  ||0
+    DIR  gamma/TEST                                                               
+    FRAME gamma/TEST:on_entry ........................................... exited 1
+    START test-one.sh                                                          ||1
+    END   test-one.sh .................................................. [OK]  ||0
+    START test-two.sh                                                          ||1
+    END   test-two.sh .................................................. [OK]  ||0
+    
+    ==============================================================================
+    DIRECTORIES                                             5 ok, 1 fail, hh:mm:ss
+    ------------------------------------------------------------------------------
+       +--- alpha/TEST . . . . . . . . . . . . . . . . . . . .       [OK]      2/2
+       +--- beta/TEST . . . . . . . . . . . . . . . . . . . . .    [FAIL]      1/2
+       '--- gamma/TEST . . . . . . . . . . . . . . . . . . . .       [OK]      2/2
+    
+    ==============================================================================
+    
+    RESULTS: 5 ok, 1 fail, 0.11 [sec], 0.12 [sec] total
+    |                              ok                               |    fail    |
+}
+STDERR {
+    NOTE  frame scripts that did not end well (helpers, no verdict):
+              gamma/TEST
+                  on_entry  exited 1  $ $(false)
+    NOTE: verdicts for revision=fixture
+}
+== --dbd, gone ==
+STATUS: 2
+STDOUT {
+}
+STDERR {
+    REFUSED: 'hwut.run' does not take: --dbd
+}
+<hwut-end>

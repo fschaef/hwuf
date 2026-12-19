@@ -1,0 +1,12 @@
+STATUS: 0
+    ACCEPTED  1 of 1
+        blessed        test-ok.sh .stdout
+--- what stands in GOOD: the recording
+    | steady line
+    | <hwut-end>
+--- the next run
+STATUS: 0
+    END   test-ok.sh ................................................... [OK]  ||0
+       suite/TEST . . . . . . . . . . . . . . . . . . . . . . .      [OK]      1/1
+    RESULTS: 1 ok, 0 fail, 2 skip, 0.19 [sec] total
+<hwut-end>

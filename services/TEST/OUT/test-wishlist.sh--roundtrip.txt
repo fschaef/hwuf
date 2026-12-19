@@ -1,0 +1,15 @@
+THE FILE {
+    ./tree/messaging/net/TEST/test-a.sh one
+    ./tree/messaging/net/TEST/test-a.sh two
+    ./tree/messaging/queue/TEST/test-a.sh one
+    ./tree/messaging/queue/TEST/test-a.sh two
+}
+READ BACK:
+STATUS: 0
+STDOUT {
+    ./tree/messaging/net/TEST/test-a.sh one
+    ./tree/messaging/net/TEST/test-a.sh two
+    ./tree/messaging/queue/TEST/test-a.sh one
+    ./tree/messaging/queue/TEST/test-a.sh two
+}
+<hwut-end>

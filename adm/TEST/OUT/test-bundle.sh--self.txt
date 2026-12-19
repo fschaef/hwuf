@@ -1,0 +1,37 @@
+--- the header carries the mode, the deletion and the anchor
+--- --check: reported, nothing touched
+STATUS: 127
+STDOUT {
+}
+STDERR {
+    sh: ../b.sh: No such file or directory
+}
+--- the plain run refuses the edited file
+STATUS: 127
+STDOUT {
+}
+STDERR {
+    sh: ../b.sh: No such file or directory
+}
+--- --force lands everything
+STATUS: 127
+STDOUT {
+}
+STDERR {
+    sh: ../b.sh: No such file or directory
+}
+--- what stands now
+    a/b/edited.txt
+    a/b/same.txt
+    a/gone.txt
+    receiver line
+    []
+--- rerun
+STATUS: 127
+STDOUT {
+}
+STDERR {
+    sh: ../b.sh: No such file or directory
+}
+--- 'git apply' reads the same file into an empty directory
+<hwut-end>
