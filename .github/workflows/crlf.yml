@@ -1,0 +1,38 @@
+name: probe-crlf
+on:
+  push:
+    branches: [probe-crlf]
+jobs:
+  crlf:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with:
+          repository: fschaef/hwut
+          ref: 1b9f08759ee36799e1c41acefbcfcfcdd7e17a4d
+          path: tree
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install -q -r tree/hwut/adm/requirements.lock
+      - name: bytes
+        continue-on-error: true
+        run: |
+          set +e
+          export PYTHONPATH="$GITHUB_WORKSPACE/tree"
+          cd tree/hwut/engine/procsitter/TEST
+          echo "== direct pids"; python test-procsitter_limits.py pids | od -c | head -6
+          echo "== direct cpu_time"; python test-procsitter_limits.py cpu_time | od -c | head -4
+          echo "== play pids"; python -m hwut.services._launch hwut.services.lib.run.play test-procsitter_limits.py pids --plain 2>&1 | head -8
+          echo "== OUT pids"; od -c OUT/test-procsitter_limits.py--pids.txt | head -6
+          echo "== play cpu_time"; python -m hwut.services._launch hwut.services.lib.run.play test-procsitter_limits.py cpu_time --plain 2>&1 | head -6
+          echo "== OUT cpu_time"; od -c OUT/test-procsitter_limits.py--cpu_time.txt | head -4
+          echo "== header"; sed -n 1,30p test-procsitter_limits.py
+          cd ../../../services/TEST
+          echo "== direct cov json"; python test-cov.py json | od -c | head -4
