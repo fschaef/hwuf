@@ -420,10 +420,10 @@ index 0000000..3b596fe
 +removed:         True
 +<hwut-end>
 diff --git a/hwut/auxiliary/TEST/test-command.py b/hwut/auxiliary/TEST/test-command.py
-index 38e1663..4530450 100755
+index 38e1663..34bba9a 100755
 --- a/hwut/auxiliary/TEST/test-command.py
 +++ b/hwut/auxiliary/TEST/test-command.py
-@@ -45,11 +45,11 @@ ______________________________________________________________________________
+@@ -45,12 +45,13 @@ ______________________________________________________________________________
  """
  import os
  import sys
@@ -434,9 +434,36 @@ index 38e1663..4530450 100755
  
 +from hwut.auxiliary.remove_tree import remove_tree  # noqa E402
  from hwut.auxiliary import command
++from hwut.support.test_writing.python import stand_in  # noqa E402
  
  
-@@ -144,7 +144,7 @@ def resolve():
+ def _said(action):
+@@ -63,12 +64,9 @@ def _said(action):
+ 
+ 
+ def _program(directory, name):
+-    """RETURN: str, an executable file 'name' made in 'directory'."""
+-    os.makedirs(directory, exist_ok=True)
+-    path = os.path.join(directory, name)
+-    with open(path, "w") as fh: fh.write("#! /bin/sh\necho %s\n" % name)
+-    os.chmod(path, 0o755)
+-    return path
++    """RETURN: str, an executable file 'name' made in 'directory' -- on
++    every system (stand_in)."""
++    return stand_in.program(directory, name, said=name)
+ 
+ 
+ def _root(env_text):
+@@ -132,7 +130,7 @@ def resolve():
+         def shown(label, name, env, path):
+             answer = command.resolve(name, work, env, path)
+             print("    %-34s %s" % (label, None if answer is None
+-                  else os.path.relpath(answer, base)))
++                  else stand_in.shown(os.path.relpath(answer, base))))
+         shown("env.path before PATH",        "tool",  env, second)
+         shown("PATH where env.path has none", "other", env, second)
+         shown("PATH alone",                  "tool",  command.NO_ENV, second)
+@@ -144,7 +142,7 @@ def resolve():
          result = command.run("tool '| not a pipe'", work, env)
          print("    %s %r" % (result.returncode, result.stdout))
      finally:
@@ -445,7 +472,7 @@ index 38e1663..4530450 100755
  
  
  def env():
-@@ -177,7 +177,7 @@ def env():
+@@ -177,7 +175,7 @@ def env():
              except command.CommandRefused as refusal:
                  print("    REFUSED: %s" % refusal)
          finally:
@@ -454,7 +481,7 @@ index 38e1663..4530450 100755
  
  
  def systems():
-@@ -205,7 +205,7 @@ def systems():
+@@ -205,7 +203,7 @@ def systems():
              for name, value in answer.variable_db.items():
                  print("    %-6s %s" % (name, value))
          finally:
@@ -463,7 +490,7 @@ index 38e1663..4530450 100755
      for label, text in (
          ("a block in 'env'",
           '    env { tools { PYTHON: "python" } }'),
-@@ -222,7 +222,7 @@ def systems():
+@@ -222,7 +220,7 @@ def systems():
              except command.CommandRefused as refusal:
                  print("    REFUSED: %s" % refusal)
          finally:
@@ -576,6 +603,45 @@ index 05f193d..476561a 100644
  
  
  def read():
+diff --git a/hwut/auxiliary/path_anchor.py b/hwut/auxiliary/path_anchor.py
+new file mode 100644
+index 0000000..3934003
+--- /dev/null
++++ b/hwut/auxiliary/path_anchor.py
+@@ -0,0 +1,33 @@
++"""SPDX-License: MIT; Project HWUT; (C) Frank-Rene Schaefer
++______________________________________________________________________________
++
++PURPOSE: WHETHER A PATH IS ANCHORED, ON EVERY SYSTEM (intend/59 N-22).
++
++A path that hwut takes RELATIVE to something -- a feature source to
++'HWUT_ROOT/', a link to its 'GOOD/' -- is refused where it is anchored
++elsewhere. 'os.path.isabs' does not say so on Windows: since Python 3.13
++'/etc/ids.csv' is not absolute there (it has no drive), yet it is no
++path relative to anything either.
++
++    anchored_f("/etc/ids.csv")     True   on every system
++    anchored_f("C:ids.csv")        True   on Windows (a drive)
++    anchored_f("ids/req.csv")      False
++
++MEASURED (windows-latest, Python 3.13): 'features.source' '/etc/ids.csv'
++was taken for a relative path; the refusal the GOOD shows was missing.
++______________________________________________________________________________
++"""
++import os
++
++
++def anchored_f(path):
++    """
++    RETURN: True,  'path' is anchored: absolute, rooted ('/x', '\\x' on
++                   Windows) or carrying a drive ('C:x');
++            False, it is relative -- to whatever the caller joins it to.
++    """
++    text = os.fspath(path)
++    if os.path.isabs(text) or text.startswith("/"): return True
++    if os.name != "nt": return False
++    drive, rest = os.path.splitdrive(text)
++    return bool(drive) or rest.startswith("\\")
 diff --git a/hwut/auxiliary/remove_tree.py b/hwut/auxiliary/remove_tree.py
 new file mode 100644
 index 0000000..8358874
@@ -640,6 +706,61 @@ index 0000000..8358874
 +    """
 +    os.chmod(failed_path, stat.S_IWRITE | stat.S_IREAD)
 +    function(failed_path)
+diff --git a/hwut/auxiliary/terminal.py b/hwut/auxiliary/terminal.py
+new file mode 100644
+index 0000000..7db6adb
+--- /dev/null
++++ b/hwut/auxiliary/terminal.py
+@@ -0,0 +1,49 @@
++"""SPDX-License: MIT; Project HWUT; (C) Frank-Rene Schaefer
++______________________________________________________________________________
++
++PURPOSE: WHETHER A STREAM IS A TERMINAL A PERSON SITS AT (intend/59 N-20).
++
++'isatty()' answers whether a stream is a CHARACTER DEVICE. On Linux and
++macOS that is a terminal. On Windows the null device 'NUL' is a character
++device too: a face started with '< /dev/null' (or '< NUL') took it for a
++person, waited for a key, read the end of input, and said "the input
++ended" where it should have refused at once (intend/55 o-7).
++
++    is_terminal(sys.stdin)       True:  a console window, a terminal
++                                 False: a pipe, a file, the null device
++
++MEASURED (windows-latest, 2026-12-20): with stdin '< /dev/null',
++'os.isatty(0)' is True; 'GetConsoleMode' of the same handle fails, and
++its file type is FILE_TYPE_CHAR.
++______________________________________________________________________________
++"""
++import os
++import sys
++
++
++def is_terminal(stream):
++    """
++    RETURN: True,  'stream' is a terminal: a person can read it or
++                   answer at it;
++            False, else -- a pipe, a file, the null device, no stream.
++    """
++    try:
++        if stream is None or not stream.isatty(): return False
++        if os.name != "nt": return True
++        return _console_f(stream.fileno())
++    except (AttributeError, ValueError, OSError):
++        return False
++
++
++def _console_f(file_descriptor):
++    """
++    RETURN: True,  'file_descriptor' is a Windows console;
++            False, else -- 'NUL' and any other character device.
++    """
++    import ctypes
++    import msvcrt
++    from ctypes import wintypes
++    handle = msvcrt.get_osfhandle(file_descriptor)
++    mode   = wintypes.DWORD()
++    return bool(ctypes.windll.kernel32.GetConsoleMode(handle,
++                                                      ctypes.byref(mode)))
 diff --git a/hwut/doc/HOWTO-HWUT-BRAINSTORM.txt b/hwut/doc/HOWTO-HWUT-BRAINSTORM.txt
 index ce0d116..db8434b 100644
 --- a/hwut/doc/HOWTO-HWUT-BRAINSTORM.txt
@@ -995,6 +1116,48 @@ index ef774f9..4c7d060 100755
      _verdict(ok, "accept books by the bookkeeper's own test.")
  
  
+diff --git a/hwut/engine/bookkeeper/bookkeeper.py b/hwut/engine/bookkeeper/bookkeeper.py
+index 02e1cbe..e5f6659 100644
+--- a/hwut/engine/bookkeeper/bookkeeper.py
++++ b/hwut/engine/bookkeeper/bookkeeper.py
+@@ -57,6 +57,7 @@ from   contextlib  import contextmanager
+ from .configuration import E_TestVerdict, NamingConfig
+ from .test_id_db import FILE_NAME as _REGISTER_FILE_NAME
+ from .test_id_db import TestIdDb
++from hwut.auxiliary.shown_path import shown_path
+ from ...auxiliary.no_entry import (OUT_DIRECTORY_NAME,
+                                     TRANSIENT_DIRECTORY_NAME)
+ 
+@@ -751,7 +752,7 @@ def _record_sums_f(directory, path):
+         sys.stderr.write("ERROR: %s does not sum to its checksum -- %s: "
+                          "changed since hwut wrote it => its verdicts are "
+                          "untested until measured again\n"
+-                         % (os.path.relpath(path), why))
++                         % (shown_path(os.path.relpath(path)), why))
+     return False
+ 
+ 
+diff --git a/hwut/engine/bookkeeper/good_link.py b/hwut/engine/bookkeeper/good_link.py
+index 8505c55..a36dfe7 100644
+--- a/hwut/engine/bookkeeper/good_link.py
++++ b/hwut/engine/bookkeeper/good_link.py
+@@ -39,6 +39,7 @@ removes can reach a link's target by accident.
+ ______________________________________________________________________________
+ """
+ import os
++from hwut.auxiliary.path_anchor import anchored_f
+ from   pathlib import Path
+ 
+ from ...auxiliary.no_entry import (OUT_DIRECTORY_NAME, TRANSIENT_DIRECTORY_NAME,
+@@ -136,7 +137,7 @@ def link_target(link_path):
+                         % (said, "nothing" if not line_list
+                                  else "%d lines" % len(line_list)))
+     text = line_list[0]
+-    if os.path.isabs(text):
++    if anchored_f(text):
+         raise LinkFault("'%s' names an absolute path '%s' -- a link is "
+                         "relative to its GOOD/" % (said, text))
+     if not text.endswith("." + TEXT_SUFFIX):
 diff --git a/hwut/engine/coverage/TEST/test-affected.py b/hwut/engine/coverage/TEST/test-affected.py
 index a5d5b27..655b628 100755
 --- a/hwut/engine/coverage/TEST/test-affected.py
@@ -1338,7 +1501,7 @@ index 7309d8d..99baf3f 100755
  
  
 diff --git a/hwut/engine/operations/TEST/test-session.py b/hwut/engine/operations/TEST/test-session.py
-index c898223..205468b 100755
+index c898223..4bde6c8 100755
 --- a/hwut/engine/operations/TEST/test-session.py
 +++ b/hwut/engine/operations/TEST/test-session.py
 @@ -44,7 +44,6 @@ import asyncio
@@ -1366,7 +1529,17 @@ index c898223..205468b 100755
      _verdict(ok, "the whole arc, through one callable.")
  
  
-@@ -188,7 +188,7 @@ def test_recording_feeds_replay():
+@@ -171,7 +171,8 @@ def test_recording_feeds_replay():
+         "import random\nprint('run id', random.randint(0, 10**9))\n")
+ 
+     executed = asyncio.run(run_test(configuration))
+-    stored   = open(store.candidate_path("demo.py", None, "stdout")).read()
++    stored   = open(store.candidate_path("demo.py", None, "stdout"),
++                    newline="").read()
+     replayed = asyncio.run(run_test(configuration, Request(replay=True)))
+ 
+     print("INSPECT: recorded subjects = %s" % sorted(executed.recorded_db))
+@@ -188,7 +189,7 @@ def test_recording_feeds_replay():
          (replayed.recorded_db is None,
           "a Replay records nothing -- it would write back what it read"),
      ])
@@ -1375,7 +1548,7 @@ index c898223..205468b 100755
      _verdict(ok, "what was judged is what is recorded.")
  
  
-@@ -229,7 +229,7 @@ def test_entry_is_booked():
+@@ -229,7 +230,7 @@ def test_entry_is_booked():
           "book: a run makes them again, so they are observations, and "
           "stand in the local database (E-20, E-22)"),
      ])
@@ -1384,7 +1557,7 @@ index c898223..205468b 100755
      _verdict(ok, "what happened is booked, and never appended to.")
  
  
-@@ -267,7 +267,7 @@ def test_lock_is_released():
+@@ -267,7 +268,7 @@ def test_lock_is_released():
          (after_failure is False,
           "and the lock is released even then"),
      ])
@@ -1393,7 +1566,7 @@ index c898223..205468b 100755
      _verdict(ok, "the lock is released however the ceremony ended.")
  
  
-@@ -293,7 +293,7 @@ def test_refused_before_anything_runs():
+@@ -293,7 +294,7 @@ def test_refused_before_anything_runs():
          (store.bookkeeper.book() == {},
           "and nothing was booked"),
      ])
@@ -1402,7 +1575,7 @@ index c898223..205468b 100755
      _verdict(ok, "refused at the door, before anything happens.")
  
  
-@@ -331,7 +331,7 @@ def test_goal_selects():
+@@ -331,7 +332,7 @@ def test_goal_selects():
           "VERDICT and NOMINAL enter the one row; a DISPLAY does not "
           "record (B-7) -- a viewing is not a run of record"),
      ])
@@ -1411,7 +1584,7 @@ index c898223..205468b 100755
      _verdict(ok, "a caller asks for an outcome, not for a class.")
  
  
-@@ -386,7 +386,7 @@ def test_recording_sidecars():
+@@ -386,7 +387,7 @@ def test_recording_sidecars():
          (cadence[1] >= 0.04,
           "and it measured the real gap between them"),
      ])
@@ -1420,7 +1593,7 @@ index c898223..205468b 100755
      _verdict(ok, "record, raw and cadence -- three files, one untouched pipe.")
  
  
-@@ -465,7 +465,7 @@ def test_busy_directory_is_refused():
+@@ -465,7 +466,7 @@ def test_busy_directory_is_refused():
          (store.bookkeeper.book() == {},
           "nothing was booked on the way out"),
      ])
@@ -1429,7 +1602,7 @@ index c898223..205468b 100755
      _verdict(ok, "two runs of one test never overlap.")
  
  
-@@ -499,7 +499,7 @@ def test_request_is_separate():
+@@ -499,7 +500,7 @@ def test_request_is_separate():
          (Request().goal is E_Goal.VERDICT,
           "a request with nothing said asks the commonest thing"),
      ])
@@ -1438,7 +1611,7 @@ index c898223..205468b 100755
      _verdict(ok, "what the test is, and what is asked of it, stay apart.")
  
  
-@@ -546,7 +546,7 @@ def test_the_configuration_says_where():
+@@ -546,7 +547,7 @@ def test_the_configuration_says_where():
          (here.records is True and default.records is False,
           "a store is asked whether it records; no StoreConfig, no record"),
      ])
@@ -1447,7 +1620,7 @@ index c898223..205468b 100755
      _verdict(ok, "where artifacts live is said once, by the configuration.")
  
  
-@@ -629,7 +629,7 @@ def test_the_compare_setup_is_recorded():
+@@ -629,7 +630,7 @@ def test_the_compare_setup_is_recorded():
           "EVERY declared member surfaces when chosen -- none is "
           "silently dropped"),
      ])
@@ -1796,6 +1969,27 @@ index ea7116f..fed654d 100755
  
      silent = asyncio.run(judged(""))
      blank  = asyncio.run(judged("\n  \n"))
+diff --git a/hwut/engine/operations/diagnosis.py b/hwut/engine/operations/diagnosis.py
+index 385ddcc..b341e53 100644
+--- a/hwut/engine/operations/diagnosis.py
++++ b/hwut/engine/operations/diagnosis.py
+@@ -33,6 +33,7 @@ ______________________________________________________________________________
+ """
+ import os
+ import shutil
++from hwut.auxiliary.shown_path import shown_path
+ 
+ from .run.core import application_argv
+ 
+@@ -161,7 +162,7 @@ def explain(configuration, choice_name, provision_record, raw_db=None):
+     carried = tuple(getattr(provision_record, "resolution", ()) or ())
+     line_list += ["  RESOLVED   %s" % line
+                   for line in (carried or resolution_chain(argv[0]))]
+-    line_list.append("  CWD        %s" % configuration.test_directory)
++    line_list.append("  CWD        %s" % shown_path(configuration.test_directory))
+     for i, record in enumerate(provision_record.records):
+         line_list += ["  " + line
+                       for line in explain_record(record,
 diff --git a/hwut/engine/operations/interaction/TEST/test-merge.py b/hwut/engine/operations/interaction/TEST/test-merge.py
 index 27e8f8b..802946f 100755
 --- a/hwut/engine/operations/interaction/TEST/test-merge.py
@@ -1835,7 +2029,7 @@ index 27e8f8b..802946f 100755
  
  
 diff --git a/hwut/engine/operations/run/TEST/test-multi-execute.py b/hwut/engine/operations/run/TEST/test-multi-execute.py
-index bdfc0b3..51e5a0e 100755
+index bdfc0b3..c66ae77 100755
 --- a/hwut/engine/operations/run/TEST/test-multi-execute.py
 +++ b/hwut/engine/operations/run/TEST/test-multi-execute.py
 @@ -53,13 +53,13 @@ refused   a configuration that does not register 'interactive' is
@@ -1853,7 +2047,36 @@ index bdfc0b3..51e5a0e 100755
  from hwut.support.test_writing.python.hwut_runner import HwutRunner    # noqa: E402
  from   hwut.engine.operations.run.multi_execute \
                                            import MultiExecute       # noqa: E402
-@@ -246,7 +246,7 @@ def test_files():
+@@ -75,6 +75,12 @@ from hwut.engine.operations.configuration import (TestConfiguration, # noqa: E40
+ from hwut.engine.procsitter.api import ProcsitterConfig    # noqa: E402
+ 
+ 
++def _lf(text):
++    """RETURN: str, 'text' with every CR LF written LF -- the line end a
++    program writes on Windows, read as on Linux (intend/59 N-21)."""
++    return text.replace("\r\n", "\n")
++
++
+ def _check(pair_list):
+     """
+     RETURN: True,  every claim held.
+@@ -228,13 +234,13 @@ def test_files():
+     residue_f = os.path.exists(os.path.join(directory, "delta.csv"))
+     print("INSPECT: delta -> report %s, subjects %s"
+           % (d.report.value, sorted(d.product[0])))
+-    print("         delta.csv = %r" % d.product[0]["delta.csv"])
++    print("         delta.csv = %r" % _lf(d.product[0]["delta.csv"]))
+     print("         omega -> report %s, subjects %s"
+           % (o.report.value, sorted(o.product[0])))
+     print("         residue after delta: %s" % residue_f)
+     ok = _check([
+         (d.report is E_TestRunResult.OK
+-             and d.product[0]["delta.csv"] == "a,b\n1,2\n",
++             and _lf(d.product[0]["delta.csv"]) == "a,b\n1,2\n",
+          "the declared file is a subject, read after the CHOICE's done"),
+         (not residue_f,
+          "and REMOVED -- per choice: a sibling never finds the leftover"),
+@@ -246,7 +252,7 @@ def test_files():
               and sorted(b.product[0]) == ["stderr", "stdout"],
           "a file-less sibling is untouched by its neighbours' files"),
      ])
@@ -1862,8 +2085,34 @@ index bdfc0b3..51e5a0e 100755
      _verdict(ok, "the session road obeys R-71: declared, after the "
                   "token, removed.")
  
+@@ -274,10 +280,10 @@ def test_plugged():
+           % isinstance(MultiExecute(configuration).provider("alpha"),
+                        I_ExecuteProvider))
+     print("         canonicalised stdout = %r"
+-          % subjects["stdout"].open().read())
++          % _lf(subjects["stdout"].open().read()))
+     print("         cadence              = %s" % subjects.timing_db)
+     ok = _check([
+-        (subjects["stdout"].open().read()
++        (_lf(subjects["stdout"].open().read())
+          == "   apple\n   zebra\nalpha speaks\n",
+          "provide() delivers the canonicalised subject"),
+         (subjects.timing_db is None,
+diff --git a/hwut/engine/operations/run/TEST/test-provider.py b/hwut/engine/operations/run/TEST/test-provider.py
+index a19d94a..1520d49 100755
+--- a/hwut/engine/operations/run/TEST/test-provider.py
++++ b/hwut/engine/operations/run/TEST/test-provider.py
+@@ -254,7 +254,7 @@ def test_live():
+     arrival_list = []
+     def tap(line):
+         """RETURN: None. Notes the line and when it arrived."""
+-        arrival_list.append((time.monotonic(), line.rstrip("\n")))
++        arrival_list.append((time.monotonic(), line.rstrip("\r\n")))
+ 
+     async def one(provision):
+         """RETURN: (Subjects, float), the delivery and when it came."""
 diff --git a/hwut/engine/operations/run/TEST/test-provision.py b/hwut/engine/operations/run/TEST/test-provision.py
-index 28941b7..a90f42e 100755
+index 28941b7..b517be4 100755
 --- a/hwut/engine/operations/run/TEST/test-provision.py
 +++ b/hwut/engine/operations/run/TEST/test-provision.py
 @@ -49,7 +49,6 @@ ______________________________________________________________________________
@@ -1882,7 +2131,20 @@ index 28941b7..a90f42e 100755
  from hwut.engine.operations.result import E_TestRunResult  # noqa E402
  from hwut.engine.procsitter.api import ProcsitterConfig # noqa E402
  from hwut.engine.operations.build_action import (BuildConfig,    # noqa E402
-@@ -179,7 +179,7 @@ def test_argv():
+@@ -99,6 +99,12 @@ _SORT_SCRIPT = ("on: <bof> => {\n"
+                 "}\n")
+ 
+ 
++def _lf(text):
++    """RETURN: str, 'text' with every CR LF written LF -- the line end a
++    program writes on Windows, read as on Linux (intend/59 N-21)."""
++    return text.replace("\r\n", "\n")
++
++
+ def _check(pair_list):
+     """RETURN: True, every claim held; False, at least one did not."""
+     ok = True
+@@ -179,7 +185,7 @@ def test_argv():
          (len(b) == len(a) - 1,
           "and carries exactly one argument fewer"),
      ])
@@ -1891,7 +2153,16 @@ index 28941b7..a90f42e 100755
      _verdict(ok, "the source kind fixes the argv; the choice selects.")
  
  
-@@ -220,7 +220,7 @@ def test_subjects():
+@@ -207,7 +213,7 @@ def test_subjects():
+     print("         report   = %s" % provided.provision.report)
+     print("         subjects = %s" % provided.names())
+     for name in provided.names():
+-        print("           %-12s %r" % (name, provided[name].open().read()))
++        print("           %-12s %r" % (name, _lf(provided[name].open().read())))
+     print("         residue  = %s"
+           % os.path.exists(os.path.join(directory, "emitted.txt")))
+     ok = _check([
+@@ -220,7 +226,7 @@ def test_subjects():
          (not os.path.exists(os.path.join(directory, "emitted.txt")),
           "read AND REMOVED: the carrier leaves no residue"),
      ])
@@ -1900,8 +2171,26 @@ index 28941b7..a90f42e 100755
      _verdict(ok, "a declared file is a subject; the channels always are.")
  
  
-@@ -249,7 +249,7 @@ def test_canonicalisation():
-         ("stderr" in can and can["stderr"].open().read() == "",
+@@ -236,20 +242,20 @@ def test_canonicalisation():
+               {"stdout": ["python3", PYPE,
+                           os.path.join(directory, "sort.pype")]})).provide())
+ 
+-    print("INSPECT: raw           = %r" % raw["stdout"].open().read())
+-    print("         canonicalised = %r" % can["stdout"].open().read())
++    print("INSPECT: raw           = %r" % _lf(raw["stdout"].open().read()))
++    print("         canonicalised = %r" % _lf(can["stdout"].open().read()))
+     print("         report        = %s" % can.provision.report)
+     ok = _check([
+-        (raw["stdout"].open().read() == "zebra\napple\nmango\n",
++        (_lf(raw["stdout"].open().read()) == "zebra\napple\nmango\n",
+          "raw keeps the order the application happened to emit"),
+-        (can["stdout"].open().read() == "apple\nmango\nzebra\n",
++        (_lf(can["stdout"].open().read()) == "apple\nmango\nzebra\n",
+          "the canonicalised subject is in canonical order"),
+         (can.provision.report is E_TestRunResult.OK,
+          "and provision reports OK"),
+-        ("stderr" in can and can["stderr"].open().read() == "",
++        ("stderr" in can and _lf(can["stderr"].open().read()) == "",
           "a subject with no canonicaliser is passed through raw"),
      ])
 -    shutil.rmtree(directory, ignore_errors=True)
@@ -1909,7 +2198,7 @@ index 28941b7..a90f42e 100755
      _verdict(ok, "what provision hands over is already comparable.")
  
  
-@@ -282,7 +282,7 @@ def test_canonicaliser_failure():
+@@ -282,7 +288,7 @@ def test_canonicaliser_failure():
           "the attribution carries both calls: the application's and "
           "the canonicaliser's"),
      ])
@@ -1918,7 +2207,7 @@ index 28941b7..a90f42e 100755
      _verdict(ok, "a broken canonicaliser ends provision and blames "
                   "itself, not the code.")
  
-@@ -310,7 +310,7 @@ def test_absent_application():
+@@ -310,7 +316,7 @@ def test_absent_application():
          (provided.names() == [],
           "NO subject is provided"),
      ])
@@ -1927,7 +2216,23 @@ index 28941b7..a90f42e 100755
      _verdict(ok, "an unprovided application is the launch's failure.")
  
  
-@@ -343,7 +343,7 @@ def test_loaded():
+@@ -328,13 +334,13 @@ def test_loaded():
+ 
+     print("INSPECT: stored    -> report %s, subjects %s"
+           % (present.provision.report, present.names()))
+-    print("         stdout    -> %r" % present["stdout"].open().read())
++    print("         stdout    -> %r" % _lf(present["stdout"].open().read()))
+     print("         unstored  -> report %s, subjects %s"
+           % (absent.provision.report, absent.names()))
+     ok = _check([
+         (present.provision.report is E_TestRunResult.OK,
+          "a stored recording is provided"),
+-        (present["stdout"].open().read() == "recorded line\n",
++        (_lf(present["stdout"].open().read()) == "recorded line\n",
+          "and reads back what was written"),
+         (present.provision.records == (),
+          "nothing ran, so there is no attribution to make"),
+@@ -343,7 +349,7 @@ def test_loaded():
          (absent.names() == [],
           "and not invented as an empty subject"),
      ])
@@ -1936,7 +2241,32 @@ index 28941b7..a90f42e 100755
      _verdict(ok, "stored data provides subjects; absence says so.")
  
  
-@@ -380,7 +380,7 @@ def test_same_shape():
+@@ -356,7 +362,7 @@ def test_same_shape():
+     store = Store(Bookkeeper(directory))
+     for name in ("stdout", "stderr"):
+         store.write_candidate("demo", None, name,
+-                              executed[name].open().read())
++                              _lf(executed[name].open().read()))
+     #  ASKED AS THE SESSION ASKS: stderr is never recorded (E-5), so
+     #  a read-back names it explicitly and is served from the witness
+     #  -- the two providers then have the same shape, which is the
+@@ -368,19 +374,19 @@ def test_same_shape():
+     print("         loaded -> %s, type %s"
+           % (replayed.names(), type(replayed).__name__))
+     print("         stdout matches: %s"
+-          % (executed["stdout"].open().read()
+-             == replayed["stdout"].open().read()))
++          % (_lf(executed["stdout"].open().read())
++             == _lf(replayed["stdout"].open().read())))
+     ok = _check([
+         (type(executed) is type(replayed),
+          "both return the same type"),
+         (executed.names() == replayed.names(),
+          "with the same subject names"),
+-        (executed["stdout"].open().read()
+-             == replayed["stdout"].open().read(),
++        (_lf(executed["stdout"].open().read())
++             == _lf(replayed["stdout"].open().read()),
           "and the same bytes"),
  
      ])
@@ -1945,7 +2275,29 @@ index 28941b7..a90f42e 100755
      _verdict(ok, "one product, two provenances, indistinguishable above.")
  
  
-@@ -440,7 +440,7 @@ def test_source_kinds():
+@@ -422,25 +428,25 @@ def test_source_kinds():
+     print("INSPECT: COMPILED argv   = %s"
+           % [os.path.basename(a) for a in application_argv(compiled, None)])
+     print("         COMPILED stdout = %r"
+-          % compiled_out["stdout"].open().read())
++          % _lf(compiled_out["stdout"].open().read()))
+     print("         EXECUTABLE argv = %s"
+           % [os.path.basename(a) for a in application_argv(executable,
+                                                            "basic")])
+     print("         EXECUTABLE out  = %r"
+-          % executable_out["stdout"].open().read())
++          % _lf(executable_out["stdout"].open().read()))
+     ok = _check([
+         (compiled_out.provision.report is E_TestRunResult.OK,
+          "the COMPILED test built AND ran"),
+-        (compiled_out["stdout"].open().read() == "compiled artifact ran\n",
++        (_lf(compiled_out["stdout"].open().read()) == "compiled artifact ran\n",
+          "and its ARTIFACT produced the output, not its source"),
+         (len(compiled_out.provision.records) == 1,
+          "one record: the run's -- the build's own attribution is the "
+          "BUILD node's, above"),
+-        (executable_out["stdout"].open().read()
++        (_lf(executable_out["stdout"].open().read())
               == "executable ran with basic\n",
           "the EXECUTABLE ran directly, with the choice as its argument"),
      ])
@@ -1954,8 +2306,12 @@ index 28941b7..a90f42e 100755
      _verdict(ok, "all three source kinds launch what they should.")
  
  
-@@ -473,7 +473,7 @@ def test_containment_reaches_the_report():
-         ("one line" in stalled["stdout"].open().read(),
+@@ -470,10 +476,10 @@ def test_containment_reaches_the_report():
+         (timed_out.provision.report
+              is E_TestRunResult.TEST_APP_WALL_CLOCK_EXCEEDED,
+          "a cap names itself (O-19): the wall clock, here"),
+-        ("one line" in stalled["stdout"].open().read(),
++        ("one line" in _lf(stalled["stdout"].open().read()),
           "and what the run DID produce is still handed over"),
      ])
 -    for d in (directory, directory2): shutil.rmtree(d, ignore_errors=True)
@@ -1963,7 +2319,7 @@ index 28941b7..a90f42e 100755
      _verdict(ok, "a cap that ended the run reaches the report.")
  
  
-@@ -514,7 +514,7 @@ def test_stages():
+@@ -514,7 +520,7 @@ def test_stages():
          (all(refused),
           "a missing stage is refused at construction, by name"),
      ])
@@ -1972,6 +2328,26 @@ index 28941b7..a90f42e 100755
      _verdict(ok, "the wiring is data, and its law lives at the door.")
  
  
+diff --git a/hwut/engine/operations/run/core.py b/hwut/engine/operations/run/core.py
+index 03314ca..2e4ec39 100644
+--- a/hwut/engine/operations/run/core.py
++++ b/hwut/engine/operations/run/core.py
+@@ -313,7 +313,14 @@ def shown(text):
+     """RETURN: str, 'text' fit for a terminal: every control character
+     but tab and line end, and every invisible format character, written
+     '␛u<4 hex>' ('␛U<8 hex>' beyond the Basic Multilingual Plane); every
+-    byte held by 'surrogateescape' written '␛x<2 hex>' (intend/62)."""
++    byte held by 'surrogateescape' written '␛x<2 hex>' (intend/62).
++
++    A carriage return before a newline is part of the line end, CR LF, as
++    Windows writes it, and stays (intend/59 N-21): the compare takes CR
++    LF for a newline (measured 2026-12-20), so the display does not mark
++    it."""
++    if "\r\n" in text:
++        return "\r\n".join(shown(part) for part in text.split("\r\n"))
+     text = text.translate(_SHOWN_TABLE)
+     if text.isascii(): return text
+     return "".join(c if c < "\u00ad" else _invisible_shown(c) for c in text)
 diff --git a/hwut/engine/orchestrator/exploration/TEST/test-execute.py b/hwut/engine/orchestrator/exploration/TEST/test-execute.py
 index bac1f63..ef0678b 100755
 --- a/hwut/engine/orchestrator/exploration/TEST/test-execute.py
@@ -2424,6 +2800,27 @@ index 2783fb0..3dd7076 100755
  
  
  if __name__ == "__main__":
+diff --git a/hwut/engine/orchestrator/exploration/validator.py b/hwut/engine/orchestrator/exploration/validator.py
+index f005ac4..e748513 100644
+--- a/hwut/engine/orchestrator/exploration/validator.py
++++ b/hwut/engine/orchestrator/exploration/validator.py
+@@ -18,6 +18,7 @@ Every fault accumulates; validation completes.
+ ______________________________________________________________________________
+ """
+ import os
++from hwut.auxiliary.path_anchor import anchored_f
+ import re
+ 
+ from .fault         import Fault, E_FaultKind
+@@ -490,7 +491,7 @@ def _feature_names(entry, file, fault_list):
+                 fault_list.append(Fault(E_FaultKind.TYPE, file,
+                                         item.key_position,
+                                         "'features.source': %s" % usage))
+-            elif os.path.isabs(value):
++            elif anchored_f(value):
+                 fault_list.append(Fault(
+                     E_FaultKind.VOCABULARY, file, item.key_position,
+                     "'features.source' is '%s': an absolute path -- the "
 diff --git a/hwut/engine/orchestrator/plan/TEST/test-confinement.py b/hwut/engine/orchestrator/plan/TEST/test-confinement.py
 index 747398d..7f3ceae 100755
 --- a/hwut/engine/orchestrator/plan/TEST/test-confinement.py
@@ -2540,10 +2937,10 @@ index 20d8294..2ecccee 100755
  
  if __name__ == "__main__":
 diff --git a/hwut/engine/orchestrator/plan/TEST/test-probe-system.py b/hwut/engine/orchestrator/plan/TEST/test-probe-system.py
-index 02ed51a..c389d91 100755
+index 02ed51a..56af924 100755
 --- a/hwut/engine/orchestrator/plan/TEST/test-probe-system.py
 +++ b/hwut/engine/orchestrator/plan/TEST/test-probe-system.py
-@@ -48,11 +48,11 @@
+@@ -48,12 +48,13 @@
  import os
  import platform
  import re
@@ -2554,9 +2951,23 @@ index 02ed51a..c389d91 100755
  import config                                                     # noqa F401
 +from hwut.auxiliary.remove_tree import remove_tree  # noqa E402
  from hwut.support.test_writing.python import fixture_root   # noqa: E402
++from hwut.support.test_writing.python import stand_in     # noqa: E402
  
  SYSTEM = platform.system().lower()
-@@ -101,8 +101,8 @@ def run(probe, program_list, title, variable_db=None):
+ 
+@@ -87,10 +88,7 @@ def run(probe, program_list, title, variable_db=None):
+     the programs 'program_list' alone laid on PATH, the variables
+     'variable_db' set."""
+     root, bin_dir = tree(probe), tempfile.mkdtemp(prefix="hwut_probe_bin_")
+-    for name in program_list:
+-        with open(os.path.join(bin_dir, name), "w") as fh:
+-            fh.write("#! /bin/sh\nexit 0\n")
+-        os.chmod(os.path.join(bin_dir, name), 0o755)
++    for name in program_list: stand_in.program(bin_dir, name)
+     environment = dict(os.environ,
+                        PATH=bin_dir + os.pathsep + os.environ["PATH"],
+                        PYTHONPATH=os.path.dirname(config.HWUT_DIRECTORY),
+@@ -101,8 +99,8 @@ def run(probe, program_list, title, variable_db=None):
                                cwd=root, env=environment,
                                capture_output=True, text=True, timeout=120)
      finally:
@@ -3395,6 +3806,51 @@ index 33663b7..5eeac63 100755
      for line in seen: print("  planted, named: %s" % line)
      ok = check([
          (len(module_list) >= 3, "the helper's modules were read"),
+diff --git a/hwut/engine/procsitter/TEST/test-procsitter_interact.py b/hwut/engine/procsitter/TEST/test-procsitter_interact.py
+index 69fbe99..c6e7f79 100755
+--- a/hwut/engine/procsitter/TEST/test-procsitter_interact.py
++++ b/hwut/engine/procsitter/TEST/test-procsitter_interact.py
+@@ -98,9 +98,13 @@ def _require_hwut_pype() -> bool:
+ 
+ def _argv(app_code: str) -> list:
+     """
+-    RETURN: list[str], argv running 'app_code' with this interpreter.
++    RETURN: list[str], argv running 'app_code' with this interpreter,
++            its line ends LF on every system. This page tests what the
++            procsitter carries, not what a system writes for a newline:
++            Windows writes CR LF (intend/59 N-21).
+     """
+-    return [sys.executable, "-c", app_code]
++    return [sys.executable, "-c",
++            "import sys; sys.stdout.reconfigure(newline='\\n')\n" + app_code]
+ 
+ 
+ def _check(results):
+diff --git a/hwut/engine/procsitter/spawn.py b/hwut/engine/procsitter/spawn.py
+index db899f3..b647ef8 100644
+--- a/hwut/engine/procsitter/spawn.py
++++ b/hwut/engine/procsitter/spawn.py
+@@ -67,6 +67,9 @@ def spawn(argv, input=None, cwd=None, env=None, max_wall_clock_sec=60.0,
+     output is always captured, always text. 'config', where given, is
+     the whole ProcsitterConfig the call runs under ('env' still merged
+     on), and 'max_wall_clock_sec' is not read.
++
++    A line end CR LF reads LF, as 'subprocess.run(text=True)' reads it:
++    what a program writes on Windows reads as on Linux (intend/59 N-21).
+     """
+     async def go():
+         out, err = [], []
+@@ -91,8 +94,8 @@ def spawn(argv, input=None, cwd=None, env=None, max_wall_clock_sec=60.0,
+         return record, b"".join(out), b"".join(err)
+ 
+     record, out, err = asyncio.run(go())
+-    stdout = out.decode("utf-8", errors="replace")
+-    stderr = err.decode("utf-8", errors="replace")
++    stdout = out.decode("utf-8", errors="replace").replace("\r\n", "\n")
++    stderr = err.decode("utf-8", errors="replace").replace("\r\n", "\n")
+     if record.containment is E_Containment.FAIL_LAUNCH:
+         stderr = ("LAUNCH FAILED: %s -- not found, not executable, or a "
+                   "she-bang naming nothing runnable\n"
 diff --git a/hwut/services/TEST/test-accept-door.py b/hwut/services/TEST/test-accept-door.py
 index a312497..03ddb06 100755
 --- a/hwut/services/TEST/test-accept-door.py
@@ -3861,10 +4317,19 @@ index 17e4861..c65ee0f 100755
  
  
 diff --git a/hwut/services/TEST/test-cov_run.py b/hwut/services/TEST/test-cov_run.py
-index 1ba8ed6..c0e2ead 100755
+index 1ba8ed6..aa52c4b 100755
 --- a/hwut/services/TEST/test-cov_run.py
 +++ b/hwut/services/TEST/test-cov_run.py
-@@ -112,13 +112,13 @@ import io
+@@ -15,7 +15,7 @@
+ #         config       { features: ["services.cov.run_output"] }
+ #         gcov         { features: ["services.cov.gcov_per_run"] }
+ #     }
+-#     tolerance { eq_pattern: ["SUCCESS.*"] }
++#     tolerance { eq_pattern: ["SUCCESS.*", "make(?:\\.EXE)?:"] }
+ #     interactive: true
+ # }
+ #
+@@ -112,13 +112,14 @@ import io
  import json
  import os
  import re
@@ -3876,10 +4341,22 @@ index 1ba8ed6..c0e2ead 100755
  
  import config                                                    # noqa F401
 +from hwut.auxiliary.remove_tree import remove_tree  # noqa E402
++from hwut.support.test_writing.python import stand_in  # noqa E402
  from hwut.support.test_writing.python.script_runner import tree_boundary  # noqa: E402
  from   config import HwutRunner                                  # noqa F401,E402
  
-@@ -402,7 +402,7 @@ def test_run():
+@@ -218,9 +219,7 @@ def fixture():
+     #  come true here.
+     tool_dir = os.path.join(root, "bin")
+     os.makedirs(tool_dir)
+-    with open(os.path.join(tool_dir, "witness"), "w") as fh:
+-        fh.write("#! /bin/sh\nexit 0\n")
+-    os.chmod(os.path.join(tool_dir, "witness"), 0o755)
++    stand_in.program(tool_dir, "witness")
+     os.environ["PATH"] = tool_dir + os.pathsep + os.environ.get("PATH", "")
+     test = os.path.join(root, "suite", "TEST")
+     good = os.path.join(test, "GOOD")
+@@ -402,7 +401,7 @@ def test_run():
          (status == 1,
           "the exit status says a case is without a record"),
      ])
@@ -3888,7 +4365,7 @@ index 1ba8ed6..c0e2ead 100755
      verdict(ok, "the tool runs the application; the output directory "
                  "is the whole product.")
  
-@@ -427,7 +427,7 @@ def test_door():
+@@ -427,7 +426,7 @@ def test_door():
          (empty == 3,
           "a wish that asks for nothing is EMPTY, as hwut.run says"),
      ])
@@ -3897,7 +4374,7 @@ index 1ba8ed6..c0e2ead 100755
      verdict(ok, "one door for coverage, and it is not the test run's.")
  
  
-@@ -488,7 +488,7 @@ def test_real():
+@@ -488,7 +487,7 @@ def test_real():
          branch_db[choice] = dict(found or ()).get(
              "suite/TEST/test-real.py", {}).get("branch")
          print("    %s: branch points %s" % (choice, branch_db[choice]))
@@ -3906,7 +4383,7 @@ index 1ba8ed6..c0e2ead 100755
  
      one, two = covered_db.get("one", set()), covered_db.get("two", set())
      ok = check([
-@@ -542,7 +542,7 @@ def test_trace():
+@@ -542,7 +541,7 @@ def test_trace():
      call("hwut.cov.run", ["test-py.py", "b", "--silent"], root)
      second = show_trace(root)
      after  = book_bytes(root)
@@ -3915,7 +4392,7 @@ index 1ba8ed6..c0e2ead 100755
  
      ok = check([
          ("test-py.py;a;ok" in first and ";b;no-data-provided" in first
-@@ -591,7 +591,7 @@ def test_output():
+@@ -591,7 +590,7 @@ def test_output():
      refused = call("hwut.cov.run", ["-o", foreign, "--silent"], root)
      nobody  = call("hwut.cov.run", ["--silent"], root, no_output_f=True)
      untouched_f = os.path.isfile(os.path.join(foreign, "notes.txt"))
@@ -3924,7 +4401,7 @@ index 1ba8ed6..c0e2ead 100755
  
      ok = check([
          (first == [MARKER_FILE, NO_ENTRY_MARKER_FILE,
-@@ -636,7 +636,7 @@ def test_config():
+@@ -636,7 +635,7 @@ def test_config():
                                'coverage:    "witnes"'))
      status = call("hwut.cov.run", ["-o", "<out>", "--silent"], root)
      after, output = show_output(root)
@@ -3933,7 +4410,7 @@ index 1ba8ed6..c0e2ead 100755
      ok = check([
          (status == 2, "REFUSED, exit 2"),
          (after == before and output is not None
-@@ -681,7 +681,7 @@ def test_unmeasurable():
+@@ -681,7 +680,7 @@ def test_unmeasurable():
          (status == 1,
           "the exit status says cases are without a record"),
      ])
@@ -3942,7 +4419,7 @@ index 1ba8ed6..c0e2ead 100755
      verdict(ok, "a test no tool serves costs no measurement beside it.")
  
  
-@@ -728,7 +728,7 @@ def test_deviation():
+@@ -728,7 +727,7 @@ def test_deviation():
          (status == 1,
           "the exit status is the record's word, not the label's"),
      ])
@@ -3951,7 +4428,18 @@ index 1ba8ed6..c0e2ead 100755
      verdict(ok, "the coverage run says where it deviates from the test "
                  "run, and nothing else.")
  
-@@ -763,7 +763,7 @@ def test_stage():
+@@ -741,9 +740,7 @@ def test_stage():
+         "        c      { extensions:  [\".c\"]\n"
+         "                 coverage:    \"gcov\"\n"
+         "                 coverage_target: \"%.cov.exe\" }\n    }\n}\n"))
+-    tool = os.path.join(root, "bin", "gcov")        # the machine has it
+-    with open(tool, "w") as fh: fh.write("#! /bin/sh\nexit 0\n")
+-    os.chmod(tool, 0o755)
++    stand_in.program(os.path.join(root, "bin"), "gcov")   # the machine has it
+     test = os.path.join(root, "suite", "TEST")
+     with open(os.path.join(test, "test-k.c"), "w") as fh:
+         fh.write('/* @hwut { build { framework: "make", target: "%.exe" }\n'
+@@ -763,7 +760,7 @@ def test_stage():
          (not (output.run_db if output is not None else {}),
           "nothing was recorded for the case"),
      ])
@@ -3960,7 +4448,7 @@ index 1ba8ed6..c0e2ead 100755
      verdict(ok, "a failed stage leaves its cases not measurable, and the "
                  "build hint says what and why.")
  
-@@ -844,7 +844,7 @@ def test_gcov():
+@@ -844,7 +841,7 @@ def test_gcov():
      second_status = call("hwut.cov.run", ["--dont-ask", "-o", "<out>"],
                           root, no_output_f=True)
      second, second_left = covered(), left()
@@ -4321,6 +4809,28 @@ index de9ee0b..4eaadac 100755
      _verdict(ok, "diff and merge read the recording and say it is older "
                   "than the source.")
  
+diff --git a/hwut/services/TEST/test-play.sh b/hwut/services/TEST/test-play.sh
+index 0ebf469..9d6f5b0 100755
+--- a/hwut/services/TEST/test-play.sh
++++ b/hwut/services/TEST/test-play.sh
+@@ -72,7 +72,7 @@ face() {                # <args...> -- status, stdout, stderr
+     #  THE MACHINE'S WORDS LEAVE THE PAGE: the work directory, a
+     #  call's wall clock, and where PATH found an interpreter. The
+     #  recording's tag (E-168) is a hash, said on its own page.
+-    echo "STDOUT {"; sed "s|$WORK|<work>|g" < out.txt \
++    echo "STDOUT {"; python3 -m hwut.auxiliary.shown_path '<work>' "$WORK" < out.txt \
+                      | sed -E 's/wall [0-9.]+s/wall <t>s/;
+                                s/\(digest: [A-Za-z0-9_-]+\)/(digest: <tag>)/;
+                                s/^(  RESOLVED   [^ ]+ -> ).*/\1<path>/;
+@@ -81,7 +81,7 @@ face() {                # <args...> -- status, stdout, stderr
+                      | sed 's/^/    /'; echo "}"
+     if [ -s err.txt ]; then
+         #  THE SAME MASKS: a FAULT's process lines are talk (intend/55).
+-        echo "STDERR {"; sed "s|$WORK|<work>|g" < err.txt \
++        echo "STDERR {"; python3 -m hwut.auxiliary.shown_path '<work>' "$WORK" < err.txt \
+                          | sed -E 's/wall [0-9.]+s/wall <t>s/' \
+                          | sed 's/^/    /'; echo "}"
+     fi
 diff --git a/hwut/services/TEST/test-preferences.py b/hwut/services/TEST/test-preferences.py
 index 25b16f8..304a559 100755
 --- a/hwut/services/TEST/test-preferences.py
@@ -4473,6 +4983,113 @@ index ff577b5..6cc6da0 100755
 +    remove_tree(ROOT)
  print("SUCCESS: caps for another platform are said once and healed.")
  print("<hwut-end>")
+diff --git a/hwut/services/_streams.py b/hwut/services/_streams.py
+index 74509c9..efd7429 100644
+--- a/hwut/services/_streams.py
++++ b/hwut/services/_streams.py
+@@ -25,6 +25,7 @@ is flushed before a line of talk goes out, and stderr after it.
+ ______________________________________________________________________________
+ """
+ import os
++from hwut.auxiliary.terminal import is_terminal
+ import sys
+ 
+ #  THE FIRST WORDS OF TALK (R3): who must act -- the caller (REFUSED:,
+@@ -204,7 +205,7 @@ def terminal_f():
+     """RETURN: True, stdin is a terminal a person can answer at; False,
+     else -- a pipe, a file, nothing."""
+     try:
+-        return sys.stdin is not None and sys.stdin.isatty()
++        return sys.stdin is not None and is_terminal(sys.stdin)
+     except (AttributeError, ValueError, OSError):
+         return False
+ 
+diff --git a/hwut/services/accept.py b/hwut/services/accept.py
+index e3441e0..698a360 100644
+--- a/hwut/services/accept.py
++++ b/hwut/services/accept.py
+@@ -45,6 +45,7 @@ EXIT STATUS (E-1, services/_exit.py):
+ ______________________________________________________________________________
+ """
+ import argparse
++from hwut.auxiliary.terminal import is_terminal
+ import asyncio
+ import time
+ from .lib.face import write_refusal
+@@ -1358,7 +1359,7 @@ def main(argv=None, write=None, read_line=None, propose_n=None,
+         #  COLOUR AS EVERY OTHER FACE DECIDES IT: the environment and
+         #  the terminal, through the one gate ('display/console.py').
+         write_brief(brief_list, write,
+-                    CInk(colour_decision(os.environ, sys.stdout.isatty()),
++                    CInk(colour_decision(os.environ, is_terminal(sys.stdout)),
+                          color_of=preferences.load().color))
+         return worst
+     if conf_refused_list and worst in (E_ExitCode.OK, E_ExitCode.EMPTY):
+diff --git a/hwut/services/lib/checklist.py b/hwut/services/lib/checklist.py
+index 8e9e3c0..575155d 100644
+--- a/hwut/services/lib/checklist.py
++++ b/hwut/services/lib/checklist.py
+@@ -42,6 +42,7 @@ DESCRIPTION
+ ______________________________________________________________________________
+ """
+ from ..report import height_of
++from hwut.auxiliary.terminal import is_terminal
+ 
+ import sys
+ 
+@@ -83,7 +84,7 @@ class Checklist:
+ 
+         if paging_f is not None: self.paging_f = paging_f
+         else:
+-            try:    self.paging_f = sys.stdout.isatty()
++            try:    self.paging_f = is_terminal(sys.stdout)
+             except Exception: self.paging_f = False
+ 
+     #  ------------------------------------------------------------ asking
+diff --git a/hwut/services/lib/cov/run.py b/hwut/services/lib/cov/run.py
+index 85951b4..930ac6f 100644
+--- a/hwut/services/lib/cov/run.py
++++ b/hwut/services/lib/cov/run.py
+@@ -65,6 +65,7 @@ where the wish selects nothing.
+ ______________________________________________________________________________
+ """
+ from hwut.auxiliary.shown_path import shown_path
++from hwut.auxiliary.terminal import is_terminal
+ from ..face import write_refusal
+ import asyncio
+ import os
+@@ -270,8 +271,8 @@ def main(argv=None, write=None, demand=None, write_error=None, ask=None):
+               "directory is left as it stands; mend the line(s) above")
+         return E_ExitCode.REFUSED
+ 
+-    tty_f = (not captured_f) and sys.stdout.isatty()
+-    if ask is None and tty_f and sys.stdin.isatty(): ask = _terminal_ask
++    tty_f = (not captured_f) and is_terminal(sys.stdout)
++    if ask is None and tty_f and is_terminal(sys.stdin): ask = _terminal_ask
+     output = output_directory_of(arguments.output, arguments.dont_ask, ask)
+     if output is None:
+         return _refused(write, "no output directory: state '-o "
+diff --git a/hwut/services/lib/dev/podman/enter.py b/hwut/services/lib/dev/podman/enter.py
+index 38a349f..f0ba579 100644
+--- a/hwut/services/lib/dev/podman/enter.py
++++ b/hwut/services/lib/dev/podman/enter.py
+@@ -34,6 +34,7 @@ stands, FAULT by name.
+ ______________________________________________________________________________
+ """
+ import os
++from hwut.auxiliary.terminal import is_terminal
+ import sys
+ 
+ from ...._exit import E_ExitCode
+@@ -106,7 +107,7 @@ def main(argv=None, write=None, run=None, tty_f=None):
+         write("FAULT: the image '%s' does not stand; 'hwut.dev.podman.build' "
+               "builds it" % IMAGE)
+         return E_ExitCode.FAULT
+-    if tty_f is None: tty_f = sys.stdin.isatty()
++    if tty_f is None: tty_f = is_terminal(sys.stdin)
+     cwd = os.path.abspath(directory or os.getcwd())
+     status = hand_over(run_argv(tool, root, cwd, command, os.getuid(),
+                                 os.getgid(), tty_f), write, run)
 diff --git a/hwut/services/lib/features/TEST/_fixture.py b/hwut/services/lib/features/TEST/_fixture.py
 index 28d4c22..c247a99 100644
 --- a/hwut/services/lib/features/TEST/_fixture.py
@@ -4522,6 +5139,57 @@ index 048bb71..e332bdc 100755
  
  
  def run_compat():
+diff --git a/hwut/services/lib/remove/apply.py b/hwut/services/lib/remove/apply.py
+index 1e2f749..a8018d2 100644
+--- a/hwut/services/lib/remove/apply.py
++++ b/hwut/services/lib/remove/apply.py
+@@ -32,6 +32,7 @@ EXIT: OK where every named case was forgotten, FAULT where one could
+ not be, REFUSED where the file could not be read.
+ """
+ import os
++from hwut.auxiliary.terminal import is_terminal
+ import sys
+ 
+ from ... import remove, accept
+@@ -99,7 +100,7 @@ def main(argv=None, write=None):
+ 
+     brief_list.sort()
+     accept.write_brief(brief_list, write,
+-                       CInk(colour_decision(os.environ, sys.stdout.isatty()),
++                       CInk(colour_decision(os.environ, is_terminal(sys.stdout)),
+                             color_of=preferences.load().color),
+                        verb="Forgotten")
+     return worst
+diff --git a/hwut/services/lib/run/play.py b/hwut/services/lib/run/play.py
+index 1ed260e..d57ec81 100644
+--- a/hwut/services/lib/run/play.py
++++ b/hwut/services/lib/run/play.py
+@@ -93,6 +93,7 @@ EXIT STATUS (E-1, services/_exit.py):
+ ______________________________________________________________________________
+ """
+ from hwut.auxiliary.shown_path import shown_path
++from hwut.auxiliary.terminal import is_terminal
+ import asyncio
+ import os
+ import sys
+@@ -664,7 +665,7 @@ def _settled_case(app_set, wish, source_file, choice_name, directory,
+             #  several, and one of them is to be named -- ASKED where a
+             #  person is at the terminal (services E-189), refused where
+             #  nobody is: a pipe has no one to answer.
+-            if sys.stdin.isatty():
++            if is_terminal(sys.stdin):
+                 return _chosen_on_console(source_file, choice_list,
+                                           case_tuple, write)
+             write("REFUSED: '%s' has %d choices: %s -- name one, or "
+@@ -841,7 +842,7 @@ async def _play(configuration, choice_name, bookkeeper, plain_f,
+     #  cannot be read before that.
+     #  WATCHED is a terminal; PAINTED is the colour decision on top of it
+     #  -- 'NO_COLOR' leaves the pane and paints nothing (the book's D-27).
+-    live_f = not plain_f and sys.stdout.isatty()
++    live_f = not plain_f and is_terminal(sys.stdout)
+     banner_color_f = color_wanted_f(plain_f, None, sys.stdout)
+     def live_line(line):
+         """RETURN: None. One raw line, on the screen now."""
 diff --git a/hwut/services/lib/sanitize/command.py b/hwut/services/lib/sanitize/command.py
 index ad906c8..0399a6d 100644
 --- a/hwut/services/lib/sanitize/command.py
@@ -4574,6 +5242,27 @@ index d2c5450..48c4891 100755
  
  
  choice = sys.argv[1]
+diff --git a/hwut/services/lib/viewers/__init__.py b/hwut/services/lib/viewers/__init__.py
+index 3b17131..2e006cf 100644
+--- a/hwut/services/lib/viewers/__init__.py
++++ b/hwut/services/lib/viewers/__init__.py
+@@ -21,6 +21,7 @@ DESCRIPTION
+ ______________________________________________________________________________
+ """
+ from enum import Enum
++from hwut.auxiliary.terminal import is_terminal
+ 
+ from ....engine.operations.interaction.port import (NullDisplay,
+                                                     CollectingDisplay,
+@@ -55,7 +56,7 @@ def keyed_absent_reason(stream_tuple):
+             None, where it can run.
+     """
+     for stream in stream_tuple:
+-        if not getattr(stream, "isatty", lambda: False)():
++        if not is_terminal(stream):
+             return "no terminal"
+     try:
+         import prompt_toolkit  # noqa: F401
 diff --git a/hwut/services/lib/viewers/keyed/TEST/test-screen.py b/hwut/services/lib/viewers/keyed/TEST/test-screen.py
 index 2bbc65f..1723fa7 100755
 --- a/hwut/services/lib/viewers/keyed/TEST/test-screen.py
@@ -4610,3 +5299,228 @@ index 2bbc65f..1723fa7 100755
 -        shutil.rmtree(ENVIRONMENT["HOME"], ignore_errors=True)
 +        remove_tree(ENVIRONMENT["HOME"], ignore_errors=True)
      print("<hwut-end>")
+diff --git a/hwut/services/lib/viewers/tui.py b/hwut/services/lib/viewers/tui.py
+index 95e8af3..5e76ff7 100644
+--- a/hwut/services/lib/viewers/tui.py
++++ b/hwut/services/lib/viewers/tui.py
+@@ -67,6 +67,7 @@ DESCRIPTION
+ ______________________________________________________________________________
+ """
+ import io
++from hwut.auxiliary.terminal import is_terminal
+ import os
+ import re
+ import sys
+@@ -234,7 +235,7 @@ class TuiDisplay(DisplayAdapter):
+             #  plain marks, '{numeric}' and its kin, are drawn instead.
+             from ....engine.display.word import colour_decision
+             color_f = colour_decision(
+-                os.environ, getattr(self.out, "isatty", lambda: False)())
++                os.environ, is_terminal(self.out))
+         if color_f: color_f = _ansi_enabled()
+         self.color_f      = color_f
+         self.side_by_side_f = side_by_side_f
+diff --git a/hwut/services/plan.py b/hwut/services/plan.py
+index fbf01cf..94686e2 100644
+--- a/hwut/services/plan.py
++++ b/hwut/services/plan.py
+@@ -44,6 +44,7 @@ the base.
+ ______________________________________________________________________________
+ """
+ import sys
++from hwut.auxiliary.terminal import is_terminal
+ 
+ from .lib.face import write_refusal
+ from ..engine.orchestrator.exploration.task_list import SelectionError
+@@ -508,7 +509,7 @@ def main(argv=None, write=None):
+     import os
+     from ..engine.display.word import CInk, colour_decision
+     ink = CInk(colour_decision(os.environ, write is print
+-                                           and sys.stdout.isatty()))
++                                           and is_terminal(sys.stdout)))
+     return answered(do, request_of(with_targets(wish, word_list), directory,
+                                    bool(arguments.deterministic)),
+                     write, printed_json if format_word == "json"
+diff --git a/hwut/services/report.py b/hwut/services/report.py
+index 4f600a3..4ea6b40 100644
+--- a/hwut/services/report.py
++++ b/hwut/services/report.py
+@@ -73,6 +73,7 @@ EXIT STATUS (E-1, services/_exit.py):
+ ______________________________________________________________________________
+ """
+ from hwut.auxiliary.shown_path import shown_path
++from hwut.auxiliary.terminal import is_terminal
+ import os
+ import itertools
+ import shutil
+@@ -273,7 +274,7 @@ def width_of(stated, tty_f=None):
+     'tty_f' says whether the page goes to a terminal; None asks stdout.
+     """
+     if stated is not None: return max(stated, WIDTH_MINIMUM)
+-    if tty_f is None: tty_f = sys.stdout.isatty()
++    if tty_f is None: tty_f = is_terminal(sys.stdout)
+     return console_width(os.environ, tty_f)
+ 
+ 
+@@ -311,7 +312,7 @@ def color_wanted_f(plain_f, out_name, stream, color_said_f=False):
+     #  'NO_COLOR', no 'CI', a 'TERM' that is not dumb (the book's D-27:
+     #  'NO_COLOR' was not asked here).
+     if not colour_decision(os.environ,
+-                           getattr(stream, "isatty", lambda: False)()):
++                           is_terminal(stream)):
+         return False
+     return _ansi_enabled()
+ 
+@@ -1296,7 +1297,7 @@ def main(argv=None, write=None):
+     request    = request_of(wish, directory)
+     entry_list = []
+     stream_f   = (out_name is None and format_name == "traditional")
+-    tty_f      = out_name is None and sys.stdout.isatty()
++    tty_f      = out_name is None and is_terminal(sys.stdout)
+     writer     = _block_writer(format_name, width_of(width, tty_f), color_f,
+                                write) \
+                  if stream_f else None
+diff --git a/hwut/services/run.py b/hwut/services/run.py
+index 380a8b4..fdfc38e 100644
+--- a/hwut/services/run.py
++++ b/hwut/services/run.py
+@@ -63,6 +63,7 @@ same.
+ ______________________________________________________________________________
+ """
+ import sys
++from hwut.auxiliary.terminal import is_terminal
+ #  A TAB IS ANSWERED BEFORE ANYTHING IS IMPORTED (services E-151): the
+ #  completer imports 'os' and 're' alone; the setup may import anything.
+ if __name__ == "__main__" and sys.argv[1:2] == ["--command-line-complete"]:
+@@ -672,7 +673,7 @@ def _main(argv, write, write_error, captured_f, event_sink=None,
+ 
+     #  The face knows its own sink; display knows what a terminal is
+     #  worth. Tier, ink and width are decided there, once.
+-    tty_f = (not captured_f) and sys.stdout.isatty()
++    tty_f = (not captured_f) and is_terminal(sys.stdout)
+ 
+     with optional_log_writer(rendering_wish.log_path, write_error) as write_log, \
+          optional_event_writer(arguments.events, event_sink,
+diff --git a/hwut/services/sanitize.py b/hwut/services/sanitize.py
+index 8e496f2..d095ac5 100644
+--- a/hwut/services/sanitize.py
++++ b/hwut/services/sanitize.py
+@@ -95,6 +95,7 @@ EXIT STATUS (E-1, services/_exit.py):
+ ______________________________________________________________________________
+ """
+ import os
++from hwut.auxiliary.terminal import is_terminal
+ import sys
+ from   dataclasses import dataclass, field
+ 
+@@ -1287,7 +1288,7 @@ def command_main(verb, argv=None, write=None, ask=None, help_text=""):
+                                             ROOT_CONF_NAME)))
+             return E_ExitCode.REFUSED
+         if ask is None:
+-            if not sys.stdin.isatty():
++            if not is_terminal(sys.stdin):
+                 write("REFUSED: 'root' with no directory asks where, and "
+                       "nobody can answer -- name it: 'hwut.sanitize.root "
+                       "<dir>'")
+diff --git a/hwut/support/test_writing/python/stand_in.py b/hwut/support/test_writing/python/stand_in.py
+new file mode 100644
+index 0000000..c36bfaa
+--- /dev/null
++++ b/hwut/support/test_writing/python/stand_in.py
+@@ -0,0 +1,96 @@
++"""SPDX-License: MIT; Project HWUT; (C) Frank-Rene Schaefer
++______________________________________________________________________________
++
++PURPOSE: A STAND-IN PROGRAM, MADE BY A PAGE, THAT STARTS ON EVERY SYSTEM
++         (intend/59 N-23).
++
++A page that lays a program on PATH -- a coverage tool, a probe, a
++'podman' that answers 0 -- wrote a '#! /bin/sh' script without an
++extension. Windows starts no such file: it searches PATH for the
++extensions of PATHEXT ('.exe', '.cmd', ...) and knows no '#!' line.
++
++    from hwut.support.test_writing.python import stand_in
++    stand_in.program(bin_dir, "witness")                  # exit 0
++    stand_in.program(bin_dir, "tool", said="tool")        # echo, exit 0
++    stand_in.program(bin_dir, "podman", exit_status=1)
++    stand_in.python_program(bin_dir, "podman", source)    # a Python body
++
++On Linux and macOS the file is the script it always was. On Windows it is
++'<name>.cmd' (and '<name>.py' beside it for a Python body). Where a page
++prints the file hwut found, 'stand_in.shown(path)' writes it without the
++extension Windows needs and with '/'.
++
++MEASURED (windows-latest, 2026-12-20): 'shutil.which' and hwut's own
++resolver find 'witness.cmd' for 'witness'; started by its path it runs,
++its exit status its own; a file 'witness' without extension is not found.
++______________________________________________________________________________
++"""
++import os
++import stat
++import sys
++
++WINDOWS_F = os.name == "nt"
++#  What Windows needs for a stand-in to be found and started.
++WINDOWS_EXTENSION = ".cmd"
++
++
++def program(directory, name, said=None, exit_status=0):
++    """
++    RETURN: str, the file made in 'directory' that starts as the program
++            'name': it prints the line 'said' (where given) and ends with
++            'exit_status'.
++    """
++    os.makedirs(directory, exist_ok=True)
++    if WINDOWS_F:
++        path = os.path.join(directory, name + WINDOWS_EXTENSION)
++        text = ("@echo off\r\n"
++                + ("echo %s\r\n" % said if said is not None else "")
++                + "exit /b %i\r\n" % exit_status)
++    else:
++        path = os.path.join(directory, name)
++        text = ("#! /bin/sh\n"
++                + ("echo %s\n" % said if said is not None else "")
++                + "exit %i\n" % exit_status)
++    _written(path, text)
++    return path
++
++
++def python_program(directory, name, source):
++    """
++    RETURN: str, the file made in 'directory' that starts as the program
++            'name' and runs the Python text 'source' with this
++            interpreter, its words and its exit status passed.
++    """
++    os.makedirs(directory, exist_ok=True)
++    if not WINDOWS_F:
++        path = os.path.join(directory, name)
++        _written(path, "#! %s\n%s" % (sys.executable, source))
++        return path
++    script = os.path.join(directory, name + ".py")
++    with open(script, "w", encoding="utf-8") as fh: fh.write(source)
++    path = os.path.join(directory, name + WINDOWS_EXTENSION)
++    _written(path, '@"%s" "%%~dp0%s.py" %%*\r\nexit /b %%ERRORLEVEL%%\r\n'
++                   % (sys.executable, name))
++    return path
++
++
++def shown(path):
++    """
++    RETURN: str, 'path' as a page prints it on every system: without the
++            extension a stand-in has on Windows, with '/'; None, where
++            'path' is None.
++    """
++    if path is None: return None
++    text = os.fspath(path)
++    if WINDOWS_F:
++        root, extension = os.path.splitext(text)
++        if extension.lower() == WINDOWS_EXTENSION: text = root
++        text = text.replace("\\", "/")
++    return text
++
++
++def _written(path, text):
++    """RETURN: None. 'text' is the file 'path', executable."""
++    with open(path, "w", encoding="utf-8", newline="") as fh: fh.write(text)
++    os.chmod(path, os.stat(path).st_mode
++                   | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
