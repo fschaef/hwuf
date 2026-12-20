@@ -355,6 +355,27 @@ index c396ddc..2e2c607 100755
  
  
  if __name__ == "__main__":
+diff --git a/hwut/adm/support_layout.py b/hwut/adm/support_layout.py
+index d4b8801..209e507 100644
+--- a/hwut/adm/support_layout.py
++++ b/hwut/adm/support_layout.py
+@@ -92,11 +92,12 @@ def shipped_tuple(hwut_dir=HWUT):
+ 
+ 
+ def _is_record(relative):
+-    """RETURN: True, if 'relative' keeps the paths of its day; False, else."""
+-    if relative.startswith("adm" + os.sep + "WORK" + os.sep): return True
++    """RETURN: True, if 'relative' -- written with '/', as 'shown_path'
++    writes it (intend/59 N-11) -- keeps the paths of its day; False, else."""
++    if relative.startswith("adm/WORK/"): return True
+     if "DISCUSSIONS" in relative: return True
+-    return os.path.basename(relative) == "RATIONALE.txt" \
+-           and relative.split(os.sep)[0] in ("engine", "services")
++    return relative.rpartition("/")[2] == "RATIONALE.txt" \
++           and relative.split("/")[0] in ("engine", "services")
+ 
+ 
+ def _link_fault_list(hwut_dir, db, reference_list):
 diff --git a/hwut/auxiliary/RATIONALE-remove_tree.txt b/hwut/auxiliary/RATIONALE-remove_tree.txt
 new file mode 100644
 index 0000000..8386e01
@@ -2028,6 +2049,23 @@ index 27e8f8b..802946f 100755
      _verdict(ok, "an abandoned merge never becomes a nominal.")
  
  
+diff --git a/hwut/engine/operations/interaction/port.py b/hwut/engine/operations/interaction/port.py
+index c14f03d..462f28d 100644
+--- a/hwut/engine/operations/interaction/port.py
++++ b/hwut/engine/operations/interaction/port.py
+@@ -405,8 +405,10 @@ class MergeToolDisplay(DisplayAdapter):
+         path_db = {"subject": self.work_directory / ("%s.subject" % subject_name),
+                    "nominal": self.work_directory / ("%s.nominal" % subject_name),
+                    "merged":  self.work_directory / ("%s.merged"  % subject_name)}
+-        path_db["subject"].write_text(subject_text, encoding="utf-8")
+-        path_db["nominal"].write_text(nominal_text, encoding="utf-8")
++        path_db["subject"].write_text(subject_text, encoding="utf-8",
++                                      newline="")
++        path_db["nominal"].write_text(nominal_text, encoding="utf-8",
++                                      newline="")
+         if path_db["merged"].exists(): path_db["merged"].unlink()
+ 
+         argv = [part.format(**{k: str(v) for k, v in path_db.items()})
 diff --git a/hwut/engine/operations/run/TEST/test-multi-execute.py b/hwut/engine/operations/run/TEST/test-multi-execute.py
 index bdfc0b3..c66ae77 100755
 --- a/hwut/engine/operations/run/TEST/test-multi-execute.py
@@ -2098,19 +2136,6 @@ index bdfc0b3..c66ae77 100755
           == "   apple\n   zebra\nalpha speaks\n",
           "provide() delivers the canonicalised subject"),
          (subjects.timing_db is None,
-diff --git a/hwut/engine/operations/run/TEST/test-provider.py b/hwut/engine/operations/run/TEST/test-provider.py
-index a19d94a..1520d49 100755
---- a/hwut/engine/operations/run/TEST/test-provider.py
-+++ b/hwut/engine/operations/run/TEST/test-provider.py
-@@ -254,7 +254,7 @@ def test_live():
-     arrival_list = []
-     def tap(line):
-         """RETURN: None. Notes the line and when it arrived."""
--        arrival_list.append((time.monotonic(), line.rstrip("\n")))
-+        arrival_list.append((time.monotonic(), line.rstrip("\r\n")))
- 
-     async def one(provision):
-         """RETURN: (Subjects, float), the delivery and when it came."""
 diff --git a/hwut/engine/operations/run/TEST/test-provision.py b/hwut/engine/operations/run/TEST/test-provision.py
 index 28941b7..b517be4 100755
 --- a/hwut/engine/operations/run/TEST/test-provision.py
@@ -2328,26 +2353,27 @@ index 28941b7..b517be4 100755
      _verdict(ok, "the wiring is data, and its law lives at the door.")
  
  
-diff --git a/hwut/engine/operations/run/core.py b/hwut/engine/operations/run/core.py
-index 03314ca..2e4ec39 100644
---- a/hwut/engine/operations/run/core.py
-+++ b/hwut/engine/operations/run/core.py
-@@ -313,7 +313,14 @@ def shown(text):
-     """RETURN: str, 'text' fit for a terminal: every control character
-     but tab and line end, and every invisible format character, written
-     '␛u<4 hex>' ('␛U<8 hex>' beyond the Basic Multilingual Plane); every
--    byte held by 'surrogateescape' written '␛x<2 hex>' (intend/62)."""
-+    byte held by 'surrogateescape' written '␛x<2 hex>' (intend/62).
-+
-+    A carriage return before a newline is part of the line end, CR LF, as
-+    Windows writes it, and stays (intend/59 N-21): the compare takes CR
-+    LF for a newline (measured 2026-12-20), so the display does not mark
-+    it."""
-+    if "\r\n" in text:
-+        return "\r\n".join(shown(part) for part in text.split("\r\n"))
-     text = text.translate(_SHOWN_TABLE)
-     if text.isascii(): return text
-     return "".join(c if c < "\u00ad" else _invisible_shown(c) for c in text)
+diff --git a/hwut/engine/operations/run/stage_execute.py b/hwut/engine/operations/run/stage_execute.py
+index 7699361..b07f5a2 100644
+--- a/hwut/engine/operations/run/stage_execute.py
++++ b/hwut/engine/operations/run/stage_execute.py
+@@ -236,13 +236,14 @@ class StageExecute(I_ExecuteProvider):
+         NEVER A SUBJECT (E-5): not compared, not a nominal, not
+         pype-d, and not named in 'output'. It is what a reader of a
+         failed run asks for first, kept where the rest of the run's
+-        product is kept.
++        product is kept -- as the program wrote it, its line ends its
++        own (intend/59 N-21: in text mode Windows wrote a LF as CR LF).
+         """
+         if not stderr_text: return
+         path = self._error_witness_path()
+         try:
+             path.parent.mkdir(parents=True, exist_ok=True)
+-            path.write_text(stderr_text, encoding="utf-8")
++            path.write_text(stderr_text, encoding="utf-8", newline="")
+         except OSError:
+             pass                        # a witness that cannot be kept
+                                         # is not a verdict about the run
 diff --git a/hwut/engine/orchestrator/exploration/TEST/test-execute.py b/hwut/engine/orchestrator/exploration/TEST/test-execute.py
 index bac1f63..ef0678b 100755
 --- a/hwut/engine/orchestrator/exploration/TEST/test-execute.py
@@ -3700,10 +3726,10 @@ index 3d804f0..8a1d3ca 100755
  for line in stdout.splitlines():
      if re.match(r"(ERROR|RESULTS:)", line):
 diff --git a/hwut/engine/orchestrator/run/TEST/test-ssh-host.py b/hwut/engine/orchestrator/run/TEST/test-ssh-host.py
-index 783ffb6..00250d0 100755
+index 783ffb6..bf811c6 100755
 --- a/hwut/engine/orchestrator/run/TEST/test-ssh-host.py
 +++ b/hwut/engine/orchestrator/run/TEST/test-ssh-host.py
-@@ -48,11 +48,11 @@
+@@ -48,17 +48,17 @@
  #           back is untrusted (U-32).
  import os
  import re
@@ -3714,9 +3740,57 @@ index 783ffb6..00250d0 100755
  import config                                                     # noqa F401
 +from hwut.auxiliary.remove_tree import remove_tree  # noqa E402
  from hwut.support.test_writing.python import fixture_root   # noqa: E402
++from hwut.support.test_writing.python import stand_in as program_on_path  # noqa: E402
  
  PARENT = os.path.dirname(config.HWUT_DIRECTORY)
-@@ -247,7 +247,7 @@ def case(entry_f=None, hostile=False, more_env=None, twice=False, title=""):
+ 
+-SSH = """#! %s
+-import os, subprocess, sys
++SSH = """import os, subprocess, sys
+ here = os.path.dirname(os.path.abspath(__file__))
+ argv, i = sys.argv[1:], 0
+ while argv[i].startswith("-"):
+@@ -73,8 +73,7 @@ os.makedirs(home, exist_ok=True)
+ sys.exit(subprocess.call(["sh", "-c", command], cwd=home, env=env))
+ """
+ 
+-SCP = """#! %s
+-import os, shutil, sys
++SCP = """import os, shutil, sys
+ here = os.path.dirname(os.path.abspath(__file__))
+ argv, i = sys.argv[1:], 0
+ while argv[i].startswith("-"):
+@@ -82,7 +81,7 @@ while argv[i].startswith("-"):
+ local, remote = argv[i], argv[i + 1].split(":", 1)[1]
+ shutil.copyfile(local, os.path.join(here, "home", remote))
+ with open(os.path.join(here, "scp.log"), "a") as fh:
+-    fh.write("sent %%s\\n" %% remote)
++    fh.write("sent %s\\n" % remote)
+ """
+ 
+ #  THE PACKED DAEMON'S STAND-IN: its own hash on '--sha256', else hwut's
+@@ -136,9 +135,7 @@ def stand_in(cache, hostile_mark=None):
+     from hwut.engine.platforms import daemon_cache
+     bin_dir = tempfile.mkdtemp(prefix="hwut_ssh_bin_")
+     for name, text in (("ssh", SSH), ("scp", SCP)):
+-        with open(os.path.join(bin_dir, name), "w") as fh:
+-            fh.write(text % sys.executable)
+-        os.chmod(os.path.join(bin_dir, name), 0o755)
++        program_on_path.python_program(bin_dir, name, text)
+     os.makedirs(os.path.join(bin_dir, "hosttools"))
+     with open(os.path.join(bin_dir, "hosttools", "ghdl"), "w") as fh:
+         fh.write('#! /bin/sh\necho "ghdl in $(basename "$(dirname "$PWD")")"\n')
+@@ -185,7 +182,8 @@ def entry_of(root, host="ci@linux", setup=None, extra=""):
+     host's home, the 'setup' script copying the tree there (as git
+     would) unless another is given."""
+     return 'host: "%s", root: "work", setup: "%s"%s' \
+-           % (host, setup or "rm -rf ./* && cp -r %s/. ." % root, extra)
++           % (host, setup or "rm -rf ./* && cp -r %s/. ."
++                    % root.replace(os.sep, "/"), extra)
+ 
+ 
+ def run(root, bin_dir, cache, title, more_env=None):
+@@ -247,7 +245,7 @@ def case(entry_f=None, hostile=False, more_env=None, twice=False, title=""):
                       '"linux", kind: "ssh", %s, tools: ["ghdl"] } ]\n}\n'
                       % (entry_f or entry_of)(root))
          if more_env and more_env.get("EMPTY_CACHE"):
@@ -3725,7 +3799,7 @@ index 783ffb6..00250d0 100755
              more_env = {k: v for k, v in more_env.items()
                          if k != "EMPTY_CACHE"}
          run(root, bin_dir, cache, title or "first run", more_env)
-@@ -256,7 +256,7 @@ def case(entry_f=None, hostile=False, more_env=None, twice=False, title=""):
+@@ -256,7 +254,7 @@ def case(entry_f=None, hostile=False, more_env=None, twice=False, title=""):
              print("    the command ran here: %s" % os.path.exists(mark))
      finally:
          for path in (root, bin_dir, cache):
@@ -3734,7 +3808,7 @@ index 783ffb6..00250d0 100755
  
  
  choice = sys.argv[1]
-@@ -272,7 +272,7 @@ elif choice == "nodaemon":
+@@ -272,7 +270,7 @@ elif choice == "nodaemon":
                                                     '"windows-amd64"'),
           more_env={"EMPTY_CACHE": "1", "PIP_NO_INDEX": "1",
                     "PIP_FIND_LINKS": empty})
@@ -5005,7 +5079,7 @@ index 74509c9..efd7429 100644
          return False
  
 diff --git a/hwut/services/accept.py b/hwut/services/accept.py
-index e3441e0..698a360 100644
+index e3441e0..5d5d0c3 100644
 --- a/hwut/services/accept.py
 +++ b/hwut/services/accept.py
 @@ -45,6 +45,7 @@ EXIT STATUS (E-1, services/_exit.py):
@@ -5016,7 +5090,20 @@ index e3441e0..698a360 100644
  import asyncio
  import time
  from .lib.face import write_refusal
-@@ -1358,7 +1359,7 @@ def main(argv=None, write=None, read_line=None, propose_n=None,
+@@ -1231,8 +1232,11 @@ def main(argv=None, write=None, read_line=None, propose_n=None,
+         #  THE DIRECTORY AND THE NAME, REJOINED AS A GLOB. The path
+         #  member is the glob's own form (E-15), so one file spans the
+         #  whole tree and every target is matched in ITS directory.
++        #  Joined by '/', the glob's separator on every system (intend/59
++        #  N-24): 'os.path.join' wrote '.\\test-a.sh' on Windows, and
++        #  no case matched it.
+         wish = replace(wish, glob_tuple=wish.glob_tuple
+-                             + tuple(os.path.join(where, target)
++                             + tuple("%s/%s" % (where, target)
+                                      if where else target
+                                      for where, target in entry_list))
+     wish = with_targets(wish, word_list)
+@@ -1358,7 +1362,7 @@ def main(argv=None, write=None, read_line=None, propose_n=None,
          #  COLOUR AS EVERY OTHER FACE DECIDES IT: the environment and
          #  the terminal, through the one gate ('display/console.py').
          write_brief(brief_list, write,
