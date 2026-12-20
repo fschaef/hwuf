@@ -1,0 +1,21 @@
+name: facts-windows
+on:
+  push:
+    paths: ['facts/**']
+permissions:
+  contents: read
+jobs:
+  facts:
+    runs-on: windows-latest
+    defaults: { run: { shell: bash } }
+    env: { PYTHONUTF8: "1" }
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with: { repository: fschaef/hwut, ref: 0eb27e78ca45f50f61de4506d9b170223db3e446, path: tree }
+      - uses: actions/checkout@v4
+        with: { path: probe-repo }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - run: python -m pip install -q -r tree/hwut/adm/requirements.lock
+      - run: bash probe-repo/facts/facts.sh

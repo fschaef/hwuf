@@ -1,5 +1,7 @@
 name: probe-native-os
-on: push
+on:
+  push:
+    paths-ignore: ["facts/**", ".github/workflows/facts.yml"]
 permissions:
   contents: write
 jobs:
