@@ -228,10 +228,10 @@ index 69097ed0..27ff6923 100644
 +:/test-plugin.py absent                                             : windows
 +./support/test_writing/python/TEST/test-hwut_hocon.py fuzz          : windows
 diff --git a/hwut/adm/WORK/intend/59-native-every-os.txt b/hwut/adm/WORK/intend/59-native-every-os.txt
-index 572097f3..e52d2f97 100644
+index 572097f3..fc878d06 100644
 --- a/hwut/adm/WORK/intend/59-native-every-os.txt
 +++ b/hwut/adm/WORK/intend/59-native-every-os.txt
-@@ -121,6 +121,12 @@ N-16 hwut reads no '#!' line, on any system. A test starts by an
+@@ -121,6 +121,21 @@ N-16 hwut reads no '#!' line, on any system. A test starts by an
       without '#!' (the faces: o-8). BUILT, cut 11: exploration
       RATIONALE R-110, operations O-41; 'fixture_root' names '.sh' and
       '.py' for a fixture that states no 'language-setup'.
@@ -241,10 +241,19 @@ index 572097f3..e52d2f97 100644
 +     2026-12-20, o-8). The shims in 'bin/' stay, for a person in a clone.
 +     BUILT, cut 12: services RATIONALE E-259. MEASURED before
 +     (windows-latest, cf6ab4b): 24 cases 'WinError 193' in four pages.
++N-18 What is special on one system stands in a HWUCON modulator section
++     '@WINDOWS { }' (capitals, '@'), in any object; hwut reads every
++     configuration under its system's modulator (2026-12-20: "OS-names,
++     become capitals", "'@' is perfect"). C-4 AMENDED by auxiliary
++     RATIONALE-command C-5. 'hwut.support' says the MAKE IT IMPORTABLE
++     lines of its system: LANGUAGES.conf states them for PowerShell in
++     '@WINDOWS { use }'. A page that shows them tolerates the other
++     system's lines by 'eq_pattern' ("that is a case for tolerance!").
++     BUILT, cut 13.
  
  COMPONENTS CONCERNED:
    auxiliary                    revision.py ('get_data'), signature.py
-@@ -235,14 +241,6 @@ o-6  THE TREE'S LINE ENDS ON WINDOWS. MEASURED 2026-12-17: Git for
+@@ -235,14 +250,6 @@ o-6  THE TREE'S LINE ENDS ON WINDOWS. MEASURED 2026-12-17: Git for
       such a tree, or the repository should pin its line ends
       ('.gitattributes'), is not asked yet.
  
@@ -259,6 +268,593 @@ index 572097f3..e52d2f97 100644
  o-9  'hwut.execute' AND THE '#!' LINE. A user-defined target
       ('target { }', E-7) is checked in phase one for "the shebang's
       interpreter executable" (services README, target.py); on Windows it
+diff --git a/hwut/adm/support_layout.py b/hwut/adm/support_layout.py
+index 7b0615c8..31de6733 100644
+--- a/hwut/adm/support_layout.py
++++ b/hwut/adm/support_layout.py
+@@ -39,6 +39,7 @@ HWUT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(
+ sys.path.insert(0, os.path.dirname(HWUT))
+ from hwut.auxiliary import hwut_hocon      # noqa: E402
+ from hwut.auxiliary.shown_path import shown_path
++from hwut.auxiliary.command import system_modulator
+ 
+ SUPPORT       = os.path.join("support", "test_writing")
+ LANGUAGE_FILE = os.path.join(SUPPORT, "LANGUAGES.conf")
+@@ -60,7 +61,8 @@ def language_db(hwut_dir=HWUT):
+     with open(path, encoding="utf-8") as fh:
+         line_list = [hwut_hocon.SourceLine(text, i + 1, 0)
+                      for i, text in enumerate(fh.read().split("\n"))]
+-    document, parse_fault_list = hwut_hocon.parse(line_list, path)
++    document, parse_fault_list = hwut_hocon.parse(line_list, path,
++                                                  modulator=system_modulator())
+     fault_list = ["%s:%i: %s" % (shown_path(LANGUAGE_FILE), f.position.line,
+                                  f.message)
+                   for f in parse_fault_list]
+diff --git a/hwut/auxiliary/RATIONALE-command.txt b/hwut/auxiliary/RATIONALE-command.txt
+index 07e463ac..e94a41d9 100644
+--- a/hwut/auxiliary/RATIONALE-command.txt
++++ b/hwut/auxiliary/RATIONALE-command.txt
+@@ -75,3 +75,26 @@ GRAVEYARD - The interpreter looked up by the script's extension in
+             'language-setup', a list of candidates per language: a
+             second mechanism beside the variables the ruling of C-3
+             already gave.
++
++C-5   C-4 AMENDED: THE SECTION IS A HWUCON MODULATOR, '@<SYSTEM>'
++      (2026-12-20; intend/59 N-18. Ruled: "attributes to be used by hwut
++       remain lowercase; attributes that open sections for modulation,
++       i.e. OS-names, become capitals"; "'@' is perfect"; the HWUCON
++       modulators, hwucon README.)
++----------------------------------------------------------------------------
++PROBLEM   C-4 built a section per system inside 'env { }' alone, read by
++          hwut's own code ('SYSTEM_TUPLE', '_env_entry_list'). HWUCON now
++          states it in the language, in any object: '@WINDOWS { }'.
++DECISION  hwut reads EVERY configuration under its system's modulator --
++          'command.system_modulator()': 'WINDOWS', 'LINUX', 'MACOS',
++          'BSD', 'QNX', None elsewhere -- 'HWUT_ROOT/setup.conf', every
++          'hwut.conf' and header, the preferences, LANGUAGES.conf. The
++          parser applies the section and leaves the others aside;
++          'SYSTEM_TUPLE' and '_env_entry_list' are gone. A block left in
++          'env { }' is refused; a lower-case system name is told
++          '@<SYSTEM>'.
++COST      A fault in ANOTHER system's section that is hwut's (a variable
++          no string) is no longer said here: the parser leaves the
++          section aside unread by hwut. Its own faults (a name after '@'
++          it does not know) still are, on every system.
++GRAVEYARD - C-4's lower-case sections inside 'env' only.
+diff --git a/hwut/auxiliary/README-command.txt b/hwut/auxiliary/README-command.txt
+index d302c687..00fa1618 100644
+--- a/hwut/auxiliary/README-command.txt
++++ b/hwut/auxiliary/README-command.txt
+@@ -3,10 +3,10 @@ command -- A COMMAND LINE hwut RUNS, WITHOUT A SHELL
+ ==============================================================================
+ 
+     hwut {
+-        env { TOOLS  = "${HOME}/tools"
++        env { TOOLS:  "${HOME}/tools"
+               PYTHON: "python3"
+-              path   = ["adm/tools", "${TOOLS}/bin"]
+-              windows { PYTHON: "python" } }
++              path:   ["adm/tools", "${TOOLS}/bin"]
++              @WINDOWS { PYTHON: "python" } }
+         get_data { revision: "$(${PYTHON} adm/revision.py)" ... }
+     }
+ 
+@@ -75,23 +75,28 @@ Stands in 'HWUT_ROOT/setup.conf' alone.
+                                     stated above it, and the
+                                     environment's
+ 
+-    windows { ... }  linux { ... }  WHAT IS SPECIAL ON ONE SYSTEM: a
+-    macos { ... }    bsd { ... }    section named after it, holding
+-    qnx { ... }                     variables and 'path' as 'env { }'
+-                                    does. On that system its entries
+-                                    WIN, key by key; elsewhere the
+-                                    section is left aside.
++    @WINDOWS { ... } @LINUX { ... } WHAT IS SPECIAL ON ONE SYSTEM: a
++    @MACOS { ... }   @BSD { ... }   HWUCON modulator section, holding
++    @QNX { ... }                    variables and 'path' as 'env { }'
++                                    does. hwut reads the file under its
++                                    system's modulator: there the
++                                    section's entries WIN, key by key;
++                                    elsewhere the section is left aside.
+ 
+ WHAT IS GENERAL STANDS IN 'env { }' ITSELF and holds on every system. A
+ line then reads the same everywhere, and what differs stands at one
+ place:
+ 
+-    env { PYTHON: "python3"            get_data { revision:
+-          windows { PYTHON: "python" } }   "$(${PYTHON} adm/rev.py)" ... }
++    env { PYTHON: "python3"             get_data { revision:
++          @WINDOWS { PYTHON: "python" } }   "$(${PYTHON} adm/rev.py)" ... }
+ 
+-'macos' is Darwin, 'bsd' every BSD. A block in 'env { }' that names
+-none of the five is refused -- a misspelt section would otherwise hold
+-nowhere, silently. A fault inside a section is said on every system.
++'@MACOS' is Darwin, '@BSD' every BSD. The PARSER applies the section
++(C-5): a misspelt '@WINDWOS' is its fault, on every system. A block left
++in 'env { }' -- a lower-case 'windows { }' written before 2026-12-20
++among them -- is refused, naming '@WINDOWS'. What is special on one
++system may stand in '@<SYSTEM> { }' in ANY object of hwut's
++configuration, not in 'env' alone: hwut reads every configuration under
++its system's modulator.
+ 
+ 'env { }' serves hwut's resolving and expanding. It is not put into the
+ environment of what hwut starts.
+diff --git a/hwut/auxiliary/TEST/GOOD/test-command.py--systems.txt b/hwut/auxiliary/TEST/GOOD/test-command.py--systems.txt
+index ab2d5d82..a51694e5 100644
+--- a/hwut/auxiliary/TEST/GOOD/test-command.py--systems.txt
++++ b/hwut/auxiliary/TEST/GOOD/test-command.py--systems.txt
+@@ -1,40 +1,40 @@
+ ## the name of each system
+-    linux        linux
+-    win32        windows
+-    cygwin       windows
+-    darwin       macos
+-    freebsd14    bsd
+-    openbsd7     bsd
+-    netbsd       bsd
+-    dragonfly6   bsd
+-    qnx          qnx
+-    sunos5       sunos
+-## on linux
++    linux        linux    LINUX
++    win32        windows  WINDOWS
++    cygwin       windows  WINDOWS
++    darwin       macos    MACOS
++    freebsd14    bsd      BSD
++    openbsd7     bsd      BSD
++    netbsd       bsd      BSD
++    dragonfly6   bsd      BSD
++    qnx          qnx      QNX
++    sunos5       sunos    None
++## on LINUX
+     path   adm/tools
+     PYTHON python3
+     TOOLS  tools
+     BIN    tools/bin
+-## on windows
++## on WINDOWS
+     path   adm/tools
+     PYTHON python
+     TOOLS  C:/tools
+     BIN    C:/tools/bin
+     EXE    .exe
+-## on macos
++## on MACOS
+     path   adm/tools
+     path   adm/mac
+     PYTHON python3
+     TOOLS  tools
+     BIN    tools/bin
+-## on bsd
++## on BSD
+     path   adm/tools
+     PYTHON python3
+     TOOLS  tools
+     BIN    tools/bin
+-## a block that names no system
+-    REFUSED: HWUT_ROOT/setup.conf:2:11: VOCABULARY: 'env.window' is a block and names no system: 'windows', 'linux', 'macos', 'bsd', 'qnx'
+-## a block inside a section
+-    REFUSED: HWUT_ROOT/setup.conf:2:19: TYPE: 'env.linux.deep' is a block; a system's section holds variables and 'path'
+-## a section's own fault is said where the system is another
+-    REFUSED: HWUT_ROOT/setup.conf:2:21: TYPE: 'env.windows.N' is a string
++## a block in 'env'
++    REFUSED: HWUT_ROOT/setup.conf:2:11: TYPE: 'env.tools' is a block; 'env' holds 'path' and variables
++## a section written as before 2026-12-20, lower case
++    REFUSED: HWUT_ROOT/setup.conf:2:11: TYPE: 'env.linux' is a block; what is special on one system is written '@LINUX { }'
++## a block inside this system's section
++    REFUSED: HWUT_ROOT/setup.conf:2:20: TYPE: 'env.deep' is a block; 'env' holds 'path' and variables
+ <hwut-end>
+diff --git a/hwut/auxiliary/TEST/test-command.py b/hwut/auxiliary/TEST/test-command.py
+index 40db61df..04670f08 100755
+--- a/hwut/auxiliary/TEST/test-command.py
++++ b/hwut/auxiliary/TEST/test-command.py
+@@ -33,12 +33,14 @@ resolve   a bare name by 'env.path' before PATH, first match; a name
+           with a separator from the directory the command runs in.
+ env       'env { }' of a root: variables naming each other and the
+           environment, 'path' made absolute; its faults, by position.
+-systems   a section per operating system in 'env { }' (ruled
+-          2026-12-17): the general values hold everywhere, a section
+-          'windows', 'linux', 'macos', 'bsd', 'qnx' states what is
+-          special there and wins, key by key; another system's section
+-          is left aside; a block naming no system, a block inside a
+-          section: refused. The name hwut gives each system.
++systems   a section per operating system in 'env { }' (C-4, 2026-12-17;
++          C-5, 2026-12-20): the general values hold everywhere, a
++          section '@WINDOWS', '@LINUX', '@MACOS', '@BSD', '@QNX' states
++          what is special there and wins, key by key -- applied by the
++          HWUCON parser under the system's modulator; another system's
++          section is left aside; a block in 'env', a lower-case
++          'windows { }' among them: refused, naming '@WINDOWS'. The name
++          and the modulator hwut gives each system.
+ ______________________________________________________________________________
+ """
+ import os
+@@ -182,16 +184,17 @@ def systems():
+     print("## the name of each system")
+     for platform in ("linux", "win32", "cygwin", "darwin", "freebsd14",
+                      "openbsd7", "netbsd", "dragonfly6", "qnx", "sunos5"):
+-        print("    %-12s %s" % (platform, command.system_name(platform)))
++        print("    %-12s %-8s %s" % (platform, command.system_name(platform),
++                                     command.system_modulator(platform)))
+     text = ('    env { PYTHON: "python3"\n'
+             '          TOOLS:  "tools"\n'
+             '          BIN:    "${TOOLS}/bin"\n'
+             '          path:   ["adm/tools"]\n'
+-            '          windows { PYTHON: "python"\n'
+-            '                    TOOLS:  "C:/tools"\n'
+-            '                    EXE:    ".exe" }\n'
+-            '          macos   { path: ["adm/tools", "adm/mac"] } }')
+-    for system in ("linux", "windows", "macos", "bsd"):
++            '          @WINDOWS { PYTHON: "python"\n'
++            '                     TOOLS:  "C:/tools"\n'
++            '                     EXE:    ".exe" }\n'
++            '          @MACOS   { path: ["adm/tools", "adm/mac"] } }')
++    for system in ("LINUX", "WINDOWS", "MACOS", "BSD"):
+         root = _root(text)
+         try:
+             print("## on %s" % system)
+@@ -204,17 +207,17 @@ def systems():
+         finally:
+             shutil.rmtree(root, ignore_errors=True)
+     for label, text in (
+-        ("a block that names no system",
+-         '    env { window { PYTHON: "python" } }'),
+-        ("a block inside a section",
+-         '    env { linux { deep { A: "x" } } }'),
+-        ("a section's own fault is said where the system is another",
+-         '    env { windows { N: 3 } }')):
++        ("a block in 'env'",
++         '    env { tools { PYTHON: "python" } }'),
++        ("a section written as before 2026-12-20, lower case",
++         '    env { linux { PYTHON: "python3" } }'),
++        ("a block inside this system's section",
++         '    env { @LINUX { deep { A: "x" } } }')):
+         root = _root(text)
+         try:
+             print("## %s" % label)
+             try:
+-                command.project_env(root, "linux")
++                command.project_env(root, "LINUX")
+                 print("    taken")
+             except command.CommandRefused as refusal:
+                 print("    REFUSED: %s" % refusal)
+diff --git a/hwut/auxiliary/command.py b/hwut/auxiliary/command.py
+index f5ffa2e9..e27fae2e 100644
+--- a/hwut/auxiliary/command.py
++++ b/hwut/auxiliary/command.py
+@@ -18,12 +18,13 @@ shell for hwut's own sake.
+     [ "/usr/bin/git", "rev-parse", "HEAD" ]   started directly
+ 
+     hwut {
+-        env { TOOLS  = "${HOME}/tools"
+-              PYTHON = "python3"
+-              path   = ["adm/tools", "${TOOLS}/bin"]
+-              windows { PYTHON = "python" } }
++        env { TOOLS:  "${HOME}/tools"
++              PYTHON: "python3"
++              path:   ["adm/tools", "${TOOLS}/bin"]
++              @WINDOWS { PYTHON: "python" } }
+     }
+ 
++    system_modulator() this system as a HWUCON modulator: 'WINDOWS', ...
+     project_env()      'env { }' of a root, read once per root and process
+     piece_list()       a string value cut at its '$( <command line> )'
+     argv()             a command line -> the argv hwut starts
+@@ -272,15 +273,11 @@ def _env_fault(position, text):
+     return CommandRefused("%s:%s: %s" % (ROOT_CONF_NAME, position, text))
+ 
+ 
+-#  THE SYSTEMS A SECTION OF 'env { }' MAY NAME (ruled 2026-12-17): what
+-#  is special on one of them stands in its section, the rest above.
+-SYSTEM_TUPLE = ("windows", "linux", "macos", "bsd", "qnx")
+-
+-
+ def system_name(platform=None):
+     """
+-    RETURN: str, the operating system as a section of 'env { }' names
+-            it: 'windows', 'linux', 'macos', 'bsd' (every BSD), 'qnx';
++    RETURN: str, the operating system, lower case: 'windows', 'linux',
++            'macos', 'bsd' (every BSD), 'qnx' -- 'system_modulator' writes
++            it as a modulator;
+             else 'sys.platform' ('platform' where given) without its
+             version digits.
+     """
+@@ -292,72 +289,50 @@ def system_name(platform=None):
+     return name
+ 
+ 
+-def _env_entry_list(entry, system):
++def system_modulator(platform=None):
+     """
+-    RETURN: list, the entries of the block 'env' that hold on 'system':
+-                 the general ones in their order, each REPLACED IN PLACE
+-                 by the entry of the same key in the section 'system'
+-                 where it states one; what the section alone states
+-                 follows
+-            raises CommandRefused, where a block in 'env' names no
+-                 system, or a section holds a block.
+-    A section of ANOTHER system is read for its form -- a fault in it is
+-    said on every system -- and left aside.
++    RETURN: str, the HWUCON modulator of this operating system ('platform'
++                 where given) -- 'WINDOWS', 'LINUX', 'MACOS', 'BSD', 'QNX'
++                 -- under which hwut reads every configuration;
++            None, where the system is none of them: then no '@<SYSTEM>'
++                 section applies.
++
++    WHAT IS SPECIAL ON ONE SYSTEM stands in '@<SYSTEM> { }' in any object
++    of a configuration; the parser applies it (RATIONALE-command C-5,
++    hwucon README section on modulators).
+     """
+-    general_list, section_db = [], {}
+-    for item in entry.node.entry_list:
+-        if not isinstance(item.node, hwut_hocon.ObjectNode):
+-            general_list.append(item)
+-            continue
+-        if item.key not in SYSTEM_TUPLE and item.key != system:
+-            raise _env_fault(item.key_position,
+-                             "VOCABULARY: 'env.%s' is a block and names no "
+-                             "system: %s" % (item.key, ", ".join(
+-                                 "'%s'" % name for name in SYSTEM_TUPLE)))
+-        for inner in item.node.entry_list:
+-            if isinstance(inner.node, hwut_hocon.ObjectNode):
+-                raise _env_fault(inner.key_position,
+-                                 "TYPE: 'env.%s.%s' is a block; a system's "
+-                                 "section holds variables and 'path'"
+-                                 % (item.key, inner.key))
+-            if inner.key != "path" and not (
+-                   isinstance(inner.node, hwut_hocon.ScalarNode)
+-                   and isinstance(inner.node.value, str)):
+-                raise _env_fault(inner.key_position,
+-                                 "TYPE: 'env.%s.%s' is a string"
+-                                 % (item.key, inner.key))
+-            if item.key == system: section_db[inner.key] = inner
+-    answer = [section_db.pop(item.key, item) for item in general_list]
+-    return answer + list(section_db.values())
++    name = system_name(platform).upper()
++    return name if name in hwut_hocon.MODULATOR_TUPLE else None
+ 
+ 
+ def project_env(root, system=None):
+     """
+     RETURN: CEnv, what 'hwut { env { } }' in '<root>/HWUT_ROOT/setup.conf'
+-                 states for 'system' (this one where None) -- 'path' as
++                 states under the modulator 'system' ('WINDOWS', ...;
++                 this system's where None) -- 'path' as
+                  absolute directories (a relative entry counts from
+                  'root'), every other key a variable -- read ONCE per
+                  root, system and process; the empty one where the root
+                  states no 'env'
+             raises CommandRefused, where the file cannot be read, 'env'
+                  is no block, 'path' no list of strings, a variable no
+-                 string, a block in it names no system, or a '${NAME}'
+-                 in it is stated nowhere.
++                 string, a block stands in it, or a '${NAME}' in it is
++                 stated nowhere.
+ 
+-        env { PYTHON = "python3"
+-              path   = ["adm/tools"]
+-              windows { PYTHON = "python" } }
++        env { PYTHON: "python3"
++              path:   ["adm/tools"]
++              @WINDOWS { PYTHON: "python" } }
+ 
+     WHAT IS GENERAL STANDS IN 'env { }' ITSELF; what is special on one
+-    system in its section -- 'windows', 'linux', 'macos', 'bsd', 'qnx' --
+-    which WINS there, key by key. A variable may name the ones stated
+-    above it, and the environment's.
++    system in its section '@WINDOWS', '@LINUX', '@MACOS', '@BSD', '@QNX',
++    which the PARSER applies, key by key (C-5). A variable may name the
++    ones stated above it, and the environment's.
+     """
+     root = os.path.realpath(root)
+-    if system is None: system = system_name()
+-    if (root, system) in _ENV_DB: return _ENV_DB[(root, system)]
++    modulator = system_modulator() if system is None else system.upper()
++    if (root, modulator) in _ENV_DB: return _ENV_DB[(root, modulator)]
+     from .revision import root_block_entry
+-    entry = root_block_entry(root, "env", CommandRefused)
++    entry = root_block_entry(root, "env", CommandRefused, modulator)
+     if entry is None:
+         answer = NO_ENV
+     elif not isinstance(entry.node, hwut_hocon.ObjectNode):
+@@ -365,7 +340,15 @@ def project_env(root, system=None):
+                          "'env { path: [\"<directory>\"] }'")
+     else:
+         variable_db, path_entry = {}, None
+-        for item in _env_entry_list(entry, system):
++        for item in entry.node.entry_list:
++            if isinstance(item.node, hwut_hocon.ObjectNode):
++                lower = item.key.upper() in hwut_hocon.MODULATOR_TUPLE
++                raise _env_fault(item.key_position,
++                                 "TYPE: 'env.%s' is a block; %s" % (item.key,
++                                 ("what is special on one system is "
++                                  "written '@%s { }'" % item.key.upper())
++                                 if lower else "'env' holds 'path' and "
++                                 "variables"))
+             if item.key == "path":
+                 path_entry = item
+                 continue
+@@ -399,7 +382,7 @@ def project_env(root, system=None):
+                 path_list.append(os.path.normpath(
+                                      os.path.join(root, directory)))
+         answer = CEnv(tuple(path_list), variable_db)
+-    _ENV_DB[(root, system)] = answer
++    _ENV_DB[(root, modulator)] = answer
+     return answer
+ 
+ 
+diff --git a/hwut/auxiliary/revision.py b/hwut/auxiliary/revision.py
+index 497aaa6e..c8441d65 100644
+--- a/hwut/auxiliary/revision.py
++++ b/hwut/auxiliary/revision.py
+@@ -144,11 +144,13 @@ def _value(key, value, root):
+     return result.stdout
+ 
+ 
+-def root_block_entry(root, name, refusal):
++def root_block_entry(root, name, refusal, modulator=False):
+     """
+     RETURN: hwut_hocon entry, the block 'name' in the 'hwut { }' block of
+-                 '<root>/HWUT_ROOT/setup.conf' -- its '.node', its
+-                 '.key_position'; None, where the file states none
++                 '<root>/HWUT_ROOT/setup.conf', read under 'modulator'
++                 (this system's where not given; None: no section
++                 applies) -- its '.node', its '.key_position'; None,
++                 where the file states none
+             raises 'refusal' (an Exception class), where the file cannot
+                  be read.
+     THE ONE READER of the root's own blocks below every layer: 'get_data'.
+@@ -162,7 +164,9 @@ def root_block_entry(root, name, refusal):
+                       % (ROOT_CONF_NAME, error))
+     line_list = [hwut_hocon.SourceLine(line, i + 1, 0)
+                  for i, line in enumerate(text.split("\n"))]
+-    document, _fault_list = hwut_hocon.parse(line_list, ROOT_CONF_NAME)
++    if modulator is False: modulator = command_line.system_modulator()
++    document, _fault_list = hwut_hocon.parse(line_list, ROOT_CONF_NAME,
++                                             modulator=modulator)
+     hwut_entry = document.get("hwut") if document is not None else None
+     hwut_node  = hwut_entry.node if hwut_entry is not None else None
+     if not isinstance(hwut_node, hwut_hocon.ObjectNode): return None
+diff --git a/hwut/engine/orchestrator/exploration/reader.py b/hwut/engine/orchestrator/exploration/reader.py
+index 1ba9137b..e25ba622 100644
+--- a/hwut/engine/orchestrator/exploration/reader.py
++++ b/hwut/engine/orchestrator/exploration/reader.py
+@@ -21,6 +21,7 @@ from .      import source_file_detector
+ from .      import unwrapper
+ from .      import validator
+ from .fault import Fault, E_FaultKind, Position
++from ....auxiliary.command import system_modulator
+ 
+ 
+ def read_header(text, file):
+@@ -34,7 +35,8 @@ def read_header(text, file):
+     if region is None: return None, []
+ 
+     line_list             = unwrapper.unwrap(text, region)
+-    document, parse_faults = hwut_hocon.parse(line_list, file)
++    document, parse_faults = hwut_hocon.parse(line_list, file,
++                                              modulator=system_modulator())
+     fault_list             = [_converted(f) for f in parse_faults]
+ 
+     hwut_node = validator.document_hwut_node(document, file, fault_list)
+@@ -52,7 +54,8 @@ def read_conf(text, file):
+             [2] list[Fault], every fault found.
+     """
+     line_list             = unwrapper.plain_lines(text)
+-    document, parse_faults = hwut_hocon.parse(line_list, file)
++    document, parse_faults = hwut_hocon.parse(line_list, file,
++                                              modulator=system_modulator())
+     fault_list             = [_converted(f) for f in parse_faults]
+ 
+     hwut_node = validator.document_hwut_node(document, file, fault_list)
+diff --git a/hwut/engine/orchestrator/exploration/validator.py b/hwut/engine/orchestrator/exploration/validator.py
+index d926fe8d..bfcb81fe 100644
+--- a/hwut/engine/orchestrator/exploration/validator.py
++++ b/hwut/engine/orchestrator/exploration/validator.py
+@@ -396,50 +396,41 @@ def _get_data(entry, file, fault_list):
+ 
+ def _env(entry, file, fault_list):
+     """
+-    RETURN: dict, what 'env { }' states: 'path' -> the tuple of
+-                directories searched before PATH, a system's name ->
+-                the dict of its section, every other key -> its string,
+-                a variable of the project, if success;
++    RETURN: dict, what 'env { }' states under this system's modulator:
++                'path' -> the tuple of directories searched before PATH,
++                every other key -> its string, a variable of the
++                project, if success;
+             None, else -- a fault recorded: not a block, a 'path' that
+                 is no list of strings, a variable that is no string, a
+-                block that names no system, a block inside a section.
++                block in it.
+     WHAT THE VALUES STAND FOR -- their '${NAME}' expanded, 'path' made
+-    absolute, the section of THIS system folded over the general -- is
+-    'auxiliary/command.project_env''s, asked at the door.
++    absolute -- is 'auxiliary/command.project_env''s, asked at the door.
++    The section '@WINDOWS { }' etc. is applied by the parser (C-5).
+     """
+-    from ....auxiliary.command import SYSTEM_TUPLE
++    from ....auxiliary.hwut_hocon import MODULATOR_TUPLE
+     usage = "'env { TOOLS: \"${HOME}/tools\", path: [\"adm/tools\", " \
+-            "\"${TOOLS}/bin\"], windows { TOOLS: \"C:/tools\" } }'"
++            "\"${TOOLS}/bin\"], @WINDOWS { TOOLS: \"C:/tools\" } }'"
+     if not isinstance(entry.node, ObjectNode):
+         fault_list.append(Fault(E_FaultKind.TYPE, file,
+                                 _position_of(entry.node, entry), usage))
+         return None
+ 
+-    def read(node, section):
+-        """RETURN: dict, the entries of 'node' -- 'env' itself where
+-        'section' is None, a system's section else; None, a fault
+-        recorded."""
+-        prefix = "env" if section is None else "env.%s" % section
++    def read(node):
++        """RETURN: dict, the entries of 'env' -- the parser has applied
++        this system's '@<SYSTEM>' section already (auxiliary
++        RATIONALE-command C-5); None, a fault recorded."""
++        prefix = "env"
+         value_db, faulty_f = {}, False
+         for item in node.entry_list:
+             if isinstance(item.node, ObjectNode):
+-                if section is not None:
+-                    fault_list.append(Fault(
+-                        E_FaultKind.TYPE, file, item.key_position,
+-                        "'%s.%s' is a block; a system's section holds "
+-                        "variables and 'path'" % (prefix, item.key)))
+-                    faulty_f = True
+-                elif item.key not in SYSTEM_TUPLE:
+-                    fault_list.append(Fault(
+-                        E_FaultKind.VOCABULARY, file, item.key_position,
+-                        "'env.%s' is a block and names no system: %s"
+-                        % (item.key, ", ".join("'%s'" % name
+-                                               for name in SYSTEM_TUPLE))))
+-                    faulty_f = True
+-                else:
+-                    inner = read(item.node, item.key)
+-                    if inner is None: faulty_f = True
+-                    else:             value_db[item.key] = inner
++                hint = ("what is special on one system is written "
++                        "'@%s { }'" % item.key.upper()) \
++                       if item.key.upper() in MODULATOR_TUPLE \
++                       else "'env' holds 'path' and variables"
++                fault_list.append(Fault(
++                    E_FaultKind.TYPE, file, item.key_position,
++                    "'env.%s' is a block; %s" % (item.key, hint)))
++                faulty_f = True
+                 continue
+             if item.key == "path":
+                 node_ = item.node
+@@ -469,7 +460,7 @@ def _env(entry, file, fault_list):
+             value_db[item.key] = value
+         return None if faulty_f else value_db
+ 
+-    return read(entry.node, None)
++    return read(entry.node)
+ 
+ 
+ def _feature_names(entry, file, fault_list):
+diff --git a/hwut/engine/orchestrator/run/tolerance_text.py b/hwut/engine/orchestrator/run/tolerance_text.py
+index e9e4f44e..1eabc749 100644
+--- a/hwut/engine/orchestrator/run/tolerance_text.py
++++ b/hwut/engine/orchestrator/run/tolerance_text.py
+@@ -44,6 +44,7 @@ from ..exploration.unwrapper import plain_lines
+ #  what 'hwut.config.show' shows, escaped so it reads back as written.
+ from ..exploration.printer import value_text
+ from .adapter import TOLERANCE_LEAF_TUPLE, tolerance_applied
++from ....auxiliary.command import system_modulator
+ 
+ PANE_FILE = "<tolerance pane>"
+ 
+@@ -136,7 +137,8 @@ def configuration_of(text, base):
+     """
+     pane_line_list = _lower_line_stands(text.split("\n"))
+     source_list    = plain_lines("\n".join(["hwut {"] + pane_line_list + ["}"]))
+-    document, parse_fault_list = hwut_hocon.parse(source_list, PANE_FILE)
++    document, parse_fault_list = hwut_hocon.parse(source_list, PANE_FILE,
++                                                  modulator=system_modulator())
+     if parse_fault_list:
+         return None, _fault_text(parse_fault_list[0].position,
+                                  parse_fault_list[0].message)
 diff --git a/hwut/services/RATIONALE.txt b/hwut/services/RATIONALE.txt
 index 5de89508..d7fceb04 100644
 --- a/hwut/services/RATIONALE.txt
@@ -463,19 +1059,111 @@ index f4bcb80f..7717f5cd 100755
                                cwd=root, capture_output=True, text=True,
                                env=env)
          print(">>> %s" % " ".join(argv))
+diff --git a/hwut/services/lib/preferences.py b/hwut/services/lib/preferences.py
+index ee215822..edca47aa 100644
+--- a/hwut/services/lib/preferences.py
++++ b/hwut/services/lib/preferences.py
+@@ -46,6 +46,7 @@ import os
+ import sys
+ 
+ from ...auxiliary import hwut_hocon
++from ...auxiliary.command import system_modulator
+ from ...engine.display.colour import (word_list_valid, sgr, paint,   # noqa: F401
+                                        toolkit_style, ELEMENT_ROLE_DB)
+ 
+@@ -112,7 +113,8 @@ def _read(path, known_set):
+     with open(path, "r", encoding="utf-8", errors="replace") as fh:
+         text = fh.read()
+     from ...engine.orchestrator.exploration import unwrapper
+-    document, fault_list = hwut_hocon.parse(unwrapper.plain_lines(text), path)
++    document, fault_list = hwut_hocon.parse(unwrapper.plain_lines(text), path,
++                                            modulator=system_modulator())
+     if fault_list:
+         fault = fault_list[0]
+         return {}, ["NOTE: %s:%i: preferences ignored -- %s"
 diff --git a/hwut/services/lib/support/TEST/test-support.py b/hwut/services/lib/support/TEST/test-support.py
-index 02c37b43..b80afc01 100755
+index 02c37b43..d2c5450c 100755
 --- a/hwut/services/lib/support/TEST/test-support.py
 +++ b/hwut/services/lib/support/TEST/test-support.py
-@@ -64,6 +64,7 @@ HWUT = config.HWUT_DIRECTORY
+@@ -3,6 +3,11 @@
+ # @hwut {
+ #     title:    "hwut.support <language>: the support and its demonstration, written out and importable (E-217)"
+ #     caps { platform { local { timeout_sec: 1800, cpu_sec: 7200, memory_mb: 8192, file_size_mb: 512, child_process_max_n: 512, disk_mb: 8192 } } }   # each choice builds and runs a whole demonstration, twice
++#     #  THE MAKE IT IMPORTABLE LINES ARE THE SYSTEM'S (intend/59 N-18): sh on
++#     #  POSIX, PowerShell on Windows -- one line of either is the other.
++#     tolerance { eq_pattern: ["(?:export [A-Za-z_][A-Za-z0-9_]*=|\\$env:[A-Za-z_][A-Za-z0-9_]* = )[^\\n]*",
++#                              "(?:\\(cd \\S+ && npm install\\)|Push-Location \\S+; npm install; Pop-Location)",
++#                              "rustc --edition 2021 [^\\n]*lib\\.rs\"?"] }
+ #     choices {
+ #         faces      { features: ["services.lib.support.faces"] }
+ #         refused    { features: ["services.lib.support.refused"] }
+@@ -64,14 +69,32 @@ HWUT = config.HWUT_DIRECTORY
  BIN  = os.path.join(HWUT, "bin")
  sys.path.insert(0, os.path.dirname(HWUT))
  from hwut.services.lib.support import core                  # noqa: E402
 +from hwut.services._launch import face_argv, face_env       # noqa: E402
++from hwut.auxiliary.shown_path import root_masked           # noqa: E402
  
- EXPORT_RE = re.compile(r"\bexport\s+([A-Za-z_][A-Za-z0-9_]*)=")
+-EXPORT_RE = re.compile(r"\bexport\s+([A-Za-z_][A-Za-z0-9_]*)=")
++EXPORT_RE = re.compile(r"\bexport\s+([A-Za-z_][A-Za-z0-9_]*)="
++                       r"|\$env:([A-Za-z_][A-Za-z0-9_]*)\s*=")
++WINDOWS_F = os.name == "nt"   # the lines are PowerShell's there (N-18)
  RESULT_RE = re.compile(r"^RESULTS: (\d+) ok, (\d+) fail")
-@@ -95,8 +96,9 @@ def face(*word_list, merged_f=False):
+ 
+ 
+ def shown(text, place):
+-    """RETURN: str, 'text' with the path 'place' written as '<dir>'."""
+-    return text.replace(os.path.abspath(place), "<dir>").replace(place, "<dir>")
++    """RETURN: str, 'text' with the path 'place' written as '<dir>', in
++    every spelling (the system's, and '/' as hwut writes it)."""
++    return root_masked(root_masked(text, os.path.abspath(place), "<dir>"),
++                       place, "<dir>")
++
++
++def set_names(line_list):
++    """RETURN: list[str], the variables the MAKE IT IMPORTABLE lines set,
++    sorted, once each."""
++    return sorted(set(a or b for a, b in EXPORT_RE.findall("\n".join(line_list))))
++
++
++def unset_line(name):
++    """RETURN: str, the line that unsets 'name' in the system's shell."""
++    return "Remove-Item Env:%s -ErrorAction SilentlyContinue" % name \
++           if WINDOWS_F else "unset %s" % name
+ 
+ 
+ def results(test_dir, prologue=""):
+@@ -80,10 +103,25 @@ def results(test_dir, prologue=""):
+             times cut off -- run by bash after 'prologue', with hwut's
+             'bin/' first on PATH.
+     """
+-    script = "%s\ncd '%s' && hwut --plain 2>&1" % (prologue, test_dir)
+-    env = dict(os.environ, PATH=BIN + os.pathsep + os.environ.get("PATH", ""))
+-    done = subprocess.run(["bash", "-c", script], capture_output=True,
+-                          text=True, env=env)
++    if WINDOWS_F:
++        #  POWERSHELL, as a Windows user runs the lines (N-18); 'hwut' is
++        #  started by its interpreter, the repository put on PYTHONPATH as
++        #  a 'bin/' shim puts it (N-17).
++        script = ("%s\nSet-Location '%s'\n"
++                  "$env:PYTHONPATH = '%s' + $(if ($env:PYTHONPATH) "
++                  "{ ';' + $env:PYTHONPATH })\n"
++                  "& '%s' -m hwut.services._launch hwut --plain 2>&1"
++                  % (prologue, test_dir, os.path.dirname(HWUT),
++                     sys.executable))
++        argv = [shutil.which("pwsh") or "powershell", "-NoProfile",
++                "-Command", script]
++        env  = dict(os.environ)
++    else:
++        script = "%s\ncd '%s' && hwut --plain 2>&1" % (prologue, test_dir)
++        argv = ["bash", "-c", script]
++        env  = dict(os.environ,
++                    PATH=BIN + os.pathsep + os.environ.get("PATH", ""))
++    done = subprocess.run(argv, capture_output=True, text=True, env=env)
+     for line in done.stdout.splitlines():
+         m = RESULT_RE.match(line)
+         if m: return "RESULTS: %s ok, %s fail" % m.groups()
+@@ -95,8 +133,9 @@ def face(*word_list, merged_f=False):
      'merged_f': its talk -- the NOTE under MAKE IT IMPORTABLE -- stands in
      'stdout' where the face said it (intend/55 o-1: the splitter flushes
      stdout before every line of talk)."""
@@ -487,6 +1175,106 @@ index 02c37b43..b80afc01 100755
                            stderr=subprocess.STDOUT if merged_f
                                   else subprocess.PIPE)
  
+@@ -153,9 +192,8 @@ def test_language(language):
+               l.replace("<dir>", os.path.abspath(place)) for l in entry["use"])))
+         #  PATH is kept: without it nothing runs; the fallback is then the
+         #  only other way to the support, and it points nowhere.
+-        name_set = sorted(set(EXPORT_RE.findall("\n".join(entry["use"])))
+-                          - {"PATH"})
+-        prologue = "\n".join(["unset %s" % n for n in name_set]
++        name_set = [n for n in set_names(entry["use"]) if n != "PATH"]
++        prologue = "\n".join([unset_line(n) for n in name_set]
+                              + [l.replace("<dir>", os.path.abspath(bare))
+                                 for l in entry["use"]])
+         print("-- the marked line pointing nowhere; unset: %s; then only the "
+@@ -168,14 +206,22 @@ def test_language(language):
+             #  source tree's 'support/' is on no path. MEASURED 2026-12-15:
+             #  with PYTHONPATH unset alone, the check failed wherever hwut
+             #  is reached by PYTHONPATH and not installed (the CI runner).
++            probe = ("from hwut_runner import HwutRunner; import hwut_hocon, "
++                     "hwut_fsm, space_iterator, deterministic_random, "
++                     "deterministic_timeline; print('the copy imports')")
++            if WINDOWS_F:
++                argv = [shutil.which("pwsh") or "powershell", "-NoProfile",
++                        "-Command",
++                        "%s\n$env:PYTHONPATH = $env:PYTHONPATH + ';%s'\n"
++                        "Set-Location /\n& '%s' -c \"%s\""
++                        % (prologue, os.path.dirname(HWUT), sys.executable,
++                           probe)]
++            else:
++                argv = ["bash", "-c", "%s\nexport PYTHONPATH=\"$PYTHONPATH:%s\"\n"
++                        "cd / && python3 -c \"%s\""
++                        % (prologue, os.path.dirname(HWUT), probe)]
+             check = subprocess.run(
+-                ["bash", "-c", "%s\nexport PYTHONPATH=\"$PYTHONPATH:%s\"\n"
+-                 "cd / && python3 -c 'from hwut_runner "
+-                 "import HwutRunner; import hwut_hocon, hwut_fsm, "
+-                 "space_iterator, deterministic_random, "
+-                 "deterministic_timeline; print(\"the copy imports\")'"
+-                 % (prologue, os.path.dirname(HWUT))],
+-                capture_output=True, text=True,
++                argv, capture_output=True, text=True,
+                 env={k: v for k, v in os.environ.items()
+                      if k != "PYTHONPATH"})
+             print("   %s" % (check.stdout.strip() or check.stderr.strip()[-300:]))
+diff --git a/hwut/services/lib/support/core.py b/hwut/services/lib/support/core.py
+index d4917e2e..09f18467 100644
+--- a/hwut/services/lib/support/core.py
++++ b/hwut/services/lib/support/core.py
+@@ -65,6 +65,7 @@ import tempfile
+ 
+ from ..cmdline import face_parser, parse_or_refuse, usage_of
+ from ..._exit  import E_ExitCode
++from ....auxiliary.shown_path import shown_path
+ 
+ HWUT          = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(
+                     __file__)), "..", "..", ".."))
+@@ -147,12 +148,14 @@ def language_db(root):
+             ports it stands on); {} where the file is absent.
+     """
+     from ....auxiliary import hwut_hocon
++    from ....auxiliary.command import system_modulator
+     path = os.path.join(root, LANGUAGE_FILE)
+     if not os.path.isfile(path): return {}
+     with open(path, encoding="utf-8") as fh:
+         line_list = [hwut_hocon.SourceLine(text, i + 1, 0)
+                      for i, text in enumerate(fh.read().split("\n"))]
+-    document, _ = hwut_hocon.parse(line_list, path)
++    document, _ = hwut_hocon.parse(line_list, path,
++                                   modulator=system_modulator())
+     result = {}
+     for entry in document.entry_list:
+         node = entry.node
+@@ -436,7 +439,7 @@ def importable_lines(entry, target):
+     RETURN: list[str], the MAKE IT IMPORTABLE block for 'entry' with
+             '<dir>' replaced by the absolute 'target'.
+     """
+-    where = os.path.abspath(target)
++    where = shown_path(os.path.abspath(target))      # '/' everywhere (N-11)
+     line_list = ["MAKE IT IMPORTABLE -- for a test of your own:"]
+     line_list += ["    %s" % line.replace("<dir>", where)
+                   for line in entry["use"]]
+@@ -505,15 +508,15 @@ def main(argv=None, write=None):
+         return E_ExitCode.REFUSED
+     test, entry = result
+     write("WRITTEN: %s -- the test writing support in %s, and its %s"
+-          "demonstration" % (target, title,
++          "demonstration" % (shown_path(target), title,
+                              "terminal " if demonstration != language
+                              else ""))
+-    write("    %s" % os.path.join(target, language))
++    write("    %s" % shown_path(os.path.join(target, language)))
+     for port in entry["requires"]:
+         write("    %s   (the %s support stands on it)"
+-              % (os.path.join(target, port), title))
+-    write("    %s" % test)
+-    write("NEXT:    cd %s && hwut --plain" % test)
++              % (shown_path(os.path.join(target, port)), title))
++    write("    %s" % shown_path(test))
++    write("NEXT:    cd %s && hwut --plain" % shown_path(test))
+     for line in importable_lines(entry, target):
+         write(line)
+     return E_ExitCode.OK
 diff --git a/hwut/services/lib/viewers/keyed/TEST/test-screen.py b/hwut/services/lib/viewers/keyed/TEST/test-screen.py
 index c9bc8f3d..2bbc65f7 100755
 --- a/hwut/services/lib/viewers/keyed/TEST/test-screen.py
@@ -510,3 +1298,99 @@ index c9bc8f3d..2bbc65f7 100755
                           start_s=30)
              terminal.expect("OUTPUT of", 30)
              if observe is None: shown(terminal)
+diff --git a/hwut/support/test_writing/LANGUAGES.conf b/hwut/support/test_writing/LANGUAGES.conf
+index e80201a0..3476d71d 100644
+--- a/hwut/support/test_writing/LANGUAGES.conf
++++ b/hwut/support/test_writing/LANGUAGES.conf
+@@ -18,6 +18,9 @@
+ #                    IMPORTABLE: the lines that make '<dir>/<language>' reach
+ #                    a test of one's own ('<dir>' where it was written), the
+ #                    line such a test writes, and a remark.
++#  @WINDOWS { use }  The same lines for PowerShell, said on Windows: hwut
++#                    reads this file under its system's modulator
++#                    (auxiliary RATIONALE-command C-5, intend/59 N-18).
+ #
+ #  reference = true  The one port whose GOOD files the others '.link' to.
+ #                    It is a 'home = "hwut"' port; a split takes a read-only
+@@ -25,64 +28,81 @@
+ #  ---------------------------------------------------------------------------
+ python     { title: "Python", home: "hwut", reference: true
+              use:  ["export PYTHONPATH=<dir>/python${PYTHONPATH:+:$PYTHONPATH}"]
++             @WINDOWS { use: ["$env:PYTHONPATH = \"<dir>/python\" + $(if ($env:PYTHONPATH) { \";$env:PYTHONPATH\" })"] }
+              test: "from hwut_runner import HwutRunner"
+              note: "with hwut installed, nothing is needed: 'from hwut.support.test_writing.python.hwut_runner import HwutRunner'" }
+ perl       { title: "Perl", home: "support"
+              use:  ["export PERL5LIB=<dir>/perl${PERL5LIB:+:$PERL5LIB}"]
++             @WINDOWS { use: ["$env:PERL5LIB = \"<dir>/perl\" + $(if ($env:PERL5LIB) { \";$env:PERL5LIB\" })"] }
+              test: "use Hwut::Runner;" }
+ c          { title: "C", home: "support"
+              use:  ["export HWUT_SUPPORT_C=<dir>/c", "export CPATH=\"<dir>/c${CPATH:+:$CPATH}\""]
++             @WINDOWS { use: ["$env:HWUT_SUPPORT_C = \"<dir>/c\"", "$env:CPATH = \"<dir>/c\" + $(if ($env:CPATH) { \";$env:CPATH\" })"] }
+              test: "#include \"hwut_runner.h\""
+              note: "and compile $HWUT_SUPPORT_C/hwut_runner.c $HWUT_SUPPORT_C/hwut_pytext.c with it" }
+ cpp        { title: "C++", home: "support", requires: ["c"]
+              use:  ["export HWUT_SUPPORT_CPP=<dir>/cpp"]
++             @WINDOWS { use: ["$env:HWUT_SUPPORT_CPP = \"<dir>/cpp\""] }
+              test: "#include \"hwut_runner.hpp\""
+              note: "and compile the support's .cpp files and $HWUT_SUPPORT_CPP/../c/*.c with it" }
+ java       { title: "Java", home: "support"
+              use:  ["export CLASSPATH=\"<dir>/java${CLASSPATH:+:$CLASSPATH}\""]
++             @WINDOWS { use: ["$env:CLASSPATH = \"<dir>/java\" + $(if ($env:CLASSPATH) { \";$env:CLASSPATH\" })"] }
+              test: "import hwut.HwutRunner;"
+              note: "built with 'javac --release 21 --enable-preview', run with 'java --enable-preview --enable-native-access=ALL-UNNAMED'" }
+ rust       { title: "Rust", home: "support"
+              use:  ["export HWUT_SUPPORT_RUST=<dir>/rust", "rustc --edition 2021 -O --crate-type rlib --crate-name hwut -o <dir>/libhwut.rlib $HWUT_SUPPORT_RUST/src/lib.rs"]
++             @WINDOWS { use: ["$env:HWUT_SUPPORT_RUST = \"<dir>/rust\"", "rustc --edition 2021 -O --crate-type rlib --crate-name hwut -o <dir>/libhwut.rlib \"$env:HWUT_SUPPORT_RUST/src/lib.rs\""] }
+              test: "use hwut::hwut_runner::HwutRunner;"
+              note: "built with 'rustc --edition 2021 -O --extern hwut=<dir>/libhwut.rlib my-test.rs'" }
+ go         { title: "Go", home: "support"
+              use:  ["export HWUT_SUPPORT_GO=<dir>/go"]
++             @WINDOWS { use: ["$env:HWUT_SUPPORT_GO = \"<dir>/go\""] }
+              test: "import \"hwut/support/test_writing/go/hwutrunner\""
+              note: "in your test's own module, once: go mod edit -require=hwut/support/test_writing/go@v0.0.0 -replace=hwut/support/test_writing/go=$HWUT_SUPPORT_GO" }
+ node       { title: "JavaScript (node.js)", home: "support"
+              use:  ["export NODE_PATH=<dir>/node${NODE_PATH:+:$NODE_PATH}", "(cd <dir>/node && npm install)"]
++             @WINDOWS { use: ["$env:NODE_PATH = \"<dir>/node\" + $(if ($env:NODE_PATH) { \";$env:NODE_PATH\" })", "Push-Location <dir>/node; npm install; Pop-Location"] }
+              test: "const { HwutRunner } = require('hwut_runner');" }
+ verilog    { title: "SystemVerilog", home: "support", requires: ["c"]
+              use:  ["export HWUT_SUPPORT_VERILOG=<dir>/verilog"]
++             @WINDOWS { use: ["$env:HWUT_SUPPORT_VERILOG = \"<dir>/verilog\""] }
+              test: "import hwut_runner::*;"
+              note: "built by the '%.exe' rule of the demonstration's Makefile (Verilator, DPI-C into <dir>/c)" }
+ vhdl       { title: "VHDL", home: "support", requires: ["c"]
+              use:  ["export HWUT_SUPPORT_VHDL=<dir>/vhdl"]
++             @WINDOWS { use: ["$env:HWUT_SUPPORT_VHDL = \"<dir>/vhdl\""] }
+              test: "use work.hwut_runner.all;"
+              note: "built by the '%.exe' rule of the demonstration's Makefile" }
+ bash       { title: "bash", home: "support", requires: ["c"]
+              use:  ["export PATH=\"<dir>/bash:$PATH\""]
++             @WINDOWS { use: ["$env:PATH = \"<dir>/bash;$env:PATH\""] }
+              test: "source hwut_runner.sh" }
+ powershell { title: "PowerShell", home: "support", requires: ["c"]
+              use:  ["export HWUT_SUPPORT_POWERSHELL=<dir>/powershell"]
++             @WINDOWS { use: ["$env:HWUT_SUPPORT_POWERSHELL = \"<dir>/powershell\""] }
+              test: "using module <dir>/powershell/hwut_runner.psm1"
+              note: "or dot-source the demonstration's 'hwut_support.ps1' <modules>, which finds the support by the variable" }
+ erlang     { title: "Erlang", home: "support", requires: ["c"]
+              use:  ["make -C <dir>/erlang", "export ERL_LIBS=<dir>"]
++             @WINDOWS { use: ["make -C <dir>/erlang", "$env:ERL_LIBS = \"<dir>\""] }
+              test: "-include_lib(\"erlang/hwut_hocon.hrl\")."
+              note: "a test calls the modules by name (hwut_runner:run/2, ...); the include is needed only to read the HOCON tree" }
+ guile      { title: "Scheme (GNU Guile)", home: "support", requires: ["c"]
+              use:  ["export GUILE_LOAD_PATH=<dir>/guile${GUILE_LOAD_PATH:+:$GUILE_LOAD_PATH}"]
++             @WINDOWS { use: ["$env:GUILE_LOAD_PATH = \"<dir>/guile\" + $(if ($env:GUILE_LOAD_PATH) { \";$env:GUILE_LOAD_PATH\" })"] }
+              test: "(use-modules (hwut runner))" }
+ haskell    { title: "Haskell", home: "support", requires: ["c"]
+              use:  ["export HWUT_SUPPORT_HASKELL=<dir>/haskell"]
++             @WINDOWS { use: ["$env:HWUT_SUPPORT_HASKELL = \"<dir>/haskell\""] }
+              test: "import Hwut.Runner"
+              note: "built with 'ghc -i$HWUT_SUPPORT_HASKELL ...'" }
+ prolog     { title: "Prolog (SWI)", home: "support", requires: ["c"]
+              use:  ["export HWUT_SUPPORT_PROLOG=<dir>/prolog"]
++             @WINDOWS { use: ["$env:HWUT_SUPPORT_PROLOG = \"<dir>/prolog\""] }
+              test: [":- getenv('HWUT_SUPPORT_PROLOG', Dir), asserta(user:file_search_path(hwut, Dir)).", ":- use_module(hwut('hwut_runner.pro'))."] }
+ fortran    { title: "Fortran", home: "support", requires: ["c"]
+              use:  ["export HWUT_SUPPORT_FORTRAN=<dir>/fortran"]
++             @WINDOWS { use: ["$env:HWUT_SUPPORT_FORTRAN = \"<dir>/fortran\""] }
+              test: "use hwut_runner"
+              note: "the README shows the Makefile rule that compiles the support sources in order" }
