@@ -1,988 +1,283 @@
-diff --git a/hwut/HWUT_ROOT/FEATURES/engine/operations/run/shebang_read_by_hwut.txt b/hwut/HWUT_ROOT/RETIRED_FEATURES/engine/operations/run/shebang_read_by_hwut.txt
-similarity index 78%
-rename from hwut/HWUT_ROOT/FEATURES/engine/operations/run/shebang_read_by_hwut.txt
-rename to hwut/HWUT_ROOT/RETIRED_FEATURES/engine/operations/run/shebang_read_by_hwut.txt
-index 146f70f..c23cac6 100644
---- a/hwut/HWUT_ROOT/FEATURES/engine/operations/run/shebang_read_by_hwut.txt
-+++ b/hwut/HWUT_ROOT/RETIRED_FEATURES/engine/operations/run/shebang_read_by_hwut.txt
-@@ -1,2 +1,3 @@
- On a system that starts no script by its first line (Windows), a test program of no known language is called by the interpreter its '#!' line names -- the program's name, resolved by hwut, its arguments, then the file; 'env' and 'env -S' name it in their turn; a file without the line is started as it stands.
- Ruled 2026-12-17, intend/59 N-9; operations RATIONALE O-40.
-+Retired 2026-12-20: O-40 struck by O-41 (intend/59 N-16); hwut reads no '#!' line, exploration R-110.
-diff --git a/hwut/HWUT_ROOT/feature_db.csv b/hwut/HWUT_ROOT/feature_db.csv
-index c03ccc6..0ef388f 100644
---- a/hwut/HWUT_ROOT/feature_db.csv
-+++ b/hwut/HWUT_ROOT/feature_db.csv
-@@ -2308,7 +2308,6 @@ HWUT-2311 ; engine.orchestrator.run.handler_runs_its_commands
- HWUT-2312 ; engine.procsitter.watchdog_stands_in_for_kernel_caps
- HWUT-2313 ; adm.bundle_refuses_another_branch
- HWUT-2314 ; auxiliary.env_section_per_system
--HWUT-2315 ; engine.operations.run.shebang_read_by_hwut
- HWUT-2316 ; engine.compare.path_region
- HWUT-2317 ; test_writing_support.python.hocon_derived_integers
- HWUT-2318 ; test_writing_support.python.hocon_templates
 diff --git a/hwut/adm/WORK/intend/59-native-every-os.txt b/hwut/adm/WORK/intend/59-native-every-os.txt
-index 25bc9d1..2c72b88 100644
+index 572097f3..e52d2f97 100644
 --- a/hwut/adm/WORK/intend/59-native-every-os.txt
 +++ b/hwut/adm/WORK/intend/59-native-every-os.txt
-@@ -60,6 +60,7 @@ N-9  On Windows hwut reads the '#!' line and calls the interpreter it
-      names, resolved by hwut's resolver. BUILT, cut 5: operations
-      RATIONALE O-40. MEASURED: 1092 ok / 480 fail -> 1209 ok / 363 fail
-      on windows-latest (with four test pages freed of '/tmp').
-+     STRUCK 2026-12-20 by N-16.
+@@ -121,6 +121,12 @@ N-16 hwut reads no '#!' line, on any system. A test starts by an
+      without '#!' (the faces: o-8). BUILT, cut 11: exploration
+      RATIONALE R-110, operations O-41; 'fixture_root' names '.sh' and
+      '.py' for a fixture that states no 'language-setup'.
++N-17 A test page that starts a face names its interpreter: 'face_argv(face)'
++     and 'face_env()' of 'services/_launch.py'; '_launch' takes a face's
++     name where it takes a module ("then, I guess you can do that",
++     2026-12-20, o-8). The shims in 'bin/' stay, for a person in a clone.
++     BUILT, cut 12: services RATIONALE E-259. MEASURED before
++     (windows-latest, cf6ab4b): 24 cases 'WinError 193' in four pages.
  
- RULED 2026-12-17, on paths whose separator depends on the system ("Yes
- that is good"): C-18 stands -- no default makes '/' and '\' equal.
-@@ -109,6 +110,18 @@ N-15 Under the first revision named by hand, 'LUCA', a run's closing NOTE
-      out; may be some help message says it"). BUILT, cut 9: services
-      RATIONALE E-257 (amended).
- 
-+RULED 2026-12-20, on how hwut starts a test ("shebang is quirky lingo.
-+interpreter spec is explicit"; "(a) is the only rational choice,
-+whatever it costs"):
-+N-16 hwut reads no '#!' line, on any system. A test starts by an
-+     interpreter ('language', 'language-setup'), by its 'build', or --
-+     marked 'executable' in its 'apps' entry of 'hwut.conf' -- as it
-+     stands. Anything else is refused, naming the remedy. N-9 struck.
-+     A test PAGE that starts a program calls its interpreter itself,
-+     without '#!' (the faces: o-8). BUILT, cut 11: exploration
-+     RATIONALE R-110, operations O-41; 'fixture_root' names '.sh' and
-+     '.py' for a fixture that states no 'language-setup'.
-+
  COMPONENTS CONCERNED:
    auxiliary                    revision.py ('get_data'), signature.py
-                                ('sign'), hwut_hocon.py; a new resolver
-@@ -221,3 +234,11 @@ o-6  THE TREE'S LINE ENDS ON WINDOWS. MEASURED 2026-12-17: Git for
-      first census there (742 ok, 821 fail); whether hwut should read
+@@ -235,14 +241,6 @@ o-6  THE TREE'S LINE ENDS ON WINDOWS. MEASURED 2026-12-17: Git for
       such a tree, or the repository should pin its line ends
       ('.gitattributes'), is not asked yet.
-+
-+o-8  HOW A TEST PAGE STARTS A FACE. MEASURED 2026-12-20 (e73d70e +
-+     bundle 76, windows-latest): 25 failing cases are pages that start
-+     'bin/hwut.*' -- sh scripts -- themselves ('WinError 193'):
-+     test-support.py 20, test-complete.py 2, test-urgency.sh,
-+     test-faces.py, one more. Under N-16 a page calls the interpreter
-+     itself. Proposed, not ruled: one helper gives the argv,
-+     '[sys.executable, "-m", "hwut.services.<face>"]'; the pages call it.
-diff --git a/hwut/auxiliary/TEST/GOOD/test-revision.py--fixture.txt b/hwut/auxiliary/TEST/GOOD/test-revision.py--fixture.txt
-index 7944c9f..acc4a01 100644
---- a/hwut/auxiliary/TEST/GOOD/test-revision.py--fixture.txt
-+++ b/hwut/auxiliary/TEST/GOOD/test-revision.py--fixture.txt
-@@ -3,12 +3,18 @@
-         get_data { revision:             "fixture"
-                    local_changes_detect: ""
-                    local_changes_hint:   "commit" }
-+        language-setup { bash   { extensions: [".sh"] }
-+                         python { extensions:  [".py"]
-+                                  interpreter: "python3" } }
-     }
- ## one line
-     hwut {
-         get_data { revision:             "fixture"
-                    local_changes_detect: ""
-                    local_changes_hint:   "commit" }
-+        language-setup { bash   { extensions: [".sh"] }
-+                         python { extensions:  [".py"]
-+                                  interpreter: "python3" } }
-     }
- ## a key standing
-     #  c
-@@ -17,12 +23,18 @@
-         get_data { revision:             "fixture"
-                    local_changes_detect: ""
-                    local_changes_hint:   "commit" }
-+        language-setup { bash   { extensions: [".sh"] }
-+                         python { extensions:  [".py"]
-+                                  interpreter: "python3" } }
-     }
- ## a copied get_data
-     hwut {
-         get_data { revision:             "fixture"
-                    local_changes_detect: ""
-                    local_changes_hint:   "commit" }
-+        language-setup { bash   { extensions: [".sh"] }
-+                         python { extensions:  [".py"]
-+                                  interpreter: "python3" } }
-     }
- ## no hwut block
-     nothing = 1
-diff --git a/hwut/doc/HOWTO-HWUT-BRAINSTORM.txt b/hwut/doc/HOWTO-HWUT-BRAINSTORM.txt
-index 84e96a1..ce0d116 100644
---- a/hwut/doc/HOWTO-HWUT-BRAINSTORM.txt
-+++ b/hwut/doc/HOWTO-HWUT-BRAINSTORM.txt
-@@ -985,3 +985,12 @@ a change is meant only to mark paths '((://...))', every moved GOOD line
- is compared mechanically with the marker stripped: 64 lines in 23 files
- were equal to the old ones, nothing else moved. Any line that differs
- after the strip is a defect, not a re-record.
-+
-+A FIXTURE'S ROOT GOES THROUGH 'fixture_root', OR IT KNOWS NO LANGUAGE
-+(2026-12-20, exploration R-110). Since hwut reads no '#!' line, a test
-+starts only by a language the root names. Two pages wrote their root as
-+plain text ('hwut {\n}\n'), bypassing 'fixture_root' (V-20): every test
-+in their trees was refused, "no interpreter for ...", and the pages
-+showed it as missing links and missing applications, not as a refusal.
-+A page that builds a tree writes its root conf through 'fixture_root';
-+a page that names its own 'language-setup' names every language it uses.
-diff --git a/hwut/engine/operations/RATIONALE.txt b/hwut/engine/operations/RATIONALE.txt
-index c31e444..56cdd75 100644
---- a/hwut/engine/operations/RATIONALE.txt
-+++ b/hwut/engine/operations/RATIONALE.txt
-@@ -243,3 +243,23 @@ GRAVEYARD - Refusing, without a known language, naming 'language' or
-             every user's tree would have to state its languages.
-           - A default language table of hwut's own where the root
-             states none: contradicts exploration R-73.
+ 
+-o-8  HOW A TEST PAGE STARTS A FACE. MEASURED 2026-12-20 (e73d70e +
+-     bundle 76, windows-latest): 25 failing cases are pages that start
+-     'bin/hwut.*' -- sh scripts -- themselves ('WinError 193'):
+-     test-support.py 20, test-complete.py 2, test-urgency.sh,
+-     test-faces.py, one more. Under N-16 a page calls the interpreter
+-     itself. Proposed, not ruled: one helper gives the argv,
+-     '[sys.executable, "-m", "hwut.services.<face>"]'; the pages call it.
+-
+ o-9  'hwut.execute' AND THE '#!' LINE. A user-defined target
+      ('target { }', E-7) is checked in phase one for "the shebang's
+      interpreter executable" (services README, target.py); on Windows it
+diff --git a/hwut/services/RATIONALE.txt b/hwut/services/RATIONALE.txt
+index 5de89508..d7fceb04 100644
+--- a/hwut/services/RATIONALE.txt
++++ b/hwut/services/RATIONALE.txt
+@@ -9573,3 +9573,28 @@ DECISION  intend/58 C-3, C-4: per record 'ok', 'changed' (it does not sum
+ COST      'ok' proves no author: the checksum is public (bookkeeper B-38).
+ GRAVEYARD '--verify --key --signatures' on the gate (the first reading of
+           intend/58); 'unsigned' blocking only where 'sign' stands.
 +
 +
-+O-41  O-40 STRUCK: hwut READS NO '#!' LINE                         (2026-12-20)
-+PROBLEM   O-40 let hwut start a program of no known language by the
-+          interpreter its '#!' line names, on Windows. The line names a
-+          POSIX path ('/bin/bash') or asks 'env' for a name ('python3')
-+          that a Windows may not hold: hwut guessed from the last word.
-+          A configuration that states the interpreter says it plainly.
-+DECISION  RULED 2026-12-20 (intend/59 N-16, "(a) is the only rational
-+          choice, whatever it costs"): 'shebang_argv' is gone. How a test
-+          starts is the configuration's word alone (exploration R-110):
-+          an interpreter from 'language' or 'language-setup', a 'build',
-+          or 'executable: true' under 'apps' -- then the file is started
-+          as it stands. One rule on every system: a tree green on Linux
-+          does not lean on a line Windows ignores.
-+COST      Every root names its languages; a fixture through
-+          'fixture_root' gets '.sh' and '.py'. A tree that relied on
-+          '#!' alone now meets a refusal naming the remedy.
-+GRAVEYARD - Keeping O-40 (reading '#!' on Windows only): an OS branch,
-+            and a guess where the configuration can say it.
-diff --git a/hwut/engine/operations/README.txt b/hwut/engine/operations/README.txt
-index f1ffc8e..f415a20 100644
---- a/hwut/engine/operations/README.txt
-+++ b/hwut/engine/operations/README.txt
-@@ -399,7 +399,8 @@ raw output is canonicalised per subject; taps record it for a later loaded read:
-         |  COMPILED: build ---------\
-         |  INTERPRETED: [interp, source] >-- argv --> procsitter.run
-         |  EXECUTABLE: [source] ----/                (caps enforced)
--        |    on Windows: [<#! interpreter>, <its args>, source] (O-40)
-+        |    only where 'apps' says 'executable: true'; no '#!'
-+        |    is read, on any system (O-41, exploration R-110)
-         |                                                |
-         |                                     raw stdout/stderr, files
-         |                                                |
-diff --git a/hwut/engine/operations/diagnosis.py b/hwut/engine/operations/diagnosis.py
-index 4a3e43a..385ddcc 100644
---- a/hwut/engine/operations/diagnosis.py
-+++ b/hwut/engine/operations/diagnosis.py
-@@ -73,15 +73,15 @@ def launch_detail_of(command):
-     """
-     RETURN: str, why the command cannot be called, where the reason is
-                  one a file can show: 'not executable: no x bit, and
--                 no language calls an interpreter for it'
-+                 it is started as it stands'
-             None, where the command is a bare name or the file does
-                  not stand -- the caller says 'not found'.
-     """
-     if os.sep not in str(command): return None
-     if not os.path.isfile(command): return None
-     if os.access(command, os.X_OK): return None
--    return ("not executable: no x bit, and no language calls an "
--            "interpreter for it")
-+    #  ONLY A FILE MARKED 'executable' IS STARTED SO (exploration R-110).
-+    return "not executable: no x bit, and it is started as it stands"
- 
- 
- def signal_name_of(record):
-diff --git a/hwut/engine/operations/run/TEST/GOOD/test-provision.py--shebang.txt b/hwut/engine/operations/run/TEST/GOOD/test-provision.py--shebang.txt
-deleted file mode 100644
-index f0ecf02..0000000
---- a/hwut/engine/operations/run/TEST/GOOD/test-provision.py--shebang.txt
-+++ /dev/null
-@@ -1,11 +0,0 @@
--    a path                   '#! /bin/bash'                 -> ['bash', '<the file>']
--    no blank                 '#!/bin/sh'                    -> ['sh', '<the file>']
--    'env' names it           '#!/usr/bin/env python3'       -> ['python3', '<the file>']
--    'env -S' and arguments   '#!/usr/bin/env -S node --x'   -> ['node', '--x', '<the file>']
--    an argument              '#!/usr/bin/perl -w'           -> ['perl', '-w', '<the file>']
--    'env' alone              '#!/usr/bin/env'               -> ['env', '<the file>']
--    no '#!' line             'echo hello'                   -> ['<the file>']
--    an empty file            None                           -> ['<the file>']
--    a file that is not there None                           -> ['<the file>']
--SUCCESS: shebang read
--<hwut-end>
-diff --git a/hwut/engine/operations/run/TEST/test-provision.py b/hwut/engine/operations/run/TEST/test-provision.py
-index 9b04ba2..28941b7 100755
---- a/hwut/engine/operations/run/TEST/test-provision.py
-+++ b/hwut/engine/operations/run/TEST/test-provision.py
-@@ -10,7 +10,6 @@
- #         containment          { features: ["engine.operations.run.cap_named_in_report", "engine.operations.run.partial_streams_delivered"] }
- #         loaded               { features: ["engine.operations.run.loaded_same_shape", "engine.operations.run.absent_recording_reported"] }
- #         same_shape           { features: ["engine.operations.run.loaded_same_shape"] }
--#         shebang              { features: ["engine.operations.run.shebang_read_by_hwut"] }
- #         source_kinds         { features: ["engine.operations.run.argv_from_source_kind"] }
- #         stages               { features: ["engine.operations.run.wrong_slot_refused"] }
- #         subjects             { features: ["engine.operations.run.channels_and_declared_files_are_subjects"] }
-@@ -519,40 +518,6 @@ def test_stages():
-     _verdict(ok, "the wiring is data, and its law lives at the door.")
- 
- 
--def test_shebang():
--    """RETURN: None. A program of no known language, read by its '#!'
--    line: what 'shebang_argv' calls, for each form of the line (ruled
--    2026-12-17, intend/59 N-9; on Windows hwut does what POSIX's kernel
--    does). MEASURED before (d108252, windows-latest): such a program was
--    started directly and did not start ('WinError 193'); 1092 ok, 480
--    fail, and with the reading 1209 ok, 363 fail."""
--    import tempfile
--    from hwut.engine.operations.run.core import shebang_argv
--    directory = tempfile.mkdtemp()
--    try:
--        for label, first in (("a path",                 "#! /bin/bash"),
--                             ("no blank",               "#!/bin/sh"),
--                             ("'env' names it",         "#!/usr/bin/env python3"),
--                             ("'env -S' and arguments", "#!/usr/bin/env -S node --x"),
--                             ("an argument",            "#!/usr/bin/perl -w"),
--                             ("'env' alone",            "#!/usr/bin/env"),
--                             ("no '#!' line",           "echo hello"),
--                             ("an empty file",          None)):
--            path = os.path.join(directory, "test-x")
--            with open(path, "w") as fh:
--                if first is not None: fh.write(first + "\necho hello\n")
--            argv = shebang_argv(path)
--            shown = [("<the file>" if word == path else word) for word in argv]
--            print("    %-24s %-30r -> %s" % (label, first, shown))
--        print("    %-24s %-30r -> %s" % ("a file that is not there", None,
--              ["<the file>" if w.endswith("absent") else w
--               for w in shebang_argv(os.path.join(directory, "absent"))]))
--    finally:
--        import shutil
--        shutil.rmtree(directory)
--    print("SUCCESS: shebang read")
--
--
- if __name__ == "__main__":
-     HwutRunner(
-         argv       = sys.argv,
-@@ -565,7 +530,6 @@ if __name__ == "__main__":
-             "absent_application":   test_absent_application,
-             "loaded":               test_loaded,
-             "same_shape":           test_same_shape,
--            "shebang":              test_shebang,
-             "source_kinds":         test_source_kinds,
-             "stages":               test_stages,
-             "containment":          test_containment_reaches_the_report,
-diff --git a/hwut/engine/operations/run/core.py b/hwut/engine/operations/run/core.py
-index 103dfd2..03314ca 100644
---- a/hwut/engine/operations/run/core.py
-+++ b/hwut/engine/operations/run/core.py
-@@ -86,7 +86,6 @@ DESCRIPTION
- ______________________________________________________________________________
- """
- import codecs
--import os
- import re
- from   dataclasses import dataclass
- from   pathlib     import Path
-@@ -224,45 +223,15 @@ def application_argv(configuration, choice_name):
-                                      else configuration.stem
-         argv = [str(configuration.build_directory / artifact)]
-     else:
--        path = str(Path(configuration.test_directory)
--                   / configuration.source_file)
--        argv = shebang_argv(path) if os.name == "nt" else [path]
-+        #  STARTED AS IT STANDS (exploration R-110): marked 'executable'
-+        #  under 'apps'; hwut reads no '#!' line (O-41, O-40 struck).
-+        argv = [str(Path(configuration.test_directory)
-+                    / configuration.source_file)]
-     if choice_name is not None:
-         argv.append(str(choice_name))
-     return argv
- 
- 
--def shebang_argv(path):
--    """
--    RETURN: list[str], the call of the file 'path' by the interpreter
--                 its '#!' line names -- the program's NAME, to be
--                 resolved by hwut ('auxiliary/command.resolve'), its
--                 arguments, then 'path':
--
--                     #! /bin/bash             -> ["bash", path]
--                     #! /usr/bin/env python3  -> ["python3", path]
--                     #! /usr/bin/perl -w      -> ["perl", "-w", path]
--
--            [path], where the file has no '#!' line or cannot be read.
--
--    WINDOWS STARTS NO SCRIPT BY ITS FIRST LINE; POSIX's kernel does.
--    hwut does here what the kernel does there, so that one tree means
--    the same on every system (intend/59 N-9, operations O-40).
--    """
--    try:
--        with open(path, "rb") as fh: first = fh.readline(256)
--    except OSError:
--        return [path]
--    if not first.startswith(b"#!"): return [path]
--    word_list = first[2:].decode("utf-8", "replace").split()
--    if not word_list: return [path]
--    program = os.path.basename(word_list[0].replace("\\", "/"))
--    if program == "env" and len(word_list) > 1:
--        rest = word_list[1:]
--        if rest[0] == "-S": rest = rest[1:]
--        return rest + [path] if rest else [path]
--    return [program] + word_list[1:] + [path]
--
- 
- #  A CHARACTER SHOWN (intend/62, ruled 2026-12-18; run O-72): '␛' (U+241B,
- #  SYMBOL FOR ESCAPE) and a code of fixed width -- '␛xNN' a raw byte that
-diff --git a/hwut/engine/operations/run/stage_execute.py b/hwut/engine/operations/run/stage_execute.py
-index 304cb19..7699361 100644
---- a/hwut/engine/operations/run/stage_execute.py
-+++ b/hwut/engine/operations/run/stage_execute.py
-@@ -25,7 +25,7 @@ from   .core                      import (Supply, scratch_dir_of,
-                                           read_all,
-                                           read_all_timed)
- from   .provider                  import I_ExecuteProvider
--from   ..configuration            import caps_of
-+from   ..configuration            import caps_of, E_SourceKind
- from   .containment               import token_of, detail_of
- 
- 
-@@ -114,7 +114,16 @@ class StageExecute(I_ExecuteProvider):
-             #  that stands, callable, and still cannot start (its '#!'
-             #  interpreter absent). A file that does not stand was never
-             #  made -- the test's.
--            if self.detail is None and (os.sep not in str(argv[0])
-+            #  AN INTERPRETER THE CONFIGURATION NAMES (exploration R-110)
-+            #  and the platform lacks is the platform's, by name or path.
-+            #  Not an 'execute' command: its first word is the test's.
-+            interpreter   = getattr(self.configuration, "interpreter", None)
-+            interpreted_f = getattr(self.configuration, "source_kind",
-+                                    None) is E_SourceKind.INTERPRETED \
-+                            and bool(interpreter) \
-+                            and str(argv[0]) == str(interpreter[0])
-+            if self.detail is None and (interpreted_f
-+                                        or os.sep not in str(argv[0])
-                                         or os.path.isfile(argv[0])):
-                 self.detail = "'%s' cannot be called here" \
-                               % _wanted_program(argv[0])
-diff --git a/hwut/engine/orchestrator/exploration/RATIONALE.txt b/hwut/engine/orchestrator/exploration/RATIONALE.txt
-index 327b3e7..90c8cc7 100644
---- a/hwut/engine/orchestrator/exploration/RATIONALE.txt
-+++ b/hwut/engine/orchestrator/exploration/RATIONALE.txt
-@@ -3087,3 +3087,32 @@ DECISION  Ruled 2026-12-14 (by voice): "not as a service for the user,
-           under hwut's own writes.
-           MEASURED: auxiliary test-revision.py (moved there by 'hwut.move').
- COST      One layering line: 'support/test_writing -> auxiliary'.
-+
-+
-+R-110 A TEST STARTS AS ITS CONFIGURATION SAYS, NEVER BY ITS '#!' LINE
++E-259 A TEST PAGE STARTS A FACE BY ITS INTERPRETER, NOT BY ITS SHIM
 +                                                                 (2026-12-20)
-+PROBLEM   A test application of no known language -- no 'language' in
-+          its header, its extension claimed by no 'language-setup' entry
-+          -- was EXECUTABLE: started directly, its '#!' line read by the
-+          POSIX kernel and, on Windows, by hwut (operations O-40). The
-+          tree's own words did not say how the test starts.
-+DECISION  RULED 2026-12-20 (intend/59 N-16, (a)). A test application
-+          starts in one of three ways, each stated:
-+            - INTERPRETED: 'language' in its header, or its extension in
-+              'language-setup' (R-73);
-+            - COMPILED: 'build { }';
-+            - BY A COMMAND: 'execute' (the file is the command's input);
-+            - AS IT STANDS: 'executable: true' in its 'apps' entry of
-+              'hwut.conf'. A file carrying 'hwut { }' is text: its
-+              header cannot say 'executable', and is refused naming
-+              'language' and 'language-setup'.
-+          An application that states none of them is refused at
-+          exploration: "no interpreter for '<file>': ..." with the
-+          remedy. Alike on every system.
-+COST      A root names its languages (hwut's own did already;
-+          'fixture_root' gives a fixture '.sh' and '.py'). The word
-+          'executable' stands again, now in an 'apps' entry; inside
-+          'build { }' it stays refused for 'target' (o-48).
-+GRAVEYARD - Refusing on Windows only: a page green on Linux, red on
-+            Windows, found late.
-+          - Reading '#!' (O-40): struck by operations O-41.
-diff --git a/hwut/engine/orchestrator/exploration/README.txt b/hwut/engine/orchestrator/exploration/README.txt
-index 1c8d9ca..3835428 100644
---- a/hwut/engine/orchestrator/exploration/README.txt
-+++ b/hwut/engine/orchestrator/exploration/README.txt
-@@ -355,7 +355,10 @@ reaches.
-                 application files and carries their specifications.
- 
- One file is described by exactly one carrier. 'hwut.conf' describes only
--files that carry no header. A file that carries a header and is also named
-+files that carry no header. An 'apps' entry alone may say
-+'executable: true': the file -- a program of the system, or a script
-+whose start is the system's business -- is started as it stands. A file
-+carrying 'hwut { }' is text and never says it (R-110). A file that carries a header and is also named
- under 'apps' is a TEST DIRECTORY ERROR.
- 
- Nothing above the TEST directory is consulted. 'hwut.propagate global.conf'
-@@ -686,7 +689,10 @@ HOW A FILE'S LANGUAGE IS FOUND, in this order:
-     1  the header's (or 'apps' entry's) 'language' word
-     2  the entry whose 'extensions' claims the file's extension --
-        DERIVED, and said so: 'hwut.config.show' marks it
--    3  none: the file is EXECUTABLE, and its she-bang decides
-+    3  none: the file is refused -- "no interpreter for '<file>'" --
-+       unless its 'apps' entry says 'executable: true' (then it is
-+       started as it stands) or it states a 'build'. hwut reads no
-+       '#!' line, on any system (R-110)
- 
- A language with no 'language-setup' entry is called by its own name
- (R-10): 'language: "heartfun"' calls 'heartfun test-app.hf'.
-diff --git a/hwut/engine/orchestrator/exploration/TEST/test-feature_relation.py b/hwut/engine/orchestrator/exploration/TEST/test-feature_relation.py
-index f2bfad9..9c9b379 100755
---- a/hwut/engine/orchestrator/exploration/TEST/test-feature_relation.py
-+++ b/hwut/engine/orchestrator/exploration/TEST/test-feature_relation.py
-@@ -43,6 +43,7 @@ import tempfile
- import config                                                    # noqa F401
- from   config import HwutRunner                                  # noqa F401,E402
- 
-+from hwut.support.test_writing.python import fixture_root     # noqa E402
- from hwut.engine.bookkeeper.api import Bookkeeper               # noqa E402
- from hwut.engine.orchestrator.exploration import reader         # noqa E402
- from   hwut.engine.orchestrator.exploration.feature_relation \
-@@ -112,7 +113,7 @@ def _tree(root):
-     """RETURN: None. A tree of four TEST directories below 'root' -- one
-     whose tests link nothing -- a feature file of the past beside one,
-     and the book verdicts written by the bookkeeper."""
--    _write(root, "HWUT_ROOT/setup.conf", "hwut {\n}\n")
-+    fixture_root.write(os.path.join(root, "HWUT_ROOT", "setup.conf"))
-     _write(root, "engine/compare/core/TEST/hwut-features.conf",
-            'features {\n  childs { line-pairing { } }\n}\n')
-     _test(root, "engine/compare/core/TEST/test-pair.sh",
-@@ -171,7 +172,7 @@ def test_names():
-     """RETURN: None. Prints how '$<name>' resolves down the confs."""
-     root = tempfile.mkdtemp(prefix="hwut-features-")
-     try:
--        _write(root, "HWUT_ROOT/setup.conf", "hwut {\n}\n")
-+        fixture_root.write(os.path.join(root, "HWUT_ROOT", "setup.conf"))
-         _write(root, "demo/hwut.conf",
-                'hwut {\n    features { names: { p: "demo.rust", '
-                'q: "game" } }\n}\n')
-diff --git a/hwut/engine/orchestrator/exploration/configuration_tree.py b/hwut/engine/orchestrator/exploration/configuration_tree.py
-index d313f92..f9b535d 100644
---- a/hwut/engine/orchestrator/exploration/configuration_tree.py
-+++ b/hwut/engine/orchestrator/exploration/configuration_tree.py
-@@ -324,6 +324,9 @@ class TestAppSpec:
-     position_db:        dict = None       # key -> Position (root)
-     choice_position_db: dict = None       # choice -> {key: Position}
-     doc:                str | None = None # what the test is about (R-90)
-+    #  R-110: an 'apps' entry's word that the file is started AS IT
-+    #  STANDS -- no interpreter. A header cannot say it.
-+    executable_f:       bool = False
- 
- 
- @dataclass(frozen=True, slots=True)
-@@ -493,6 +496,9 @@ class CTestApp:
-     #  R-73: True where 'language' was DERIVED from the file's extension
-     #  through 'language-setup', not stated by the header. Never silent.
-     language_derived_f: bool = False
-+    #  R-110: started as it stands, no interpreter; an 'apps' entry's
-+    #  word only.
-+    executable_f: bool = False
-     #  THE PLATFORMS ITS OWN CARRIER NAMES IN 'caps.platform' (plan/50
-     #  PF-5c): name -> (file, Position), from every 'caps' of the header
-     #  (or of its 'apps' entry) -- the root's, each choice's, 'build's,
-diff --git a/hwut/engine/orchestrator/exploration/explorer.py b/hwut/engine/orchestrator/exploration/explorer.py
-index 2a45d80..1f44b48 100644
---- a/hwut/engine/orchestrator/exploration/explorer.py
-+++ b/hwut/engine/orchestrator/exploration/explorer.py
-@@ -22,6 +22,7 @@ from .              import reader
- from .              import satisfiability
- from .fault         import Fault, E_FaultKind
- from .              import provenance
-+from .configuration_tree import E_Origin
- from .configuration_tree import (CTestApp, CTestAppSet, DirectorySpec,
-                                  caps_platform_position_db,
-                             TestParameters)
-@@ -45,6 +46,35 @@ def _execute_interactive_refused(app):
-     return fault_list
- 
- 
-+def _start_refused(app):
-+    """
-+    RETURN: list[Fault], one fault where 'app' names no way to be started
-+            -- no language (stated, or claimed by its extension in
-+            'language-setup'), no 'build', no 'execute' command, and not
-+            marked 'executable' under 'apps' (R-110); empty, else.
-+
-+    hwut never reads a file's first line to find its interpreter: the
-+    configuration says how a test starts, on every system alike.
-+    """
-+    if app.language is not None or app.executable_f: return []
-+    for p in (app.root, *app.choice_db.values()):
-+        if p is None: continue
-+        if p.execute is not None: return []         # the command says it
-+        if p.build is not None and p.build.framework is not None:
-+            return []
-+    if app.origin is E_Origin.CONF:
-+        remedy = ("state 'language', name its extension in "
-+                  "'language-setup', state 'execute', or mark it "
-+                  "'executable: true' under 'apps'")
-+    else:
-+        remedy = ("state 'language' in its header, name its extension "
-+                  "in 'language-setup', or state 'execute'")
-+    carrier = finder.CONF_NAME if app.origin is E_Origin.CONF \
-+              else app.source_file
-+    return [Fault(E_FaultKind.TYPE, carrier, app.position,
-+                  "no interpreter for '%s': %s" % (app.source_file, remedy))]
-+
-+
- def _constraint_module_set(app_db, directory):
-     """
-     RETURN: set[str], the absolute path of every constraint module a choice
-@@ -199,6 +229,11 @@ def explore(directory, inherited=None):
-     field, 'app_defaults' parameter by parameter.
-     """
-     fault_list = []
-+    #  HOW A TEST STARTS IS JUDGED WHERE THE ROOT SPEAKS (R-110): its
-+    #  'language-setup' stands there alone (R-73). A directory explored
-+    #  without the spec handed down from its root cannot know its
-+    #  languages, and judges no start.
-+    root_known_f = inherited is not None
- 
-     #  hwut.conf FIRST: its 'ignore' governs the walk, its 'apps' carries
-     #  the header-less files.
-@@ -262,6 +297,7 @@ def explore(directory, inherited=None):
-             continue
-         app = _resolve(spec, directory_spec, directory)
-         pair_fault_list = _execute_interactive_refused(app) \
-+                          + (_start_refused(app) if root_known_f else []) \
-                           + _constraint_module_refused(app, directory, spec,
-                                                        directory_spec)
-         if pair_fault_list:
-@@ -284,6 +320,7 @@ def explore(directory, inherited=None):
-             continue
-         app = _resolve(spec, directory_spec, directory)
-         pair_fault_list = _execute_interactive_refused(app) \
-+                          + (_start_refused(app) if root_known_f else []) \
-                           + _constraint_module_refused(app, directory, spec,
-                                                        directory_spec)
-         if pair_fault_list:
-@@ -375,6 +412,7 @@ def _resolve(spec, directory_spec=None, directory=None):
-                     position    = spec.position,
-                     origin_db   = origin_db,
-                     doc         = getattr(spec, "doc", None),
-+                    executable_f = getattr(spec, "executable_f", False),
-                     carrier_caps_platform_db = caps_platform_position_db(
-                         [spec.root_parameters, *spec.choice_db.values()])
-                     or None)
-diff --git a/hwut/engine/orchestrator/exploration/validator.py b/hwut/engine/orchestrator/exploration/validator.py
-index 9424e50..d926fe8 100644
---- a/hwut/engine/orchestrator/exploration/validator.py
-+++ b/hwut/engine/orchestrator/exploration/validator.py
-@@ -149,6 +149,7 @@ def validate_header(hwut_node, file, origin=E_Origin.HEADER,
-     title       = None
-     doc         = None
-     language    = None
-+    executable_f = False
-     choice_db   = {}
-     choice_position_db = {}
-     choices_f   = False
-@@ -163,6 +164,19 @@ def validate_header(hwut_node, file, origin=E_Origin.HEADER,
-             doc = _string(entry, file, fault_list)
-         elif entry.key == "language":
-             language = _string(entry, file, fault_list)
-+        elif entry.key == "executable":
-+            #  STARTED AS IT STANDS (R-110): an 'apps' entry says it of a
-+            #  file that may be a program of the system. A file carrying
-+            #  'hwut { }' is text; it is read by an interpreter.
-+            if origin is not E_Origin.CONF:
-+                fault_list.append(Fault(
-+                    E_FaultKind.VOCABULARY, file, entry.key_position,
-+                    "'executable' is said in 'hwut.conf' under 'apps': a "
-+                    "file carrying 'hwut { }' is text, read by its "
-+                    "language's interpreter -- state 'language', or name "
-+                    "the extension in 'language-setup'"))
-+            else:
-+                executable_f = bool(_bool(entry, file, fault_list))
-         elif entry.key == "choices":
-             choices_f = True
-             choice_db = _choices(entry, file, fault_list,
-@@ -195,7 +209,8 @@ def validate_header(hwut_node, file, origin=E_Origin.HEADER,
-                        position           = hwut_node.position,
-                        position_db        = position_db,
-                        choice_position_db = choice_position_db,
--                       doc                = doc), fault_list
-+                       doc                = doc,
-+                       executable_f       = executable_f), fault_list
- 
- 
- def validate_conf(hwut_node, file):
-diff --git a/hwut/engine/orchestrator/run/TEST/GOOD/test-caps-platform.py--none.txt b/hwut/engine/orchestrator/run/TEST/GOOD/test-caps-platform.py--none.txt
-index 195d7d7..85e0168 100644
---- a/hwut/engine/orchestrator/run/TEST/GOOD/test-caps-platform.py--none.txt
-+++ b/hwut/engine/orchestrator/run/TEST/GOOD/test-caps-platform.py--none.txt
-@@ -5,6 +5,7 @@ $ hwut.run --plain --jobs=1 --deterministic   [exit 0]
- $ hwut.config.show --no-default test-slow.sh   [exit 0]
-     "test-slow.sh" {
-         title: "Slow"
-+        language: "bash"                          # derived: extension -> 'language-setup'
-         choices {                                 # app
-             - {
-                 caps {
-diff --git a/hwut/engine/orchestrator/run/TEST/GOOD/test-caps-platform.py--show.txt b/hwut/engine/orchestrator/run/TEST/GOOD/test-caps-platform.py--show.txt
-index 044286f..ced421c 100644
---- a/hwut/engine/orchestrator/run/TEST/GOOD/test-caps-platform.py--show.txt
-+++ b/hwut/engine/orchestrator/run/TEST/GOOD/test-caps-platform.py--show.txt
-@@ -1,6 +1,7 @@
- $ hwut.config.show --no-default test-slow.sh   [exit 0]
-     "test-slow.sh" {
-         title: "Slow"
-+        language: "bash"                          # derived: extension -> 'language-setup'
-         choices {                                 # app
-             - {
-                 caps {
-diff --git a/hwut/engine/orchestrator/run/TEST/GOOD/test-provision-unbooked.py--interpreter.txt b/hwut/engine/orchestrator/run/TEST/GOOD/test-provision-unbooked.py--interpreter.txt
-index 3cb7a26..3a9c605 100644
---- a/hwut/engine/orchestrator/run/TEST/GOOD/test-provision-unbooked.py--interpreter.txt
-+++ b/hwut/engine/orchestrator/run/TEST/GOOD/test-provision-unbooked.py--interpreter.txt
-@@ -1,8 +1,8 @@
- $ hwut.run   [exit 4]
-     START test-ok.sh
-     END   test-ok.sh ................................................... [OK]
--    START test-shb.sh
--    END   test-shb.sh ...................................... no-launch [SKIP]
-+    START test-shb.nsi
-+    END   test-shb.nsi ..................................... no-launch [SKIP]
-     RESULTS: 1 ok, 0 fail, 1 skip
-     NOTE: platform 'local' NOT PROVIDED (provide): an interpreter or program not to be called ('/no/such/interpreter' cannot be called here); 1 case(s) skipped, not booked; take it out: '--exclude-local'.
-     NOTE: verdicts for revision=fixture
-diff --git a/hwut/engine/orchestrator/run/TEST/GOOD/test-provision-unbooked.py--noxbit.txt b/hwut/engine/orchestrator/run/TEST/GOOD/test-provision-unbooked.py--noxbit.txt
-index e4d28b3..699845b 100644
---- a/hwut/engine/orchestrator/run/TEST/GOOD/test-provision-unbooked.py--noxbit.txt
-+++ b/hwut/engine/orchestrator/run/TEST/GOOD/test-provision-unbooked.py--noxbit.txt
-@@ -1,11 +1,11 @@
- $ hwut.run   [exit 1]
--    START test-nox.sh
--    END   test-nox.sh ...................................... no-launch [FAIL]
-+    START test-nox
-+    END   test-nox ......................................... no-launch [FAIL]
-     START test-ok.sh
-     END   test-ok.sh ................................................... [OK]
-     RESULTS: 1 ok, 1 fail
-     NOTE: verdicts for revision=fixture
--    book: test-nox.sh false test-app-launch-failed
-+    book: test-nox false test-app-launch-failed
-     book: test-ok.sh true ok
- SUCCESS: the platform's failures leave the book alone; the test's are booked.
- <hwut-end>
-diff --git a/hwut/engine/orchestrator/run/TEST/test-provision-unbooked.py b/hwut/engine/orchestrator/run/TEST/test-provision-unbooked.py
-index e75ae83..627ac72 100755
---- a/hwut/engine/orchestrator/run/TEST/test-provision-unbooked.py
-+++ b/hwut/engine/orchestrator/run/TEST/test-provision-unbooked.py
-@@ -37,10 +37,13 @@
- #              and exits 77 on 'local': behaviour -- red, booked false,
- #              exit 1 (intend/56 K-2).
- # meant        test-m77.sh states 'exit: 77' and exits 77: green, booked.
--# interpreter  test-shb.sh's '#!' names '/no/such/interpreter': the same,
--#              the NOTE names the interpreter; no row is written.
--# noxbit       test-nox.sh has no x bit and no language calls it: red,
--#              booked 'false test-app-launch-failed', exit 1.
-+# interpreter  test-shb.nsi's language 'nosuch' names the interpreter
-+#              '/no/such/interpreter' in 'language-setup': the same, the
-+#              NOTE names the interpreter; no row is written. (Before
-+#              2026-12-20 its '#!' line named it; hwut reads none since,
-+#              exploration R-110.)
-+# noxbit       test-nox, marked 'executable: true' under 'apps', has no x
-+#              bit: red, booked 'false test-app-launch-failed', exit 1.
- # disk         the disk floor above any disk ('free_disk_min_mb'): no
- #              room -- the platform's (ruled 2026-12-09): no line, no row
- #              written, the NOTE 'no room on the disk', exit 4. MEASURED
-@@ -142,15 +145,23 @@ def test_meant(root):
- 
- def test_interpreter(root):
-     """RETURN: bool. An interpreter the platform lacks: skipped, no row."""
--    test(root, "test-shb.sh", "#! /no/such/interpreter\n", "echo x\n")
-+    test(root, "test-shb.nsi", "", "echo x\n")
-     run(root)
-     book(root)
-     return True
- 
- 
- def test_noxbit(root):
--    """RETURN: bool. No x bit: the test's own fault, booked red."""
--    test(root, "test-nox.sh", "", "echo x\n", mode=0o644)
-+    """RETURN: bool. No x bit on a file started as it stands: the test's
-+    own fault, booked red."""
-+    path = os.path.join(root, "TEST", "test-nox")
-+    with open(path, "w") as fh: fh.write("echo x\n")
-+    os.chmod(path, 0o644)
-+    with open(os.path.join(root, "TEST", "GOOD", "test-nox.txt"), "w") as fh:
-+        fh.write("x\n<hwut-end>\n")
-+    with open(os.path.join(root, "TEST", "hwut.conf"), "w") as fh:
-+        fh.write('hwut { apps { "test-nox" { title: "test-nox"\n'
-+                 '                            executable: true } } }\n')
-     run(root)
-     book(root)
-     return True
-@@ -163,8 +174,16 @@ def test_disk(root):
-     return True
- 
- 
--ROOT = tree() if sys.argv[1] != "disk" \
--       else tree("hwut {\n    free_disk_min_mb: 999999999\n}\n")
-+ROOT = {"disk":        tree("hwut {\n    free_disk_min_mb: 999999999\n}\n"),
-+        #  A LANGUAGE WHOSE INTERPRETER THIS MACHINE LACKS (R-110: the
-+        #  configuration names it).
-+        "interpreter": tree("hwut {\n"
-+                            "    language-setup {\n"
-+                            "        bash   { extensions: [\".sh\"] }\n"
-+                            "        nosuch { extensions:  [\".nsi\"]\n"
-+                            "                 interpreter: \"/no/such/interpreter\" }\n"
-+                            "    }\n"
-+                            "}\n")}.get(sys.argv[1]) or tree()
- try:
-     ok_f = {"device": test_device, "meant": test_meant,
-             "interpreter": test_interpreter,
-diff --git a/hwut/engine/orchestrator/run/coverage_dispatcher.py b/hwut/engine/orchestrator/run/coverage_dispatcher.py
-index b7ac492..27c015e 100644
---- a/hwut/engine/orchestrator/run/coverage_dispatcher.py
-+++ b/hwut/engine/orchestrator/run/coverage_dispatcher.py
-@@ -63,7 +63,7 @@ def coverage_setup_of(app, configuration, demand, entry):
-     if app.language is None:
-         raise CoverageRefused(
-             "'%s' has no language: coverage needs one to know its tool. "
--            "State 'language' in its header, or claim its extension in "
-+            "State 'language', or claim its extension in "
-             "'language-setup' of 'HWUT_ROOT/setup.conf'." % app.source_file)
-     if entry is None:
-         raise CoverageRefused(
-diff --git a/hwut/services/TEST/GOOD/test-book-defects-3.sh--not-executable.txt b/hwut/services/TEST/GOOD/test-book-defects-3.sh--not-executable.txt
-index 9067f09..0069236 100644
---- a/hwut/services/TEST/GOOD/test-book-defects-3.sh--not-executable.txt
-+++ b/hwut/services/TEST/GOOD/test-book-defects-3.sh--not-executable.txt
++PROBLEM   Test pages started faces as 'bin/hwut.<face>' -- sh scripts. On
++          Windows a program started from Python is a Win32 program or
++          nothing: 24 cases failed 'WinError 193' (test-support 20,
++          test-complete 2, test-faces, test-urgency; windows-latest,
++          cf6ab4b). Under intend/59 N-16 nothing is started by its '#!'.
++DECISION  RULED 2026-12-20 (intend/59 o-8 -> N-17). '_launch.py', which
++          holds the face -> module table, gives
++            face_argv(face)  [sys.executable, "-m", "hwut.services._launch",
++                              face] -- None where no face has the name;
++            face_env(env)    the environment with the directory holding
++                             'hwut' first on PYTHONPATH, as a shim sets it;
++          and its '__main__' takes a face's name where it takes a module,
++          setting argv[0] to the name, as 'main()' does. A page writes
++          'subprocess.run(face_argv("hwut.support") + words,
++          env=face_env())'. The shims stay: a person in a clone types them.
++COST      'test-complete entry' shows "through the face 'hwut'" where it
++          showed "through 'bin/hwut'". Shell pages that run '$BIN/hwut.*'
++          under bash are left: bash reads the shim on every system.
++GRAVEYARD - '[sys.executable, "-m", "hwut.services.<face>"]' written in each
++            page: the module is not the face's name ('hwut.support' runs
++            'hwut.services.lib.support.core'); a second table.
+diff --git a/hwut/services/TEST/GOOD/test-complete.py--entry.txt b/hwut/services/TEST/GOOD/test-complete.py--entry.txt
+index 2d4821e3..90512505 100644
+--- a/hwut/services/TEST/GOOD/test-complete.py--entry.txt
++++ b/hwut/services/TEST/GOOD/test-complete.py--entry.txt
 @@ -1,5 +1,5 @@
- == hwut.run
--        test-n.py  x   application launch failed  (not executable: no x bit, and no language calls an interpreter for it)
-+        test-n  x   application launch failed  (not executable: no x bit, and it is started as it stands)
- == hwut.play
--  RESOLVED   test-n.py: not executable: no x bit, and no language calls an interpreter for it
-+  RESOLVED   test-n: not executable: no x bit, and it is started as it stands
- <hwut-end>
-diff --git a/hwut/services/TEST/GOOD/test-config-show.py--labels.txt b/hwut/services/TEST/GOOD/test-config-show.py--labels.txt
-index fb63a24..ae10a75 100644
---- a/hwut/services/TEST/GOOD/test-config-show.py--labels.txt
-+++ b/hwut/services/TEST/GOOD/test-config-show.py--labels.txt
-@@ -9,6 +9,7 @@ $ hwut.config.show --no-default
  
-     "test-a.py" {
-         title: "A"
-+        language: "python"                        # derived: extension -> 'language-setup'
-         choices {                                 # app
-             one {
-                 tolerance {
-@@ -29,6 +30,7 @@ $ hwut.config.show --no-default
+---- through 'bin/hwut' ---
++--- through the face 'hwut' ---
+     'hwut.run --f'           status 0, '--fail\n--format\n', stderr ''
+     'hwut.r'                 status 0, 'hwut.run\n', stderr ''
+     'hwut.run --format='     status 0, 'junit\nplain\n', stderr ''
+diff --git a/hwut/services/TEST/test-complete.py b/hwut/services/TEST/test-complete.py
+index 3768fa37..54747de9 100755
+--- a/hwut/services/TEST/test-complete.py
++++ b/hwut/services/TEST/test-complete.py
+@@ -57,6 +57,7 @@ import tempfile
+ from   config import HwutRunner                                  # noqa F401,E402
+ from hwut.services import _complete                              # noqa: E402
+ from hwut.services._complete_setup import text_of                # noqa: E402
++from hwut.services._launch import face_argv, face_env            # noqa: E402
+ from hwut.support.test_writing.python import fixture_root   # noqa: E402
  
-     "test-b.py" {
-         title: "B"
-+        language: "python"                        # derived: extension -> 'language-setup'
-         choices {                                 # app
-             - {
-             }
-@@ -44,6 +46,7 @@ $ hwut.config.show --no-default
- $ hwut.config.show test-b.py --no-default
-     "test-b.py" {
-         title: "B"
-+        language: "python"                        # derived: extension -> 'language-setup'
-         choices {                                 # app
-             - {
-             }
-@@ -68,6 +71,7 @@ $ hwut.config.show test-b.py --no-default
- $ hwut.config.show test-b.py --no-default
-     "test-b.py" {
-         title: "B"
-+        language: "python"                        # derived: extension -> 'language-setup'
-         choices {                                 # app
-             - {
-             }
-diff --git a/hwut/services/TEST/GOOD/test-cov_run.py--unmeasurable.txt b/hwut/services/TEST/GOOD/test-cov_run.py--unmeasurable.txt
-index 4560ded..cc2ab7b 100644
---- a/hwut/services/TEST/GOOD/test-cov_run.py--unmeasurable.txt
-+++ b/hwut/services/TEST/GOOD/test-cov_run.py--unmeasurable.txt
-@@ -12,7 +12,7 @@ $ hwut.cov.run -o <out>
-     | END   :           b .............................. no data [NO REC] [ ]    ||0
-     | START test-sh.sh  s                                                        ||1
-     | END   :           s ....................... not measurable [NO REC] [ ]    ||0
--    | NOTE  NOT MEASURABLE test-k.ksh: 'test-k.ksh' has no language: coverage needs one to know its tool. State 'language' in its header, or claim its extension in 'language-setup' of 'HWUT_ROOT/setup.conf'.
-+    | NOTE  NOT MEASURABLE test-k.ksh: 'test-k.ksh' has no language: coverage needs one to know its tool. State 'language', or claim its extension in 'language-setup' of 'HWUT_ROOT/setup.conf'.
-     | NOTE  NOT MEASURABLE test-sh.sh: language 'bash' names no coverage tool in 'language-setup'; tools hwut drives: 'coverage', 'gcov', 'kcov', 'witness'
-     | 
-     | ==============================================================================
-diff --git a/hwut/services/TEST/GOOD/test-play.sh--silent.txt b/hwut/services/TEST/GOOD/test-play.sh--silent.txt
-index baf3119..20b5e57 100644
---- a/hwut/services/TEST/GOOD/test-play.sh--silent.txt
-+++ b/hwut/services/TEST/GOOD/test-play.sh--silent.txt
-@@ -2,8 +2,8 @@ STATUS: 3
- STDOUT {
-     
-     EXPLAIN  test-mute.sh, choice None
--      REQUEST    ['<work>/suite/TEST/test-mute.sh']
--      RESOLVED   <work>/suite/TEST/test-mute.sh -> <path>
-+      REQUEST    ['bash', 'test-mute.sh']
-+      RESOLVED   bash -> <path>
-       CWD        <work>/suite/TEST
-       call[0]    containment ok-completed   exit 0   wall <t>s
-       REPORT     ok
-diff --git a/hwut/services/TEST/GOOD/test-play.sh--why.txt b/hwut/services/TEST/GOOD/test-play.sh--why.txt
-index e3c96ad..6cb8adc 100644
---- a/hwut/services/TEST/GOOD/test-play.sh--why.txt
-+++ b/hwut/services/TEST/GOOD/test-play.sh--why.txt
-@@ -2,8 +2,8 @@ STATUS: 3
- STDOUT {
-     
-     EXPLAIN  test-wrong.sh, choice None
--      REQUEST    ['<work>/suite/TEST/test-wrong.sh']
--      RESOLVED   <work>/suite/TEST/test-wrong.sh -> <path>
-+      REQUEST    ['bash', 'test-wrong.sh']
-+      RESOLVED   bash -> <path>
-       CWD        <work>/suite/TEST
-       call[0]    containment fail-completed   exit 3   wall <t>s
-       REPORT     ok
-diff --git a/hwut/services/TEST/test-book-defects-3.sh b/hwut/services/TEST/test-book-defects-3.sh
-index 473362a..2ee40ff 100755
---- a/hwut/services/TEST/test-book-defects-3.sh
-+++ b/hwut/services/TEST/test-book-defects-3.sh
-@@ -216,16 +216,19 @@ PYPE
-         echo "== the file"
-         cat p.txt ;;
-     not-executable)
--        printf '#! /usr/bin/env python3\n# @hwut { choices: ["x"] }\nprint("hi")\nprint("<hwut-end>")\n' \
--            > test-n.py
--        chmod +x test-n.py
-+        #  STARTED AS IT STANDS, marked so under 'apps' (exploration
-+        #  R-110): without its x bit it cannot start -- the test's fault.
-+        printf '#! /bin/sh\necho hi\necho "<hwut-end>"\n' > test-n
-+        printf 'hwut { apps { "test-n" { choices: ["x"]\n                       executable: true } } }\n' \
-+            > hwut.conf
-+        chmod +x test-n
-         record
--        "$BIN/hwut.accept" --whole test-n.py > /dev/null 2>&1
--        chmod -x test-n.py
-+        "$BIN/hwut.accept" --whole test-n > /dev/null 2>&1
-+        chmod -x test-n
-         echo "== hwut.run"
-         "$BIN/hwut.run" --no-colour 2>&1 | grep "launch failed"
-         echo "== hwut.play"
--        "$BIN/hwut.play" test-n.py x --plain 2>&1 | grep "RESOLVED" | shown ;;
-+        "$BIN/hwut.play" test-n x --plain 2>&1 | grep "RESOLVED" | shown ;;
-     stability-names)
-         page test-f.sh 'choices: ["x"]' \
-              'N=$(cat "$(dirname "$0")/n" 2>/dev/null || echo 0)' \
-diff --git a/hwut/services/TEST/test-config-show.py b/hwut/services/TEST/test-config-show.py
-index 2ca4780..e655064 100755
---- a/hwut/services/TEST/test-config-show.py
-+++ b/hwut/services/TEST/test-config-show.py
-@@ -70,6 +70,7 @@ from config import HwutRunner                                # noqa: F401
+ HWUT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(
+@@ -302,10 +303,10 @@ def test_entry():
+     try:
+         env = dict(os.environ, PYTHONPATH=os.path.dirname(HWUT),
+                    HWUT_COMPLETE_DB=written_table(root))
+-        banner("through 'bin/hwut'")
++        banner("through the face 'hwut'")
+         for line in ("hwut.run --f", "hwut.r", "hwut.run --format="):
+-            done = subprocess.run([os.path.join(BIN, "hwut"),
+-                                   "--command-line-complete", "bash", line],
++            done = subprocess.run(face_argv("hwut") +
++                                  ["--command-line-complete", "bash", line],
+                                   env=env, capture_output=True, text=True)
+             print("    %-24r status %i, %r, stderr %r"
+                   % (line, done.returncode, done.stdout, done.stderr))
+@@ -325,9 +326,10 @@ def test_setup():
+     root = tempfile.mkdtemp()
+     try:
+         output = os.path.join(root, "db.py")
+-        done = subprocess.run([os.path.join(BIN, "hwut"),
+-                               "--command-line-setup", "--output=" + output],
+-                              capture_output=True, text=True, cwd=root)
++        done = subprocess.run(face_argv("hwut") +
++                              ["--command-line-setup", "--output=" + output],
++                              capture_output=True, text=True, cwd=root,
++                              env=face_env())
+         banner("written and compiled")
+         print("    status %i, stderr %r" % (done.returncode, done.stderr))
+         print("    first word: %s" % done.stdout.split()[0])
+@@ -344,9 +346,10 @@ def test_setup():
+                   % (face, face in name_db["FACE_TUPLE"], bool(row_list),
+                      "--glob" in spelling_set))
+         banner("a word setup does not take")
+-        done = subprocess.run([os.path.join(BIN, "hwut"),
+-                               "--command-line-setup", "--force"],
+-                              capture_output=True, text=True, cwd=root)
++        done = subprocess.run(face_argv("hwut") +
++                              ["--command-line-setup", "--force"],
++                              capture_output=True, text=True, cwd=root,
++                              env=face_env())
+         print("    status %i, %s" % (done.returncode, done.stderr.strip()))
+     finally:
+         shutil.rmtree(root)
+diff --git a/hwut/services/TEST/test-urgency.sh b/hwut/services/TEST/test-urgency.sh
+index aa11c7e3..ef6345e0 100755
+--- a/hwut/services/TEST/test-urgency.sh
++++ b/hwut/services/TEST/test-urgency.sh
+@@ -104,9 +104,12 @@ fi
+ if [ "$1" == "crash" ]; then
+     mkdir -p fake/bidict
+     printf 'import ctypes\nctypes.string_at(0)\n' > fake/bidict/__init__.py
+-    PYTHONPATH="$WORK/fake" python3 - "$BIN/hwut.run" err.txt <<'EOF'
++    #  THE FACE STARTED BY ITS INTERPRETER, no shim (intend/59 o-8).
++    PYTHONPATH="$WORK/fake:$ROOT" python3 - hwut.run err.txt <<'EOF'
+ import signal, subprocess, sys
+-done = subprocess.run([sys.argv[1], "--plain"], capture_output=True, text=True)
++from hwut.services._launch import face_argv, face_env
++done = subprocess.run(face_argv(sys.argv[1]) + ["--plain"], env=face_env(),
++                      capture_output=True, text=True)
+ print("launcher: %s" % ("killed by %s" % signal.Signals(-done.returncode).name
+                         if done.returncode < 0 else
+                         "status %i" % done.returncode))
+diff --git a/hwut/services/_launch.py b/hwut/services/_launch.py
+index eac23c80..ffc95098 100644
+--- a/hwut/services/_launch.py
++++ b/hwut/services/_launch.py
+@@ -20,6 +20,8 @@ PURPOSE: EVERY FACE STARTS HERE (adm/WORK/spec/24). In a clone every face
+     face_module_db()   face name -> module, read off the shims in a clone,
+                        or off '_launch_db' (written by the package build)
+                        where no shim stands
++    face_argv(face)    the argv that starts a face on every system, for a
++    face_env()         test page: the interpreter named, no shim (o-8)
+     launch(module, face)   the face's module run under the reaction
+     main()             the entry point of every installed face
  
- from hwut.services.lib.config.show import main
- from hwut.auxiliary.shown_path import root_masked  # noqa E402
-+from hwut.support.test_writing.python import fixture_root  # noqa E402
+@@ -89,6 +91,35 @@ def face_module_db():
+     return dict(FACE_MODULE_DB)
  
  
- FILE_DB = {
-@@ -97,6 +98,8 @@ def build_directory(extra_db=None):
-     for name, content in dict(FILE_DB, **(extra_db or {})).items():
-         os.makedirs(os.path.dirname(os.path.join(directory, name)),
-                     exist_ok=True)
-+        if name.endswith("HWUT_ROOT/setup.conf"):
-+            content = fixture_root.text_of(content)   # V-20, R-110
-         with open(os.path.join(directory, name), "w") as fh:
-             fh.write(content)
-     return directory
-diff --git a/hwut/services/TEST/test-cov_run.py b/hwut/services/TEST/test-cov_run.py
-index 02cb45e..1ba8ed6 100755
---- a/hwut/services/TEST/test-cov_run.py
-+++ b/hwut/services/TEST/test-cov_run.py
-@@ -654,10 +654,14 @@ def test_unmeasurable():
-         "    }\n}\n",
-         "        bash   { extensions:  [\".sh\"] }\n    }\n}\n"))
-     test = os.path.join(root, "suite", "TEST")
-+    #  'test-k.ksh' has no language: started as it stands, marked so
-+    #  under 'apps' (exploration R-110).
-+    with open(os.path.join(test, "hwut.conf"), "w") as fh:
-+        fh.write('hwut { apps { "test-k.ksh" { choices: ["k"]\n'
-+                 '                             executable: true } } }\n')
-     for name, body in (("test-sh.sh", "#! /bin/sh\n# @hwut { choices: "
-                                        "[\"s\"] }\n"),
--                       ("test-k.ksh", "#! /bin/sh\n# @hwut { choices: "
--                                      "[\"k\"] }\n")):
-+                       ("test-k.ksh", "#! /bin/sh\n")):
-         path = os.path.join(test, name)
-         with open(path, "w") as fh:
-             fh.write(body + 'echo %s\necho "<hwut-end>"\n' % name[5])
-diff --git a/hwut/services/TEST/test-gate.py b/hwut/services/TEST/test-gate.py
-index 25abf18..8d31b87 100755
---- a/hwut/services/TEST/test-gate.py
-+++ b/hwut/services/TEST/test-gate.py
-@@ -110,7 +110,10 @@ def fixture():
-     put(test, "hwut.conf", "hwut { }\n")
-     put(test, "test-old.py", SCRIPT % ("Old", "old"), True)
-     put(good, "test-old.py.txt", "old\n<hwut-end>\n")
--    put(test, "test-old.py.backup", SCRIPT % ("Old", "old"), True)
-+    #  '.backup' names no language: the header states it (R-110).
-+    put(test, "test-old.py.backup",
-+        (SCRIPT % ("Old", "old")).replace('{ title:', '{ language: "python"\n#         title:'),
-+        True)
-     put(test, "test-new.py", SCRIPT % ("New", "new"), True)
-     put(test, "test-two.py", TWO, True)
-     put(good, "test-two.py--a.txt", "two a\n<hwut-end>\n")
-diff --git a/hwut/services/TEST/test-play.sh b/hwut/services/TEST/test-play.sh
-index 3716af1..0ebf469 100755
---- a/hwut/services/TEST/test-play.sh
-+++ b/hwut/services/TEST/test-play.sh
-@@ -76,6 +76,7 @@ face() {                # <args...> -- status, stdout, stderr
-                      | sed -E 's/wall [0-9.]+s/wall <t>s/;
-                                s/\(digest: [A-Za-z0-9_-]+\)/(digest: <tag>)/;
-                                s/^(  RESOLVED   [^ ]+ -> ).*/\1<path>/;
-+                               /^  RESOLVED +-> /d;
-                                /^ +-> /d' \
-                      | sed 's/^/    /'; echo "}"
-     if [ -s err.txt ]; then
-diff --git a/hwut/support/test_writing/python/fixture_root.py b/hwut/support/test_writing/python/fixture_root.py
-index d7311fb..7e5268d 100644
---- a/hwut/support/test_writing/python/fixture_root.py
-+++ b/hwut/support/test_writing/python/fixture_root.py
-@@ -18,7 +18,9 @@ determinism law, O-30).
-         | python3 -m hwut.support.test_writing.python.fixture_root \\
-                   tree/HWUT_ROOT/setup.conf
- 
--The block goes LAST into the FIRST 'hwut {' block of the text. A text without one
-+The block goes LAST into the FIRST 'hwut {' block of the text, and with
-+it, where the page states none, a 'language-setup' naming '.sh' (bash)
-+and '.py' (python3): hwut reads no '#!' line (exploration R-110). A text without one
- is written as it stands: a page that writes a broken or an empty root
- conf means it.
- ______________________________________________________________________________
-@@ -35,6 +37,15 @@ GET_DATA_TEXT = ("    get_data { revision:             \"%s\"\n"
-                  "               local_changes_hint:   \"commit\" }\n"
-                  % FIXTURE_REVISION)
- 
-+#  HOW A FIXTURE'S TESTS START (exploration R-110): hwut reads no '#!'
-+#  line, so a root names its languages. A page that states its own
-+#  'language-setup' keeps it; every other fixture gets this one.
-+LANGUAGE_TEXT = ("    language-setup { bash   { extensions: [\".sh\"] }\n"
-+                 "                     python { extensions:  [\".py\"]\n"
-+                 "                              interpreter: \"python3\" } }\n")
++def face_argv(face):
++    """
++    RETURN: list of str, the argv that starts face 'face' on every system
++            -- [sys.executable, "-m", "hwut.services._launch", face] -- the
++            interpreter named, no shim, no '#!' (intend/59 N-16, o-8);
++            None, where no face carries the name 'face'.
 +
-+_LANGUAGE_SETUP_RE = re.compile(r"^\s*language-setup\b", re.MULTILINE)
++    For a test page that starts a face; the words for the face follow:
++    'subprocess.run(face_argv("hwut.support") + word_list,
++    env=face_env())'.
++    """
++    if face not in face_module_db(): return None
++    return [sys.executable, "-m", "hwut.services._launch", face]
 +
- _HWUT_BLOCK_RE = re.compile(r"^(\s*hwut\s*\{)[ \t]*\n?", re.MULTILINE)
- 
- 
-@@ -63,7 +74,9 @@ def text_of(text):
++
++def face_env(environ=None):
++    """
++    RETURN: dict, 'environ' (default: os.environ) with the directory that
++            holds the package 'hwut' first on PYTHONPATH -- what a shim in
++            'bin/' sets, so that '-m hwut...' finds this hwut.
++    """
++    environ = dict(os.environ if environ is None else environ)
++    top = os.path.dirname(os.path.dirname(os.path.dirname(
++              os.path.abspath(__file__))))
++    rest = environ.get("PYTHONPATH")
++    environ["PYTHONPATH"] = top + (os.pathsep + rest if rest else "")
++    return environ
++
++
+ def face_of(module):
      """
-     RETURN: str, 'text' with the fixture's 'get_data' block as the LAST
-                  entry of its first 'hwut {' block -- any 'get_data' it
--                 states replaced -- if it has a 'hwut {' block;
-+                 states replaced -- and, where it states no
-+                 'language-setup', LANGUAGE_TEXT after it, if it has a
-+                 'hwut {' block;
-             str, 'text' unchanged, else.
+     RETURN: str, the face that runs 'module' -- 'hwut.run' for
+@@ -380,5 +411,11 @@ if __name__ == "__main__":
+     if len(sys.argv) < 2:
+         sys.stderr.write("REFUSED: '_launch' needs the module to run\n")
+         sys.exit(2)
+-    _module = sys.argv.pop(1)
+-    launch(_module)
++    #  A FACE'S NAME IS TAKEN AS WELL ('hwut.support'): it stands for its
++    #  module, and is the face's own argv[0], as 'main()' sets it.
++    _word = sys.argv.pop(1)
++    _module = face_module_db().get(_word)
++    if _module is None:
++        launch(_word)
++    sys.argv[0] = _word
++    launch(_module, _word)
+diff --git a/hwut/services/lib/features/TEST/test-faces.py b/hwut/services/lib/features/TEST/test-faces.py
+index f4bcb80f..7717f5cd 100755
+--- a/hwut/services/lib/features/TEST/test-faces.py
++++ b/hwut/services/lib/features/TEST/test-faces.py
+@@ -84,6 +84,7 @@ from hwut.engine.orchestrator.exploration import feature_db      # noqa E402
+ from hwut.engine.orchestrator.exploration import feature_link    # noqa E402
+ from hwut.support.test_writing.python import fixture_root   # noqa: E402
+ from hwut.auxiliary.shown_path import marked_path   # noqa: E402
++from hwut.services._launch import face_argv              # noqa: E402
  
-     LAST, so that every line the page wrote keeps its number: a fault a
-@@ -82,7 +95,8 @@ def text_of(text):
-     if i >= len(text): return text
-     head = text[:i].rstrip(" \t")
-     if not head.endswith("\n"): head += "\n"
--    return head + GET_DATA_TEXT + text[i:]
-+    language = "" if _LANGUAGE_SETUP_RE.search(text) else LANGUAGE_TEXT
-+    return head + GET_DATA_TEXT + language + text[i:]
+ DB_HEAD = "reqif_id ; (feature)\n"
  
+@@ -360,10 +361,9 @@ def run_sanitize():
+                                 "b/TEST/test-gone.sh": ""})
+     fx.test(root, "b/TEST/test-gone.sh", ['features: ["retired.long.ago"]'])
+     env = dict(os.environ, PYTHONPATH=os.path.dirname(config.HWUT_DIRECTORY))
+-    bin_dir = os.path.join(config.HWUT_DIRECTORY, "bin")
  
- def write(path, text="hwut {\n}\n"):
+     def face(*argv):
+-        done = subprocess.run([os.path.join(bin_dir, argv[0])] + list(argv[1:]),
++        done = subprocess.run(face_argv(argv[0]) + list(argv[1:]),
+                               cwd=root, capture_output=True, text=True,
+                               env=env)
+         print(">>> %s" % " ".join(argv))
+diff --git a/hwut/services/lib/support/TEST/test-support.py b/hwut/services/lib/support/TEST/test-support.py
+index 02c37b43..b80afc01 100755
+--- a/hwut/services/lib/support/TEST/test-support.py
++++ b/hwut/services/lib/support/TEST/test-support.py
+@@ -64,6 +64,7 @@ HWUT = config.HWUT_DIRECTORY
+ BIN  = os.path.join(HWUT, "bin")
+ sys.path.insert(0, os.path.dirname(HWUT))
+ from hwut.services.lib.support import core                  # noqa: E402
++from hwut.services._launch import face_argv, face_env       # noqa: E402
+ 
+ EXPORT_RE = re.compile(r"\bexport\s+([A-Za-z_][A-Za-z0-9_]*)=")
+ RESULT_RE = re.compile(r"^RESULTS: (\d+) ok, (\d+) fail")
+@@ -95,8 +96,9 @@ def face(*word_list, merged_f=False):
+     'merged_f': its talk -- the NOTE under MAKE IT IMPORTABLE -- stands in
+     'stdout' where the face said it (intend/55 o-1: the splitter flushes
+     stdout before every line of talk)."""
+-    return subprocess.run([os.path.join(BIN, "hwut.support")] + list(word_list),
+-                          stdout=subprocess.PIPE, text=True,
++    #  THE INTERPRETER NAMED, no shim (intend/59 N-16, o-8).
++    return subprocess.run(face_argv("hwut.support") + list(word_list),
++                          stdout=subprocess.PIPE, text=True, env=face_env(),
+                           stderr=subprocess.STDOUT if merged_f
+                                  else subprocess.PIPE)
+ 
+diff --git a/hwut/services/lib/viewers/keyed/TEST/test-screen.py b/hwut/services/lib/viewers/keyed/TEST/test-screen.py
+index c9bc8f3d..2bbc65f7 100755
+--- a/hwut/services/lib/viewers/keyed/TEST/test-screen.py
++++ b/hwut/services/lib/viewers/keyed/TEST/test-screen.py
+@@ -44,6 +44,7 @@ sys.path.insert(0, os.path.dirname(VUT))
+ from hwut.support.test_writing.python.hwut_vterm import (Terminal,   # noqa: E402
+                                                         LibraryMissing)
+ from hwut.support.test_writing.python import fixture_root   # noqa: E402
++from hwut.services._launch import face_argv              # noqa: E402
+ 
+ ROW_N, COLUMN_N = 12, 100
+ 
+@@ -90,8 +91,8 @@ def session(key_list, observe=None):
+     try:
+         with Terminal(ROW_N, COLUMN_N, settle_s=0.3) as terminal:
+             if observe is not None: observe(terminal)
+-            terminal.run([os.path.join(VUT, "bin", "hwut.merge"),
+-                          "--all"], cwd=directory, env=ENVIRONMENT,
++            terminal.run(face_argv("hwut.merge") + ["--all"],
++                         cwd=directory, env=ENVIRONMENT,
+                          start_s=30)
+             terminal.expect("OUTPUT of", 30)
+             if observe is None: shown(terminal)
