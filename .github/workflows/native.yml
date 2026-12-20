@@ -23,7 +23,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: fschaef/hwut
-          ref: 4119f49778e3234f572e6f1d7838d02ac0e8cb8e
+          ref: c99e361f64274e09fe8059a0c36724b89ee8af49
           path: tree
       - uses: actions/checkout@v4
         with:
@@ -44,7 +44,7 @@ jobs:
         run: |
           export PYTHONPATH="$GITHUB_WORKSPACE/tree"
           cd tree/hwut && python "$GITHUB_WORKSPACE/probe-repo/probe/imports.py" "$GITHUB_WORKSPACE/tree"
-      - name: "census on 1b9f087 + O_BINARY sinks"
+      - name: "census (probe/args.txt narrows it)"
         continue-on-error: true
         timeout-minutes: 45
         run: |
@@ -52,7 +52,7 @@ jobs:
           export PYTHONPATH="$GITHUB_WORKSPACE/tree"
           ( cd tree && git apply --whitespace=nowarn "$GITHUB_WORKSPACE/probe-repo/probe/probe-b.patch"; echo "PATCH rc=$?" )
           cd tree/hwut
-          python -m hwut.services._launch hwut.services.run --plain > "$RUNNER_TEMP/census.txt" 2>&1 && rc=0 || rc=$?
+          python -m hwut.services._launch hwut.services.run --plain $(cat "$GITHUB_WORKSPACE/probe-repo/probe/args.txt" 2>/dev/null) > "$RUNNER_TEMP/census.txt" 2>&1 && rc=0 || rc=$?
           bash "$GITHUB_WORKSPACE/probe-repo/probe/summary.sh" CENSUS "$RUNNER_TEMP/census.txt" $rc
           python "$GITHUB_WORKSPACE/probe-repo/probe/failures.py" "$RUNNER_TEMP/census.txt" . > "$RUNNER_TEMP/failures.txt" 2>&1
           cat "$RUNNER_TEMP/failures.txt"
