@@ -1389,6 +1389,48 @@ index 5ab17f2..1e793ea 100644
      if record is None: return ()
      if record_only: return tuple(sorted(record.file_db))
      return tuple(sorted({measure for entry in record.file_db.values()
+diff --git a/hwut/engine/coverage/readers/cobertura.py b/hwut/engine/coverage/readers/cobertura.py
+index f4b886c..291619e 100644
+--- a/hwut/engine/coverage/readers/cobertura.py
++++ b/hwut/engine/coverage/readers/cobertura.py
+@@ -56,6 +56,7 @@ DESCRIPTION
+ ______________________________________________________________________________
+ """
+ from xml.etree import ElementTree
++from hwut.auxiliary.path_anchor import anchored_f
+ 
+ from .reader import (CCoverageFramework, CCoverageFormat,
+                       line_record_of, language_of, register)
+@@ -147,7 +148,7 @@ def _rooted(path, source_list):
+     path as written.
+     """
+     import os
+-    if os.path.isabs(path): return path
++    if anchored_f(path): return path
+     for source in source_list:
+         joined = os.path.join(source, path)
+         if os.path.isfile(joined): return joined
+diff --git a/hwut/engine/coverage/readers/reader.py b/hwut/engine/coverage/readers/reader.py
+index 16faadb..b5c3d7e 100644
+--- a/hwut/engine/coverage/readers/reader.py
++++ b/hwut/engine/coverage/readers/reader.py
+@@ -65,6 +65,7 @@ DESCRIPTION
+ ______________________________________________________________________________
+ """
+ import os
++from hwut.auxiliary.path_anchor import anchored_f
+ from abc import ABC
+ from fnmatch import fnmatch
+ 
+@@ -400,7 +401,7 @@ def relative_path(path, source_root):
+     This is where an ABSOLUTE path the tool emitted is discarded for
+     good: after this, no record names a machine.
+     """
+-    if not os.path.isabs(path):
++    if not anchored_f(path):
+         return os.path.normpath(path).replace(os.sep, "/")
+     try:    relative = os.path.relpath(path, source_root)
+     except ValueError:
 diff --git a/hwut/engine/operations/TEST/test-build-log.py b/hwut/engine/operations/TEST/test-build-log.py
 index 3a4270a..a1367d2 100755
 --- a/hwut/engine/operations/TEST/test-build-log.py
@@ -3276,10 +3318,10 @@ index 6045b94..6b81a88 100755
  
  def test_lost():
 diff --git a/hwut/engine/orchestrator/run/TEST/test-bubble.py b/hwut/engine/orchestrator/run/TEST/test-bubble.py
-index 89fee35..cfc31c5 100755
+index 89fee35..32aeae8 100755
 --- a/hwut/engine/orchestrator/run/TEST/test-bubble.py
 +++ b/hwut/engine/orchestrator/run/TEST/test-bubble.py
-@@ -175,12 +175,12 @@ ______________________________________________________________________________
+@@ -175,18 +175,19 @@ ______________________________________________________________________________
  """
  import os
  import re
@@ -3293,7 +3335,25 @@ index 89fee35..cfc31c5 100755
  from hwut.engine.orchestrator.exploration import tree_explorer   # noqa E402
  from hwut.engine.orchestrator.plan.wish import parse_wish        # noqa E402
  from hwut.engine.orchestrator.run.orchestrate import orchestrate  # noqa E402
-@@ -334,7 +334,7 @@ def test_local():
+ from hwut.engine.orchestrator.exploration.task_list import \
+                                               SelectionError      # noqa E402
+ from hwut.support.test_writing.python import fixture_root   # noqa: E402
++from hwut.support.test_writing.python import stand_in       # noqa: E402
+ from hwut.auxiliary.shown_path import root_masked  # noqa E402
+ 
+ LINUX = ('{ name: "linux", kind: "container", image: "hwut-dev", '
+@@ -317,9 +318,7 @@ def podman_bin(status):
+             machine has; PATH is never narrowed (E-197).
+     """
+     directory = tempfile.mkdtemp(prefix="hwut_bubble_bin_")
+-    with open(os.path.join(directory, "podman"), "w") as fh:
+-        fh.write("#! /bin/sh\nexit %i\n" % status)
+-    os.chmod(os.path.join(directory, "podman"), 0o755)
++    stand_in.program(directory, "podman", exit_status=status)
+     return directory
+ 
+ 
+@@ -334,7 +333,7 @@ def test_local():
      try:
          decided(root, ["--exclude-platform", "linux"])
      finally:
@@ -3302,7 +3362,7 @@ index 89fee35..cfc31c5 100755
      print("SUCCESS: decided, the inner bubble of a bubble not run run here.")
  
  
-@@ -344,7 +344,7 @@ def test_refused():
+@@ -344,7 +343,7 @@ def test_refused():
      try:
          decided(root, [])
      finally:
@@ -3311,7 +3371,7 @@ index 89fee35..cfc31c5 100755
      root = tree()
      try:
          os.makedirs(os.path.join(root, "HWUT"), exist_ok=True)
-@@ -353,7 +353,7 @@ def test_refused():
+@@ -353,7 +352,7 @@ def test_refused():
              fh.write("[[iverilog]]\n    Icarus Verilog.\n")
          decided(root, [])
      finally:
@@ -3320,7 +3380,7 @@ index 89fee35..cfc31c5 100755
      print("SUCCESS: refused at the call, every such conf named.")
  
  
-@@ -364,13 +364,13 @@ def test_first():
+@@ -364,13 +363,13 @@ def test_first():
      try:
          decided(root, ["-p", "local", "-p", "linux"], first_on_path(bin_dir))
      finally:
@@ -3336,7 +3396,7 @@ index 89fee35..cfc31c5 100755
      print("SUCCESS: the first defined of those specified.")
  
  
-@@ -389,7 +389,7 @@ def test_below():
+@@ -389,7 +388,7 @@ def test_below():
              fh.write('hwut { requires: ["ghdl"] }\n')
          decided(root, ["--exclude-platform", "linux"])
      finally:
@@ -3345,7 +3405,7 @@ index 89fee35..cfc31c5 100755
      print("SUCCESS: the directory not entered, its sibling run.")
  
  
-@@ -456,7 +456,7 @@ def test_header():
+@@ -456,7 +455,7 @@ def test_header():
          for line in (done.stdout + done.stderr).splitlines():
              print("    %s" % root_masked(line, root, "<root>"))
      finally:
@@ -3354,7 +3414,7 @@ index 89fee35..cfc31c5 100755
      print("SUCCESS: outside the wish silent; an application on another "
            "platform than its directory's runs here with its toolbox.")
  
-@@ -492,7 +492,7 @@ def test_excluded():
+@@ -492,7 +491,7 @@ def test_excluded():
                  print("    %s" % seconds_cut(re.sub(r"\s*\|\|\d+$", "",
                                                      line)))
      finally:
@@ -3363,7 +3423,7 @@ index 89fee35..cfc31c5 100755
      print("SUCCESS: a platform not available refused before the run; one "
            "whose setup fails leaves its cases skipped, unbooked, the others "
            "run.")
-@@ -505,7 +505,7 @@ def test_toolbox():
+@@ -505,7 +504,7 @@ def test_toolbox():
          decided(root, ["--exclude-local", "-p", "linux"],
                  first_on_path(bin_dir))
      finally:
@@ -3372,7 +3432,7 @@ index 89fee35..cfc31c5 100755
      print("SUCCESS: run here, the applications' tools from linux.")
  
  
-@@ -549,7 +549,7 @@ def test_untouched():
+@@ -549,12 +548,11 @@ def test_untouched():
                       "" if before == after
                       else "  -- NEW: %s" % sorted(set(after) - set(before))))
      finally:
@@ -3381,6 +3441,36 @@ index 89fee35..cfc31c5 100755
      print("SUCCESS: a bubble not run leaves no trace.")
  
  
+-_HERE_PODMAN = """#! %s
+-# A CONTAINER THAT IS THIS MACHINE (plan/50 PF-C): 'image inspect' stands;
++_HERE_PODMAN = """# A CONTAINER THAT IS THIS MACHINE (plan/50 PF-C): 'image inspect' stands;
+ # 'run -d' and 'rm -f' are noted; 'exec ... -w <dir> <container> <prog>'
+ # runs <prog> of the tool directory beside this file, in <dir>.
+ import os, sys
+@@ -580,7 +578,11 @@ if argv[0] == "exec":
+     note("exec in %%s: %%s" %% (os.path.basename(cwd), " ".join(command)))
+     os.chdir(cwd)
+ %s
+-    os.execv(os.path.join(here, "tools", command[0]), command)
++    tool = os.path.join(here, "tools", command[0])
++    if os.name == "nt":                     # no exec of a script there
++        import subprocess
++        sys.exit(subprocess.call(["sh", tool] + command[1:]))
++    os.execv(tool, command)
+ sys.exit(9)
+ """
+ 
+@@ -593,9 +595,7 @@ def here_podman_bin(before=""):
+             of Python (indented four) run before a tool is executed.
+     """
+     directory = tempfile.mkdtemp(prefix="hwut_bubble_here_")
+-    path = os.path.join(directory, "podman")
+-    with open(path, "w") as fh: fh.write(_HERE_PODMAN % (sys.executable, before))
+-    os.chmod(path, 0o755)
++    stand_in.python_program(directory, "podman", _HERE_PODMAN % before)
+     os.makedirs(os.path.join(directory, "tools"))
+     tool = os.path.join(directory, "tools", "ghdl")
+     with open(tool, "w") as fh:
 @@ -629,7 +629,7 @@ def test_gone():
                  if line.strip() and line.split(";")[0] not in ("", "test"))
          call_list = calls_of(bin_dir)
@@ -3426,7 +3516,14 @@ index 89fee35..cfc31c5 100755
      print("SUCCESS: play decided as the run is.")
  
  
-@@ -841,7 +841,7 @@ def test_probe():
+@@ -835,13 +835,11 @@ def test_probe():
+             fh.write('hwut { requires: ["iverilog"] }\n')
+         print("--- the probe's program not on PATH")
+         decided(root, ["--exclude-platform", "linux"])
+-        with open(os.path.join(bin_dir, "hwut-bubble-probe"), "w") as fh:
+-            fh.write("#! /bin/sh\nexit 0\n")
+-        os.chmod(os.path.join(bin_dir, "hwut-bubble-probe"), 0o755)
++        stand_in.program(bin_dir, "hwut-bubble-probe")
          print("--- a stand-in first on PATH")
          decided(root, ["--exclude-platform", "linux"], first_on_path(bin_dir))
      finally:
@@ -3435,7 +3532,7 @@ index 89fee35..cfc31c5 100755
      print("SUCCESS: a declared tool its probe misses skips its cases, named.")
  
  
-@@ -875,7 +875,7 @@ def test_label():
+@@ -875,7 +873,7 @@ def test_label():
              shown_f = shown_f or line.startswith("PLATFORM")
              if shown_f: print("    %s" % root_masked(line, root, "<root>"))
      finally:
@@ -3672,10 +3769,10 @@ index 627ac72..42e6d93 100755
        "are booked." if ok_f else "FAILURE")
  print("<hwut-end>")
 diff --git a/hwut/engine/orchestrator/run/TEST/test-remote-host.py b/hwut/engine/orchestrator/run/TEST/test-remote-host.py
-index 7990385..61bcd81 100755
+index 7990385..514e361 100755
 --- a/hwut/engine/orchestrator/run/TEST/test-remote-host.py
 +++ b/hwut/engine/orchestrator/run/TEST/test-remote-host.py
-@@ -50,11 +50,11 @@
+@@ -50,15 +50,15 @@
  #             Nothing is probed for the host on the near side.
  import os
  import re
@@ -3686,9 +3783,37 @@ index 7990385..61bcd81 100755
  import config                                                     # noqa F401
 +from hwut.auxiliary.remove_tree import remove_tree  # noqa E402
  from hwut.support.test_writing.python import fixture_root   # noqa: E402
++from hwut.support.test_writing.python import stand_in       # noqa: E402
  
- PODMAN = """#! %s
-@@ -184,8 +184,8 @@ def run(mode=None, probe=None):
+-PODMAN = """#! %s
+-import os, sys
++PODMAN = """import os, sys
+ here = os.path.dirname(os.path.abspath(__file__))
+ argv = sys.argv[1:]
+ if argv[:2] == ["image", "inspect"]:
+@@ -79,6 +79,10 @@ if argv[0] == "exec":
+     for mode in ("foreign", "silent"):
+         if os.path.exists(os.path.join(here, mode)):
+             command = [sys.executable, os.path.join(here, mode + ".py")]
++    if os.name == "nt":            # no exec there: the call, waited for
++        import shutil, subprocess
++        found = shutil.which(command[0], path=env["PATH"]) or command[0]
++        sys.exit(subprocess.call([found] + command[1:], env=env))
+     os.execvpe(command[0], command, env)
+ sys.exit(9)
+ """
+@@ -115,9 +119,7 @@ def engine(mode=None):
+     """RETURN: str, a directory holding the stand-in 'podman', the tool
+     'ghdl' its image holds, and the mode's marker and daemon."""
+     directory = tempfile.mkdtemp(prefix="hwut_host_bin_")
+-    with open(os.path.join(directory, "podman"), "w") as fh:
+-        fh.write(PODMAN % sys.executable)
+-    os.chmod(os.path.join(directory, "podman"), 0o755)
++    stand_in.python_program(directory, "podman", PODMAN)
+     os.makedirs(os.path.join(directory, "tools"))
+     with open(os.path.join(directory, "tools", "ghdl"), "w") as fh:
+         fh.write('#! /bin/sh\necho "ghdl in $(basename "$PWD")"\n')
+@@ -184,8 +186,8 @@ def run(mode=None, probe=None):
                      if line.startswith("test-b.sh")]
          record_list = _record_row_list(os.path.join(root, "b", "TEST"))
      finally:
@@ -3846,10 +3971,10 @@ index 271a753..7e0baa7 100755
      for line in (done.stdout + done.stderr).splitlines():
          line = re.sub(r"\s+\|\|\d+$", "", line.replace(root, "<root>"))
 diff --git a/hwut/engine/platforms/TEST/test-container.py b/hwut/engine/platforms/TEST/test-container.py
-index 33663b7..5eeac63 100755
+index 33663b7..5b96c5d 100755
 --- a/hwut/engine/platforms/TEST/test-container.py
 +++ b/hwut/engine/platforms/TEST/test-container.py
-@@ -74,11 +74,11 @@ ______________________________________________________________________________
+@@ -74,21 +74,22 @@ ______________________________________________________________________________
  import ast
  import json
  import os
@@ -3861,8 +3986,33 @@ index 33663b7..5eeac63 100755
 +from hwut.auxiliary.remove_tree import remove_tree  # noqa E402
  from hwut.engine import platforms                                 # noqa E402
  from hwut.engine.platforms import container                       # noqa E402
++from hwut.support.test_writing.python import stand_in            # noqa E402
  
-@@ -176,7 +176,7 @@ class Fake:
+ PLATFORMS_DIR = os.path.join(config.HWUT_DIRECTORY, "engine", "platforms")
+ 
+-_FAKE = """#! %s
+-import json, os, sys
++_FAKE = """import json, os, sys
+ here = os.path.dirname(os.path.abspath(__file__))
+ with open(os.path.join(here, "calls.txt"), "a") as fh:
+-    fh.write(json.dumps([os.path.basename(sys.argv[0])] + sys.argv[1:]) + "\\n")
++    fh.write(json.dumps([os.path.splitext(os.path.basename(sys.argv[0]))[0]]
++                        + sys.argv[1:]) + "\\n")
+ say = json.load(open(os.path.join(here, "fake.json")))
+ word = sys.argv[1]
+ if word == "image":
+@@ -142,9 +143,7 @@ class Fake:
+     def engine(self, name, **say):
+         """RETURN: None. A fake 'name' on PATH, answering as 'say'
+         tells; the calls noted so far forgotten."""
+-        path = os.path.join(self.bin, name)
+-        with open(path, "w") as fh: fh.write(_FAKE % sys.executable)
+-        os.chmod(path, 0o755)
++        stand_in.python_program(self.bin, name, _FAKE)
+         with open(os.path.join(self.bin, "fake.json"), "w") as fh:
+             json.dump(say, fh)
+         calls = os.path.join(self.bin, "calls.txt")
+@@ -176,7 +175,7 @@ class Fake:
      def close(self):
          """RETURN: None. PATH as it was, the fixture gone."""
          os.environ["PATH"] = self.old_path
@@ -3871,7 +4021,7 @@ index 33663b7..5eeac63 100755
  
  
  def spec_of(fake, **kw):
-@@ -593,7 +593,7 @@ def test_imports():
+@@ -593,7 +592,7 @@ def test_imports():
          fh.write("import os\nfrom ...services.lib import x\n"
                   "from hwut.services import run\nfrom . import local\n")
      seen = foreign_import_list(planted, "hwut.engine.platforms")
@@ -3880,6 +4030,106 @@ index 33663b7..5eeac63 100755
      for line in seen: print("  planted, named: %s" % line)
      ok = check([
          (len(module_list) >= 3, "the helper's modules were read"),
+diff --git a/hwut/engine/platforms/container.py b/hwut/engine/platforms/container.py
+index b3211c5..1c520ec 100644
+--- a/hwut/engine/platforms/container.py
++++ b/hwut/engine/platforms/container.py
+@@ -52,7 +52,7 @@ import shutil
+ import subprocess
+ import tempfile
+ 
+-from .platform import (CStepResult, E_PlatformFailure, Platform,
++from .platform import (CStepResult, E_PlatformFailure, Platform, program_path,
+                        STEP_KEY_TUPLE)
+ 
+ KEY_TUPLE     = ("image", "recipe", "engine", "role") + STEP_KEY_TUPLE
+@@ -123,7 +123,7 @@ def stand_in_text(tool, container, program):
+ 
+ def image_stands(tool, image):
+     """RETURN: True, 'image' stands in the engine's store; False, else."""
+-    return subprocess.run([tool, "image", "inspect", image],
++    return subprocess.run([program_path(tool), "image", "inspect", image],
+                           stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL).returncode == 0
+ 
+@@ -134,7 +134,7 @@ def _build(tool, image, recipe, root, log):
+             lines, stdout and stderr merged; each line also given to
+             'log' where one is.
+     """
+-    process = subprocess.Popen([tool, "build", "-t", image, "-f",
++    process = subprocess.Popen([program_path(tool), "build", "-t", image, "-f",
+                                 os.path.abspath(recipe), "."], cwd=root,
+                                stdout=subprocess.PIPE,
+                                stderr=subprocess.STDOUT, text=True)
+@@ -431,7 +431,8 @@ def _called(argv):
+             stderr where it could not be run or ran out of time.
+     """
+     try:
+-        return subprocess.run(argv, stdout=subprocess.PIPE,
++        return subprocess.run([program_path(argv[0])] + list(argv[1:]),
++                              stdout=subprocess.PIPE,
+                               stderr=subprocess.PIPE, text=True,
+                               timeout=_LAUNCH_SEC)
+     except (OSError, subprocess.TimeoutExpired) as error:
+diff --git a/hwut/engine/platforms/platform.py b/hwut/engine/platforms/platform.py
+index d361882..8eab74d 100644
+--- a/hwut/engine/platforms/platform.py
++++ b/hwut/engine/platforms/platform.py
+@@ -45,6 +45,24 @@ from dataclasses import dataclass
+ from enum        import Enum
+ from typing      import Optional
+ 
++def program_path(name):
++    """
++    RETURN: str, the file a platform starts for the program 'name' it
++                 calls by its own choice -- 'ssh', 'scp', 'podman' --
++                 found on PATH as Windows finds a program, by the
++                 extensions of PATHEXT;
++            'name' itself, where PATH holds none: the start then fails
++                 and says so.
++
++    MEASURED (windows-latest, 2026-12-20, intend/59 N-25): a list whose
++    first word is 'ssh' started 'System32\\OpenSSH\\ssh.exe' -- Windows
++    searches its own directories before PATH -- and a 'podman.cmd' that
++    PATH names was never started by its bare name.
++    """
++    import shutil
++    return shutil.which(name) or name
++
++
+ #  THE STEPS AN ENTRY MAY GIVE A COMMAND FOR, in the order they are taken.
+ STEP_KEY_TUPLE = ("check", "setup", "launch", "shutdown", "teardown")
+ #  HOW LONG A STEP'S COMMAND MAY TAKE: a setup brings what a run needs
+diff --git a/hwut/engine/platforms/ssh.py b/hwut/engine/platforms/ssh.py
+index d866a83..fd39b49 100644
+--- a/hwut/engine/platforms/ssh.py
++++ b/hwut/engine/platforms/ssh.py
+@@ -48,6 +48,7 @@ import subprocess
+ from .daemon_cache import daemon_of, program_name, sha256_of, system_of
+ from .daemon_talk  import DaemonTalk
+ from .platform     import (CStepResult, E_PlatformFailure, Platform,
++                           program_path,
+                            STEP_KEY_TUPLE)
+ 
+ KEY_TUPLE    = ("host", "root", "key", "port", "system") + STEP_KEY_TUPLE
+@@ -104,7 +105,7 @@ class Ssh(DaemonTalk, Platform):
+                 Checking), the entry's key and port -- to the entry's host,
+                 running 'word_tuple' there.
+         """
+-        argv = ["ssh", "-o", "BatchMode=yes",
++        argv = [program_path("ssh"), "-o", "BatchMode=yes",
+                 "-o", "StrictHostKeyChecking=yes"]
+         if not tty_f:                 argv.append("-T")
+         if self.spec.get("key"):      argv += ["-i", self.spec["key"]]
+@@ -114,7 +115,7 @@ class Ssh(DaemonTalk, Platform):
+     def scp_argv(self, local, remote):
+         """RETURN: list of str, 'scp' with the options of 'ssh_argv',
+         'local' to the host's 'remote'."""
+-        argv = ["scp", "-q", "-o", "BatchMode=yes",
++        argv = [program_path("scp"), "-q", "-o", "BatchMode=yes",
+                 "-o", "StrictHostKeyChecking=yes"]
+         if self.spec.get("key"):  argv += ["-i", self.spec["key"]]
+         if self.spec.get("port"): argv += ["-P", str(self.spec["port"])]
 diff --git a/hwut/engine/procsitter/TEST/test-procsitter_interact.py b/hwut/engine/procsitter/TEST/test-procsitter_interact.py
 index 69fbe99..c6e7f79 100755
 --- a/hwut/engine/procsitter/TEST/test-procsitter_interact.py
