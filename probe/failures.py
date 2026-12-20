@@ -66,8 +66,11 @@ def first_difference(good_path, out_path):
     if good.replace(b"\r\n", b"\n") == out.replace(b"\r\n", b"\n") \
                                          .replace(b"\\", b"/"):
         return ("<separator differs only>", "")
-    if b"\r\n" in out and b"\r\n" not in good:
-        return ("<OUT has CR LF>", "")
+    #  The compare takes CR LF for LF (measured on Linux, 0eb27e78):
+    #  a CR LF is no difference, so the first line that differs is
+    #  read with line ends made alike.
+    good = good.replace(b"\r\n", b"\n")
+    out  = out.replace(b"\r\n", b"\n")
     g = good.decode("utf-8", "replace").split("\n")
     o = out.decode("utf-8", "replace").split("\n")
     for i in range(max(len(g), len(o))):
