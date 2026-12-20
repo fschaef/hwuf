@@ -25,7 +25,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: fschaef/hwut
-          ref: 0eb27e78ca45f50f61de4506d9b170223db3e446
+          ref: 97eb4f846b7b0cb1c916d48db96bfc0f11138430
           path: tree
       - uses: actions/checkout@v4
         with:
