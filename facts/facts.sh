@@ -11,7 +11,7 @@ printf 'hwut {\n}\n' | python3 -m hwut.support.test_writing.python.fixture_root 
 cd TEST
 printf '# @hwut { title: "w" }\nsleep 20\necho w\necho "<hwut-end>"\n' > test-w.sh
 printf 'w\n<hwut-end>\n' > GOOD/test-w.sh.txt
-python3 -m hwut.services.run --plain > first.txt 2>&1 &
+"$GITHUB_WORKSPACE/tree/hwut/bin/hwut.run" --plain > first.txt 2>&1 &
 first=$!
 for t in 1 2 3 4 6 8; do sleep 1; echo "FACT t~$t first.txt: $(tr '\n' '|' < first.txt | cut -c1-200) | TMP: $(ls TMP 2>&1 | tr '\n' ' ') | lock: $(ls TMP/lock 2>&1 | tr '\n' ' ')"; done
 echo "FACT holder: $(cat TMP/lock/holder.json 2>&1)"
