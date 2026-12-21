@@ -1,0 +1,23 @@
+diff --git a/hwut/services/TEST/test-deploy.sh b/hwut/services/TEST/test-deploy.sh
+index 1bf3be54..1955d4c1 100755
+--- a/hwut/services/TEST/test-deploy.sh
++++ b/hwut/services/TEST/test-deploy.sh
+@@ -108,9 +108,16 @@ run() {
+ 
+ #  THE NOMINAL, recorded with the device present.
+ echo 0 > mode
+-"$BIN/hwut.play" test-b.sh x --plain > /dev/null 2>&1
++echo "PROBE tools: make=$(command -v make) bash=$(command -v bash) sh=$(command -v sh) printf=$(command -v printf)"
++echo "PROBE make direct:"; make app 2>&1 | sed 's/^/PROBE   /'; echo "PROBE make rc=$? app=$(ls -l app 2>&1)"
++rm -f app
++echo "PROBE play x:"
++"$BIN/hwut.play" test-b.sh x --plain 2>&1 | sed 's/^/PROBE   /'
++echo "PROBE after play: $(ls TMP GOOD OUT 2>&1 | tr '\n' ' ')"
++for f in TMP/build-*; do echo "PROBE build log $f:"; cat "$f" 2>&1 | sed 's/^/PROBE   /'; done
+ "$BIN/hwut.play" test-b.sh y --plain > /dev/null 2>&1
+-"$BIN/hwut.accept" test-b.sh > /dev/null 2>&1
++"$BIN/hwut.accept" test-b.sh 2>&1 | sed 's/^/PROBE accept /'
++echo "PROBE GOOD: $(ls -l GOOD 2>&1 | tr '\n' ' ')"
+ 
+ case "$1" in
+     flashed) echo 0  > mode; run ;;
