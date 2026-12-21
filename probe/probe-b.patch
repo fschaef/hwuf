@@ -227,15 +227,1219 @@ index 69097ed..27ff692 100644
 +:/: given                                                           : windows
 +:/test-plugin.py absent                                             : windows
 +./support/test_writing/python/TEST/test-hwut_hocon.py fuzz          : windows
-diff --git a/hwut/services/lib/support/TEST/test-support.py b/hwut/services/lib/support/TEST/test-support.py
-index 48c4891..8f471d5 100755
---- a/hwut/services/lib/support/TEST/test-support.py
-+++ b/hwut/services/lib/support/TEST/test-support.py
-@@ -123,6 +123,7 @@ def results(test_dir, prologue=""):
-         env  = dict(os.environ,
-                     PATH=BIN + os.pathsep + os.environ.get("PATH", ""))
-     done = subprocess.run(argv, capture_output=True, text=True, env=env)
-+    sys.stderr.write("PROBE %s\n%s\n" % (test_dir, "\n".join(l for l in (done.stdout+done.stderr).splitlines() if 'FAIL' in l or 'ERROR' in l or 'REFUSED' in l or 'SKIP' in l)))
-     for line in done.stdout.splitlines():
-         m = RESULT_RE.match(line)
-         if m: return "RESULTS: %s ok, %s fail" % m.groups()
+diff --git a/hwut/bin/hwut b/hwut/bin/hwut
+index eb76998..373f227 100755
+--- a/hwut/bin/hwut
++++ b/hwut/bin/hwut
+@@ -5,6 +5,10 @@
+ # wish, and a wish that states nothing wants everything -- so 'hwut'
+ # runs the whole tree below the current directory.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.about b/hwut/bin/hwut.about
+index 0c7494b..c4aaefe 100755
+--- a/hwut/bin/hwut.about
++++ b/hwut/bin/hwut.about
+@@ -3,6 +3,10 @@
+ # The launcher of 'hwut.about': 'services/about.py' run as a module, from
+ # wherever 'hwut.about' is called, by PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.accept b/hwut/bin/hwut.accept
+index 2ee81c6..b9bb88b 100755
+--- a/hwut/bin/hwut.accept
++++ b/hwut/bin/hwut.accept
+@@ -3,6 +3,10 @@
+ # The launcher of 'hwut.accept': 'services/accept.py' run as a module, from
+ # wherever 'hwut.accept' is called, by PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.accept.apply b/hwut/bin/hwut.accept.apply
+index d10ef66..967dd90 100755
+--- a/hwut/bin/hwut.accept.apply
++++ b/hwut/bin/hwut.accept.apply
+@@ -4,6 +4,10 @@
+ # run as a module, from wherever 'hwut.accept.apply' is called, by
+ # PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.accept.propose b/hwut/bin/hwut.accept.propose
+index fb2b1c9..6a13e0b 100755
+--- a/hwut/bin/hwut.accept.propose
++++ b/hwut/bin/hwut.accept.propose
+@@ -4,6 +4,10 @@
+ # 'services/lib/accept/propose.py' run as a module, from wherever
+ # 'hwut.accept.propose' is called, by PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.affected b/hwut/bin/hwut.affected
+index a855cf0..b274200 100755
+--- a/hwut/bin/hwut.affected
++++ b/hwut/bin/hwut.affected
+@@ -3,6 +3,10 @@
+ # The launcher of 'hwut.affected': 'services/affected.py' run as a module, from
+ # wherever 'hwut.affected' is called, by PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.config.ignore b/hwut/bin/hwut.config.ignore
+index 0638691..7a85f50 100755
+--- a/hwut/bin/hwut.config.ignore
++++ b/hwut/bin/hwut.config.ignore
+@@ -3,6 +3,10 @@
+ # The launcher of 'hwut.config.ignore': 'services/lib/config/ignore.py' run as a module, from
+ # wherever 'hwut.config.ignore' is called, by PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.config.show b/hwut/bin/hwut.config.show
+index 3206300..75220f1 100755
+--- a/hwut/bin/hwut.config.show
++++ b/hwut/bin/hwut.config.show
+@@ -3,6 +3,10 @@
+ # The launcher of 'hwut.config.show': 'services/show.py' run as a module, from
+ # wherever 'hwut.config.show' is called, by PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.cov.conv.to_cobertura b/hwut/bin/hwut.cov.conv.to_cobertura
+index 23404d7..31297b3 100755
+--- a/hwut/bin/hwut.cov.conv.to_cobertura
++++ b/hwut/bin/hwut.cov.conv.to_cobertura
+@@ -3,6 +3,10 @@
+ # The launcher of 'hwut.cov.conv.to_cobertura': 'services/lib/cov/conv/to_cobertura.py' run as a module, from
+ # wherever 'hwut.cov.conv.to_cobertura' is called, by PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.cov.conv.to_html b/hwut/bin/hwut.cov.conv.to_html
+index b5e5514..8eeba43 100755
+--- a/hwut/bin/hwut.cov.conv.to_html
++++ b/hwut/bin/hwut.cov.conv.to_html
+@@ -3,6 +3,10 @@
+ # The launcher of 'hwut.cov.conv.to_html': 'services/lib/cov/conv/to_html.py' run as a module, from
+ # wherever 'hwut.cov.conv.to_html' is called, by PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.cov.conv.to_humans b/hwut/bin/hwut.cov.conv.to_humans
+index 13682ba..834a56a 100755
+--- a/hwut/bin/hwut.cov.conv.to_humans
++++ b/hwut/bin/hwut.cov.conv.to_humans
+@@ -3,6 +3,10 @@
+ # The launcher of 'hwut.cov.conv.to_humans': 'services/lib/cov/conv/to_humans.py' run as a module, from
+ # wherever 'hwut.cov.conv.to_humans' is called, by PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.cov.conv.to_jacoco b/hwut/bin/hwut.cov.conv.to_jacoco
+index 75bfd59..dc56b92 100755
+--- a/hwut/bin/hwut.cov.conv.to_jacoco
++++ b/hwut/bin/hwut.cov.conv.to_jacoco
+@@ -3,6 +3,10 @@
+ # The launcher of 'hwut.cov.conv.to_jacoco': 'services/lib/cov/conv/to_jacoco.py' run as a module, from
+ # wherever 'hwut.cov.conv.to_jacoco' is called, by PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.cov.conv.to_json b/hwut/bin/hwut.cov.conv.to_json
+index 79caf2e..e124023 100755
+--- a/hwut/bin/hwut.cov.conv.to_json
++++ b/hwut/bin/hwut.cov.conv.to_json
+@@ -3,6 +3,10 @@
+ # The launcher of 'hwut.cov.conv.to_json': 'services/lib/cov/conv/to_json.py' run as a module, from
+ # wherever 'hwut.cov.conv.to_json' is called, by PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.cov.conv.to_lcov b/hwut/bin/hwut.cov.conv.to_lcov
+index e5357fb..b3e13d5 100755
+--- a/hwut/bin/hwut.cov.conv.to_lcov
++++ b/hwut/bin/hwut.cov.conv.to_lcov
+@@ -3,6 +3,10 @@
+ # The launcher of 'hwut.cov.conv.to_lcov': 'services/lib/cov/conv/to_lcov.py' run as a module, from
+ # wherever 'hwut.cov.conv.to_lcov' is called, by PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.cov.conv.to_pdf b/hwut/bin/hwut.cov.conv.to_pdf
+index 0191f6e..bbf95cf 100755
+--- a/hwut/bin/hwut.cov.conv.to_pdf
++++ b/hwut/bin/hwut.cov.conv.to_pdf
+@@ -3,6 +3,10 @@
+ # The launcher of 'hwut.cov.conv.to_pdf': 'services/lib/cov/conv/to_pdf.py' run as a module, from
+ # wherever 'hwut.cov.conv.to_pdf' is called, by PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.cov.conv.to_tex b/hwut/bin/hwut.cov.conv.to_tex
+index feeb39e..cfbe3dc 100755
+--- a/hwut/bin/hwut.cov.conv.to_tex
++++ b/hwut/bin/hwut.cov.conv.to_tex
+@@ -3,6 +3,10 @@
+ # The launcher of 'hwut.cov.conv.to_tex': 'services/lib/cov/conv/to_tex.py' run as a module, from
+ # wherever 'hwut.cov.conv.to_tex' is called, by PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.cov.formats b/hwut/bin/hwut.cov.formats
+index 21c2f93..b664d29 100755
+--- a/hwut/bin/hwut.cov.formats
++++ b/hwut/bin/hwut.cov.formats
+@@ -3,6 +3,10 @@
+ # The launcher of 'hwut.cov.formats': 'services/lib/cov/formats.py' run as a module, from
+ # wherever 'hwut.cov.formats' is called, by PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.cov.run b/hwut/bin/hwut.cov.run
+index a43e700..d110762 100755
+--- a/hwut/bin/hwut.cov.run
++++ b/hwut/bin/hwut.cov.run
+@@ -3,6 +3,10 @@
+ # The launcher of 'hwut.cov.run': 'services/lib/cov/run.py' run as a module, from
+ # wherever 'hwut.cov.run' is called, by PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.daemon.build b/hwut/bin/hwut.daemon.build
+index 9d9ea3c..6175e84 100755
+--- a/hwut/bin/hwut.daemon.build
++++ b/hwut/bin/hwut.daemon.build
+@@ -3,6 +3,10 @@
+ # The launcher of 'hwut.daemon.build': 'services/daemon_build.py' run as a
+ # module, from wherever 'hwut.daemon.build' is called, by PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.dev.podman.build b/hwut/bin/hwut.dev.podman.build
+index ab69ea7..344a49e 100755
+--- a/hwut/bin/hwut.dev.podman.build
++++ b/hwut/bin/hwut.dev.podman.build
+@@ -3,6 +3,10 @@
+ # The launcher of 'hwut.dev.podman.build': 'services/lib/dev/podman/build.py' run as a module, from
+ # wherever 'hwut.dev.podman.build' is called, by PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.dev.podman.enter b/hwut/bin/hwut.dev.podman.enter
+index 27b8450..a470d06 100755
+--- a/hwut/bin/hwut.dev.podman.enter
++++ b/hwut/bin/hwut.dev.podman.enter
+@@ -3,6 +3,10 @@
+ # The launcher of 'hwut.dev.podman.enter': 'services/lib/dev/podman/enter.py' run as a module, from
+ # wherever 'hwut.dev.podman.enter' is called, by PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.diff b/hwut/bin/hwut.diff
+index 104f076..4211576 100755
+--- a/hwut/bin/hwut.diff
++++ b/hwut/bin/hwut.diff
+@@ -3,6 +3,10 @@
+ # The launcher of 'hwut.diff': 'services/lib/run/diff.py' run as a module, from
+ # wherever 'hwut.diff' is called, by PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.execute b/hwut/bin/hwut.execute
+index 3bf2a17..71d849b 100755
+--- a/hwut/bin/hwut.execute
++++ b/hwut/bin/hwut.execute
+@@ -3,6 +3,10 @@
+ # The launcher of 'hwut.execute': 'services/execute.py' run as a module, from
+ # wherever 'hwut.execute' is called, by PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.features.rename b/hwut/bin/hwut.features.rename
+index 5d13dfb..dd81438 100755
+--- a/hwut/bin/hwut.features.rename
++++ b/hwut/bin/hwut.features.rename
+@@ -4,6 +4,10 @@
+ # as a module, from wherever 'hwut.features.rename' is called, by PATH or
+ # by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.features.report b/hwut/bin/hwut.features.report
+index 99ac793..93c5ea9 100755
+--- a/hwut/bin/hwut.features.report
++++ b/hwut/bin/hwut.features.report
+@@ -3,6 +3,10 @@
+ # The launcher of 'hwut.features.report': 'services/lib/features/report.py' run as a module, from
+ # wherever 'hwut.features.report' is called, by PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.gate b/hwut/bin/hwut.gate
+index e892d05..2405e5c 100755
+--- a/hwut/bin/hwut.gate
++++ b/hwut/bin/hwut.gate
+@@ -3,6 +3,10 @@
+ # The launcher of 'hwut.gate': 'services/gate.py' run as a module, from
+ # wherever 'hwut.gate' is called, by PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.good.isolate b/hwut/bin/hwut.good.isolate
+index f7af928..bdade64 100755
+--- a/hwut/bin/hwut.good.isolate
++++ b/hwut/bin/hwut.good.isolate
+@@ -3,6 +3,10 @@
+ # The launcher of 'hwut.good.isolate': 'services/lib/good/isolate.py' run as a
+ # module, from wherever 'hwut.good.isolate' is called, by PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.good.link b/hwut/bin/hwut.good.link
+index 1f09686..3a244d6 100755
+--- a/hwut/bin/hwut.good.link
++++ b/hwut/bin/hwut.good.link
+@@ -3,6 +3,10 @@
+ # The launcher of 'hwut.good.link': 'services/lib/good/link.py' run as a
+ # module, from wherever 'hwut.good.link' is called, by PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.good.link.show b/hwut/bin/hwut.good.link.show
+index 0c4bf29..52b0b7c 100755
+--- a/hwut/bin/hwut.good.link.show
++++ b/hwut/bin/hwut.good.link.show
+@@ -3,6 +3,10 @@
+ # The launcher of 'hwut.good.link.show': 'services/lib/good/show.py' run as a
+ # module, from wherever 'hwut.good.link.show' is called, by PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.good.rebase b/hwut/bin/hwut.good.rebase
+index 70582a3..fad5fe3 100755
+--- a/hwut/bin/hwut.good.rebase
++++ b/hwut/bin/hwut.good.rebase
+@@ -3,6 +3,10 @@
+ # The launcher of 'hwut.good.rebase': 'services/lib/good/rebase.py' run as a
+ # module, from wherever 'hwut.good.rebase' is called, by PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.help b/hwut/bin/hwut.help
+index f26ece3..d5f795e 100755
+--- a/hwut/bin/hwut.help
++++ b/hwut/bin/hwut.help
+@@ -3,6 +3,10 @@
+ # The launcher of 'hwut.help': 'services/help.py' run as a module,
+ # from wherever 'hwut.help' is called, by PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.labels.add b/hwut/bin/hwut.labels.add
+index 73bfe50..a20c0f8 100755
+--- a/hwut/bin/hwut.labels.add
++++ b/hwut/bin/hwut.labels.add
+@@ -4,6 +4,10 @@
+ # as a module, from wherever 'hwut.labels.add' is called, by PATH or
+ # by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.labels.create b/hwut/bin/hwut.labels.create
+index 2fe72b6..0a228fb 100755
+--- a/hwut/bin/hwut.labels.create
++++ b/hwut/bin/hwut.labels.create
+@@ -4,6 +4,10 @@
+ # as a module, from wherever 'hwut.labels.create' is called, by PATH or
+ # by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.labels.list b/hwut/bin/hwut.labels.list
+index 6f79baf..9e14cf9 100755
+--- a/hwut/bin/hwut.labels.list
++++ b/hwut/bin/hwut.labels.list
+@@ -4,6 +4,10 @@
+ # as a module, from wherever 'hwut.labels.list' is called, by PATH or
+ # by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.labels.query b/hwut/bin/hwut.labels.query
+index 1739fa0..ae6671a 100755
+--- a/hwut/bin/hwut.labels.query
++++ b/hwut/bin/hwut.labels.query
+@@ -4,6 +4,10 @@
+ # as a module, from wherever 'hwut.labels.query' is called, by PATH or
+ # by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.labels.remove b/hwut/bin/hwut.labels.remove
+index 56aa4f8..b399f3c 100755
+--- a/hwut/bin/hwut.labels.remove
++++ b/hwut/bin/hwut.labels.remove
+@@ -4,6 +4,10 @@
+ # as a module, from wherever 'hwut.labels.remove' is called, by PATH or
+ # by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.merge b/hwut/bin/hwut.merge
+index 7d78b2d..f35da77 100755
+--- a/hwut/bin/hwut.merge
++++ b/hwut/bin/hwut.merge
+@@ -4,6 +4,10 @@
+ # 'services/lib/accept/interactive.py' run as a module, from wherever
+ # 'hwut.merge' is called, by PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.move b/hwut/bin/hwut.move
+index 6d05c5d..6487aef 100755
+--- a/hwut/bin/hwut.move
++++ b/hwut/bin/hwut.move
+@@ -3,6 +3,10 @@
+ # The launcher of 'hwut.move': 'services/move.py' run as a module,
+ # from wherever 'hwut.move' is called, by PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.plan b/hwut/bin/hwut.plan
+index 2543d42..5cf0b9c 100755
+--- a/hwut/bin/hwut.plan
++++ b/hwut/bin/hwut.plan
+@@ -3,6 +3,10 @@
+ # The launcher of 'hwut.plan': 'services/plan.py' run as a module, from
+ # wherever 'hwut.plan' is called, by PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.play b/hwut/bin/hwut.play
+index ab32584..e629d3e 100755
+--- a/hwut/bin/hwut.play
++++ b/hwut/bin/hwut.play
+@@ -3,6 +3,10 @@
+ # The launcher of 'hwut.play': 'services/lib/run/play.py' run as a module,
+ # from wherever 'hwut.play' is called, by PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.pype b/hwut/bin/hwut.pype
+index a027e30..16a44d0 100755
+--- a/hwut/bin/hwut.pype
++++ b/hwut/bin/hwut.pype
+@@ -3,6 +3,10 @@
+ # The launcher of 'hwut.pype': 'services/pype.py' run as a module, from
+ # wherever 'hwut.pype' is called, by PATH, by path, or by a she-bang line.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.remove b/hwut/bin/hwut.remove
+index 3f8ff66..0555e84 100755
+--- a/hwut/bin/hwut.remove
++++ b/hwut/bin/hwut.remove
+@@ -3,6 +3,10 @@
+ # The launcher of 'hwut.remove': 'services/remove.py' run as a module,
+ # from wherever 'hwut.remove' is called, by PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.remove.apply b/hwut/bin/hwut.remove.apply
+index cc90606..352686a 100755
+--- a/hwut/bin/hwut.remove.apply
++++ b/hwut/bin/hwut.remove.apply
+@@ -4,6 +4,10 @@
+ # run as a module, from wherever 'hwut.remove.apply' is called, by
+ # PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.remove.propose b/hwut/bin/hwut.remove.propose
+index 3d63bbf..9c42d8d 100755
+--- a/hwut/bin/hwut.remove.propose
++++ b/hwut/bin/hwut.remove.propose
+@@ -4,6 +4,10 @@
+ # run as a module, from wherever 'hwut.remove.propose' is called, by
+ # PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.rename b/hwut/bin/hwut.rename
+index 63a637b..2404f91 100755
+--- a/hwut/bin/hwut.rename
++++ b/hwut/bin/hwut.rename
+@@ -3,6 +3,10 @@
+ # The launcher of 'hwut.rename': 'services/rename.py' run as a module,
+ # from wherever 'hwut.rename' is called, by PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.renovate b/hwut/bin/hwut.renovate
+index 881c2cc..3423065 100755
+--- a/hwut/bin/hwut.renovate
++++ b/hwut/bin/hwut.renovate
+@@ -3,6 +3,10 @@
+ # The launcher of 'hwut.renovate': 'services/renovate.py' run as a
+ # module, from wherever 'hwut.renovate' is called, by PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.report b/hwut/bin/hwut.report
+index 553ff11..35cab59 100755
+--- a/hwut/bin/hwut.report
++++ b/hwut/bin/hwut.report
+@@ -3,6 +3,10 @@
+ # The launcher of 'hwut.report': 'services/report.py' run as a module,
+ # from wherever 'hwut.report' is called, by PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.report.details b/hwut/bin/hwut.report.details
+index 01aaefc..da2d3f0 100755
+--- a/hwut/bin/hwut.report.details
++++ b/hwut/bin/hwut.report.details
+@@ -3,6 +3,10 @@
+ # The launcher of 'hwut.report.details': 'services/tell.py' run as a module, from
+ # wherever 'hwut.report.details' is called, by PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.report.list b/hwut/bin/hwut.report.list
+index c052d02..3bfd34e 100755
+--- a/hwut/bin/hwut.report.list
++++ b/hwut/bin/hwut.report.list
+@@ -3,6 +3,10 @@
+ # The launcher of 'hwut.report.list': 'services/lib/report/list.py' run as a
+ # module, from wherever 'hwut.report.list' is called, by PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.report.timings b/hwut/bin/hwut.report.timings
+index ad268a5..308f517 100755
+--- a/hwut/bin/hwut.report.timings
++++ b/hwut/bin/hwut.report.timings
+@@ -3,6 +3,10 @@
+ # The launcher of 'hwut.report.timings': 'services/tell.py' run as a module, from
+ # wherever 'hwut.report.timings' is called, by PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.report.wallflowers b/hwut/bin/hwut.report.wallflowers
+index e3b6e53..1c8cef1 100755
+--- a/hwut/bin/hwut.report.wallflowers
++++ b/hwut/bin/hwut.report.wallflowers
+@@ -3,6 +3,10 @@
+ # The launcher of 'hwut.report.wallflowers': 'services/lib/report/wallflowers.py' run as a module, from
+ # wherever 'hwut.report.wallflowers' is called, by PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.run b/hwut/bin/hwut.run
+index eea4ac5..ed57c5d 100755
+--- a/hwut/bin/hwut.run
++++ b/hwut/bin/hwut.run
+@@ -3,6 +3,10 @@
+ # The launcher of 'hwut.run': 'services/run.py' run as a module, from
+ # wherever 'hwut.run' is called, by PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.run.stability b/hwut/bin/hwut.run.stability
+index 1ab0636..2db728e 100755
+--- a/hwut/bin/hwut.run.stability
++++ b/hwut/bin/hwut.run.stability
+@@ -3,6 +3,10 @@
+ # The launcher of 'hwut.run.stability': 'services/lib/run/stability.py' run as a
+ # module, from wherever 'hwut.run.stability' is called, by PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.sanitize b/hwut/bin/hwut.sanitize
+index 99c5ad2..681b30c 100755
+--- a/hwut/bin/hwut.sanitize
++++ b/hwut/bin/hwut.sanitize
+@@ -3,6 +3,10 @@
+ # The launcher of 'hwut.sanitize': 'services/sanitize.py' run as a
+ # module, from wherever it is called, by PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.sanitize.apply b/hwut/bin/hwut.sanitize.apply
+index b1a3d5f..e1e3f9e 100755
+--- a/hwut/bin/hwut.sanitize.apply
++++ b/hwut/bin/hwut.sanitize.apply
+@@ -4,6 +4,10 @@
+ # run as a module, from wherever 'hwut.sanitize.apply' is called, by
+ # PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.sanitize.book b/hwut/bin/hwut.sanitize.book
+index fd4e3e1..deba73b 100755
+--- a/hwut/bin/hwut.sanitize.book
++++ b/hwut/bin/hwut.sanitize.book
+@@ -4,6 +4,10 @@
+ # run as a module, from wherever 'hwut.sanitize.book' is called, by
+ # PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.sanitize.forget b/hwut/bin/hwut.sanitize.forget
+index 7d24112..7a56aae 100755
+--- a/hwut/bin/hwut.sanitize.forget
++++ b/hwut/bin/hwut.sanitize.forget
+@@ -4,6 +4,10 @@
+ # run as a module, from wherever 'hwut.sanitize.forget' is called, by
+ # PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.sanitize.ignore b/hwut/bin/hwut.sanitize.ignore
+index 6ff6713..213e151 100755
+--- a/hwut/bin/hwut.sanitize.ignore
++++ b/hwut/bin/hwut.sanitize.ignore
+@@ -4,6 +4,10 @@
+ # run as a module, from wherever 'hwut.sanitize.ignore' is called, by
+ # PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.sanitize.move b/hwut/bin/hwut.sanitize.move
+index bd18f66..b5249e1 100755
+--- a/hwut/bin/hwut.sanitize.move
++++ b/hwut/bin/hwut.sanitize.move
+@@ -4,6 +4,10 @@
+ # run as a module, from wherever 'hwut.sanitize.move' is called, by
+ # PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.sanitize.move_caps b/hwut/bin/hwut.sanitize.move_caps
+index b3482b8..cdcfc5d 100755
+--- a/hwut/bin/hwut.sanitize.move_caps
++++ b/hwut/bin/hwut.sanitize.move_caps
+@@ -4,6 +4,10 @@
+ # run as a module, from wherever 'hwut.sanitize.move_caps' is called, by
+ # PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.sanitize.propose b/hwut/bin/hwut.sanitize.propose
+index 0d9bd5a..4d4e318 100755
+--- a/hwut/bin/hwut.sanitize.propose
++++ b/hwut/bin/hwut.sanitize.propose
+@@ -4,6 +4,10 @@
+ # run as a module, from wherever 'hwut.sanitize.propose' is called, by
+ # PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.sanitize.remark b/hwut/bin/hwut.sanitize.remark
+index 7c524f0..442d41b 100755
+--- a/hwut/bin/hwut.sanitize.remark
++++ b/hwut/bin/hwut.sanitize.remark
+@@ -4,6 +4,10 @@
+ # run as a module, from wherever 'hwut.sanitize.remark' is called, by
+ # PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.sanitize.remove b/hwut/bin/hwut.sanitize.remove
+index b7a7437..dc7432a 100755
+--- a/hwut/bin/hwut.sanitize.remove
++++ b/hwut/bin/hwut.sanitize.remove
+@@ -4,6 +4,10 @@
+ # run as a module, from wherever 'hwut.sanitize.remove' is called, by
+ # PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.sanitize.rename b/hwut/bin/hwut.sanitize.rename
+index a59a3f9..dcd78ec 100755
+--- a/hwut/bin/hwut.sanitize.rename
++++ b/hwut/bin/hwut.sanitize.rename
+@@ -4,6 +4,10 @@
+ # run as a module, from wherever 'hwut.sanitize.rename' is called, by
+ # PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.sanitize.root b/hwut/bin/hwut.sanitize.root
+index cfc5ef9..97aa581 100755
+--- a/hwut/bin/hwut.sanitize.root
++++ b/hwut/bin/hwut.sanitize.root
+@@ -4,6 +4,10 @@
+ # run as a module, from wherever 'hwut.sanitize.root' is called, by
+ # PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.sanitize.run b/hwut/bin/hwut.sanitize.run
+index da2c84c..7abdd2a 100755
+--- a/hwut/bin/hwut.sanitize.run
++++ b/hwut/bin/hwut.sanitize.run
+@@ -4,6 +4,10 @@
+ # run as a module, from wherever 'hwut.sanitize.run' is called, by
+ # PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.sanitize.unlink_feature b/hwut/bin/hwut.sanitize.unlink_feature
+index ed0d0b4..9ac2ffe 100755
+--- a/hwut/bin/hwut.sanitize.unlink_feature
++++ b/hwut/bin/hwut.sanitize.unlink_feature
+@@ -4,6 +4,10 @@
+ # run as a module, from wherever 'hwut.sanitize.unlink_feature' is called, by
+ # PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.sanitize.unlink_good b/hwut/bin/hwut.sanitize.unlink_good
+index cd46891..e4681e1 100755
+--- a/hwut/bin/hwut.sanitize.unlink_good
++++ b/hwut/bin/hwut.sanitize.unlink_good
+@@ -4,6 +4,10 @@
+ # run as a module, from wherever 'hwut.sanitize.unlink_good' is called, by
+ # PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.support b/hwut/bin/hwut.support
+index 6c07e2e..d3d0052 100755
+--- a/hwut/bin/hwut.support
++++ b/hwut/bin/hwut.support
+@@ -3,6 +3,10 @@
+ # The launcher of 'hwut.support': 'services/lib/support/core.py' run as a
+ # module, from wherever 'hwut.support' is called, by PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/bin/hwut.verify b/hwut/bin/hwut.verify
+index 8b799d9..4e2324b 100755
+--- a/hwut/bin/hwut.verify
++++ b/hwut/bin/hwut.verify
+@@ -3,6 +3,10 @@
+ # The launcher of 'hwut.verify': 'services/verify.py' run as a module, from
+ # wherever 'hwut.verify' is called, by PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ command -v python3 > /dev/null 2>&1 \
+     || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
+ PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/hwucon/bin/hwucon.from.hocon b/hwut/hwucon/bin/hwucon.from.hocon
+index 27bf813..9e96302 100755
+--- a/hwut/hwucon/bin/hwucon.from.hocon
++++ b/hwut/hwucon/bin/hwucon.from.hocon
+@@ -3,5 +3,9 @@
+ # The launcher of 'hwucon.from.hocon': 'hwucon/cli.py' run as a module, from
+ # wherever it is called, by PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ PYTHONPATH="$HERE/../../..${PYTHONPATH:+:$PYTHONPATH}" \
+     exec python3 -m hwut.hwucon.cli from hocon "$@"
+diff --git a/hwut/hwucon/bin/hwucon.from.json b/hwut/hwucon/bin/hwucon.from.json
+index 5156d4d..4fa4d8c 100755
+--- a/hwut/hwucon/bin/hwucon.from.json
++++ b/hwut/hwucon/bin/hwucon.from.json
+@@ -3,5 +3,9 @@
+ # The launcher of 'hwucon.from.json': 'hwucon/cli.py' run as a module, from
+ # wherever it is called, by PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ PYTHONPATH="$HERE/../../..${PYTHONPATH:+:$PYTHONPATH}" \
+     exec python3 -m hwut.hwucon.cli from json "$@"
+diff --git a/hwut/hwucon/bin/hwucon.from.toml b/hwut/hwucon/bin/hwucon.from.toml
+index c855d5f..53aa840 100755
+--- a/hwut/hwucon/bin/hwucon.from.toml
++++ b/hwut/hwucon/bin/hwucon.from.toml
+@@ -3,5 +3,9 @@
+ # The launcher of 'hwucon.from.toml': 'hwucon/cli.py' run as a module, from
+ # wherever it is called, by PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ PYTHONPATH="$HERE/../../..${PYTHONPATH:+:$PYTHONPATH}" \
+     exec python3 -m hwut.hwucon.cli from toml "$@"
+diff --git a/hwut/hwucon/bin/hwucon.from.xml b/hwut/hwucon/bin/hwucon.from.xml
+index 466a629..7581c5f 100755
+--- a/hwut/hwucon/bin/hwucon.from.xml
++++ b/hwut/hwucon/bin/hwucon.from.xml
+@@ -3,5 +3,9 @@
+ # The launcher of 'hwucon.from.xml': 'hwucon/cli.py' run as a module, from
+ # wherever it is called, by PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ PYTHONPATH="$HERE/../../..${PYTHONPATH:+:$PYTHONPATH}" \
+     exec python3 -m hwut.hwucon.cli from xml "$@"
+diff --git a/hwut/hwucon/bin/hwucon.to.hocon b/hwut/hwucon/bin/hwucon.to.hocon
+index be2f846..4ecf1ca 100755
+--- a/hwut/hwucon/bin/hwucon.to.hocon
++++ b/hwut/hwucon/bin/hwucon.to.hocon
+@@ -3,5 +3,9 @@
+ # The launcher of 'hwucon.to.hocon': 'hwucon/cli.py' run as a module, from
+ # wherever it is called, by PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ PYTHONPATH="$HERE/../../..${PYTHONPATH:+:$PYTHONPATH}" \
+     exec python3 -m hwut.hwucon.cli to hocon "$@"
+diff --git a/hwut/hwucon/bin/hwucon.to.json b/hwut/hwucon/bin/hwucon.to.json
+index 9f64bab..a31364f 100755
+--- a/hwut/hwucon/bin/hwucon.to.json
++++ b/hwut/hwucon/bin/hwucon.to.json
+@@ -3,5 +3,9 @@
+ # The launcher of 'hwucon.to.json': 'hwucon/cli.py' run as a module, from
+ # wherever it is called, by PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ PYTHONPATH="$HERE/../../..${PYTHONPATH:+:$PYTHONPATH}" \
+     exec python3 -m hwut.hwucon.cli to json "$@"
+diff --git a/hwut/hwucon/bin/hwucon.to.toml b/hwut/hwucon/bin/hwucon.to.toml
+index c4a3fb8..738ae46 100755
+--- a/hwut/hwucon/bin/hwucon.to.toml
++++ b/hwut/hwucon/bin/hwucon.to.toml
+@@ -3,5 +3,9 @@
+ # The launcher of 'hwucon.to.toml': 'hwucon/cli.py' run as a module, from
+ # wherever it is called, by PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ PYTHONPATH="$HERE/../../..${PYTHONPATH:+:$PYTHONPATH}" \
+     exec python3 -m hwut.hwucon.cli to toml "$@"
+diff --git a/hwut/hwucon/bin/hwucon.to.xml b/hwut/hwucon/bin/hwucon.to.xml
+index a1d5d92..cff35f9 100755
+--- a/hwut/hwucon/bin/hwucon.to.xml
++++ b/hwut/hwucon/bin/hwucon.to.xml
+@@ -3,5 +3,9 @@
+ # The launcher of 'hwucon.to.xml': 'hwucon/cli.py' run as a module, from
+ # wherever it is called, by PATH or by path.
+ HERE=$(dirname "$(readlink -f "$0")")
++#  Git's 'readlink' on Windows answers 'D:/a/...': its ':' would split
++#  PYTHONPATH -- the POSIX form, which the system's Python is handed as
++#  its own (intend/59 N-28).
++case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
+ PYTHONPATH="$HERE/../../..${PYTHONPATH:+:$PYTHONPATH}" \
+     exec python3 -m hwut.hwucon.cli to xml "$@"
+diff --git a/hwut/services/TEST/test-sanitize-scenarios.sh b/hwut/services/TEST/test-sanitize-scenarios.sh
+index c71f291..ae228cd 100755
+--- a/hwut/services/TEST/test-sanitize-scenarios.sh
++++ b/hwut/services/TEST/test-sanitize-scenarios.sh
+@@ -92,13 +92,20 @@ python_do() {             #  <python>: run with the tree's bookkeeper at hand
+     python3 -c "import sys; sys.path.insert(0, '$ROOT'); $1"
+ }
+ 
++shell_pid() {             #  THIS shell's pid as the system knows it: Git's
++    #  bash on Windows names its own ('$$'); the process is '/proc/$$/winpid'
++    #  (intend/59 N-29). A Python child's parent there is a stub, gone when
++    #  the child ends -- measured: 'getppid' named a process already dead.
++    if [ -r /proc/$$/winpid ]; then cat /proc/$$/winpid; else echo $$; fi
++}
++
+ live_lock() {             #  <dir>: a lock held by THIS very shell
+     mkdir -p "$1/TMP/lock"
+     python_do "
+ import json, os
+ from hwut.auxiliary.directory_mutex import _process_start_time
+-json.dump({'pid': os.getppid(),
+-           'started': _process_start_time(os.getppid()),
++json.dump({'pid': $(shell_pid),
++           'started': _process_start_time($(shell_pid)),
+            'acquired': 1.0},
+           open('$1/TMP/lock/holder.json', 'w'))"
+ }
+diff --git a/hwut/services/TEST/test-sanitize.sh b/hwut/services/TEST/test-sanitize.sh
+index fe56566..cd711bf 100755
+--- a/hwut/services/TEST/test-sanitize.sh
++++ b/hwut/services/TEST/test-sanitize.sh
+@@ -95,13 +95,20 @@ commands() {              #  a proposal's commands alone, and its status
+     if [ -s err.txt ]; then echo "STDERR {"; sed 's|'"$WORK"'|<work>|g; s/pid [0-9]\+/pid <n>/; s/^/    /' < err.txt; echo "}"; fi
+ }
+ 
++shell_pid() {             #  THIS shell's pid as the system knows it: Git's
++    #  bash on Windows names its own ('$$'); the process is '/proc/$$/winpid'
++    #  (intend/59 N-29). A Python child's parent there is a stub, gone when
++    #  the child ends -- measured: 'getppid' named a process already dead.
++    if [ -r /proc/$$/winpid ]; then cat /proc/$$/winpid; else echo $$; fi
++}
++
+ live_lock() {             #  <dir>: a lock held by THIS very shell
+     python3 -c "
+ import json, os, sys
+ sys.path.insert(0, '$ROOT')
+ from hwut.auxiliary.directory_mutex import _process_start_time
+-json.dump({'pid': os.getppid(),
+-           'started': _process_start_time(os.getppid()),
++json.dump({'pid': $(shell_pid),
++           'started': _process_start_time($(shell_pid)),
+            'acquired': 1.0},
+           open('$1/TMP/lock/holder.json', 'w'))"
+ }
