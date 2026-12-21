@@ -6,6 +6,12 @@ pp=$(python3 -c "import os; print(os.getppid())")
 echo "FACT bash \$\$=$$ winpid=$(cat /proc/$$/winpid) python-getppid=$pp"
 python3 -c "import psutil,sys; p=int(sys.argv[1]); print('FACT getppid alive after python ended:', psutil.pid_exists(p), psutil.Process(p).name() if psutil.pid_exists(p) else '-')" $pp
 python3 -c "import psutil,sys; p=int(sys.argv[1]); print('FACT winpid of \$\$ alive:', psutil.pid_exists(p), psutil.Process(p).name())" $(cat /proc/$$/winpid)
+T=$(cygpath -u "$GITHUB_WORKSPACE/tree")
+for v in "$T" "$T/hwut/bin/../.." "$T/hwut/bin/../..:$T" "$T:$T" "$T/hwut/..:/nonexist"; do
+  r=$(PYTHONPATH="$v" python3 -c "import hwut, os; print('ok', os.environ['PYTHONPATH'])" 2>&1 | tail -1)
+  echo "FACT PYTHONPATH=[$v] -> $r"
+done
+echo "FACT readlink: $(readlink -f "$GITHUB_WORKSPACE/tree/hwut/bin/hwut.run")"
 W=$(mktemp -d); cd $W; mkdir -p HWUT_ROOT TEST/GOOD
 printf 'hwut {\n}\n' | python3 -m hwut.support.test_writing.python.fixture_root HWUT_ROOT/setup.conf
 cd TEST
