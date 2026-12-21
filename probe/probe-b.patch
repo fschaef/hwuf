@@ -1,3 +1,26 @@
+diff --git a/hwut/HWUT_ROOT/FEATURES/engine/compare/crlf_is_line_end.txt b/hwut/HWUT_ROOT/FEATURES/engine/compare/crlf_is_line_end.txt
+new file mode 100644
+index 0000000..21168a6
+--- /dev/null
++++ b/hwut/HWUT_ROOT/FEATURES/engine/compare/crlf_is_line_end.txt
+@@ -0,0 +1,2 @@
++A line end CR LF -- what a program on Windows writes -- is read as LF on both sides of the comparison, at the one place a line enters it; a lone CR stays text.
++Ruled 2026-12-21, compare C-29 (intend/59 N-30).
+diff --git a/hwut/HWUT_ROOT/feature_db.csv b/hwut/HWUT_ROOT/feature_db.csv
+index c8ee9a1..dce4ff6 100644
+--- a/hwut/HWUT_ROOT/feature_db.csv
++++ b/hwut/HWUT_ROOT/feature_db.csv
+@@ -1,4 +1,4 @@
+-# hwuf: written from HWUT_ROOT/FEATURES/ -- next ReqIF id: HWUT-2333
++# hwuf: written from HWUT_ROOT/FEATURES/ -- next ReqIF id: HWUT-2334
+ reqif_id ; (feature)
+ HWUT-0001 ; adm
+ HWUT-0002 ; adm.bundle_chmod_script
+@@ -2325,3 +2325,4 @@ HWUT-2329 ; test_writing_support.python.hocon_variants
+ HWUT-2330 ; test_writing_support.python.hocon_symbol_tables
+ HWUT-2331 ; auxiliary.tree_removed_write_protected
+ HWUT-2332 ; engine.orchestrator.exploration.skip_on_system
++HWUT-2333 ; engine.compare.crlf_is_line_end
 diff --git a/hwut/HWUT_ROOT/labels.txt b/hwut/HWUT_ROOT/labels.txt
 index 69097ed..27ff692 100644
 --- a/hwut/HWUT_ROOT/labels.txt
@@ -227,6 +250,37 @@ index 69097ed..27ff692 100644
 +:/: given                                                           : windows
 +:/test-plugin.py absent                                             : windows
 +./support/test_writing/python/TEST/test-hwut_hocon.py fuzz          : windows
+diff --git a/hwut/adm/WORK/intend/59-native-every-os.txt b/hwut/adm/WORK/intend/59-native-every-os.txt
+index 03adc83..376dd6c 100644
+--- a/hwut/adm/WORK/intend/59-native-every-os.txt
++++ b/hwut/adm/WORK/intend/59-native-every-os.txt
+@@ -188,6 +188,26 @@ N-26 WHAT A DIRECTORY DOES NOT RUN ON ONE SYSTEM is said in its
+ N-27 A PARSE FAULT OF 'HWUT_ROOT/setup.conf' REFUSES 'env' and
+      'get_data' by place, never dropped ('revision.root_block_entry';
+      auxiliary RATIONALE-command C-7). Found by the HWUCON session.
++N-28 THE LAUNCHERS OF bin/ AND hwucon/bin/ WRITE THEIR OWN PLACE IN THE
++     POSIX FORM. Git's 'readlink -f' on Windows answers 'D:/a/...'; its
++     ':' split PYTHONPATH and every launcher said "No module named
++     'hwut'". MEASURED (windows-latest): a page's "$BIN/hwut.run" never
++     ran -- test-book-defects-8 'busy-pid' saw no lock because there was
++     no first run. 'cygpath -u' where the answer carries a drive.
++N-29 A PAGE NAMES ITS SHELL BY THE PID THE SYSTEM KNOWS. Git's bash has
++     its own pids ('$$', '$!'); the process is '/proc/$$/winpid'. A
++     Python child's 'getppid' named a stub, dead when the child ended:
++     test-sanitize, test-sanitize-scenarios took their own live lock for
++     a dead one.
++N-30 A LINE END CR LF IS A LINE END TO THE COMPARE (compare C-29), on
++     both sides, where a line is taken as it stands too ('verbatim').
++     MEASURED: support/demo/python 'chamber.py' failed on Windows, and on
++     Linux with its output written CR LF.
++N-31 'hwut.run' WRITES EACH LINE WHEN IT IS DRAWN ('print(..., flush=
++     True)'): a reader of the stream sees 'START' as the case starts.
++     MEASURED (windows-latest): stdout to a file held every line until
++     the run ended; test-book-defects-8 'busy-pid' waited for a 'START'
++     that never came, and its second run never met the lock.
+ 
+ COMPONENTS CONCERNED:
+   auxiliary                    revision.py ('get_data'), signature.py
 diff --git a/hwut/bin/hwut b/hwut/bin/hwut
 index eb76998..373f227 100755
 --- a/hwut/bin/hwut
@@ -1277,6 +1331,176 @@ index 8b799d9..4e2324b 100755
  command -v python3 > /dev/null 2>&1 \
      || exec "$HERE/../services/_no_python.sh" "$(basename "$0")"
  PYTHONPATH="$HERE/../..${PYTHONPATH:+:$PYTHONPATH}" \
+diff --git a/hwut/doc/HOWTO-HWUT-BRAINSTORM.txt b/hwut/doc/HOWTO-HWUT-BRAINSTORM.txt
+index 6c6306c..ee47359 100644
+--- a/hwut/doc/HOWTO-HWUT-BRAINSTORM.txt
++++ b/hwut/doc/HOWTO-HWUT-BRAINSTORM.txt
+@@ -1029,3 +1029,12 @@ A FACE MODULE TAKES A NEW IMPORT WHERE IT IS USED, NOT AT ITS TOP
+ every TAB; an import added at its top -- 'hwut.auxiliary.terminal' --
+ showed in the list of modules a TAB imports, and the page that holds the
+ TAB fast failed. The sweep that added it read every face alike.
++
++A PAGE NAMES A PROCESS BY THE PID THE SYSTEM KNOWS (2026-12-21, intend/59
++N-29). Git's bash on Windows has pids of its own: '$$' and '$!' are no
++pids Python, psutil or hwut know, and its 'kill' cannot reach a Windows
++process. The shell's own process is '/proc/$$/winpid'. A Python child's
++'os.getppid()' there names a stub that is gone when the child ends --
++measured: test-sanitize took its own live lock for a dead one. A pid hwut
++wrote ('holder.json', 'started.txt') is ended and watched by Python where
++'/proc/$$/winpid' exists (test-book-defects-8 'pid_do').
+diff --git a/hwut/engine/compare/RATIONALE.txt b/hwut/engine/compare/RATIONALE.txt
+index 67c0d57..c657821 100644
+--- a/hwut/engine/compare/RATIONALE.txt
++++ b/hwut/engine/compare/RATIONALE.txt
+@@ -972,3 +972,20 @@ COST      Inside the marker a '\' is a separator on every system, Linux
+           itself -- a program it calls prints it -- cannot be marked; the
+           test filters that output (a '.pype', 'sed') or states an
+           'eq_pattern'. hwut's OWN text writes '/' (intend/59 N-11).
++
++
++C-29  A LINE END CR LF IS A LINE END                              (2026-12-21)
++PROBLEM   A program on Windows ends its lines CR LF. Plain lines came
++          out equal -- blanks and the line's end are not read there -- but
++          the CR stayed IN the line, and where a line is taken as it
++          stands it differed: a '##! verbatim' region compared 'a: 1\r'
++          with 'a: 1'. MEASURED (d2477cf, windows-latest):
++          support/demo/python 'chamber.py' failed both choices; on Linux,
++          its output written CR LF, the same two failed.
++DECISION  The reading takes a line end CR LF for LF, at the one place a
++          line enters it ('ChunkPipe._next_line'), on both sides: a GOOD
++          written on Windows equals one written on Linux. A lone CR, a CR
++          inside a line, stays text (intend/62 shows it).
++COST      None measured; a CR LF in a GOOD file is no longer a difference
++          anywhere.
++
+diff --git a/hwut/engine/compare/TEST/GOOD/test-crlf.py--regions.txt b/hwut/engine/compare/TEST/GOOD/test-crlf.py--regions.txt
+new file mode 100644
+index 0000000..9e8516c
+--- /dev/null
++++ b/hwut/engine/compare/TEST/GOOD/test-crlf.py--regions.txt
+@@ -0,0 +1,7 @@
++verbatim, subject CR LF:                   judge: True  lawyer: True  [ok]
++verbatim, nominal CR LF:                   judge: True  lawyer: True  [ok]
++table, subject CR LF:                      judge: True  lawyer: True  [ok]
++plain lines, subject CR LF:                judge: True  lawyer: True  [ok]
++a lone CR stays text:                      judge: False lawyer: False [ok]
++a CR inside verbatim stays:                judge: False lawyer: False [ok]
++<hwut-end>
+diff --git a/hwut/engine/compare/TEST/test-crlf.py b/hwut/engine/compare/TEST/test-crlf.py
+new file mode 100755
+index 0000000..c43938a
+--- /dev/null
++++ b/hwut/engine/compare/TEST/test-crlf.py
+@@ -0,0 +1,66 @@
++#! /usr/bin/env python3
++#
++# @hwut {
++#     title:      "A line end CR LF is a line end, on either side"
++#     choices {
++#         regions { features: ["engine.compare.crlf_is_line_end"] }
++#     }
++# }
++#
++"""A program on Windows ends its lines CR LF (compare C-29, 2026-12-21).
++
++MEASURED before (d2477cf): the CR stood IN the line, where the reading
++takes a line as it stands -- a 'verbatim' region compared 'a: 1\\r' with
++'a: 1' and failed; a Windows run of support/demo/python 'chamber.py'
++failed both choices. Now the reading takes CR LF for LF on both sides; a
++lone CR, inside a line, stays text.
++"""
++import sys
++import os
++import io
++import asyncio
++
++sys.path.insert(0, os.path.join(os.path.dirname(sys.argv[0]), "../../../../"))
++
++from hwut.engine.configuration.compare import Configuration      # noqa: E402
++import hwut.engine.compare.main          as     main             # noqa: E402
++
++CONFIG = Configuration()
++
++
++async def verdict_pair(subject_txt, nominal_txt):
++    """RETURNS: (bool, bool), Judge and Lawyer verdict -- THE LAW requires
++                agreement.
++    """
++    judge = await main.is_equivalent(CONFIG, io.StringIO(subject_txt),
++                                             io.StringIO(nominal_txt))
++    lawyer = await main.is_equivalent_by_association(
++                                     CONFIG, io.StringIO(subject_txt),
++                                             io.StringIO(nominal_txt))
++    return judge, lawyer
++
++
++def show(title, subject_txt, nominal_txt):
++    judge, lawyer = asyncio.run(verdict_pair(subject_txt, nominal_txt))
++    agree = "ok" if judge == lawyer else "LAW-BROKEN"
++    print("%-42s judge: %-5s lawyer: %-5s [%s]"
++          % (title + ":", judge, lawyer, agree))
++
++
++def crlf(text):
++    """RETURN: str, 'text' as a program on Windows writes it."""
++    return text.replace("\n", "\r\n")
++
++
++if "regions" in sys.argv:
++    verbatim = "##! verbatim\n  a: 1\n  b: [x, y]\n####\n"
++    table    = "##! table key=0 numeric={1:0.1}\nb 2.05\na 1.0\n####\n"
++    nominal  = "##! table key=0 numeric={1:0.1}\na 1.0\nb 2.0\n####\n"
++    show("verbatim, subject CR LF",   crlf(verbatim), verbatim)
++    show("verbatim, nominal CR LF",   verbatim, crlf(verbatim))
++    show("table, subject CR LF",      crlf(table), nominal)
++    show("plain lines, subject CR LF", crlf("x 1\ny 2\n"), "x 1\ny 2\n")
++    show("a lone CR stays text",       "x\r1\n", "x1\n")
++    show("a CR inside verbatim stays", "##! verbatim\na\rb\n####\n",
++                                       "##! verbatim\nab\n####\n")
++print("<hwut-end>")
+diff --git a/hwut/engine/compare/reading/chunk_pipe.py b/hwut/engine/compare/reading/chunk_pipe.py
+index 890e46c..cc4d078 100644
+--- a/hwut/engine/compare/reading/chunk_pipe.py
++++ b/hwut/engine/compare/reading/chunk_pipe.py
+@@ -58,6 +58,20 @@ class ChunkPipe:
+         self.line_provider = line_provider
+         self.pf            = PatternFinder(self.configuration.pattern_finder)
+ 
++    async def _next_line(self):
++        """
++        RETURN: str, the next line of the stream, its line end CR LF read
++                as LF -- the line end a program writes on Windows; '' at
++                the end of the stream.
++
++        ONE LINE END ON EVERY SYSTEM (compare C-29): a CR before the LF
++        stood in the line, and a 'verbatim' region compared 'a: 1\r'
++        with 'a: 1'.
++        """
++        line = await self.line_provider.readline()
++        if line.endswith("\r\n"): return line[:-2] + "\n"
++        return line
++
+     def create_producer_task(self, queue, fetch_gate = None):
+         return asyncio.create_task(self._produce(queue, fetch_gate))
+ 
+@@ -154,7 +168,7 @@ class EquivalenceCheckChunkPipe(ChunkPipe):
+         line_n    = 0
+ 
+         for line_n in count(1):
+-            line = await self.line_provider.readline()
++            line = await self._next_line()
+             if not line:
+                 break
+ 
+@@ -213,7 +227,7 @@ class AssociationChunkPipe(ChunkPipe):
+                                       end_line_n, line_list, self.configuration)
+ 
+         for line_n in count(1):
+-            line = await self.line_provider.readline()
++            line = await self._next_line()
+             if not line:
+                 break
+ 
 diff --git a/hwut/hwucon/bin/hwucon.from.hocon b/hwut/hwucon/bin/hwucon.from.hocon
 index 27bf813..9e96302 100755
 --- a/hwut/hwucon/bin/hwucon.from.hocon
@@ -1389,6 +1613,60 @@ index a1d5d92..cff35f9 100755
 +case "$HERE" in ?:*) HERE=$(cygpath -u "$HERE") ;; esac
  PYTHONPATH="$HERE/../../..${PYTHONPATH:+:$PYTHONPATH}" \
      exec python3 -m hwut.hwucon.cli to xml "$@"
+diff --git a/hwut/services/TEST/test-book-defects-8.sh b/hwut/services/TEST/test-book-defects-8.sh
+index 5305de7..6177907 100755
+--- a/hwut/services/TEST/test-book-defects-8.sh
++++ b/hwut/services/TEST/test-book-defects-8.sh
+@@ -120,6 +120,27 @@ page() {                # <file> <header> <case body>
+            "$2" "$3" > "$1"
+     chmod +x "$1"
+ }
++pid_do() {              # kill|terminate|alive <pid>: a pid the system knows
++    #  Git's bash on Windows signals its own pids only (intend/59 N-29):
++    #  there Python acts; elsewhere the shell, as it always did.
++    if [ ! -r /proc/$$/winpid ]; then
++        case "$1" in
++        kill)      kill -9 "$2" 2> /dev/null ;;
++        terminate) kill "$2" ;;
++        alive)     kill -0 "$2" 2> /dev/null ;;
++        esac
++        return
++    fi
++    python3 -c "
++import sys, psutil
++try:
++    process = psutil.Process(int(sys.argv[2]))
++    if sys.argv[1] == 'alive': sys.exit(0 if process.is_running() else 1)
++    getattr(process, sys.argv[1])()
++except psutil.NoSuchProcess:
++    sys.exit(1)" "$1" "$2"
++}
++
+ said() {                # <face> <args...>: its lines and its exit
+     "$BIN/$1" "${@:2}" > "$WORK/said.txt" 2>&1 < /dev/null
+     local status=$?
+@@ -301,13 +322,16 @@ c) echo c; echo "<hwut-end>"; exit 5;;'
+         for i in $(seq 300); do [ -s TMP/lock/started.txt ] && break; sleep 0.1; done
+         holder=$(python3 -c "import json; print(json.load(open('TMP/lock/holder.json'))['pid'])")
+         orphan=$(awk '{print $1; exit}' TMP/lock/started.txt)
+-        #  THE RUN DIES AS A SIGKILL KILLS IT: its test lives on.
+-        kill -9 "$holder" "$first" 2> /dev/null
++        #  THE RUN DIES AS A SIGKILL KILLS IT: its test lives on. The pids
++        #  of 'holder.json' and 'started.txt' are the system's: Git's bash
++        #  on Windows has pids of its own (intend/59 N-29), so Python ends
++        #  and watches them.
++        pid_do kill "$holder"; kill -9 "$first" 2> /dev/null
+         wait "$first" 2> /dev/null
+-        while kill -0 "$holder" 2> /dev/null; do sleep 0.1; done
++        while pid_do alive "$holder"; do sleep 0.1; done
+         said hwut.run --plain | grep -E "^\\\$|DirectoryBusy"
+-        kill "$orphan"
+-        while kill -0 "$orphan" 2> /dev/null; do sleep 0.1; done
++        pid_do terminate "$orphan"
++        while pid_do alive "$orphan"; do sleep 0.1; done
+         echo 0 > t
+         said hwut.run --plain | grep -E "^\\\$|DirectoryBusy|RESULTS" ;;
+ esac
 diff --git a/hwut/services/TEST/test-sanitize-scenarios.sh b/hwut/services/TEST/test-sanitize-scenarios.sh
 index c71f291..ae228cd 100755
 --- a/hwut/services/TEST/test-sanitize-scenarios.sh
@@ -1443,3 +1721,22 @@ index fe56566..cd711bf 100755
             'acquired': 1.0},
            open('$1/TMP/lock/holder.json', 'w'))"
  }
+diff --git a/hwut/services/run.py b/hwut/services/run.py
+index e49f127..19f4ed3 100644
+--- a/hwut/services/run.py
++++ b/hwut/services/run.py
+@@ -558,7 +558,13 @@ def main(argv=None, write=None, write_error=None, event_sink=None,
+     """
+     captured_f = write is not None
+     if write is None:
+-        write = print
++        #  A LINE IS OUT WHEN IT IS WRITTEN (intend/59 N-31): a reader of
++        #  the stream -- a pipe, a file another process watches -- sees
++        #  'START' as the case starts. MEASURED (windows-latest): stdout
++        #  to a file held every line until the run ended; a second run
++        #  waited for a 'START' that never came, and never met the lock.
++        def write(line):
++            print(line, flush=True)
+     if write_error is None:
+         def write_error(line):
+             print(line, file=sys.stderr)
