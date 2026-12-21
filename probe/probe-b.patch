@@ -269,6 +269,70 @@ index 4b0bdc6..e1772a7 100644
       MEASURED (windows-latest, 9e1a672a, the failing builds made by
       hand): every test that links the runner fails to build --
         c, c++   hwut_runner.c: <sys/wait.h>, fork, waitpid, dup2 (each
+diff --git a/hwut/services/lib/support/TEST/GOOD/test-support.py--bash.txt b/hwut/services/lib/support/TEST/GOOD/test-support.py--bash.txt
+index 3cc6d33..753e16f 100644
+--- a/hwut/services/lib/support/TEST/GOOD/test-support.py--bash.txt
++++ b/hwut/services/lib/support/TEST/GOOD/test-support.py--bash.txt
+@@ -9,8 +9,9 @@
+    A TEST THEN WRITES:
+        source hwut_runner.sh
+    <dir>: HWUT_ROOT TEST bash c
++   cases: ((27))
+ -- as written, the MAKE IT IMPORTABLE lines applied
+-   RESULTS: 27 ok, 0 fail
++   RESULTS: ((27)) ok, 0 fail
+ -- the marked line pointing nowhere; unset: nothing; then only the MAKE IT IMPORTABLE lines
+-   RESULTS: 27 ok, 0 fail
++   RESULTS: ((27)) ok, 0 fail
+ <hwut-end>
+diff --git a/hwut/services/lib/support/TEST/GOOD/test-support.py--c.txt b/hwut/services/lib/support/TEST/GOOD/test-support.py--c.txt
+index 84f08e8..015a00a 100644
+--- a/hwut/services/lib/support/TEST/GOOD/test-support.py--c.txt
++++ b/hwut/services/lib/support/TEST/GOOD/test-support.py--c.txt
+@@ -10,8 +10,9 @@
+        #include "hwut_runner.h"
+    NOTE:    and compile $HWUT_SUPPORT_C/hwut_runner.c $HWUT_SUPPORT_C/hwut_pytext.c with it
+    <dir>: HWUT_ROOT TEST c
++   cases: ((27))
+ -- as written, the MAKE IT IMPORTABLE lines applied
+-   RESULTS: 27 ok, 0 fail
++   RESULTS: ((27)) ok, 0 fail
+ -- the marked line pointing nowhere; unset: CPATH HWUT_SUPPORT_C; then only the MAKE IT IMPORTABLE lines
+-   RESULTS: 27 ok, 0 fail
++   RESULTS: ((27)) ok, 0 fail
+ <hwut-end>
+diff --git a/hwut/services/lib/support/TEST/GOOD/test-support.py--cpp.txt b/hwut/services/lib/support/TEST/GOOD/test-support.py--cpp.txt
+index 09635a4..7f5c036 100644
+--- a/hwut/services/lib/support/TEST/GOOD/test-support.py--cpp.txt
++++ b/hwut/services/lib/support/TEST/GOOD/test-support.py--cpp.txt
+@@ -10,8 +10,9 @@
+        #include "hwut_runner.hpp"
+    NOTE:    and compile the support's .cpp files and $HWUT_SUPPORT_CPP/../c/*.c with it
+    <dir>: HWUT_ROOT TEST c cpp
++   cases: ((27))
+ -- as written, the MAKE IT IMPORTABLE lines applied
+-   RESULTS: 27 ok, 0 fail
++   RESULTS: ((27)) ok, 0 fail
+ -- the marked line pointing nowhere; unset: HWUT_SUPPORT_CPP; then only the MAKE IT IMPORTABLE lines
+-   RESULTS: 27 ok, 0 fail
++   RESULTS: ((27)) ok, 0 fail
+ <hwut-end>
+diff --git a/hwut/services/lib/support/TEST/GOOD/test-support.py--go.txt b/hwut/services/lib/support/TEST/GOOD/test-support.py--go.txt
+index 5b43bbc..ad38e3d 100644
+--- a/hwut/services/lib/support/TEST/GOOD/test-support.py--go.txt
++++ b/hwut/services/lib/support/TEST/GOOD/test-support.py--go.txt
+@@ -9,8 +9,9 @@
+        import "hwut/support/test_writing/go/hwutrunner"
+    NOTE:    in your test's own module, once: go mod edit -require=hwut/support/test_writing/go@v0.0.0 -replace=hwut/support/test_writing/go=$HWUT_SUPPORT_GO
+    <dir>: HWUT_ROOT TEST go
++   cases: ((27))
+ -- as written, the MAKE IT IMPORTABLE lines applied
+-   RESULTS: 27 ok, 0 fail
++   RESULTS: ((27)) ok, 0 fail
+ -- the marked line pointing nowhere; unset: HWUT_SUPPORT_GO; then only the MAKE IT IMPORTABLE lines
+-   RESULTS: 27 ok, 0 fail
++   RESULTS: ((27)) ok, 0 fail
+ <hwut-end>
 diff --git a/hwut/services/lib/support/TEST/GOOD/test-support.py--node.txt b/hwut/services/lib/support/TEST/GOOD/test-support.py--node.txt
 index 3912cfa..f903744 100644
 --- a/hwut/services/lib/support/TEST/GOOD/test-support.py--node.txt
@@ -285,8 +349,57 @@ index 3912cfa..f903744 100644
 -   RESULTS: 27 ok, 0 fail
 +   RESULTS: ((27)) ok, 0 fail
  <hwut-end>
+diff --git a/hwut/services/lib/support/TEST/GOOD/test-support.py--python-vterm.txt b/hwut/services/lib/support/TEST/GOOD/test-support.py--python-vterm.txt
+index 1ed3d0f..237d0c9 100644
+--- a/hwut/services/lib/support/TEST/GOOD/test-support.py--python-vterm.txt
++++ b/hwut/services/lib/support/TEST/GOOD/test-support.py--python-vterm.txt
+@@ -9,8 +9,9 @@
+        from hwut_runner import HwutRunner
+    NOTE:    with hwut installed, nothing is needed: 'from hwut.support.test_writing.python.hwut_runner import HwutRunner'
+    <dir>: HWUT_ROOT TEST python
++   cases: ((2))
+ -- as written, the MAKE IT IMPORTABLE lines applied
+-   RESULTS: 2 ok, 0 fail
++   RESULTS: ((2)) ok, 0 fail
+ -- the marked line pointing nowhere; unset: PYTHONPATH; then only the MAKE IT IMPORTABLE lines
+-   RESULTS: 2 ok, 0 fail
++   RESULTS: ((2)) ok, 0 fail
+ <hwut-end>
+diff --git a/hwut/services/lib/support/TEST/GOOD/test-support.py--python.txt b/hwut/services/lib/support/TEST/GOOD/test-support.py--python.txt
+index 302e9f2..fdd42b6 100644
+--- a/hwut/services/lib/support/TEST/GOOD/test-support.py--python.txt
++++ b/hwut/services/lib/support/TEST/GOOD/test-support.py--python.txt
+@@ -9,9 +9,10 @@
+        from hwut_runner import HwutRunner
+    NOTE:    with hwut installed, nothing is needed: 'from hwut.support.test_writing.python.hwut_runner import HwutRunner'
+    <dir>: HWUT_ROOT TEST python
++   cases: ((25))
+ -- as written, the MAKE IT IMPORTABLE lines applied
+-   RESULTS: 25 ok, 0 fail
++   RESULTS: ((25)) ok, 0 fail
+ -- the marked line pointing nowhere; unset: PYTHONPATH; then only the MAKE IT IMPORTABLE lines
+-   RESULTS: 25 ok, 0 fail
++   RESULTS: ((25)) ok, 0 fail
+    the copy imports
+ <hwut-end>
+diff --git a/hwut/services/lib/support/TEST/GOOD/test-support.py--rust.txt b/hwut/services/lib/support/TEST/GOOD/test-support.py--rust.txt
+index 8bb69ef..134128c 100644
+--- a/hwut/services/lib/support/TEST/GOOD/test-support.py--rust.txt
++++ b/hwut/services/lib/support/TEST/GOOD/test-support.py--rust.txt
+@@ -10,8 +10,9 @@
+        use hwut::hwut_runner::HwutRunner;
+    NOTE:    built with 'rustc --edition 2021 -O --extern hwut=<dir>/libhwut.rlib my-test.rs'
+    <dir>: HWUT_ROOT TEST rust
++   cases: ((27))
+ -- as written, the MAKE IT IMPORTABLE lines applied
+-   RESULTS: 27 ok, 0 fail
++   RESULTS: ((27)) ok, 0 fail
+ -- the marked line pointing nowhere; unset: HWUT_SUPPORT_RUST; then only the MAKE IT IMPORTABLE lines
+-   RESULTS: 27 ok, 0 fail
++   RESULTS: ((27)) ok, 0 fail
+ <hwut-end>
 diff --git a/hwut/services/lib/support/TEST/test-support.py b/hwut/services/lib/support/TEST/test-support.py
-index 48c4891..9a4d5f0 100755
+index 48c4891..891d186 100755
 --- a/hwut/services/lib/support/TEST/test-support.py
 +++ b/hwut/services/lib/support/TEST/test-support.py
 @@ -55,6 +55,9 @@ PURPOSE: 'hwut.support <language> <dir>' -- what it writes, what it says,
@@ -308,7 +421,7 @@ index 48c4891..9a4d5f0 100755
  
  
  def shown(text, place):
-@@ -125,10 +130,52 @@ def results(test_dir, prologue=""):
+@@ -125,10 +130,51 @@ def results(test_dir, prologue=""):
      done = subprocess.run(argv, capture_output=True, text=True, env=env)
      for line in done.stdout.splitlines():
          m = RESULT_RE.match(line)
@@ -322,12 +435,11 @@ index 48c4891..9a4d5f0 100755
 +        text = "RESULTS: ((%i)) ok, %i fail" % (ok_n + sum(n for n, _ in not_run_list),
 +                                                fail_n)
 +        for l in done.stdout.splitlines():
-+            if "FAIL" in l or "NOTE" in l: text += "\nPROBE " + l
++            if "FAIL" in l: text += "\nPROBE " + l
 +        import glob as _g
-+        for o in sorted(_g.glob(os.path.join(test_dir, "OUT", "*")))[:80]:
-+            if any(k in o for k in ("shop", "fixture", "delivery", "protocol", "garage", "build")):
-+                try: text += "\nPROBE-FILE %s:\n%s" % (os.path.basename(o), open(o, errors="replace").read()[-1500:])
-+                except Exception: pass
++        for o in sorted(_g.glob(os.path.join(test_dir, "OUT", "*.err")))[:40]:
++            try: text += "\nPROBE-ERR %s: %s" % (os.path.basename(o), open(o, errors="replace").read()[-800:])
++            except Exception: pass
 +        for n, reason in not_run_list:
 +            text += "\n   ## not run here, %i: %s" % (n, reason)
 +        return text
@@ -362,7 +474,7 @@ index 48c4891..9a4d5f0 100755
  def face(*word_list, merged_f=False):
      """RETURN: CompletedProcess, 'hwut.support' run with 'word_list'.
      'merged_f': its talk -- the NOTE under MAKE IT IMPORTABLE -- stands in
-@@ -188,6 +235,7 @@ def test_language(language):
+@@ -188,6 +234,7 @@ def test_language(language):
          nowhere = os.path.join(root, "hwut-support-not-here")
          assert not os.path.exists(nowhere)
          test, entry = core.written(language, bare, replacement=nowhere)
@@ -370,21 +482,63 @@ index 48c4891..9a4d5f0 100755
          print("-- as written, the MAKE IT IMPORTABLE lines applied")
          print("   %s" % results(os.path.join(place, "TEST"), "\n".join(
                l.replace("<dir>", os.path.abspath(place)) for l in entry["use"])))
+diff --git a/hwut/support/demo/c/TEST/fixture.c b/hwut/support/demo/c/TEST/fixture.c
+index bb29266..633f348 100644
+--- a/hwut/support/demo/c/TEST/fixture.c
++++ b/hwut/support/demo/c/TEST/fixture.c
+@@ -30,6 +30,10 @@
+ #include <string.h>
+ #include <sys/stat.h>
+ #include <unistd.h>
++#ifdef _WIN32
++#   define WIN32_LEAN_AND_MEAN
++#   include <windows.h>                      /* GetModuleFileNameA */
++#endif
+ #include <sqlite3.h>
+ 
+ static char TMP[PATH_MAX + 8], DB_PATH[PATH_MAX + 32], LOG_PATH[PATH_MAX + 32];
+@@ -45,8 +49,13 @@ paths_init(void)
+  *         directory's), DB_PATH and LOG_PATH the shop's files in it.       */
+ {
+     char    path[PATH_MAX];
++#ifdef _WIN32
++    long    n = (long)GetModuleFileNameA(NULL, path, sizeof(path) - 1);
++    if( n <= 0 ) n = (long)strlen(strcpy(path, "./x"));
++#else
+     ssize_t n = readlink("/proc/self/exe", path, sizeof(path) - 1);
+     if( n < 0 ) n = (ssize_t)strlen(strcpy(path, "./x"));
++#endif
+     path[n] = '\0';
+     snprintf(TMP,      sizeof(TMP),      "%s/TMP",       dirname(path));
+     snprintf(DB_PATH,  sizeof(DB_PATH),  "%s/shop.db",   TMP);
+@@ -62,7 +71,11 @@ open_shop(void)
+     char     sql[256];
+     int      i;
+     FILE*    fh;
++#ifdef _WIN32
++    mkdir(TMP);                              /* no mode on Windows */
++#else
+     mkdir(TMP, 0777);
++#endif
+     remove(DB_PATH); remove(LOG_PATH);
+     if( sqlite3_open(DB_PATH, &db) != SQLITE_OK ) { fprintf(stderr, "fixture.exe: %s\n", sqlite3_errmsg(db)); return 1; }
+     sqlite3_exec(db, "BEGIN;"
 diff --git a/hwut/support/demo/c/TEST/garage.c b/hwut/support/demo/c/TEST/garage.c
-index 05bd4d8..45184f4 100644
+index 05bd4d8..349efd8 100644
 --- a/hwut/support/demo/c/TEST/garage.c
 +++ b/hwut/support/demo/c/TEST/garage.c
-@@ -70,6 +70,9 @@
+@@ -70,6 +70,10 @@
  #include <stdlib.h>
  #include <string.h>
  #include <unistd.h>
 +#ifdef _WIN32
++#   define WIN32_LEAN_AND_MEAN
 +#   include <windows.h>                      /* GetModuleFileNameA */
 +#endif
  #include "hwut_runner.h"
  #include "hwut_hocon.h"
  #include "space_iterator.h"
-@@ -128,8 +131,13 @@ here(char* buffer, size_t size)
+@@ -128,8 +132,13 @@ here(char* buffer, size_t size)
   *         in -- the test directory, where its data file stands too.        */
  {
      char    path[PATH_MAX];
@@ -398,21 +552,92 @@ index 05bd4d8..45184f4 100644
      path[n] = '\0';
      snprintf(buffer, size, "%s", dirname(path));
      return buffer;
+diff --git a/hwut/support/demo/c/TEST/shop.c b/hwut/support/demo/c/TEST/shop.c
+index 8633fb0..240f1aa 100644
+--- a/hwut/support/demo/c/TEST/shop.c
++++ b/hwut/support/demo/c/TEST/shop.c
+@@ -74,6 +74,10 @@
+ #include <stdlib.h>
+ #include <string.h>
+ #include <unistd.h>
++#ifdef _WIN32
++#   define WIN32_LEAN_AND_MEAN
++#   include <windows.h>                      /* GetModuleFileNameA */
++#endif
+ #include <sqlite3.h>
+ 
+ static char HERE[PATH_MAX], DB_PATH[PATH_MAX + 16], LOG_PATH[PATH_MAX + 16];
+@@ -91,8 +95,13 @@ paths_init(void)
+  *         directory), DB_PATH and LOG_PATH the shop's files in its 'TMP/'. */
+ {
+     char    path[PATH_MAX];
++#ifdef _WIN32
++    long    n = (long)GetModuleFileNameA(NULL, path, sizeof(path) - 1);
++    if( n <= 0 ) n = (long)strlen(strcpy(path, "./x"));
++#else
+     ssize_t n = readlink("/proc/self/exe", path, sizeof(path) - 1);
+     if( n < 0 ) n = (ssize_t)strlen(strcpy(path, "./x"));
++#endif
+     path[n] = '\0';
+     snprintf(HERE, sizeof(HERE), "%s", dirname(path));
+     snprintf(DB_PATH,  sizeof(DB_PATH),  "%s/TMP/shop.db",   HERE);
+diff --git a/hwut/support/demo/cpp/TEST/fixture.cpp b/hwut/support/demo/cpp/TEST/fixture.cpp
+index 328d99a..6bd6ca0 100644
+--- a/hwut/support/demo/cpp/TEST/fixture.cpp
++++ b/hwut/support/demo/cpp/TEST/fixture.cpp
+@@ -25,15 +25,23 @@
+ #include <sqlite3.h>
+ #include <sys/stat.h>
+ #include <unistd.h>
++#ifdef _WIN32
++#   define WIN32_LEAN_AND_MEAN
++#   include <windows.h>                      /* GetModuleFileNameA */
++#endif
+ #include <limits.h>
+ 
+ static std::string here()
+ /* RETURN: std::string, the directory this executable stands in. */
+ {
+     char path[PATH_MAX];
++#ifdef _WIN32
++    long n = (long)GetModuleFileNameA(nullptr, path, sizeof(path) - 1);
++#else
+     ssize_t n = readlink("/proc/self/exe", path, sizeof(path) - 1);
++#endif
+     std::string self = n > 0 ? std::string(path, (size_t)n) : std::string(".");
+-    size_t slash = self.rfind('/');
++    size_t slash = self.find_last_of("/\\");
+     return slash == std::string::npos ? "." : self.substr(0, slash);
+ }
+ 
+@@ -46,7 +54,11 @@ static int open_shop()
+ /* RETURN: 0, a fresh, stocked database and an empty log written;
+  *         1, where the database cannot be written.                       */
+ {
++#ifdef _WIN32
++    mkdir((here() + "/TMP").c_str());        // no mode on Windows
++#else
+     mkdir((here() + "/TMP").c_str(), 0777);
++#endif
+     std::remove(DB_PATH.c_str());
+     std::remove(LOG_PATH.c_str());
+     sqlite3* db = nullptr;
 diff --git a/hwut/support/demo/cpp/TEST/garage.cpp b/hwut/support/demo/cpp/TEST/garage.cpp
-index 5318af6..7eb2287 100644
+index 5318af6..be032a2 100644
 --- a/hwut/support/demo/cpp/TEST/garage.cpp
 +++ b/hwut/support/demo/cpp/TEST/garage.cpp
-@@ -63,6 +63,9 @@
+@@ -63,6 +63,10 @@
  #include <vector>
  #include <unistd.h>
  #include <limits.h>
 +#ifdef _WIN32
++#   define WIN32_LEAN_AND_MEAN
 +#   include <windows.h>                      // GetModuleFileNameA
 +#endif
  
  #include "hwut_runner.hpp"
  #include "hwut_hocon.hpp"
-@@ -75,9 +78,13 @@ static std::string here()
+@@ -75,9 +79,13 @@ static std::string here()
  /* RETURN: std::string, the directory this executable stands in. */
  {
      char path[PATH_MAX];
@@ -428,10 +653,10 @@ index 5318af6..7eb2287 100644
  }
  
 diff --git a/hwut/support/demo/cpp/TEST/protocol.cpp b/hwut/support/demo/cpp/TEST/protocol.cpp
-index f26ec2e..15fd94c 100644
+index f26ec2e..c5a9972 100644
 --- a/hwut/support/demo/cpp/TEST/protocol.cpp
 +++ b/hwut/support/demo/cpp/TEST/protocol.cpp
-@@ -38,17 +38,26 @@
+@@ -38,17 +38,27 @@
  #include <string>
  #include <thread>
  #include <vector>
@@ -439,6 +664,7 @@ index f26ec2e..15fd94c 100644
 -#include <unistd.h>
  #include <limits.h>
 +#ifdef _WIN32
++#   define WIN32_LEAN_AND_MEAN
 +#   include <windows.h>                      // GetModuleFileNameA
 +#   include <stdlib.h>                       // _putenv_s
 +#else
@@ -461,7 +687,7 @@ index f26ec2e..15fd94c 100644
      return slash == std::string::npos ? "." : self.substr(0, slash);
  }
  
-@@ -58,6 +67,18 @@ static FILE* pype_open()
+@@ -58,6 +68,18 @@ static FILE* pype_open()
   * THE PYPE IS THE FACE ON PATH in an installed hwut; in the clone, the
   * module 'hwut.services.pype' of the tree this directory stands in.      */
  {
@@ -480,7 +706,7 @@ index f26ec2e..15fd94c 100644
      const std::string script = "'" + here() + "/protocol.pype'";
      const std::string command =
          "if command -v hwut.pype > /dev/null 2>&1; then exec hwut.pype " + script + "; "
-@@ -66,6 +87,7 @@ static FILE* pype_open()
+@@ -66,6 +88,7 @@ static FILE* pype_open()
          "exec python3 -m hwut.services.pype " + script + "; fi";
      std::fflush(stdout);
      return popen(command.c_str(), "w");
@@ -488,7 +714,7 @@ index f26ec2e..15fd94c 100644
  }
  
  static void say(FILE* pype, std::mutex& lock, const std::string& text)
-@@ -131,6 +153,10 @@ int main(int argc, char** argv)
+@@ -131,6 +154,10 @@ int main(int argc, char** argv)
      FILE* pype = pype_open();
      if( ! pype ) { std::perror("protocol.exe: popen"); return 1; }
      feed(pype);
@@ -499,6 +725,35 @@ index f26ec2e..15fd94c 100644
      return WIFEXITED(status) ? WEXITSTATUS(status) : 1;
 +#endif
  }
+diff --git a/hwut/support/demo/cpp/TEST/shop.cpp b/hwut/support/demo/cpp/TEST/shop.cpp
+index dea66c6..6f7dfb8 100644
+--- a/hwut/support/demo/cpp/TEST/shop.cpp
++++ b/hwut/support/demo/cpp/TEST/shop.cpp
+@@ -70,15 +70,23 @@
+ #include <vector>
+ #include <sqlite3.h>
+ #include <unistd.h>
++#ifdef _WIN32
++#   define WIN32_LEAN_AND_MEAN
++#   include <windows.h>                      /* GetModuleFileNameA */
++#endif
+ #include <limits.h>
+ 
+ static std::string here()
+ /* RETURN: std::string, the directory this executable stands in. */
+ {
+     char path[PATH_MAX];
++#ifdef _WIN32
++    long n = (long)GetModuleFileNameA(nullptr, path, sizeof(path) - 1);
++#else
+     ssize_t n = readlink("/proc/self/exe", path, sizeof(path) - 1);
++#endif
+     std::string self = n > 0 ? std::string(path, (size_t)n) : std::string(".");
+-    size_t slash = self.rfind('/');
++    size_t slash = self.find_last_of("/\\");
+     return slash == std::string::npos ? "." : self.substr(0, slash);
+ }
+ 
 diff --git a/hwut/support/demo/go/TEST/Makefile b/hwut/support/demo/go/TEST/Makefile
 index 156950d..c6108f3 100644
 --- a/hwut/support/demo/go/TEST/Makefile
@@ -730,10 +985,10 @@ index 7ebeb28..ff98f5b 100644
          }
          if( empty_f ) {
 diff --git a/hwut/support/test_writing/c/hwut_runner.c b/hwut/support/test_writing/c/hwut_runner.c
-index f06aa8b..aee8749 100644
+index f06aa8b..44611c8 100644
 --- a/hwut/support/test_writing/c/hwut_runner.c
 +++ b/hwut/support/test_writing/c/hwut_runner.c
-@@ -12,8 +12,23 @@
+@@ -12,8 +12,24 @@
  #include <stdio.h>
  #include <stdlib.h>
  #include <string.h>
@@ -745,6 +1000,7 @@ index f06aa8b..aee8749 100644
 + * 'HWUT_C_RUNNER_SINK' in its environment, its stdout and stderr the sinks. */
 +#   include <io.h>
 +#   include <process.h>
++#   define WIN32_LEAN_AND_MEAN
 +#   include <windows.h>
 +#   define write  _write
 +#   define dup    _dup
@@ -759,7 +1015,7 @@ index f06aa8b..aee8749 100644
  
  static const char* NONE = "-";
  
-@@ -74,6 +89,32 @@ _run_one(HwutRunner* self, HwutRunner_Function function)
+@@ -74,6 +90,32 @@ _run_one(HwutRunner* self, HwutRunner_Function function)
      return 0;
  }
  
@@ -792,7 +1048,7 @@ index f06aa8b..aee8749 100644
  /* -------------------------------------------------------- interactive mode */
  static void
  _up(HwutRunner* self, const char* message)
-@@ -83,6 +124,80 @@ _up(HwutRunner* self, const char* message)
+@@ -83,6 +125,80 @@ _up(HwutRunner* self, const char* message)
      if( write(self->control_fd, message, n) < 0 || write(self->control_fd, "\n", 1) < 0 ) {}
  }
  
@@ -873,7 +1129,7 @@ index f06aa8b..aee8749 100644
  static int
  _exit_code_of(int status)
  /* RETURN: the exit status a child ended with; minus the signal that ended it. */
-@@ -146,6 +261,8 @@ _run_into_sinks(HwutRunner* self, HwutRunner_Function function, const char* sink
+@@ -146,6 +262,8 @@ _run_into_sinks(HwutRunner* self, HwutRunner_Function function, const char* sink
      return _exit_code_of(status);
  }
  
@@ -882,7 +1138,7 @@ index f06aa8b..aee8749 100644
  static int
  _find_choice(HwutRunner* self, const char* token, HwutRunner_Function* function)
  /* RETURN: 1, the token names a choice -- by name, by its index into the
-@@ -215,26 +332,54 @@ _interprete(HwutRunner* self, char* line)
+@@ -215,26 +333,54 @@ _interprete(HwutRunner* self, char* line)
      return 1;
  }
  
@@ -946,7 +1202,7 @@ index f06aa8b..aee8749 100644
          if( ! _interprete(self, line) ) break;
      }
      free(line);
-@@ -254,6 +399,11 @@ HwutRunner_run(HwutRunner* self)
+@@ -254,6 +400,11 @@ HwutRunner_run(HwutRunner* self)
      HwutRunner_Function function;
  
      if( word && ! strcmp(word, "--interactive") ) return _mode_interactive(self);
@@ -986,20 +1242,21 @@ index 0afbd98..40fa37c 100644
      int                       pending_n;
  } HwutRunner;
 diff --git a/hwut/support/test_writing/cpp/deterministic_timeline.cpp b/hwut/support/test_writing/cpp/deterministic_timeline.cpp
-index d25a22c..cb0298c 100644
+index d25a22c..692f305 100644
 --- a/hwut/support/test_writing/cpp/deterministic_timeline.cpp
 +++ b/hwut/support/test_writing/cpp/deterministic_timeline.cpp
-@@ -11,6 +11,9 @@
+@@ -11,6 +11,10 @@
  
  #include <cstdlib>
  #include <exception>
 +#ifdef _WIN32
++#   define WIN32_LEAN_AND_MEAN
 +#   include <windows.h>                      // GetTempPathA, GetTempFileNameA
 +#endif
  
  using namespace hwut::c;
  
-@@ -179,6 +182,21 @@ TriggerDispatcher::to_string()
+@@ -179,6 +183,21 @@ TriggerDispatcher::to_string()
  /* RETURN: 'TriggerDispatcher', then one line per firing, '[tick]
   *         (priority)name', in the order of the run -- Python's '__repr__'. */
  {
@@ -1021,7 +1278,7 @@ index d25a22c..cb0298c 100644
      char*  text = nullptr;
      size_t size = 0;
      FILE*  out  = open_memstream(&text, &size);
-@@ -188,6 +206,7 @@ TriggerDispatcher::to_string()
+@@ -188,6 +207,7 @@ TriggerDispatcher::to_string()
      std::string result(text, size);
      std::free(text);
      return result;
