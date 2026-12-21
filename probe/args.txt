@@ -1,1 +1,1 @@
---glob test-support.py
+-l windows

@@ -227,11 +227,25 @@ index 69097ed..27ff692 100644
 +:/: given                                                           : windows
 +:/test-plugin.py absent                                             : windows
 +./support/test_writing/python/TEST/test-hwut_hocon.py fuzz          : windows
+diff --git a/hwut/adm/TEST/hwut.conf b/hwut/adm/TEST/hwut.conf
+index 92e4a0a..99daa11 100644
+--- a/hwut/adm/TEST/hwut.conf
++++ b/hwut/adm/TEST/hwut.conf
+@@ -1,3 +1,9 @@
+ hwut {
+     title: "Administration Tools"
++    #  NOT RUN ON ONE SYSTEM (intend/59 N-26): the cases in its section.
++    skip: []
++    #  the self-extracting bundle is a sh script, made and applied by sh
++    #  and git's tools; an administrator's tool, run where the tree is
++    #  kept (N-35)
++    @OS.WINDOWS { skip: ["test-bundle.sh"] }
+ }
 diff --git a/hwut/adm/WORK/intend/59-native-every-os.txt b/hwut/adm/WORK/intend/59-native-every-os.txt
-index 4b0bdc6..e1772a7 100644
+index 4b0bdc6..373b79d 100644
 --- a/hwut/adm/WORK/intend/59-native-every-os.txt
 +++ b/hwut/adm/WORK/intend/59-native-every-os.txt
-@@ -212,6 +212,27 @@ N-32 THE BASH DEMONSTRATION IS NOT RUN ON WINDOWS ('@OS.WINDOWS { skip }'
+@@ -212,6 +212,52 @@ N-32 THE BASH DEMONSTRATION IS NOT RUN ON WINDOWS ('@OS.WINDOWS { skip }'
       in services/lib/support/TEST, N-26): it locks its shop and its pool
       with 'flock', which Git for Windows does not bring. A skip inside
       the demonstration would move the counts test-support compares.
@@ -256,10 +270,55 @@ index 4b0bdc6..e1772a7 100644
 +     breaks it, a case added does not. What was not run, and why, stands in
 +     a comment line ('## not run here, ...'), which the compare does not
 +     weigh: one GOOD for every system.
++N-35 NOT RUN ON WINDOWS, SAID ('@OS.WINDOWS { skip }', N-26; ruled
++     2026-12-21): the host and the container a page simulates (o-14:
++     test-bubble, test-remote-host, test-ssh-host, test-toolbox-probe 2,
++     test-container 2, test-platform-console toolbox, test-dev_podman 2);
++     a person at a terminal played through a pty (o-11: test-accept 3,
++     test-diff store, test-remove asking, test-rename 2, test-book-
++     defects-5 move-one-base, play-menu, test-book-defects-2 play-no-
++     colour); test-support of the ten languages whose tools the runner
++     does not bring; test-bundle and test-one-list 2 (adm, made on
++     Linux); the bash demonstration's shop and pool ('flock', N-32).
++N-36 COLOUR IN A WINDOWS CONSOLE. No console of Windows sets 'TERM'
++     (cmd, PowerShell, Windows Terminal; Git's bash does): 'colour_
++     decision' refused them all. On 'nt' it now asks the console:
++     'auxiliary.terminal.ansi_enabled' switches virtual-terminal
++     processing on for stdout, once, and answers whether it is on; 'TERM
++     = dumb' still refuses. hwut.run switches it on for its progress line
++     ('\r\x1b[K') whatever the colour. The copies in report.py and the
++     TUI viewer are gone. NOT SEEN in a console window: the probe has
++     none (all its streams are pipes).
++N-37 THE SERIAL LINE OVER pyserial (support/remote 'serial'): a COM port
++     on Windows, a tty elsewhere. Kept: 8N1 raw, exclusive (pyserial's
++     'flock', and TIOCEXCL on POSIX), DTR/RTS only where named, input
++     flushed, 'bench busy' and DeviceAbsent. MEASURED on a pty: opened;
++     a second open 'bench busy'; an absent device DeviceAbsent; nothing
++     before the deadline b"" after 0.3 s; both directions carried.
  
  COMPONENTS CONCERNED:
    auxiliary                    revision.py ('get_data'), signature.py
-@@ -380,7 +401,8 @@ o-15 A BUILT ARTIFACT THAT IS A SCRIPT. 'make' builds 'app', a '#!'
+@@ -345,7 +391,8 @@ o-10 THE CR OF A CR LF LINE END IN THE DISPLAY. A program on Windows
+      on Windows, test-not-utf8 'file' moved (4 lines, its GOOD shows
+      '␛u000d' by intention). Struck back to (b) for the bundle.
+ 
+-o-11 A PAGE THAT TYPES INTO A TERMINAL ON WINDOWS. 'terminal_stdin'
++o-11 RULED 2026-12-21 (b) -> N-35. A PAGE THAT TYPES INTO A TERMINAL ON
++     WINDOWS. 'terminal_stdin'
+      opens a pty; Windows has none ('termios'). About 9 choices:
+      test-diff 'store', test-book-defects-5 'move-one-base', 'play-menu',
+      test-book-defects-2 'play-no-colour', test-remove 'asking',
+@@ -370,7 +417,8 @@ o-13 A PLATFORM'S STEP SCRIPTS RUN THROUGH A SHELL ('platform.py',
+      and test-local-scripts 'failing' read sh syntax. Does N-2 reach the
+      platform steps?
+ 
+-o-14 A HOST OR CONTAINER SIMULATED BY A PAGE ON WINDOWS. The stand-in
++o-14 RULED 2026-12-21: skipped -> N-35. A HOST OR CONTAINER SIMULATED BY
++     A PAGE ON WINDOWS. The stand-in
+      tools are sh scripts; the simulated ssh host answers 'uname -sm'
+      as Git's bash does ('MINGW64_NT'). test-ssh-host 6, test-bubble 5,
+      test-remote-host 4, test-toolbox-probe 2, test-container 2 (N-25
+@@ -380,7 +428,8 @@ o-15 A BUILT ARTIFACT THAT IS A SCRIPT. 'make' builds 'app', a '#!'
       script without extension; Windows starts no such file. test-deploy
       6, test-refresh 3.
  
@@ -269,6 +328,212 @@ index 4b0bdc6..e1772a7 100644
       MEASURED (windows-latest, 9e1a672a, the failing builds made by
       hand): every test that links the runner fails to build --
         c, c++   hwut_runner.c: <sys/wait.h>, fork, waitpid, dup2 (each
+@@ -399,3 +448,19 @@ o-16 THE TEST WRITING SUPPORT OF C, C++, GO AND RUST IS POSIX.
+      (CreateProcess, no fork), the standard streams by the language's
+      own means, vterm behind the system; the demonstrations' own POSIX
+      calls replaced; sqlite3 brought or the shop skipped.
++
++o-17 TESTING A TERMINAL PROGRAM ON WINDOWS ('hwut_vterm', every
++     language): a pty and libvterm, neither on Windows. A port: ConPTY
++     ('CreatePseudoConsole', 'pywinpty') hands out a console's redrawn
++     VT stream, not the program's bytes; and libvterm for Windows. The
++     same port would let the o-11 pages run there.
++
++o-18 THE 'launch' AND 'ssh' TRANSPORTS OF support/remote ON WINDOWS.
++     'ProcessLink.recv' waits on the process's stdout with 'select',
++     which takes sockets alone on Windows. (a) a reader thread and a
++     queue; (b) said not to run there.
++
++o-19 A PYTHON REQUIREMENT WHOSE MODULE AND DISTRIBUTION DIFFER IN NAME
++     (pyserial: 'serial'). 'adm/requirement-list.txt' has one name for
++     both: the check imports it, the lock and the wheel pin it. (a) a
++     row may write 'module=distribution'; (b) a comment, as now.
+diff --git a/hwut/adm/packaging/TEST/hwut.conf b/hwut/adm/packaging/TEST/hwut.conf
+index 8a6a011..2c766d1 100644
+--- a/hwut/adm/packaging/TEST/hwut.conf
++++ b/hwut/adm/packaging/TEST/hwut.conf
+@@ -1,3 +1,7 @@
+ hwut {
+     title: "Installation packages -- wheel, pipx, Debian package, image"
++    #  NOT RUN ON ONE SYSTEM (intend/59 N-26): the cases in its section.
++    skip: []
++    #  the Debian package and its list are made on Linux (N-35)
++    @OS.WINDOWS { skip: ["test-one-list.py deb", "test-one-list.py help-missing"] }
+ }
+diff --git a/hwut/adm/requirement-list.txt b/hwut/adm/requirement-list.txt
+index 351af06..cf192d2 100644
+--- a/hwut/adm/requirement-list.txt
++++ b/hwut/adm/requirement-list.txt
+@@ -83,6 +83,12 @@ library  vterm           census@linux,macos,bsd,qnx  libvterm0  testing terminal
+ #        'hwut.help' names both as OPTIONAL, the Debian package recommends
+ #        libvterm0 ('requirements.OPTIONAL_TUPLE').
+ 
++#        THE SERIAL LINE TO A BOARD ('support/remote', transport 'serial')
++#        needs pyserial (Debian: python3-serial), imported where a line is
++#        opened; without it the link says 'pip install pyserial'. No row:
++#        its module ('serial') and its distribution ('pyserial') differ in
++#        name, and a row has one name for both (intend/59 o-19).
++
+ program  pdflatex        road    texlive-latex-base     'hwut.cov.conv.to_pdf'
+ program  latexmk         road    latexmk                the same
+ program  podman          road    podman                 'hwut.dev.podman.*' (or docker)
+diff --git a/hwut/auxiliary/terminal.py b/hwut/auxiliary/terminal.py
+index d404d5c..6217332 100644
+--- a/hwut/auxiliary/terminal.py
++++ b/hwut/auxiliary/terminal.py
+@@ -15,6 +15,16 @@ ended" where it should have refused at once (intend/55 o-7).
+ MEASURED (windows-latest, 2026-12-20): with stdin '< /dev/null',
+ 'os.isatty(0)' is True; 'GetConsoleMode' of the same handle fails, and
+ its file type is FILE_TYPE_CHAR.
++
++    ansi_enabled()               True:  the console draws ANSI escapes --
++                                        on Windows once virtual-terminal
++                                        processing is switched on, which
++                                        a console does not do by itself
++                                 False: it could not be switched on
++
++A console window of Windows sets no 'TERM': cmd, PowerShell and Windows
++Terminal alike. Whether it draws colour is what 'ansi_enabled' answers
++(intend/59 N-36).
+ ______________________________________________________________________________
+ """
+ import os
+@@ -46,3 +56,41 @@ def _console_f(file_descriptor):
+     mode   = wintypes.DWORD()
+     return bool(ctypes.windll.kernel32.GetConsoleMode(handle,
+                                                       ctypes.byref(mode)))
++
++
++def ansi_enabled():
++    """
++    RETURN: True,  the standard output draws ANSI escapes -- always off
++                   Windows; on Windows once virtual-terminal processing
++                   is switched on for its console handle (asked once, the
++                   answer kept);
++            False, it could not be switched on: no console, or a console
++                   too old to know the mode.
++    """
++    global _ANSI_ENABLED_F
++    if os.name != "nt": return True
++    if _ANSI_ENABLED_F is None:
++        _ANSI_ENABLED_F = _virtual_terminal_switched_on()
++    return _ANSI_ENABLED_F
++
++
++_ANSI_ENABLED_F = None
++
++
++def _virtual_terminal_switched_on():
++    """
++    RETURN: True,  ENABLE_VIRTUAL_TERMINAL_PROCESSING is on for the
++                   standard output's console handle;
++            False, else.
++    """
++    try:
++        import ctypes
++        kernel32 = ctypes.windll.kernel32
++        handle   = kernel32.GetStdHandle(-11)          # STD_OUTPUT_HANDLE
++        mode     = ctypes.c_uint32()
++        if not kernel32.GetConsoleMode(handle, ctypes.byref(mode)):
++            return False
++        if mode.value & 0x0004: return True
++        return bool(kernel32.SetConsoleMode(handle, mode.value | 0x0004))
++    except (AttributeError, OSError):
++        return False
+diff --git a/hwut/engine/display/word.py b/hwut/engine/display/word.py
+index 86dcb41..38c755d 100755
+--- a/hwut/engine/display/word.py
++++ b/hwut/engine/display/word.py
+@@ -84,9 +84,12 @@ def colour_decision(environ, tty_f, force_f=False, veto_f=False):
+                             capture
+         NO_COLOR unset      https://no-color.org -- ANY value silences
+         CI unset            a CI log is a file, not a screen
+-        TERM set, not dumb  the terminal claims a capability
+-        not Windows-blind   on 'nt' only where ANSI is known enabled
+-                            (ANSICON, WT_SESSION or ConEmuANSI)
++        TERM set, not dumb  the terminal claims a capability; on 'nt'
++                            no console sets 'TERM' (only Git's bash),
++                            so there 'dumb' alone refuses
++        ANSI drawn          on 'nt' the console's virtual-terminal
++                            processing switched on ('auxiliary.terminal.
++                            ansi_enabled', intend/59 N-36)
+     """
+     import os
+     if force_f: return True
+@@ -95,13 +98,11 @@ def colour_decision(environ, tty_f, force_f=False, veto_f=False):
+     if environ.get("NO_COLOR") is not None: return False
+     if environ.get("CI")       is not None: return False
+     term = environ.get("TERM")
+-    if not term or term == "dumb":         return False
+-    if os.name == "nt" \
+-       and environ.get("ANSICON")   is None \
+-       and environ.get("WT_SESSION") is None \
+-       and environ.get("ConEmuANSI") != "ON":
+-        return False
+-    return True
++    if term == "dumb":                     return False
++    if os.name != "nt":
++        return bool(term)
++    from hwut.auxiliary.terminal import ansi_enabled
++    return ansi_enabled()
+ 
+ 
+ #  THE ENGINE'S OWN DEFAULTS, role by role, in the preferences'
+diff --git a/hwut/engine/orchestrator/run/TEST/hwut.conf b/hwut/engine/orchestrator/run/TEST/hwut.conf
+index aca6cc6..3b1a396 100644
+--- a/hwut/engine/orchestrator/run/TEST/hwut.conf
++++ b/hwut/engine/orchestrator/run/TEST/hwut.conf
+@@ -9,7 +9,12 @@ hwut {
+             "test-board.py one-job", "test-board.py red",
+             "test-board.py scripts", "test-board.py tool",
+             #  the execute bit: Windows knows none
+-            "test-provision-unbooked.py noxbit"
++            "test-provision-unbooked.py noxbit",
++            #  A HOST OR A CONTAINER THE PAGE SIMULATES (o-14, N-35): it is
++            #  built of POSIX parts -- sh stand-ins for ssh, podman and
++            #  uname, a sh that runs the commands sent
++            "test-bubble.py", "test-remote-host.py", "test-ssh-host.py",
++            "test-toolbox-probe.py lacking", "test-toolbox-probe.py noshell"
+         ]
+     }
+ }
+diff --git a/hwut/engine/platforms/TEST/hwut.conf b/hwut/engine/platforms/TEST/hwut.conf
+index 4dcced7..83a306d 100644
+--- a/hwut/engine/platforms/TEST/hwut.conf
++++ b/hwut/engine/platforms/TEST/hwut.conf
+@@ -1,3 +1,8 @@
+ hwut {
+     title: "Platforms -- where a bubble runs: the helper, 'local' and 'container'"
++    #  NOT RUN ON ONE SYSTEM (intend/59 N-26): the cases in its section.
++    skip: []
++    #  the container the page simulates is built of POSIX parts: a sh
++    #  stand-in for podman (o-14, N-35)
++    @OS.WINDOWS { skip: ["test-container.py build", "test-container.py toolbox"] }
+ }
+diff --git a/hwut/services/TEST/hwut.conf b/hwut/services/TEST/hwut.conf
+index 15deef8..4bc79ed 100644
+--- a/hwut/services/TEST/hwut.conf
++++ b/hwut/services/TEST/hwut.conf
+@@ -13,7 +13,18 @@ hwut {
+             "test-book-defects-3.sh not-executable",
+             "test-face-words.sh pype_call", "test-face-words.sh book",
+             #  the terminal's width, asked by 'fcntl'
+-            "test-report.sh run_width"
++            "test-report.sh run_width",
++            #  A PERSON AT A TERMINAL, played through a pty (o-11, N-35):
++            #  Windows has none; ConPTY would be a port of its own
++            "test-accept.sh interactive", "test-accept.sh opening",
++            "test-accept.sh refresh", "test-diff.sh store",
++            "test-remove.sh asking", "test-rename.sh across",
++            "test-rename.sh labels", "test-book-defects-5.sh move-one-base",
++            "test-book-defects-5.sh play-menu",
++            "test-book-defects-2.sh play-no-colour",
++            #  a host or a container the page simulates (o-14, N-35)
++            "test-platform-console.py toolbox",
++            "test-dev_podman.py enter", "test-dev_podman.py refused"
+         ]
+     }
+ }
 diff --git a/hwut/services/lib/support/TEST/GOOD/test-support.py--bash.txt b/hwut/services/lib/support/TEST/GOOD/test-support.py--bash.txt
 index 3cc6d33..753e16f 100644
 --- a/hwut/services/lib/support/TEST/GOOD/test-support.py--bash.txt
@@ -398,6 +663,24 @@ index 8bb69ef..134128c 100644
 -   RESULTS: 27 ok, 0 fail
 +   RESULTS: ((27)) ok, 0 fail
  <hwut-end>
+diff --git a/hwut/services/lib/support/TEST/hwut.conf b/hwut/services/lib/support/TEST/hwut.conf
+index 45ba899..e4c54c5 100644
+--- a/hwut/services/lib/support/TEST/hwut.conf
++++ b/hwut/services/lib/support/TEST/hwut.conf
+@@ -4,5 +4,12 @@ hwut {
+     skip: []
+     #  the bash demonstration locks its shop and its pool with 'flock',
+     #  which Git for Windows does not bring
+-    @OS.WINDOWS { skip: ["test-support.py bash"] }
++    #  and the languages whose tools the Windows runner does not bring
++    #  (N-35) -- a test of what the support says needs the language
++    @OS.WINDOWS { skip: ["test-support.py bash",
++                         "test-support.py erlang",  "test-support.py fortran",
++                         "test-support.py guile",   "test-support.py haskell",
++                         "test-support.py java",    "test-support.py perl",
++                         "test-support.py powershell", "test-support.py prolog",
++                         "test-support.py verilog", "test-support.py vhdl"] }
+ }
 diff --git a/hwut/services/lib/support/TEST/test-support.py b/hwut/services/lib/support/TEST/test-support.py
 index 48c4891..099ef02 100755
 --- a/hwut/services/lib/support/TEST/test-support.py
@@ -476,6 +759,120 @@ index 48c4891..099ef02 100755
          print("-- as written, the MAKE IT IMPORTABLE lines applied")
          print("   %s" % results(os.path.join(place, "TEST"), "\n".join(
                l.replace("<dir>", os.path.abspath(place)) for l in entry["use"])))
+diff --git a/hwut/services/lib/viewers/tui.py b/hwut/services/lib/viewers/tui.py
+index 5e76ff7..a6e4e35 100644
+--- a/hwut/services/lib/viewers/tui.py
++++ b/hwut/services/lib/viewers/tui.py
+@@ -156,26 +156,6 @@ def strip_annotations(text, annotation_list):
+     return "\n".join(line_list) + ("\n" if text.endswith("\n") else "")
+ 
+ 
+-def _ansi_enabled():
+-    """RETURN: True,  the console renders ANSI colour sequences -- on
+-                      Windows after enabling virtual-terminal processing
+-                      on the standard output handle, which the console
+-                      does not do by itself.
+-              False, it could not be enabled.
+-    """
+-    if sys.platform != "win32": return True
+-    try:
+-        import ctypes
+-        kernel32 = ctypes.windll.kernel32
+-        handle   = kernel32.GetStdHandle(-11)          # STD_OUTPUT_HANDLE
+-        mode     = ctypes.c_uint32()
+-        if not kernel32.GetConsoleMode(handle, ctypes.byref(mode)):
+-            return False
+-        return bool(kernel32.SetConsoleMode(handle, mode.value | 0x0004))
+-    except (AttributeError, OSError):
+-        return False
+-
+-
+ class TuiDisplay(DisplayAdapter):
+     """THE TERMINAL DRIVER: renders each DOWN generation as text, and
+     answers 'resolve' by asking the author -- edit, commit, or cancel.
+@@ -236,7 +216,9 @@ class TuiDisplay(DisplayAdapter):
+             from ....engine.display.word import colour_decision
+             color_f = colour_decision(
+                 os.environ, is_terminal(self.out))
+-        if color_f: color_f = _ansi_enabled()
++        if color_f:
++            from ....auxiliary.terminal import ansi_enabled
++            color_f = ansi_enabled()
+         self.color_f      = color_f
+         self.side_by_side_f = side_by_side_f
+         self.width        = width
+diff --git a/hwut/services/report.py b/hwut/services/report.py
+index 4ea6b40..bf165ff 100644
+--- a/hwut/services/report.py
++++ b/hwut/services/report.py
+@@ -311,31 +311,7 @@ def color_wanted_f(plain_f, out_name, stream, color_said_f=False):
+     #  THE TREE'S ONE COLOUR DECISION (display D-2): a terminal, and no
+     #  'NO_COLOR', no 'CI', a 'TERM' that is not dumb (the book's D-27:
+     #  'NO_COLOR' was not asked here).
+-    if not colour_decision(os.environ,
+-                           is_terminal(stream)):
+-        return False
+-    return _ansi_enabled()
+-
+-
+-def _ansi_enabled():
+-    """
+-    RETURN: True,  the console renders ANSI escapes -- on Windows only
+-                   after virtual-terminal processing is switched on for
+-                   the standard output handle, which the console does
+-                   not do by itself.
+-            False, it could not be switched on.
+-    """
+-    if sys.platform != "win32": return True
+-    try:
+-        import ctypes
+-        kernel32 = ctypes.windll.kernel32
+-        handle   = kernel32.GetStdHandle(-11)          # STD_OUTPUT_HANDLE
+-        mode     = ctypes.c_uint32()
+-        if not kernel32.GetConsoleMode(handle, ctypes.byref(mode)):
+-            return False
+-        return bool(kernel32.SetConsoleMode(handle, mode.value | 0x0004))
+-    except Exception:
+-        return False
++    return colour_decision(os.environ, is_terminal(stream))
+ 
+ 
+ def height_of(stated=None):
+diff --git a/hwut/services/run.py b/hwut/services/run.py
+index 19f4ed3..bae1057 100644
+--- a/hwut/services/run.py
++++ b/hwut/services/run.py
+@@ -678,8 +678,12 @@ def _main(argv, write, write_error, captured_f, event_sink=None,
+ 
+     #  The face knows its own sink; display knows what a terminal is
+     #  worth. Tier, ink and width are decided there, once.
+-    from hwut.auxiliary.terminal import is_terminal   # not on a TAB's path
++    from hwut.auxiliary.terminal import is_terminal, ansi_enabled
+     tty_f = (not captured_f) and is_terminal(sys.stdout)
++    #  THE PROGRESS LINE ERASES WITH AN ESCAPE ('\x1b[K'), colour or
++    #  none: a Windows console draws it once its virtual-terminal
++    #  processing is on (intend/59 N-36).
++    if tty_f: ansi_enabled()
+ 
+     with optional_log_writer(rendering_wish.log_path, write_error) as write_log, \
+          optional_event_writer(arguments.events, event_sink,
+diff --git a/hwut/support/demo/bash/TEST/hwut.conf b/hwut/support/demo/bash/TEST/hwut.conf
+index c8a4954..c133508 100644
+--- a/hwut/support/demo/bash/TEST/hwut.conf
++++ b/hwut/support/demo/bash/TEST/hwut.conf
+@@ -17,6 +17,12 @@ hwut {
+     on_after_test:  "$(bash fixture.sh check after ${HWUT_TEST} ${HWUT_CHOICE})"
+     script_caps { platform { local { timeout_sec: 20 } } }
+ 
++    #  NOT RUN ON ONE SYSTEM (intend/59 N-26): the cases in its section.
++    #  The shop and the pool lock with 'flock', which Git for Windows
++    #  does not bring (N-32).
++    skip: []
++    @OS.WINDOWS { skip: ["delivery.json", "shop.sh sell", "shop.sh report", "demo.sh pool"] }
++
+     #  FILES THAT ARE NO TESTS: helpers and data. Unnamed, hwut would list
+     #  them as wallflowers in 'TMP/wallflowers.txt'. 'support.sh' says
+     #  where the bash test support stands, for every test here.
 diff --git a/hwut/support/demo/c/TEST/fixture.c b/hwut/support/demo/c/TEST/fixture.c
 index bb29266..633f348 100644
 --- a/hwut/support/demo/c/TEST/fixture.c
@@ -903,8 +1300,165 @@ index cdf4a2b..f86b5dc 100644
  /// RETURN: String, the local time now as '%Y-%m-%dT%H:%M:%S'.
  fn stamp_now() -> String {
      let mut tm = [0u8; 128];                 // 'struct tm': 56 bytes on glibc
+diff --git a/hwut/support/remote/host/hwut_remote/link.py b/hwut/support/remote/host/hwut_remote/link.py
+index 17c61d5..bc1b9e4 100644
+--- a/hwut/support/remote/host/hwut_remote/link.py
++++ b/hwut/support/remote/host/hwut_remote/link.py
+@@ -176,7 +176,9 @@ class SocketLink(Link):
+ 
+ 
+ class SerialLink(Link):
+-    """'serial': a UART device, raw, exclusive; DTR/RTS set before use."""
++    """'serial': a UART device, raw (8N1), exclusive; DTR/RTS set where
++    the values name them. pyserial carries it, so the line is a COM port
++    on Windows as it is a tty elsewhere (intend/59 N-37)."""
+ 
+     def __init__(self, device, baud, dtr=None, rts=None):
+         """RETURN: None. A link to 'device' at 'baud'."""
+@@ -184,78 +186,91 @@ class SerialLink(Link):
+         self.baud   = baud
+         self.dtr    = dtr
+         self.rts    = rts
+-        self.fd     = None
++        self.port   = None
+ 
+     def open(self):
+         """
+         RETURN: None. The port opened raw at 'baud', exclusive, input
+                 flushed.
+                 DeviceAbsent, where the device does not exist;
+-                LinkError, where it is held by another process.
++                LinkError, where it is held by another process, where the
++                baud is not one the port knows, or where pyserial is not
++                installed.
+         """
+-        import fcntl
+-        import termios
+-        if not os.path.exists(self.device):
+-            raise DeviceAbsent("no device %s" % self.device)
+-        try:
+-            self.fd = os.open(self.device, os.O_RDWR | os.O_NOCTTY)
+-        except OSError as error:
+-            raise LinkError("%s: %s" % (self.device, error.strerror))
+         try:
+-            fcntl.ioctl(self.fd, termios.TIOCEXCL)
+-        except OSError:
+-            pass
++            import serial
++        except ImportError:
++            raise LinkError("the serial line needs pyserial: "
++                            "pip install pyserial")
++        if os.name != "nt" and not os.path.exists(self.device):
++            raise DeviceAbsent("no device %s" % self.device)
++        port = serial.Serial()
++        port.port     = self.device
++        port.baudrate = self.baud
++        port.bytesize, port.parity, port.stopbits = 8, "N", 1
++        port.timeout  = 0
++        #  EXCLUSIVE: POSIX locks the descriptor ('flock'); a Windows port
++        #  is held by one process by itself, and refuses the flag.
++        if os.name != "nt": port.exclusive = True
++        if self.dtr is not None: port.dtr = bool(self.dtr)
++        if self.rts is not None: port.rts = bool(self.rts)
+         try:
+-            fcntl.flock(self.fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+-        except OSError:
+-            os.close(self.fd)
+-            self.fd = None
+-            raise LinkError("bench busy: %s is held by another process"
+-                            % self.device)
+-        attr = termios.tcgetattr(self.fd)
+-        speed = getattr(termios, "B%i" % self.baud, None)
+-        if speed is None: raise LinkError("baud %i unknown" % self.baud)
+-        attr[0] = 0                                       # iflag
+-        attr[1] = 0                                       # oflag
+-        attr[2] = termios.CS8 | termios.CREAD | termios.CLOCAL
+-        attr[3] = 0                                       # lflag
+-        attr[4] = attr[5] = speed
+-        termios.tcsetattr(self.fd, termios.TCSANOW, attr)
+-        self._lines()
+-        termios.tcflush(self.fd, termios.TCIFLUSH)
+-
+-    def _lines(self):
+-        """RETURN: None. DTR and RTS set where the values name them;
+-        False = deasserted."""
+-        import fcntl
+-        import struct
+-        import termios
+-        for level, bit in ((self.dtr, termios.TIOCM_DTR),
+-                           (self.rts, termios.TIOCM_RTS)):
+-            if level is None: continue
+-            request = termios.TIOCMBIS if level else termios.TIOCMBIC
+-            fcntl.ioctl(self.fd, request, struct.pack("I", bit))
++            port.open()
++        except ValueError as error:
++            raise LinkError("%s: %s" % (self.device, error))
++        except serial.SerialException as error:
++            if _absent_f(error):
++                raise DeviceAbsent("no device %s" % self.device)
++            raise LinkError("bench busy: %s is held by another process (%s)"
++                            % (self.device, error))
++        _exclusive_tty(port)
++        port.reset_input_buffer()
++        self.port = port
+ 
+     def send(self, data):
+         """RETURN: None. 'data' written whole."""
+-        view = memoryview(data)
+-        while view: view = view[os.write(self.fd, view):]
++        self.port.write(data)
++        self.port.flush()
+ 
+     def recv(self, deadline):
+         """RETURN: bytes before 'deadline'; b"" else; EOFError if the port
+         vanished."""
+-        if not _wait_readable(self.fd, deadline): return b""
++        import serial
++        remaining = deadline - time.monotonic()
++        self.port.timeout = None if remaining == float("inf") \
++                            else max(0.0, remaining)            # virtual time
+         try:
+-            data = os.read(self.fd, 4096)
+-        except OSError:
++            data = self.port.read(1)
++            if data: data += self.port.read(self.port.in_waiting)
++        except (serial.SerialException, OSError):
+             raise EOFError("%s vanished" % self.device)
+-        if not data: raise EOFError("%s vanished" % self.device)
+         return data
+ 
+     def close(self):
+         """RETURN: None."""
+-        if self.fd is not None: os.close(self.fd)
+-        self.fd = None
++        if self.port is not None: self.port.close()
++        self.port = None
++
++
++def _absent_f(error):
++    """RETURN: True, 'error' (pyserial's) says the device is not there --
++    ENOENT on POSIX, 'FileNotFoundError' on Windows; False, else."""
++    import errno
++    return getattr(error, "errno", None) == errno.ENOENT \
++           or "FileNotFoundError" in str(error)
++
++
++def _exclusive_tty(port):
++    """RETURN: None. On POSIX the tty refuses every later open, of any
++    program (TIOCEXCL), as before pyserial; elsewhere, and where the
++    device is no tty, nothing."""
++    if os.name == "nt": return
++    try:
++        import fcntl
++        import termios
++        fcntl.ioctl(port.fileno(), termios.TIOCEXCL)
++    except (ImportError, OSError, AttributeError):
++        pass
+ 
+ 
+ def open(transport, values):
 diff --git a/hwut/support/test_writing/c/hwut_hocon.c b/hwut/support/test_writing/c/hwut_hocon.c
-index 7ebeb28..ff98f5b 100644
+index ecf7268..ae3a97e 100644
 --- a/hwut/support/test_writing/c/hwut_hocon.c
 +++ b/hwut/support/test_writing/c/hwut_hocon.c
 @@ -19,6 +19,22 @@
@@ -957,7 +1511,7 @@ index 7ebeb28..ff98f5b 100644
              /* The two must make ONE number: '- -1.5e3' does not (python hwut_hocon). */
              char* both = malloc(after_n + 2);
              int   one_f;
-@@ -1083,7 +1099,7 @@ _name_at(const char* text, size_t n, size_t i, const HoconPlace* place, HoconNam
+@@ -1093,7 +1109,7 @@ _name_at(const char* text, size_t n, size_t i, const HoconPlace* place, HoconNam
          for(k = 0; k <= shown_n; ++k) {
              if( k < shown_n && shown[k] != '.' ) continue;
              if( k == from ) ok = 0;
@@ -966,7 +1520,7 @@ index 7ebeb28..ff98f5b 100644
              from = k + 1;
          }
          if( ! ok ) { size_t m; for(m = 0; m < name->path_n; ++m) free(name->path[m]); free(name->path); name->path = NULL; name->path_n = 0; }
-@@ -1094,7 +1110,7 @@ _name_at(const char* text, size_t n, size_t i, const HoconPlace* place, HoconNam
+@@ -1104,7 +1120,7 @@ _name_at(const char* text, size_t n, size_t i, const HoconPlace* place, HoconNam
          free(name->path); name->path = NULL;
          return 0;
      }
@@ -975,7 +1529,7 @@ index 7ebeb28..ff98f5b 100644
      return 1;
  }
  
-@@ -1262,7 +1278,7 @@ _derived_leaf(HoconDerived* self, long long* value)
+@@ -1272,7 +1288,7 @@ _derived_leaf(HoconDerived* self, long long* value)
          HoconValueKind kind;
          while( end < self->n && (isalnum((unsigned char)self->text[end]) || self->text[end] == '_' || self->text[end] == '.') ) ++end;
          if( end == i ) return _derived_unexpected(self);
@@ -984,7 +1538,7 @@ index 7ebeb28..ff98f5b 100644
          self->i = end;
          kind    = _number_why(raw, &i_value, &f_value, &why);
          if( kind == HOCON_NOT_A_TOKEN )  { _derived_fault(self, i, "'%s' is no integer", raw); free(raw); return 0; }
-@@ -1672,7 +1688,7 @@ _entry_begin(HoconCursor* cursor, HoconNode* object, const HoconScope* scope, Ho
+@@ -1737,7 +1753,7 @@ _entry_begin(HoconCursor* cursor, HoconNode* object, const HoconScope* scope, Ho
          for(k = 0; k <= n; ++k) {
              if( k < n && key[k] != '.' ) continue;
              if( k == from ) empty_f = 1;
