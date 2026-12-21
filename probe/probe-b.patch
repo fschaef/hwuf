@@ -227,35 +227,1158 @@ index 69097ed..27ff692 100644
 +:/: given                                                           : windows
 +:/test-plugin.py absent                                             : windows
 +./support/test_writing/python/TEST/test-hwut_hocon.py fuzz          : windows
+diff --git a/hwut/adm/WORK/intend/59-native-every-os.txt b/hwut/adm/WORK/intend/59-native-every-os.txt
+index 4b0bdc6..e1772a7 100644
+--- a/hwut/adm/WORK/intend/59-native-every-os.txt
++++ b/hwut/adm/WORK/intend/59-native-every-os.txt
+@@ -212,6 +212,27 @@ N-32 THE BASH DEMONSTRATION IS NOT RUN ON WINDOWS ('@OS.WINDOWS { skip }'
+      in services/lib/support/TEST, N-26): it locks its shop and its pool
+      with 'flock', which Git for Windows does not bring. A skip inside
+      the demonstration would move the counts test-support compares.
++N-33 THE RUNNERS OF C, C++, GO AND RUST BUILD AND RUN ON WINDOWS (o-16,
++     ruled 2026-12-21 (b)). A runner is a convenience, not a condition: a
++     test without one is a program like any other. The interactive mode
++     keeps its contract -- a child per choice, a crash ends that choice
++     alone, 'parallel_f' holds -- where the child is the program started
++     again, its choice named, 'HWUT_<LANG>_RUNNER_SINK' set, its stdout and
++     stderr the sinks (Go did so already); POSIX still forks. Output outside
++     a running choice goes to 'NUL'. 'strndup' and 'open_memstream' are
++     replaced where Windows has none; Rust's 'hwut_vterm' and its 'posix'
++     calls are 'cfg(unix)', so a test no longer links 'util' and 'dl'.
++     The demonstrations: the executable's place by 'GetModuleFileNameA',
++     the pype of protocol.cpp started without a shell, SQLite loaded as
++     'sqlite3.dll' (go), '_localtime64_s' (chamber.rs); 'viewer.exe' is
++     built with 'screen.exe', no longer among the helpers 'on_entry' makes.
++N-34 test-support COUNTS ITS CASES TWICE, from two sources: 'cases:
++     ((N))' -- 'hwut.report.list', which runs none -- and 'RESULTS: ((N))
++     ok', the cases that passed and those not run on this system (a tool
++     not provided, '@OS { skip }'). The analogy binds the two: a case lost
++     breaks it, a case added does not. What was not run, and why, stands in
++     a comment line ('## not run here, ...'), which the compare does not
++     weigh: one GOOD for every system.
+ 
+ COMPONENTS CONCERNED:
+   auxiliary                    revision.py ('get_data'), signature.py
+@@ -380,7 +401,8 @@ o-15 A BUILT ARTIFACT THAT IS A SCRIPT. 'make' builds 'app', a '#!'
+      script without extension; Windows starts no such file. test-deploy
+      6, test-refresh 3.
+ 
+-o-16 THE TEST WRITING SUPPORT OF C, C++, GO AND RUST IS POSIX.
++o-16 RULED 2026-12-21 (b) -> N-33, N-34. THE TEST WRITING SUPPORT OF C,
++     C++, GO AND RUST IS POSIX.
+      MEASURED (windows-latest, 9e1a672a, the failing builds made by
+      hand): every test that links the runner fails to build --
+        c, c++   hwut_runner.c: <sys/wait.h>, fork, waitpid, dup2 (each
+diff --git a/hwut/services/lib/support/TEST/GOOD/test-support.py--node.txt b/hwut/services/lib/support/TEST/GOOD/test-support.py--node.txt
+index 3912cfa..f903744 100644
+--- a/hwut/services/lib/support/TEST/GOOD/test-support.py--node.txt
++++ b/hwut/services/lib/support/TEST/GOOD/test-support.py--node.txt
+@@ -9,8 +9,9 @@
+    A TEST THEN WRITES:
+        const { HwutRunner } = require('hwut_runner');
+    <dir>: HWUT_ROOT TEST node
++   cases: ((27))
+ -- as written, the MAKE IT IMPORTABLE lines applied
+-   RESULTS: 27 ok, 0 fail
++   RESULTS: ((27)) ok, 0 fail
+ -- the marked line pointing nowhere; unset: NODE_PATH; then only the MAKE IT IMPORTABLE lines
+-   RESULTS: 27 ok, 0 fail
++   RESULTS: ((27)) ok, 0 fail
+ <hwut-end>
 diff --git a/hwut/services/lib/support/TEST/test-support.py b/hwut/services/lib/support/TEST/test-support.py
-index 48c4891..eebd586 100755
+index 48c4891..099ef02 100755
 --- a/hwut/services/lib/support/TEST/test-support.py
 +++ b/hwut/services/lib/support/TEST/test-support.py
-@@ -125,10 +125,26 @@ def results(test_dir, prologue=""):
+@@ -55,6 +55,9 @@ PURPOSE: 'hwut.support <language> <dir>' -- what it writes, what it says,
+                 applied, the demonstration runs again: the lines are all a
+                 test of one's own needs. 'nowhere' is a path in the test's
+                 own temporary directory, which is checked not to stand.
++                'cases: ((N))' is what hwut selects there, 'RESULTS: ((N))
++                ok' what passed or was not run on this system; a '##' line
++                names what was not run (intend/59 N-34).
+ ______________________________________________________________________________
+ """
+ import os
+@@ -77,6 +80,8 @@ EXPORT_RE = re.compile(r"\bexport\s+([A-Za-z_][A-Za-z0-9_]*)="
+                        r"|\$env:([A-Za-z_][A-Za-z0-9_]*)\s*=")
+ WINDOWS_F = os.name == "nt"   # the lines are PowerShell's there (N-18)
+ RESULT_RE = re.compile(r"^RESULTS: (\d+) ok, (\d+) fail")
++NOT_PROVIDED_RE  = re.compile(r"NOT PROVIDED(?:.*? missing \()?(.*?)\)?; (\d+) case\(s\) skipped")
++NOT_ON_SYSTEM_RE = re.compile(r"(\d+) case\(s\) not run on this system")
+ 
+ 
+ def shown(text, place):
+@@ -125,10 +130,45 @@ def results(test_dir, prologue=""):
      done = subprocess.run(argv, capture_output=True, text=True, env=env)
      for line in done.stdout.splitlines():
          m = RESULT_RE.match(line)
 -        if m: return "RESULTS: %s ok, %s fail" % m.groups()
-+        if m: return "RESULTS: %s ok, %s fail" % m.groups() + _probe(test_dir, done.stdout)
++        if not m: continue
++        ok_n, fail_n = (int(x) for x in m.groups())
++        not_run_list = not_run(done.stdout)
++        #  NOT RUN HERE COUNTS WITH 'ok' (intend/59 N-34): the number is the
++        #  same on every system, the cases left out are named in a comment,
++        #  which the compare does not weigh (compare MANUAL, 'Comment').
++        text = "RESULTS: ((%i)) ok, %i fail" % (ok_n + sum(n for n, _ in not_run_list),
++                                                fail_n)
++        for n, reason in not_run_list:
++            text += "\n   ## not run here, %i: %s" % (n, reason)
++        return text
      return "NO RESULTS -- %s" % (done.stdout + done.stderr).strip()[-400:]
  
  
-+def _probe(test_dir, stdout):
-+    import difflib, glob as _g
-+    out = ["", "PROBE-FAILS:"]
-+    out += [l for l in stdout.splitlines() if "FAIL" in l or "NOT" in l or "ERROR" in l][:40]
-+    for o in sorted(_g.glob(os.path.join(test_dir, "**", "OUT", "*"), recursive=True))[:60]:
-+        g = o.replace(os.sep + "OUT" + os.sep, os.sep + "GOOD" + os.sep)
-+        try:
-+            a = open(g, newline="").read().replace("\r\n", "\n").splitlines()
-+            b = open(o, newline="").read().replace("\r\n", "\n").splitlines()
-+        except Exception as e:
-+            out.append("PROBE %s: %s" % (o, e)); continue
-+        d = list(difflib.unified_diff(a, b, lineterm="", n=0))
-+        if d: out += ["PROBE-DIFF %s" % os.path.basename(o)] + d[2:30]
-+    return "\n".join(out)
++def not_run(stdout):
++    """
++    RETURN: list of (int, str), per NOTE of a run's 'stdout' that says cases
++            were not run on this system -- a tool not provided, a section
++            '@OS.<SYSTEM> { skip }' -- their number and the reason it gives;
++            empty where every case ran.
++    """
++    result = []
++    for line in stdout.splitlines():
++        m = NOT_PROVIDED_RE.search(line)
++        if m: result.append((int(m.group(2)), m.group(1)))
++        m = NOT_ON_SYSTEM_RE.search(line)
++        if m: result.append((int(m.group(1)), "'@OS { skip }' in hwut.conf"))
++    return result
++
++
++def declared_n(test_dir):
++    """RETURN: int, the number of cases hwut selects in 'test_dir' --
++    'hwut.report.list', which runs none: the count stands apart from the
++    run it is set against."""
++    done = subprocess.run(face_argv("hwut.report.list"), cwd=test_dir,
++                          capture_output=True, text=True, env=face_env())
++    return len([line for line in done.stdout.splitlines() if line.strip()])
 +
 +
  def face(*word_list, merged_f=False):
      """RETURN: CompletedProcess, 'hwut.support' run with 'word_list'.
      'merged_f': its talk -- the NOTE under MAKE IT IMPORTABLE -- stands in
+@@ -188,6 +228,7 @@ def test_language(language):
+         nowhere = os.path.join(root, "hwut-support-not-here")
+         assert not os.path.exists(nowhere)
+         test, entry = core.written(language, bare, replacement=nowhere)
++        print("   cases: ((%i))" % declared_n(os.path.join(place, "TEST")))
+         print("-- as written, the MAKE IT IMPORTABLE lines applied")
+         print("   %s" % results(os.path.join(place, "TEST"), "\n".join(
+               l.replace("<dir>", os.path.abspath(place)) for l in entry["use"])))
+diff --git a/hwut/support/demo/c/TEST/garage.c b/hwut/support/demo/c/TEST/garage.c
+index 05bd4d8..45184f4 100644
+--- a/hwut/support/demo/c/TEST/garage.c
++++ b/hwut/support/demo/c/TEST/garage.c
+@@ -70,6 +70,9 @@
+ #include <stdlib.h>
+ #include <string.h>
+ #include <unistd.h>
++#ifdef _WIN32
++#   include <windows.h>                      /* GetModuleFileNameA */
++#endif
+ #include "hwut_runner.h"
+ #include "hwut_hocon.h"
+ #include "space_iterator.h"
+@@ -128,8 +131,13 @@ here(char* buffer, size_t size)
+  *         in -- the test directory, where its data file stands too.        */
+ {
+     char    path[PATH_MAX];
++#ifdef _WIN32
++    long    n = (long)GetModuleFileNameA(NULL, path, sizeof(path) - 1);
++    if( n <= 0 ) { snprintf(buffer, size, "."); return buffer; }
++#else
+     ssize_t n = readlink("/proc/self/exe", path, sizeof(path) - 1);
+     if( n < 0 ) { snprintf(buffer, size, "."); return buffer; }
++#endif
+     path[n] = '\0';
+     snprintf(buffer, size, "%s", dirname(path));
+     return buffer;
+diff --git a/hwut/support/demo/cpp/TEST/garage.cpp b/hwut/support/demo/cpp/TEST/garage.cpp
+index 5318af6..7eb2287 100644
+--- a/hwut/support/demo/cpp/TEST/garage.cpp
++++ b/hwut/support/demo/cpp/TEST/garage.cpp
+@@ -63,6 +63,9 @@
+ #include <vector>
+ #include <unistd.h>
+ #include <limits.h>
++#ifdef _WIN32
++#   include <windows.h>                      // GetModuleFileNameA
++#endif
+ 
+ #include "hwut_runner.hpp"
+ #include "hwut_hocon.hpp"
+@@ -75,9 +78,13 @@ static std::string here()
+ /* RETURN: std::string, the directory this executable stands in. */
+ {
+     char path[PATH_MAX];
++#ifdef _WIN32
++    long n = (long)GetModuleFileNameA(nullptr, path, sizeof(path) - 1);
++#else
+     ssize_t n = readlink("/proc/self/exe", path, sizeof(path) - 1);
++#endif
+     std::string self = n > 0 ? std::string(path, (size_t)n) : std::string(".");
+-    size_t slash = self.rfind('/');
++    size_t slash = self.find_last_of("/\\");
+     return slash == std::string::npos ? "." : self.substr(0, slash);
+ }
+ 
+diff --git a/hwut/support/demo/cpp/TEST/protocol.cpp b/hwut/support/demo/cpp/TEST/protocol.cpp
+index f26ec2e..15fd94c 100644
+--- a/hwut/support/demo/cpp/TEST/protocol.cpp
++++ b/hwut/support/demo/cpp/TEST/protocol.cpp
+@@ -38,17 +38,26 @@
+ #include <string>
+ #include <thread>
+ #include <vector>
+-#include <sys/wait.h>
+-#include <unistd.h>
+ #include <limits.h>
++#ifdef _WIN32
++#   include <windows.h>                      // GetModuleFileNameA
++#   include <stdlib.h>                       // _putenv_s
++#else
++#   include <sys/wait.h>
++#   include <unistd.h>
++#endif
+ 
+ static std::string here()
+ /* RETURN: std::string, the directory this executable stands in. */
+ {
+     char path[PATH_MAX];
++#ifdef _WIN32
++    long n = (long)GetModuleFileNameA(nullptr, path, sizeof(path) - 1);
++#else
+     ssize_t n = readlink("/proc/self/exe", path, sizeof(path) - 1);
++#endif
+     std::string self = n > 0 ? std::string(path, (size_t)n) : std::string(".");
+-    size_t slash = self.rfind('/');
++    size_t slash = self.find_last_of("/\\");
+     return slash == std::string::npos ? "." : self.substr(0, slash);
+ }
+ 
+@@ -58,6 +67,18 @@ static FILE* pype_open()
+  * THE PYPE IS THE FACE ON PATH in an installed hwut; in the clone, the
+  * module 'hwut.services.pype' of the tree this directory stands in.      */
+ {
++#ifdef _WIN32
++    //  NO SHELL ON WINDOWS (intend/59 N-33): the module, the tree this
++    //  directory stands in first on PYTHONPATH -- an installed hwut is found
++    //  by the interpreter all the same.
++    const std::string root = here() + "/../../../../..";
++    const char* before = std::getenv("PYTHONPATH");
++    const std::string path = root + (before && *before ? ";" + std::string(before) : "");
++    _putenv_s("PYTHONPATH", path.c_str());
++    const std::string command = "python -m hwut.services.pype \"" + here() + "/protocol.pype\"";
++    std::fflush(stdout);
++    return _popen(command.c_str(), "wb");
++#else
+     const std::string script = "'" + here() + "/protocol.pype'";
+     const std::string command =
+         "if command -v hwut.pype > /dev/null 2>&1; then exec hwut.pype " + script + "; "
+@@ -66,6 +87,7 @@ static FILE* pype_open()
+         "exec python3 -m hwut.services.pype " + script + "; fi";
+     std::fflush(stdout);
+     return popen(command.c_str(), "w");
++#endif
+ }
+ 
+ static void say(FILE* pype, std::mutex& lock, const std::string& text)
+@@ -131,6 +153,10 @@ int main(int argc, char** argv)
+     FILE* pype = pype_open();
+     if( ! pype ) { std::perror("protocol.exe: popen"); return 1; }
+     feed(pype);
++#ifdef _WIN32
++    return _pclose(pype);
++#else
+     int status = pclose(pype);
+     return WIFEXITED(status) ? WEXITSTATUS(status) : 1;
++#endif
+ }
+diff --git a/hwut/support/demo/go/TEST/Makefile b/hwut/support/demo/go/TEST/Makefile
+index 156950d..c6108f3 100644
+--- a/hwut/support/demo/go/TEST/Makefile
++++ b/hwut/support/demo/go/TEST/Makefile
+@@ -33,7 +33,11 @@ export GOCACHE = $(CURDIR)/.gocache
+ endif
+ endif
+ 
+-HELPER_LIST = fixture.exe viewer.exe producer.exe shop.exe
++HELPER_LIST = fixture.exe producer.exe shop.exe
++
++#  'viewer.exe' IS THE PROGRAM 'screen.exe' RUNS, built with it: a terminal's
++#  program, built where the screen is tested (intend/59 N-33: not on Windows).
++screen.exe: | viewer.exe
+ 
+ #  RETURN: the workspace file of target '$*' written, naming this module
+ #          and the support; else make stops on the failing command.
+diff --git a/hwut/support/demo/go/TEST/sqlite.go b/hwut/support/demo/go/TEST/sqlite.go
+index c0ffcb4..f6f1742 100644
+--- a/hwut/support/demo/go/TEST/sqlite.go
++++ b/hwut/support/demo/go/TEST/sqlite.go
+@@ -13,9 +13,15 @@
+ package main
+ 
+ /*
+-#cgo LDFLAGS: -ldl
+-#include <dlfcn.h>
++#cgo !windows LDFLAGS: -ldl
+ #include <stdlib.h>
++#ifdef _WIN32
++#  include <windows.h>
++#  define dlopen(name, mode)   ((void*)LoadLibraryA(name))
++#  define dlsym(lib, symbol)   ((void*)GetProcAddress((HMODULE)(lib), (symbol)))
++#else
++#  include <dlfcn.h>
++#endif
+ 
+ typedef struct sqlite3      sqlite3;
+ typedef struct sqlite3_stmt sqlite3_stmt;
+@@ -74,6 +80,7 @@ import (
+ 	"errors"
+ 	"fmt"
+ 	"os"
++	"runtime"
+ 	"sync"
+ 	"unsafe"
+ )
+@@ -94,6 +101,17 @@ type sqliteDB struct {
+ 	trace  func(sql string)
+ }
+ 
++// sqliteLibrary
++//
++// RETURN: string, the file name of SQLite's shared library on this system --
++// 'sqlite3.dll' on Windows (intend/59 N-33), 'libsqlite3.so.0' else.
++func sqliteLibrary() string {
++	if runtime.GOOS == "windows" {
++		return "sqlite3.dll"
++	}
++	return "libsqlite3.so.0"
++}
++
+ // RETURN: (*sqliteDB, nil), a connection to the database file 'path' (made
+ //         where it does not stand) that waits up to 'timeoutMs' for a lock,
+ //         if success;
+@@ -101,12 +119,12 @@ type sqliteDB struct {
+ //         opened.
+ func sqliteOpen(path string, timeoutMs int) (*sqliteDB, error) {
+ 	sqliteOnce.Do(func() {
+-		name := C.CString("libsqlite3.so.0")
++		name := C.CString(sqliteLibrary())
+ 		defer C.free(unsafe.Pointer(name))
+ 		sqliteLoaded = C.sq_load(name) == 1
+ 	})
+ 	if !sqliteLoaded {
+-		return nil, errors.New("libsqlite3.so.0 not found (Debian: apt install libsqlite3-0)")
++		return nil, errors.New(sqliteLibrary() + " not found (Debian: apt install libsqlite3-0; Windows: sqlite3.dll on PATH)")
+ 	}
+ 	cPath := C.CString(path)
+ 	defer C.free(unsafe.Pointer(cPath))
+diff --git a/hwut/support/demo/rust/TEST/Makefile b/hwut/support/demo/rust/TEST/Makefile
+index ef72f1f..28d7958 100644
+--- a/hwut/support/demo/rust/TEST/Makefile
++++ b/hwut/support/demo/rust/TEST/Makefile
+@@ -22,7 +22,11 @@ SUPPORT_AT  = $(or $(HWUT_SUPPORT_RUST),../../../test_writing/rust)# HWUT-SUPPOR
+ SUPPORT     = $(strip $(SUPPORT_AT))
+ LIBRARY_RS  = $(wildcard $(SUPPORT)/src/*.rs)
+ 
+-HELPERS     = fixture.exe viewer.exe producer.exe shop.exe
++HELPERS     = fixture.exe producer.exe shop.exe
++
++#  'viewer.exe' IS THE PROGRAM 'screen.exe' RUNS, built with it: a terminal's
++#  program, built where the screen is tested (intend/59 N-33: not on Windows).
++screen.exe: | viewer.exe
+ 
+ #  The tests that link the support crate.
+ garage.exe screen.exe: %.exe: %.rs $(LIBRARY_RS)
+@@ -42,7 +46,7 @@ door.exe viewer.exe: %.exe: %.rs
+ 
+ helpers: $(HELPERS)
+ 
+-all: demo.exe chamber.exe build.exe door.exe garage.exe screen.exe $(HELPERS)
++all: demo.exe chamber.exe build.exe door.exe garage.exe screen.exe viewer.exe $(HELPERS)
+ 
+ clean:
+ 	rm -rf *.exe build-*
+diff --git a/hwut/support/demo/rust/TEST/chamber.rs b/hwut/support/demo/rust/TEST/chamber.rs
+index cdf4a2b..f86b5dc 100644
+--- a/hwut/support/demo/rust/TEST/chamber.rs
++++ b/hwut/support/demo/rust/TEST/chamber.rs
+@@ -70,12 +70,28 @@ fn config_text() -> String {
+             TAU_S, RATE_K_PER_S, KP, KI)
+ }
+ 
++extern "C" {
++    fn strftime(s: *mut u8, max: usize, format: *const u8, tm: *const u8) -> usize;
++}
++
++#[cfg(not(windows))]
+ extern "C" {
+     fn time(t: *mut i64) -> i64;
+     fn localtime_r(t: *const i64, tm: *mut u8) -> *mut u8;
+-    fn strftime(s: *mut u8, max: usize, format: *const u8, tm: *const u8) -> usize;
+ }
+ 
++//  WINDOWS' C LIBRARY spells them '_time64' and '_localtime64_s', the
++//  arguments of the latter turned round (intend/59 N-33).
++#[cfg(windows)]
++extern "C" {
++    fn _time64(t: *mut i64) -> i64;
++    fn _localtime64_s(tm: *mut u8, t: *const i64) -> i32;
++}
++#[cfg(windows)]
++unsafe fn time(t: *mut i64) -> i64 { _time64(t) }
++#[cfg(windows)]
++unsafe fn localtime_r(t: *const i64, tm: *mut u8) -> *mut u8 { _localtime64_s(tm, t); tm }
++
+ /// RETURN: String, the local time now as '%Y-%m-%dT%H:%M:%S'.
+ fn stamp_now() -> String {
+     let mut tm = [0u8; 128];                 // 'struct tm': 56 bytes on glibc
+diff --git a/hwut/support/test_writing/c/hwut_hocon.c b/hwut/support/test_writing/c/hwut_hocon.c
+index 7ebeb28..ff98f5b 100644
+--- a/hwut/support/test_writing/c/hwut_hocon.c
++++ b/hwut/support/test_writing/c/hwut_hocon.c
+@@ -19,6 +19,22 @@
+ #include <stdlib.h>
+ #include <string.h>
+ 
++static char*
++_copy_n(const char* text, size_t n)
++/* RETURN: a new string, the first 'n' characters of 'text' (fewer where it
++ *         ends before); NULL where no memory is left. 'strndup' is POSIX,
++ *         Windows has none (intend/59 N-33).                               */
++{
++    size_t length = 0;
++    char*  result;
++    while( length < n && text[length] ) ++length;
++    result = malloc(length + 1);
++    if( ! result ) return NULL;
++    memcpy(result, text, length);
++    result[length] = '\0';
++    return result;
++}
++
+ /* ------------------------------------------------------------- the faults */
+ void
+ HoconFaultList_init(HoconFaultList* self)
+@@ -833,7 +849,7 @@ _parse_key(HoconCursor* cursor)
+                _what_it_is(cursor->text + cursor->i_col, n, what, sizeof(what)));
+         return NULL;
+     }
+-    key = strndup(cursor->text + cursor->i_col, n);
++    key = _copy_n(cursor->text + cursor->i_col, n);
+     HoconCursor_skip(cursor, n);
+     return key;
+ }
+@@ -848,7 +864,7 @@ _parse_bare(HoconCursor* cursor, HoconPosition position, int in_list_f)
+     size_t      n    = cursor->text_n;
+     size_t      at   = cursor->i_col < n ? cursor->i_col : n;
+     size_t      raw_n = _token_length(text, n, at);
+-    char*       raw  = strndup(text + at, raw_n);
++    char*       raw  = _copy_n(text + at, raw_n);
+     char*       cut;
+     size_t      begin;
+     HoconNode*  node;
+@@ -859,7 +875,7 @@ _parse_bare(HoconCursor* cursor, HoconPosition position, int in_list_f)
+         size_t    after_n = _token_length(text, n, from);
+         long long i_value; double f_value;
+         if( after_n ) {
+-            char* after = strndup(text + from, after_n);
++            char* after = _copy_n(text + from, after_n);
+             /* The two must make ONE number: '- -1.5e3' does not (python hwut_hocon). */
+             char* both = malloc(after_n + 2);
+             int   one_f;
+@@ -1083,7 +1099,7 @@ _name_at(const char* text, size_t n, size_t i, const HoconPlace* place, HoconNam
+         for(k = 0; k <= shown_n; ++k) {
+             if( k < shown_n && shown[k] != '.' ) continue;
+             if( k == from ) ok = 0;
+-            name->path[name->path_n++] = strndup(shown + from, k - from);
++            name->path[name->path_n++] = _copy_n(shown + from, k - from);
+             from = k + 1;
+         }
+         if( ! ok ) { size_t m; for(m = 0; m < name->path_n; ++m) free(name->path[m]); free(name->path); name->path = NULL; name->path_n = 0; }
+@@ -1094,7 +1110,7 @@ _name_at(const char* text, size_t n, size_t i, const HoconPlace* place, HoconNam
+         free(name->path); name->path = NULL;
+         return 0;
+     }
+-    name->shown = strndup(shown, shown_n);
++    name->shown = _copy_n(shown, shown_n);
+     return 1;
+ }
+ 
+@@ -1262,7 +1278,7 @@ _derived_leaf(HoconDerived* self, long long* value)
+         HoconValueKind kind;
+         while( end < self->n && (isalnum((unsigned char)self->text[end]) || self->text[end] == '_' || self->text[end] == '.') ) ++end;
+         if( end == i ) return _derived_unexpected(self);
+-        raw     = strndup(self->text + i, end - i);
++        raw     = _copy_n(self->text + i, end - i);
+         self->i = end;
+         kind    = _number_why(raw, &i_value, &f_value, &why);
+         if( kind == HOCON_NOT_A_TOKEN )  { _derived_fault(self, i, "'%s' is no integer", raw); free(raw); return 0; }
+@@ -1672,7 +1688,7 @@ _entry_begin(HoconCursor* cursor, HoconNode* object, const HoconScope* scope, Ho
+         for(k = 0; k <= n; ++k) {
+             if( k < n && key[k] != '.' ) continue;
+             if( k == from ) empty_f = 1;
+-            path[path_n++] = strndup(key + from, k - from);
++            path[path_n++] = _copy_n(key + from, k - from);
+             from = k + 1;
+         }
+         if( empty_f ) {
+diff --git a/hwut/support/test_writing/c/hwut_runner.c b/hwut/support/test_writing/c/hwut_runner.c
+index f06aa8b..aee8749 100644
+--- a/hwut/support/test_writing/c/hwut_runner.c
++++ b/hwut/support/test_writing/c/hwut_runner.c
+@@ -12,8 +12,23 @@
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
+-#include <sys/wait.h>
+-#include <unistd.h>
++#ifdef _WIN32
++/* WINDOWS HAS NO 'fork' (intend/59 N-33): a choice of the interactive mode
++ * runs in a child that is this program started again -- its choice named,
++ * 'HWUT_C_RUNNER_SINK' in its environment, its stdout and stderr the sinks. */
++#   include <io.h>
++#   include <process.h>
++#   include <windows.h>
++#   define write  _write
++#   define dup    _dup
++#   define dup2   _dup2
++#   define close  _close
++#else
++#   include <sys/wait.h>
++#   include <unistd.h>
++#endif
++
++static const char* SINK_VARIABLE = "HWUT_C_RUNNER_SINK";
+ 
+ static const char* NONE = "-";
+ 
+@@ -74,6 +89,32 @@ _run_one(HwutRunner* self, HwutRunner_Function function)
+     return 0;
+ }
+ 
++static int
++_mode_sink(HwutRunner* self, HwutRunner_Function function)
++/* RETURN: 0; the child of the interactive mode ran its choice into the sinks
++ *         its stdout and stderr are, then '<hwut-end>' unless
++ *         HWUT_NO_TERMINAL is set (a canonicaliser owns stdout).           */
++{
++    (void)self;
++    function();
++    if( ! getenv("HWUT_NO_TERMINAL") ) printf("<hwut-end>\n");
++    fflush(stdout); fflush(stderr);
++    return 0;
++}
++
++#ifdef _WIN32
++static const char*
++_name_of(HwutRunner* self, HwutRunner_Function function)
++/* RETURN: the name of the choice whose function is 'function'; "-" where
++ *         none is.                                                         */
++{
++    int i;
++    for(i = 0; i < self->choice_n; ++i)
++        if( self->choice_list[i].function == function ) return self->choice_list[i].name;
++    return NONE;
++}
++#endif
++
+ /* -------------------------------------------------------- interactive mode */
+ static void
+ _up(HwutRunner* self, const char* message)
+@@ -83,6 +124,80 @@ _up(HwutRunner* self, const char* message)
+     if( write(self->control_fd, message, n) < 0 || write(self->control_fd, "\n", 1) < 0 ) {}
+ }
+ 
++#ifdef _WIN32
++static void
++_reap(HwutRunner* self, int block_f)
++/* RETURN: nothing; every child that has ended is reported 'done'; with
++ *         'block_f' it waits until none is left.                           */
++{
++    char  text[128];
++    int   i;
++    while( self->pending_n > 0 ) {
++        int ended_f = 0;
++        for(i = 0; i < self->pending_n; ++i) {
++            DWORD code;
++            HANDLE child = (HANDLE)self->pending_handle[i];
++            if( WaitForSingleObject(child, 0) != WAIT_OBJECT_0 ) continue;
++            if( ! GetExitCodeProcess(child, &code) ) code = 1;
++            CloseHandle(child);
++            snprintf(text, sizeof(text), "done %s %d", self->pending_token[i], (int)code);
++            _up(self, text);
++            self->pending_handle[i] = self->pending_handle[self->pending_n - 1];
++            memcpy(self->pending_token[i], self->pending_token[self->pending_n - 1], 64);
++            self->pending_n -= 1;
++            ended_f = 1;
++            break;
++        }
++        if( ended_f ) continue;
++        if( ! block_f ) return;
++        Sleep(10);
++    }
++}
++
++static int
++_run_into_sinks(HwutRunner* self, HwutRunner_Function function, const char* sink_out,
++                const char* sink_err, const char* token)
++/* RETURN: the child's exit status where the choice ran to its end in this
++ *         call (sequential); -1000 where it runs on (parallel, reported
++ *         later); 1 where no child could be made.                          */
++{
++    char      program[MAX_PATH + 2];
++    char      quoted[MAX_PATH + 4];
++    char      sink[64];
++    const char* argv[3];
++    intptr_t  child;
++    int       saved_out, saved_err, out, err;
++    if( ! GetModuleFileNameA(NULL, program, MAX_PATH) ) return 1;
++    snprintf(quoted, sizeof(quoted), "\"%s\"", program);    /* a space in the path */
++    argv[0] = quoted; argv[1] = _name_of(self, function); argv[2] = NULL;
++    out = _open(sink_out, _O_WRONLY | _O_CREAT | _O_TRUNC | _O_BINARY, 0644);
++    err = _open(sink_err, _O_WRONLY | _O_CREAT | _O_TRUNC | _O_BINARY, 0644);
++    if( out < 0 || err < 0 ) { if( out >= 0 ) _close(out); if( err >= 0 ) _close(err); return 1; }
++    fflush(stdout); fflush(stderr);
++    saved_out = _dup(1); saved_err = _dup(2);
++    _dup2(out, 1); _dup2(err, 2); _close(out); _close(err);
++    snprintf(sink, sizeof(sink), "%s=1", SINK_VARIABLE);
++    _putenv(sink);
++    child = _spawnv(_P_NOWAIT, program, argv);
++    snprintf(sink, sizeof(sink), "%s=", SINK_VARIABLE);
++    _putenv(sink);
++    _dup2(saved_out, 1); _dup2(saved_err, 2); _close(saved_out); _close(saved_err);
++    (void)token;
++    if( child == -1 ) return 1;
++    if( self->parallel_f && self->pending_n < HWUT_RUNNER_CHOICE_MAX ) {
++        self->pending_handle[self->pending_n] = child;
++        snprintf(self->pending_token[self->pending_n], 64, "%s", token);
++        self->pending_n += 1;
++        return -1000;                           /* reported when reaped */
++    }
++    {
++        int status = 1;
++        if( _cwait(&status, child, 0) == -1 ) return 1;
++        return status;
++    }
++}
++
++#else
+ static int
+ _exit_code_of(int status)
+ /* RETURN: the exit status a child ended with; minus the signal that ended it. */
+@@ -146,6 +261,8 @@ _run_into_sinks(HwutRunner* self, HwutRunner_Function function, const char* sink
+     return _exit_code_of(status);
+ }
+ 
++#endif
++
+ static int
+ _find_choice(HwutRunner* self, const char* token, HwutRunner_Function* function)
+ /* RETURN: 1, the token names a choice -- by name, by its index into the
+@@ -215,26 +332,54 @@ _interprete(HwutRunner* self, char* line)
+     return 1;
+ }
+ 
++static char*
++_read_line(char** line, size_t* capacity)
++/* RETURN: '*line', the next line of stdin without its line end, grown as
++ *         needed; NULL at the end of input.                                */
++{
++    size_t n = 0;
++    if( *capacity == 0 ) { *capacity = 256; *line = malloc(*capacity); if( ! *line ) return NULL; }
++    while( fgets(*line + n, (int)(*capacity - n), stdin) ) {
++        n += strlen(*line + n);
++        if( n > 0 && (*line)[n - 1] == '\n' ) break;
++        if( n + 1 < *capacity ) continue;
++        *capacity *= 2;
++        { char* bigger = realloc(*line, *capacity); if( ! bigger ) return NULL; *line = bigger; }
++    }
++    if( n == 0 ) return NULL;
++    while( n > 0 && isspace((unsigned char)(*line)[n - 1]) ) (*line)[--n] = '\0';
++    return *line;
++}
++
++static int
++_stray_sink(void)
++/* RETURN: a descriptor for output outside a running choice -- a temporary
++ *         file on POSIX, 'NUL' on Windows; -1 where none could be opened.  */
++{
++#ifdef _WIN32
++    return _open("NUL", _O_WRONLY);
++#else
++    char path[] = "/tmp/hwut_stray_XXXXXX";
++    return mkstemp(path);
++#endif
++}
++
+ static int
+ _mode_interactive(HwutRunner* self)
+ /* RETURN: 0, once the session ended ('quit' or end of input). The original
+  *         stdout is the UP channel; fd 1 and fd 2 point at a stray sink.   */
+ {
+-    char  path[] = "/tmp/hwut_stray_XXXXXX";
+-    char* line   = NULL;
++    char*  line     = NULL;
+     size_t capacity = 0;
+-    int   stray;
++    int    stray;
+     fflush(stdout); fflush(stderr);
+     self->control_fd = dup(1);
+-    stray = mkstemp(path);
++    stray = _stray_sink();
+     if( stray >= 0 ) { dup2(stray, 1); dup2(stray, 2); close(stray); }
+     while( 1 ) {
+-        ssize_t got;
+         _reap(self, 0);
+-        got = getline(&line, &capacity, stdin);
+-        if( got < 0 ) break;
+-        while( got > 0 && isspace((unsigned char)line[got - 1]) ) line[--got] = '\0';
+-        if( got == 0 ) continue;
++        if( ! _read_line(&line, &capacity) ) break;
++        if( line[0] == '\0' ) continue;
+         if( ! _interprete(self, line) ) break;
+     }
+     free(line);
+@@ -254,6 +399,11 @@ HwutRunner_run(HwutRunner* self)
+     HwutRunner_Function function;
+ 
+     if( word && ! strcmp(word, "--interactive") ) return _mode_interactive(self);
++    {
++        const char* sink = getenv(SINK_VARIABLE);
++        if( sink && *sink && word && (function = _function_of(self, word)) != NULL )
++            return _mode_sink(self, function);
++    }
+     _choice_list_text(self, list, sizeof(list));
+     if( ! word ) {
+         if( _none_f(self) ) return _run_one(self, self->choice_list[0].function);
+diff --git a/hwut/support/test_writing/c/hwut_runner.h b/hwut/support/test_writing/c/hwut_runner.h
+index 0afbd98..40fa37c 100644
+--- a/hwut/support/test_writing/c/hwut_runner.h
++++ b/hwut/support/test_writing/c/hwut_runner.h
+@@ -36,7 +36,9 @@
+  *     UP    done <choice> <status> | fail <choice> <reason> | bye
+  * EVERY CHOICE RUNS IN A CHILD PROCESS of its own: a choice that calls
+  * 'exit' or crashes ends that choice, not the session -- what Python gets by
+- * catching SystemExit -- and no choice inherits another's state.
++ * catching SystemExit -- and no choice inherits another's state. POSIX
++ * forks the child; Windows starts the program again, the choice named and
++ * 'HWUT_C_RUNNER_SINK' set (intend/59 N-33).
+  *
+  * NAMING (all C ports): a class is a struct; its methods are functions
+  * '<Class>_<method>(<Class>* self, ...)'.
+@@ -66,7 +68,11 @@ typedef struct {
+     int                       parallel_f;
+     /* interactive mode */
+     int                       control_fd;
++#ifdef _WIN32
++    long long                 pending_handle[HWUT_RUNNER_CHOICE_MAX];
++#else
+     int                       pending_pid[HWUT_RUNNER_CHOICE_MAX];
++#endif
+     char                      pending_token[HWUT_RUNNER_CHOICE_MAX][64];
+     int                       pending_n;
+ } HwutRunner;
+diff --git a/hwut/support/test_writing/cpp/deterministic_timeline.cpp b/hwut/support/test_writing/cpp/deterministic_timeline.cpp
+index d25a22c..cb0298c 100644
+--- a/hwut/support/test_writing/cpp/deterministic_timeline.cpp
++++ b/hwut/support/test_writing/cpp/deterministic_timeline.cpp
+@@ -11,6 +11,9 @@
+ 
+ #include <cstdlib>
+ #include <exception>
++#ifdef _WIN32
++#   include <windows.h>                      // GetTempPathA, GetTempFileNameA
++#endif
+ 
+ using namespace hwut::c;
+ 
+@@ -179,6 +182,21 @@ TriggerDispatcher::to_string()
+ /* RETURN: 'TriggerDispatcher', then one line per firing, '[tick]
+  *         (priority)name', in the order of the run -- Python's '__repr__'. */
+ {
++#ifdef _WIN32
++    //  'open_memstream' is POSIX (intend/59 N-33): a temporary file, removed
++    //  when closed ('D'), holds the text instead.
++    char dir[MAX_PATH], path[MAX_PATH];
++    if( ! GetTempPathA(MAX_PATH, dir) || ! GetTempFileNameA(dir, "hwt", 0, path) ) return "TriggerDispatcher";
++    FILE* out = std::fopen(path, "w+bD");
++    if( ! out ) return "TriggerDispatcher";
++    TriggerDispatcher_print(&c_, out);
++    std::fflush(out);
++    std::string result;
++    std::rewind(out);
++    for(int c; (c = std::fgetc(out)) != EOF; ) result.push_back((char)c);
++    std::fclose(out);
++    return result;
++#else
+     char*  text = nullptr;
+     size_t size = 0;
+     FILE*  out  = open_memstream(&text, &size);
+@@ -188,6 +206,7 @@ TriggerDispatcher::to_string()
+     std::string result(text, size);
+     std::free(text);
+     return result;
++#endif
+ }
+ 
+ } // namespace hwut
+diff --git a/hwut/support/test_writing/go/hwutrunner/hwut_runner.go b/hwut/support/test_writing/go/hwutrunner/hwut_runner.go
+index 47a6ab4..917d86e 100644
+--- a/hwut/support/test_writing/go/hwutrunner/hwut_runner.go
++++ b/hwut/support/test_writing/go/hwutrunner/hwut_runner.go
+@@ -190,16 +190,11 @@ func (self *HwutRunner) up(message string) {
+ // The original stdout is the UP channel; fd 1 and fd 2 point at a stray
+ // sink, so output outside a running choice never enters the protocol.
+ func (self *HwutRunner) modeInteractive() int {
+-	controlFd, err := syscall.Dup(1)
++	control, err := strayStandardStreams()
+ 	if err != nil {
+ 		return 1
+ 	}
+-	self.control = os.NewFile(uintptr(controlFd), "control")
+-	if stray, err := os.CreateTemp("", "hwut_stray_*.txt"); err == nil {
+-		syscall.Dup3(int(stray.Fd()), 1, 0)
+-		syscall.Dup3(int(stray.Fd()), 2, 0)
+-		stray.Close()
+-	}
++	self.control = control
+ 	reader := bufio.NewReader(os.Stdin)
+ 	for {
+ 		line, err := reader.ReadString('\n')
+diff --git a/hwut/support/test_writing/go/hwutrunner/streams_unix.go b/hwut/support/test_writing/go/hwutrunner/streams_unix.go
+new file mode 100644
+index 0000000..1a6699d
+--- /dev/null
++++ b/hwut/support/test_writing/go/hwutrunner/streams_unix.go
+@@ -0,0 +1,28 @@
++// SPDX-License: MIT; Project HWUT; (C) Frank-Rene Schaefer
++
++//go:build unix
++
++package hwutrunner
++
++import (
++	"os"
++	"syscall"
++)
++
++// strayStandardStreams
++//
++// RETURN: (*os.File, nil), the original stdout -- the UP channel -- where
++// fd 1 and fd 2 now point at a stray sink, so output outside a running
++// choice never enters the protocol; (nil, error), else.
++func strayStandardStreams() (*os.File, error) {
++	controlFd, err := syscall.Dup(1)
++	if err != nil {
++		return nil, err
++	}
++	if stray, err := os.CreateTemp("", "hwut_stray_*.txt"); err == nil {
++		syscall.Dup3(int(stray.Fd()), 1, 0)
++		syscall.Dup3(int(stray.Fd()), 2, 0)
++		stray.Close()
++	}
++	return os.NewFile(uintptr(controlFd), "control"), nil
++}
+diff --git a/hwut/support/test_writing/go/hwutrunner/streams_windows.go b/hwut/support/test_writing/go/hwutrunner/streams_windows.go
+new file mode 100644
+index 0000000..64a0594
+--- /dev/null
++++ b/hwut/support/test_writing/go/hwutrunner/streams_windows.go
+@@ -0,0 +1,25 @@
++// SPDX-License: MIT; Project HWUT; (C) Frank-Rene Schaefer
++
++//go:build windows
++
++package hwutrunner
++
++import (
++	"os"
++)
++
++// strayStandardStreams
++//
++// RETURN: (*os.File, nil), the original stdout -- the UP channel -- where
++// 'os.Stdout' and 'os.Stderr' now are a stray sink ('NUL'), so output of
++// Go code outside a running choice never enters the protocol; (nil,
++// error), else. WINDOWS HAS NO 'dup2' (intend/59 N-33): the variables are
++// replaced, not the descriptors.
++func strayStandardStreams() (*os.File, error) {
++	control := os.Stdout
++	stray, err := os.OpenFile(os.DevNull, os.O_WRONLY, 0)
++	if err == nil {
++		os.Stdout, os.Stderr = stray, stray
++	}
++	return control, nil
++}
+diff --git a/hwut/support/test_writing/rust/src/hwut_runner.rs b/hwut/support/test_writing/rust/src/hwut_runner.rs
+index 8137906..001385a 100644
+--- a/hwut/support/test_writing/rust/src/hwut_runner.rs
++++ b/hwut/support/test_writing/rust/src/hwut_runner.rs
+@@ -28,18 +28,25 @@
+ // THE INTERACTIVE PROTOCOL is Python's, line for line:
+ //     DOWN  run <choice> <sink-out> <sink-err> | quit | q | exit
+ //     UP    done <choice> <status> | fail <choice> <reason> | bye
+-// EVERY CHOICE RUNS IN A CHILD PROCESS of its own ('fork'): a choice that
+-// calls 'std::process::exit' or panics ends that choice, not the session --
+-// what Python gets by catching SystemExit -- and no choice inherits
+-// another's state.
++// EVERY CHOICE RUNS IN A CHILD PROCESS of its own: a choice that calls
++// 'std::process::exit' or panics ends that choice, not the session -- what
++// Python gets by catching SystemExit -- and no choice inherits another's
++// state. POSIX forks the child; Windows starts the program again, the
++// choice named and 'HWUT_RUST_RUNNER_SINK' set (intend/59 N-33).
+ //______________________________________________________________________________
++#[cfg(unix)]
+ use std::ffi::CString;
+ use std::io::{BufRead, Write};
+ 
++#[cfg(unix)]
+ use crate::posix;
+ 
+ const NONE: &str = "-";
+ 
++/// The variable that marks the child of the interactive mode on Windows.
++#[cfg(windows)]
++const SINK_VARIABLE: &str = "HWUT_RUST_RUNNER_SINK";
++
+ /// The front end of one test application.
+ pub struct HwutRunner {
+     pub argv:        Vec<String>,
+@@ -49,8 +56,14 @@ pub struct HwutRunner {
+     pub same_f:      bool,
+     pub parallel_f:  bool,
+     sorted:          Vec<String>,
++    #[cfg(unix)]
+     control_fd:      i32,
++    #[cfg(unix)]
+     pending:         Vec<(i32, String)>,          // (pid, token) of a running child
++    #[cfg(windows)]
++    control:         Option<std::fs::File>,       // the UP channel
++    #[cfg(windows)]
++    pending:         Vec<(std::process::Child, String)>,
+ }
+ 
+ impl HwutRunner {
+@@ -65,7 +78,11 @@ impl HwutRunner {
+         let mut sorted: Vec<String> = choice_list.iter().map(|(n, _)| n.clone()).collect();
+         sorted.sort();
+         HwutRunner { argv, title: title.to_string(), choice_list, happy: Vec::new(),
+-                     same_f: false, parallel_f: false, sorted, control_fd: -1,
++                     same_f: false, parallel_f: false, sorted,
++                     #[cfg(unix)]
++                     control_fd: -1,
++                     #[cfg(windows)]
++                     control: None,
+                      pending: Vec::new() }
+     }
+ 
+@@ -91,6 +108,12 @@ impl HwutRunner {
+         let list = self.sorted.join(", ");
+         match word.as_deref() {
+             Some("--interactive") => self.mode_interactive(),
++            #[cfg(windows)]
++            Some(word) if std::env::var_os(SINK_VARIABLE).map_or(false, |v| !v.is_empty())
++                          && self.function_of(word).is_some() => {
++                let function = self.function_of(word).unwrap();
++                self.mode_sink(function)
++            }
+             None => {
+                 if self.none_f() { return self.run_one(self.choice_list[0].1); }
+                 println!("error: a choice is required: {} -- name one, or let 'hwut.play' ask.", list);
+@@ -121,12 +144,14 @@ impl HwutRunner {
+     }
+ 
+     // ------------------------------------------------------ interactive mode
++    #[cfg(unix)]
+     /// RETURN: nothing; 'message' and a newline are written on the UP channel.
+     fn up(&self, message: &str) {
+         let text = format!("{}\n", message);
+         unsafe { posix::write(self.control_fd, text.as_ptr() as *const _, text.len()); }
+     }
+ 
++    #[cfg(unix)]
+     /// RETURN: nothing; every child that has ended is reported 'done'; where
+     ///         'block_f' it waits until none is left.
+     fn reap(&mut self, block_f: bool) {
+@@ -141,6 +166,7 @@ impl HwutRunner {
+         }
+     }
+ 
++    #[cfg(unix)]
+     /// RETURN: Some(status), the child's exit status where the choice ran to
+     ///         its end in this call (sequential); None where it runs on
+     ///         (parallel, reported when reaped). A child that cannot be made
+@@ -220,6 +246,7 @@ impl HwutRunner {
+         true
+     }
+ 
++    #[cfg(unix)]
+     /// RETURN: i32, 0, once the session ended ('quit' or end of input). The
+     ///         original stdout is the UP channel; fd 1 and fd 2 point at a
+     ///         stray sink for output outside a running choice.
+@@ -253,6 +280,143 @@ impl HwutRunner {
+     }
+ }
+ 
++//  ------------------------------------------------ interactive mode, Windows
++//  WINDOWS HAS NO 'fork' (intend/59 N-33): the child of a choice is this
++//  program started again, the choice named, 'HWUT_RUST_RUNNER_SINK' set, its
++//  stdout and stderr the sinks. The UP channel is the original stdout; the
++//  standard handles then point at 'NUL'.
++#[cfg(windows)]
++mod windows_handle {
++    use std::os::raw::c_void;
++    pub const STD_OUTPUT_HANDLE: u32 = -11i32 as u32;
++    pub const STD_ERROR_HANDLE:  u32 = -12i32 as u32;
++    #[link(name = "kernel32")]
++    extern "system" {
++        pub fn SetStdHandle(which: u32, handle: *mut c_void) -> i32;
++    }
++}
++
++#[cfg(windows)]
++impl HwutRunner {
++    /// RETURN: i32, 0; the child of the interactive mode ran its choice into
++    ///         the sinks its stdout and stderr are, then '<hwut-end>' unless
++    ///         HWUT_NO_TERMINAL is set; 1 where the choice panicked.
++    fn mode_sink(&self, function: fn()) -> i32 {
++        let status = match std::panic::catch_unwind(function) {
++            Ok(()) => {
++                if std::env::var_os("HWUT_NO_TERMINAL").map_or(true, |v| v.is_empty()) {
++                    println!("<hwut-end>");
++                }
++                0
++            }
++            Err(_) => 1,
++        };
++        let _ = std::io::stdout().flush();
++        let _ = std::io::stderr().flush();
++        status
++    }
++
++    /// RETURN: &str, the name of the choice whose function is 'function';
++    ///         "-" where none is.
++    fn name_of(&self, function: fn()) -> String {
++        self.choice_list.iter().find(|(_, f)| *f as usize == function as usize)
++            .map(|(n, _)| n.clone()).unwrap_or_else(|| NONE.to_string())
++    }
++
++    /// RETURN: nothing; 'message' and a newline are written on the UP channel.
++    fn up(&mut self, message: &str) {
++        if let Some(control) = self.control.as_mut() {
++            let _ = writeln!(control, "{}", message);
++            let _ = control.flush();
++        }
++    }
++
++    /// RETURN: nothing; every child that has ended is reported 'done'; where
++    ///         'block_f' it waits until none is left.
++    fn reap(&mut self, block_f: bool) {
++        while !self.pending.is_empty() {
++            let mut ended = None;
++            for (i, (child, _)) in self.pending.iter_mut().enumerate() {
++                if let Ok(Some(status)) = child.try_wait() {
++                    ended = Some((i, status.code().unwrap_or(1)));
++                    break;
++                }
++            }
++            match ended {
++                Some((i, code)) => {
++                    let (_, token) = self.pending.swap_remove(i);
++                    self.up(&format!("done {} {}", token, code));
++                }
++                None if block_f => std::thread::sleep(std::time::Duration::from_millis(10)),
++                None => return,
++            }
++        }
++    }
++
++    /// RETURN: Some(status), the child's exit status where the choice ran to
++    ///         its end in this call (sequential); None where it runs on
++    ///         (parallel, reported when reaped). A child that cannot be made
++    ///         is status 1.
++    fn run_into_sinks(&mut self, function: fn(), sink_out: &str, sink_err: &str, token: &str) -> Option<i32> {
++        let out = std::fs::File::create(sink_out);
++        let err = std::fs::File::create(sink_err);
++        let program = std::env::current_exe();
++        let (out, err, program) = match (out, err, program) {
++            (Ok(o), Ok(e), Ok(p)) => (o, e, p),
++            _ => return Some(1),
++        };
++        let child = std::process::Command::new(program).arg(self.name_of(function))
++            .env(SINK_VARIABLE, "1")
++            .stdin(std::process::Stdio::null())
++            .stdout(std::process::Stdio::from(out))
++            .stderr(std::process::Stdio::from(err))
++            .spawn();
++        let mut child = match child { Ok(c) => c, Err(_) => return Some(1) };
++        if self.parallel_f {
++            self.pending.push((child, token.to_string()));
++            return None;
++        }
++        Some(child.wait().ok().and_then(|s| s.code()).unwrap_or(1))
++    }
++
++    /// RETURN: i32, 0, once the session ended ('quit' or end of input). The
++    ///         original stdout is the UP channel; the standard handles point
++    ///         at 'NUL' for output outside a running choice.
++    fn mode_interactive(&mut self) -> i32 {
++        use std::os::windows::io::{AsRawHandle, FromRawHandle};
++        let _ = std::io::stdout().flush();
++        let _ = std::io::stderr().flush();
++        let original = std::io::stdout().as_raw_handle();
++        self.control = Some(unsafe { std::fs::File::from_raw_handle(original) });
++        if let Ok(stray) = std::fs::OpenOptions::new().write(true).open("NUL") {
++            let handle = stray.as_raw_handle();
++            std::mem::forget(stray);                 // held for the session
++            unsafe {
++                windows_handle::SetStdHandle(windows_handle::STD_OUTPUT_HANDLE, handle as *mut _);
++                windows_handle::SetStdHandle(windows_handle::STD_ERROR_HANDLE,  handle as *mut _);
++            }
++        }
++        let stdin = std::io::stdin();
++        let mut input = stdin.lock();
++        let mut line = String::new();
++        loop {
++            self.reap(false);
++            line.clear();
++            match input.read_line(&mut line) {
++                Ok(0) | Err(_) => break,
++                Ok(_) => {}
++            }
++            let text = line.trim();
++            if text.is_empty() { continue; }
++            let text = text.to_string();
++            if !self.interprete(&text) { break; }
++        }
++        self.reap(true);
++        self.up("bye");
++        0
++    }
++}
++
+ /// RETURN: Option<&str>, the element of 'haystack' least distant from
+ ///         'needle' (Levenshtein; the first of equally distant ones);
+ ///         None where 'needle' is None or 'haystack' is empty.
+diff --git a/hwut/support/test_writing/rust/src/lib.rs b/hwut/support/test_writing/rust/src/lib.rs
+index 1f0ea47..53f7306 100644
+--- a/hwut/support/test_writing/rust/src/lib.rs
++++ b/hwut/support/test_writing/rust/src/lib.rs
+@@ -10,7 +10,8 @@
+ //     space_iterator          space_iterator.py          every combination of a basis
+ //     hwut_fsm                hwut_fsm.py                a state machine as the model
+ //     hwut_hocon              hwut_hocon.py              the HOCON subset, annotated
+-//     hwut_vterm              hwut_vterm.py              a terminal's screen (libvterm)
++//     hwut_vterm              hwut_vterm.py              a terminal's screen (libvterm;
++//                                                        POSIX only, intend/59 N-33)
+ //     hwut_pytext             --                         text as Python prints it
+ //
+ // The standard library only; the few C functions it needs are declared in
+@@ -23,5 +24,7 @@ pub mod deterministic_timeline;
+ pub mod space_iterator;
+ pub mod hwut_fsm;
+ pub mod hwut_hocon;
++#[cfg(unix)]
+ pub mod hwut_vterm;
++#[cfg(unix)]
+ mod posix;
