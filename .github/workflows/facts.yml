@@ -12,7 +12,7 @@ jobs:
     steps:
       - run: git config --global core.autocrlf false
       - uses: actions/checkout@v4
-        with: { repository: fschaef/hwut, ref: 0eb27e78ca45f50f61de4506d9b170223db3e446, path: tree }
+        with: { repository: fschaef/hwut, ref: d2477cf20efcc67ab110f9f47383925f98d20ecf, path: tree }
       - uses: actions/checkout@v4
         with: { path: probe-repo }
       - uses: actions/setup-python@v5
