@@ -1,6 +1,6 @@
 #!/bin/bash
 cd "$GITHUB_WORKSPACE/tree/hwut"
-export PYTHONPATH="$GITHUB_WORKSPACE/tree"
+export PYTHONPATH="$(cygpath -u "$GITHUB_WORKSPACE/tree")"
 python3 -c "from hwut.auxiliary import directory_mutex as d; import os; print('FACT liveness', d.liveness_can_be_asked(), 'psutil', d.psutil is not None)"
 pp=$(python3 -c "import os; print(os.getppid())")
 echo "FACT bash \$\$=$$ winpid=$(cat /proc/$$/winpid) python-getppid=$pp"
