@@ -286,7 +286,7 @@ index 3912cfa..f903744 100644
 +   RESULTS: ((27)) ok, 0 fail
  <hwut-end>
 diff --git a/hwut/services/lib/support/TEST/test-support.py b/hwut/services/lib/support/TEST/test-support.py
-index 48c4891..099ef02 100755
+index 48c4891..9a4d5f0 100755
 --- a/hwut/services/lib/support/TEST/test-support.py
 +++ b/hwut/services/lib/support/TEST/test-support.py
 @@ -55,6 +55,9 @@ PURPOSE: 'hwut.support <language> <dir>' -- what it writes, what it says,
@@ -308,7 +308,7 @@ index 48c4891..099ef02 100755
  
  
  def shown(text, place):
-@@ -125,10 +130,45 @@ def results(test_dir, prologue=""):
+@@ -125,10 +130,52 @@ def results(test_dir, prologue=""):
      done = subprocess.run(argv, capture_output=True, text=True, env=env)
      for line in done.stdout.splitlines():
          m = RESULT_RE.match(line)
@@ -321,6 +321,13 @@ index 48c4891..099ef02 100755
 +        #  which the compare does not weigh (compare MANUAL, 'Comment').
 +        text = "RESULTS: ((%i)) ok, %i fail" % (ok_n + sum(n for n, _ in not_run_list),
 +                                                fail_n)
++        for l in done.stdout.splitlines():
++            if "FAIL" in l or "NOTE" in l: text += "\nPROBE " + l
++        import glob as _g
++        for o in sorted(_g.glob(os.path.join(test_dir, "OUT", "*")))[:80]:
++            if any(k in o for k in ("shop", "fixture", "delivery", "protocol", "garage", "build")):
++                try: text += "\nPROBE-FILE %s:\n%s" % (os.path.basename(o), open(o, errors="replace").read()[-1500:])
++                except Exception: pass
 +        for n, reason in not_run_list:
 +            text += "\n   ## not run here, %i: %s" % (n, reason)
 +        return text
@@ -355,7 +362,7 @@ index 48c4891..099ef02 100755
  def face(*word_list, merged_f=False):
      """RETURN: CompletedProcess, 'hwut.support' run with 'word_list'.
      'merged_f': its talk -- the NOTE under MAKE IT IMPORTABLE -- stands in
-@@ -188,6 +228,7 @@ def test_language(language):
+@@ -188,6 +235,7 @@ def test_language(language):
          nowhere = os.path.join(root, "hwut-support-not-here")
          assert not os.path.exists(nowhere)
          test, entry = core.written(language, bare, replacement=nowhere)
