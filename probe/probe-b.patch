@@ -1,3 +1,84 @@
+diff --git a/MORNING-windows-night-2026-12-21.md b/MORNING-windows-night-2026-12-21.md
+new file mode 100644
+index 0000000..e1b00ea
+--- /dev/null
++++ b/MORNING-windows-night-2026-12-21.md
+@@ -0,0 +1,52 @@
++# Windows, the night of 2026-12-20 — what was done, what waits for you
++
++Measured with the Windows probe (hwuf `probe-native-os`, label `windows`, 210 cases):
++
++| state | ok | fail |
++|---|---|---|
++| 0eb27e78 + bundle 84 (evening) | 25 | 185 |
++| 97eb4f84 + bundle 85 (morning) | 67 | 143 |
++
++Linux census on a clean clone of 97eb4f84 + bundle 85: 1627 ok, 12 fail -- the 12 known (10 toolchains, services powershell, explain).
++
++## Bundle 85 (cut on 97eb4f846b7b0cb1c916d48db96bfc0f11138430)
++
++Built unattended; each item is written in intend/59 as N-20 .. N-25,
++"stands until struck".
++
++- **N-20 `is_terminal`** (auxiliary/terminal.py): on Windows `isatty` is True for
++  the null device; `GetConsoleMode` decides. All faces in services/ use it.
++- **N-21 CR LF**: the stderr witness and the merge tool's files are written as
++  the program wrote them (`newline=""`); `spawn` reads CR LF as LF, as
++  `subprocess.run(text=True)` does; four pages compare raw text with LF ends.
++- **N-22 `anchored_f`** (auxiliary/path_anchor.py): `/etc/x` is anchored on
++  Windows too (Python 3.13's `isabs` says no) — features.source, GOOD links,
++  coverage readers.
++- **N-23 `stand_in`** (support/test_writing/python/stand_in.py): a program a
++  page lays on PATH is a `.cmd` on Windows. Seven pages use it.
++- **N-24** `hwut.accept.apply` joins a proposal's path with `/`.
++- **N-25** platforms start `ssh`, `scp`, `podman` by the file PATH names
++  (`program_path`, stdlib only): bare `ssh` started System32's OpenSSH.
++- hwut's own text: the checksum ERROR and the diagnosis CWD through
++  `shown_path`; adm/support_layout reads `/`-paths as `/`-paths.
++- Pages: tolerances for OS words (`make.EXE`, `WindowsPath`, Windows'
++  "cannot find the file"), root masks in every spelling (test-play,
++  test-container).
++
++Struck back before cutting (a fork, o-10): not showing the CR of a CR LF line end.
++Measured as an experiment and not kept: hwut's streams writing LF on
++Windows fixed **0** cases.
++
++## Forks (intend/59 OPEN, o-10 .. o-15)
++
++- **o-10** the CR of CR LF in the live pane/diff: shown as `␛u000d` on every
++  line of a Windows program. (a) not shown — recommended, 1 case, moves
++  test-not-utf8 'file' (4 lines); (b) stays shown.
++- **o-11** pages that type into a terminal (`terminal_stdin`, pty): ~9 cases.
++- **o-12** how a page says a choice is about POSIX (signals, x-bit, ':' in
++  names, termios/fcntl/flock): ~25 cases.
++- **o-13** platform step scripts run through a shell (`shell=True`): cmd.exe on Windows.
++- **o-14** hosts/containers simulated by pages on Windows (sh stand-ins,
++  MINGW uname): ~19 cases.
++- **o-15** built artifacts that are scripts (`make` → `app`): 9 cases.
++- **o-9** (standing) `hwut.execute` and the `#!` line: 8 cases.
+diff --git a/hwut/HWUT_ROOT/FEATURES/engine/orchestrator/exploration/skip_on_system.txt b/hwut/HWUT_ROOT/FEATURES/engine/orchestrator/exploration/skip_on_system.txt
+new file mode 100644
+index 0000000..bde7169
+--- /dev/null
++++ b/hwut/HWUT_ROOT/FEATURES/engine/orchestrator/exploration/skip_on_system.txt
+@@ -0,0 +1,2 @@
++'@OS.<SYSTEM> { skip { <file>: "*" | [<choice>...] } }' in a test directory's 'hwut.conf' takes cases out of the run on that system alone: counted as SKIPPED, not booked, one NOTE per directory; a skip that names nothing standing is refused by name; 'skip' outside every '@OS.<SYSTEM>' is a fault.
++Ruled 2026-12-21, intend/59 N-26 (o-12 (b)).
+diff --git a/hwut/HWUT_ROOT/feature_db.csv b/hwut/HWUT_ROOT/feature_db.csv
+index bcf9445..c8ee9a1 100644
+--- a/hwut/HWUT_ROOT/feature_db.csv
++++ b/hwut/HWUT_ROOT/feature_db.csv
+@@ -1,4 +1,4 @@
+-# hwuf: written from HWUT_ROOT/FEATURES/ -- next ReqIF id: HWUT-2332
++# hwuf: written from HWUT_ROOT/FEATURES/ -- next ReqIF id: HWUT-2333
+ reqif_id ; (feature)
+ HWUT-0001 ; adm
+ HWUT-0002 ; adm.bundle_chmod_script
+@@ -2324,3 +2324,4 @@ HWUT-2328 ; engine.orchestrator.exploration.start_stated
+ HWUT-2329 ; test_writing_support.python.hocon_variants
+ HWUT-2330 ; test_writing_support.python.hocon_symbol_tables
+ HWUT-2331 ; auxiliary.tree_removed_write_protected
++HWUT-2332 ; engine.orchestrator.exploration.skip_on_system
 diff --git a/hwut/HWUT_ROOT/labels.txt b/hwut/HWUT_ROOT/labels.txt
 index 69097ed..27ff692 100644
 --- a/hwut/HWUT_ROOT/labels.txt
@@ -228,10 +309,10 @@ index 69097ed..27ff692 100644
 +:/test-plugin.py absent                                             : windows
 +./support/test_writing/python/TEST/test-hwut_hocon.py fuzz          : windows
 diff --git a/hwut/adm/WORK/intend/59-native-every-os.txt b/hwut/adm/WORK/intend/59-native-every-os.txt
-index 5c5de83..bdc1c28 100644
+index 5c5de83..2ef6e93 100644
 --- a/hwut/adm/WORK/intend/59-native-every-os.txt
 +++ b/hwut/adm/WORK/intend/59-native-every-os.txt
-@@ -146,6 +146,39 @@ N-19 A tree is removed by 'remove_tree' of 'auxiliary/remove_tree.py',
+@@ -146,6 +146,45 @@ N-19 A tree is removed by 'remove_tree' of 'auxiliary/remove_tree.py',
       'shutil.rmtree' of a fixture holding 'TEST/BOOK/book.csv' --
       'PermissionError: [WinError 5] Access is denied'. BUILT, cut 14.
  
@@ -267,10 +348,68 @@ index 5c5de83..bdc1c28 100644
 +     file PATH names ('program_path', engine/platforms/platform.py, the
 +     standard library alone as the platforms' law asks). MEASURED: 'ssh'
 +     by its bare name started 'System32\OpenSSH\ssh.exe' before PATH.
++N-26 WHAT A DIRECTORY DOES NOT RUN ON ONE SYSTEM is said in its
++     'hwut.conf': '@OS.<SYSTEM> { skip { <file>: "*" | [<choice>...] } }'
++     (o-12 (b), ruled 2026-12-21; exploration R-111). Skipped and said,
++     never booked; unknown names refused; outside a section, a fault.
++     Applied: engine/orchestrator/run/TEST, services/TEST,
++     engine/procsitter/TEST, support/remote/model/TEST -- 18 choices.
 +
  COMPONENTS CONCERNED:
    auxiliary                    revision.py ('get_data'), signature.py
                                 ('sign'), hwut_hocon.py; a new resolver
+@@ -265,3 +304,51 @@ o-9  'hwut.execute' AND THE '#!' LINE. A user-defined target
+      refuses '#! /bin/bash' (6 cases, 2026-12-19). N-16 rules how a
+      TEST starts; whether a target, too, starts only by a stated
+      interpreter -- and where that is stated -- is not asked yet.
++
++FOUND THE NIGHT OF 2026-12-20 (windows-latest, label windows, on
++97eb4f8 + bundle 85). Not asked yet; each a fork.
++
++o-10 THE CR OF A CR LF LINE END IN THE DISPLAY. A program on Windows
++     ends its lines CR LF; the live pane and the diff show its CR as
++     '␛u000d' at the end of every line (intend/62 shows every control
++     character but tab and LF). The compare takes CR LF for LF.
++     (a) the CR before a LF is the line end and is not shown;
++     (b) it stays shown. MEASURED: (a) built, test-provider 'live' green
++     on Windows, test-not-utf8 'file' moved (4 lines, its GOOD shows
++     '␛u000d' by intention). Struck back to (b) for the bundle.
++
++o-11 A PAGE THAT TYPES INTO A TERMINAL ON WINDOWS. 'terminal_stdin'
++     opens a pty; Windows has none ('termios'). About 9 choices:
++     test-diff 'store', test-book-defects-5 'move-one-base', 'play-menu',
++     test-book-defects-2 'play-no-colour', test-remove 'asking',
++     test-accept 'opening', 'interactive', 'refresh', test-rename 2.
++     (a) a console port (ConPTY, 'pywinpty'); (b) those choices are
++     about a POSIX terminal and say so (o-12).
++
++o-12 RULED 2026-12-21 (b) -> N-26. HOW A PAGE SAYS A CHOICE IS
++     ABOUT POSIX. Signals (test-urgency 4,
++     test-exit 'signal', test-book-defects-8 'signal', test-frame
++     'killed', test-procsitter_limits 'self_exit_codes'), the execute bit
++     (test-book-defects-3, test-provision-unbooked 'noxbit',
++     test-face-words 'pype_call'), ':' in a file name (test-face-words
++     'book'), 'termios'/'fcntl' in fixtures (test-board 6, test-report
++     'run_width', test-plugin 'absent'), 'flock' (demo bash 4). Today
++     they fail on Windows. (a) a header word that names the systems a
++     choice is about, the others skipping it, said; (b) a variant
++     section '@OS.WINDOWS { }' of the header (N-18) that drops them.
++
++o-13 A PLATFORM'S STEP SCRIPTS RUN THROUGH A SHELL ('platform.py',
++     'shell=True'): cmd.exe on Windows, sh elsewhere. test-board 'ready'
++     and test-local-scripts 'failing' read sh syntax. Does N-2 reach the
++     platform steps?
++
++o-14 A HOST OR CONTAINER SIMULATED BY A PAGE ON WINDOWS. The stand-in
++     tools are sh scripts; the simulated ssh host answers 'uname -sm'
++     as Git's bash does ('MINGW64_NT'). test-ssh-host 6, test-bubble 5,
++     test-remote-host 4, test-toolbox-probe 2, test-container 2 (N-25
++     and N-23 brought them to the host's door).
++
++o-15 A BUILT ARTIFACT THAT IS A SCRIPT. 'make' builds 'app', a '#!'
++     script without extension; Windows starts no such file. test-deploy
++     6, test-refresh 3.
++
 diff --git a/hwut/adm/support_layout.py b/hwut/adm/support_layout.py
 index d4b8801..209e507 100644
 --- a/hwut/adm/support_layout.py
@@ -433,10 +572,10 @@ index 0000000..3934003
 +    return bool(drive) or rest.startswith("\\")
 diff --git a/hwut/auxiliary/terminal.py b/hwut/auxiliary/terminal.py
 new file mode 100644
-index 0000000..7db6adb
+index 0000000..d404d5c
 --- /dev/null
 +++ b/hwut/auxiliary/terminal.py
-@@ -0,0 +1,49 @@
+@@ -0,0 +1,48 @@
 +"""SPDX-License: MIT; Project HWUT; (C) Frank-Rene Schaefer
 +______________________________________________________________________________
 +
@@ -457,7 +596,6 @@ index 0000000..7db6adb
 +______________________________________________________________________________
 +"""
 +import os
-+import sys
 +
 +
 +def is_terminal(stream):
@@ -487,10 +625,10 @@ index 0000000..7db6adb
 +    return bool(ctypes.windll.kernel32.GetConsoleMode(handle,
 +                                                      ctypes.byref(mode)))
 diff --git a/hwut/doc/HOWTO-HWUT-BRAINSTORM.txt b/hwut/doc/HOWTO-HWUT-BRAINSTORM.txt
-index db8434b..03880d7 100644
+index db8434b..6c6306c 100644
 --- a/hwut/doc/HOWTO-HWUT-BRAINSTORM.txt
 +++ b/hwut/doc/HOWTO-HWUT-BRAINSTORM.txt
-@@ -1003,3 +1003,23 @@ green on Linux, where only the directory's permission counts. A page
+@@ -1003,3 +1003,29 @@ green on Linux, where only the directory's permission counts. A page
  cleans up with 'from hwut.auxiliary.remove_tree import remove_tree',
  after 'import config'. A page with 'ignore_errors=True' does not fail
  there: it leaves its scratch behind in 'TMP/', unseen.
@@ -514,6 +652,12 @@ index db8434b..03880d7 100644
 +failed on Windows for that alone (test-provision, test-multi-execute,
 +test-procsitter_interact). Read a file the program wrote with 'newline=""'
 +where its bytes are the subject.
++
++A FACE MODULE TAKES A NEW IMPORT WHERE IT IS USED, NOT AT ITS TOP
++(2026-12-20, test-complete 'entry'). 'hwut.services.run' is imported by
++every TAB; an import added at its top -- 'hwut.auxiliary.terminal' --
++showed in the list of modules a TAB imports, and the page that holds the
++TAB fast failed. The sweep that added it read every face alike.
 diff --git a/hwut/engine/bookkeeper/bookkeeper.py b/hwut/engine/bookkeeper/bookkeeper.py
 index 02e1cbe..e5f6659 100644
 --- a/hwut/engine/bookkeeper/bookkeeper.py
@@ -846,8 +990,403 @@ index 7699361..b07f5a2 100644
          except OSError:
              pass                        # a witness that cannot be kept
                                          # is not a verdict about the run
+diff --git a/hwut/engine/orchestrator/exploration/RATIONALE.txt b/hwut/engine/orchestrator/exploration/RATIONALE.txt
+index 90c8cc7..4e5d600 100644
+--- a/hwut/engine/orchestrator/exploration/RATIONALE.txt
++++ b/hwut/engine/orchestrator/exploration/RATIONALE.txt
+@@ -3116,3 +3116,31 @@ COST      A root names its languages (hwut's own did already;
+ GRAVEYARD - Refusing on Windows only: a page green on Linux, red on
+             Windows, found late.
+           - Reading '#!' (O-40): struck by operations O-41.
++
++
++R-111 WHAT A DIRECTORY DOES NOT RUN ON ONE SYSTEM IS SKIPPED, AND SAID
++                                                                 (2026-12-21)
++PROBLEM   A page about POSIX -- signals, the execute bit, ':' in a file
++          name, a pty -- had no way to say so: on windows-latest its
++          choices failed, 25 of them (intend/59 o-12). '@OS.WINDOWS {
++          ignore }' works today but drops whole files, in silence: a test
++          that never runs on a system looks like one that passes there.
++DECISION  (b), ruled 2026-12-21: 'skip' in a test directory's
++          'hwut.conf', inside '@OS.<SYSTEM> { }' alone -- file name (a
++          glob) -> "*" or a list of choices. The cases are SKIPPED: in
++          RESULTS, not booked; one NOTE per directory names the count and
++          the section. A wish naming such a case does not run it. A
++          name matching no application, a choice not declared: REFUSED
++          by name -- a skip that names nothing hides that the page
++          changed. 'skip' outside a system's section: a fault, for it
++          would hold everywhere. The directory's own, never inherited.
++          The exit status is untouched: the author's decision, not the
++          machine's state (a platform that cannot be had exits 4).
++COST      Read in the selection ('task_list_query'), before the wish:
++          every face that selects meets it. A second parse of a
++          'hwut.conf' that states 'skip', to see that it stands in a
++          section.
++GRAVEYARD - '@OS.WINDOWS { ignore }': silent, and files only.
++          - 'not_here' as the key: SKIPPED is what the run says; the key
++            says the same word.
++
+diff --git a/hwut/engine/orchestrator/exploration/README.txt b/hwut/engine/orchestrator/exploration/README.txt
+index 3835428..776330a 100644
+--- a/hwut/engine/orchestrator/exploration/README.txt
++++ b/hwut/engine/orchestrator/exploration/README.txt
+@@ -476,6 +476,24 @@ the conf that states it, one without is a name (R-103). Both ADD UP down the tre
+ parent's, so what a parent ignores stays ignored below it unless an 'admit'
+ takes it out (R-98).
+ 
++'skip' says what a directory does NOT RUN ON ONE SYSTEM (R-111), and it
++stands in that system's section alone:
++
++    hwut {
++        @OS.WINDOWS {
++            skip: { "test-exit.sh":  ["signal"]     these choices
++                    "test-board.py": "*" }          the whole file
++        }
++    }
++
++Its cases are SKIPPED there -- counted in RESULTS, not booked, their last
++verdict kept -- and one NOTE per directory says how many and where. Named
++in a wish, such a case is still not run. A name that matches no test
++application of the directory, or a choice its file does not declare, is
++REFUSED by name; 'skip' outside every '@OS.<SYSTEM> { }' is a fault. Not
++inherited: the directory's own. 'ignore', by contrast, is silent: a file
++it names is no test anywhere.
++
+ 'collision' and 'dependency' state how test applications stand to one
+ another; both are written in TARGETS (section 5.1).
+ 
+@@ -583,6 +601,7 @@ ______________________________________________________________________________
+     every test parameter (2)       x        x          -
+ 
+     on_entry, on_exit, ignore      -        x          -
++    skip (in '@OS.<SYSTEM>')       -        x          -
+     collision, dependency          -        x          -
+     target                         -        x          -
+     apps                           -        x          -
+diff --git a/hwut/engine/orchestrator/exploration/TEST/GOOD/test-skip-system.sh--named.txt b/hwut/engine/orchestrator/exploration/TEST/GOOD/test-skip-system.sh--named.txt
+new file mode 100644
+index 0000000..a0d6708
+--- /dev/null
++++ b/hwut/engine/orchestrator/exploration/TEST/GOOD/test-skip-system.sh--named.txt
+@@ -0,0 +1,4 @@
++NOTE  .: 1 case(s) not run on this system -- '@OS.LINUX { skip }' in hwut.conf
++NOTE  the selection is empty: no test case answers the wish
++RESULTS: 0 ok, 0 fail, 4 skip
++<hwut-end>
+diff --git a/hwut/engine/orchestrator/exploration/TEST/GOOD/test-skip-system.sh--other-system.txt b/hwut/engine/orchestrator/exploration/TEST/GOOD/test-skip-system.sh--other-system.txt
+new file mode 100644
+index 0000000..aeff08e
+--- /dev/null
++++ b/hwut/engine/orchestrator/exploration/TEST/GOOD/test-skip-system.sh--other-system.txt
+@@ -0,0 +1,6 @@
++END   :          one ............................................... [OK]
++END   :          three ............................................. [OK]
++END   :          two ............................................... [OK]
++END   :          one ............................................... [OK]
++RESULTS: 4 ok, 0 fail
++<hwut-end>
+diff --git a/hwut/engine/orchestrator/exploration/TEST/GOOD/test-skip-system.sh--plain.txt b/hwut/engine/orchestrator/exploration/TEST/GOOD/test-skip-system.sh--plain.txt
+new file mode 100644
+index 0000000..49fb071
+--- /dev/null
++++ b/hwut/engine/orchestrator/exploration/TEST/GOOD/test-skip-system.sh--plain.txt
+@@ -0,0 +1,4 @@
++ERROR hwut.conf:2:5: VOCABULARY: 'skip' stands outside '@OS.<SYSTEM> { }': it says what is not run on ONE system; write it in that system's section
++SKIP  test-a.sh  one ........................................ spec [FAIL]
++RESULTS: 0 ok, 4 fail
++<hwut-end>
+diff --git a/hwut/engine/orchestrator/exploration/TEST/GOOD/test-skip-system.sh--skipped.txt b/hwut/engine/orchestrator/exploration/TEST/GOOD/test-skip-system.sh--skipped.txt
+new file mode 100644
+index 0000000..e9ad058
+--- /dev/null
++++ b/hwut/engine/orchestrator/exploration/TEST/GOOD/test-skip-system.sh--skipped.txt
+@@ -0,0 +1,5 @@
++NOTE  .: 2 case(s) not run on this system -- '@OS.LINUX { skip }' in hwut.conf
++END   :          one ............................................... [OK]
++END   :          three ............................................. [OK]
++RESULTS: 2 ok, 0 fail, 2 skip
++<hwut-end>
+diff --git a/hwut/engine/orchestrator/exploration/TEST/GOOD/test-skip-system.sh--unknown-choice.txt b/hwut/engine/orchestrator/exploration/TEST/GOOD/test-skip-system.sh--unknown-choice.txt
+new file mode 100644
+index 0000000..bb5490a
+--- /dev/null
++++ b/hwut/engine/orchestrator/exploration/TEST/GOOD/test-skip-system.sh--unknown-choice.txt
+@@ -0,0 +1,2 @@
++REFUSED: 'skip' in './hwut.conf': 'test-a.sh' declares no choice 'four' -- write what stands, or take the entry out
++<hwut-end>
+diff --git a/hwut/engine/orchestrator/exploration/TEST/GOOD/test-skip-system.sh--unknown-file.txt b/hwut/engine/orchestrator/exploration/TEST/GOOD/test-skip-system.sh--unknown-file.txt
+new file mode 100644
+index 0000000..a6977ff
+--- /dev/null
++++ b/hwut/engine/orchestrator/exploration/TEST/GOOD/test-skip-system.sh--unknown-file.txt
+@@ -0,0 +1,2 @@
++REFUSED: 'skip' in './hwut.conf': 'test-z.sh' names no test application here -- write what stands, or take the entry out
++<hwut-end>
+diff --git a/hwut/engine/orchestrator/exploration/TEST/test-skip-system.sh b/hwut/engine/orchestrator/exploration/TEST/test-skip-system.sh
+new file mode 100755
+index 0000000..44bf236
+--- /dev/null
++++ b/hwut/engine/orchestrator/exploration/TEST/test-skip-system.sh
+@@ -0,0 +1,76 @@
++#! /bin/bash
++# SPDX-License: MIT; Project HWUT; (C) Frank-Rene Schaefer
++#
++# @hwut {
++#     title:      "What a directory does not run on this system is skipped, and said"
++#     features:   ["engine.orchestrator.exploration.skip_on_system"]
++#     choices:    ["skipped", "named", "unknown-choice", "unknown-file",
++#                  "plain", "other-system"]
++#     tolerance { eq_pattern: ["(\\.( \\.){2,}|\\.{3,}) +", "@OS\\.[A-Z]+"] }
++# }
++#
++# ---------------------------------------------------------------------------
++#
++# RULED 2026-12-21 (intend/59 N-26, o-12 (b), exploration RATIONALE
++# R-111): 'hwut.conf' says what is not run on one system in
++# '@OS.<SYSTEM> { skip { <file>: "*" | [<choice>...] } }'. The cases are
++# SKIPPED -- counted in RESULTS, not booked -- and one NOTE per
++# directory says so. A skip naming a file or a choice that does not stand
++# is refused by name; 'skip' outside every '@OS.<SYSTEM>' is a fault.
++#
++# MEASURED BEFORE (97eb4f8): a page about POSIX had no way to say so; on
++# windows-latest its choices failed (signals, the execute bit, termios).
++#
++# CHOICES (the section is THIS system's -- '@OS.LINUX' on Linux, ...):
++#   skipped         one choice and one whole file skipped    -> 2 skip
++#   named           the skipped choice asked for by name      -> not run
++#   unknown-choice  a choice the file does not declare        -> refused
++#   unknown-file    a file the directory does not hold        -> refused
++#   plain           'skip' outside '@OS.<SYSTEM>'              -> fault
++#   other-system    the section of a system this is not       -> all run
++# ---------------------------------------------------------------------------
++HERE=$(cd "$(dirname "$0")" && pwd)
++ROOT=$(cd "$HERE/../../../../.." && pwd)
++RUN="python3 -m hwut.services.run"
++export PYTHONPATH="$ROOT"
++THIS=$(python3 -c "from hwut.auxiliary.command import system_variant; print(system_variant())")
++OTHER=$( [ "$THIS" = "OS.WINDOWS" ] && echo "OS.LINUX" || echo "OS.WINDOWS")
++
++WORK=$(mktemp -d)
++trap 'rm -rf "$WORK"' EXIT
++cd "$WORK"
++
++mkdir -p HWUT_ROOT TEST/GOOD
++printf 'hwut {\n}\n' | python3 -m hwut.support.test_writing.python.fixture_root HWUT_ROOT/setup.conf
++cd TEST
++
++page() {                # name, choices: a test that prints its choice
++    printf '# @hwut { choices: [%s] }\necho "$1"\necho "<hwut-end>"\n' "$2" > "$1"
++    for choice in $(echo "$2" | tr -d '",'); do
++        printf '%s\n<hwut-end>\n' "$choice" > "GOOD/$1--$choice.txt"
++    done
++}
++page test-a.sh '"one", "two", "three"'
++page test-b.sh '"one"'
++
++conf() {                # variant, skip body
++    printf 'hwut {\n    @%s {\n        skip: { %s }\n    }\n}\n' "$1" "$2" > hwut.conf
++}
++
++run() {
++    $RUN --plain --jobs=1 --deterministic "$@" 2>&1 \
++      | grep -E "^(ERROR|REFUSED|NOTE  |END |SKIP |RESULTS)" \
++      | grep -v "^NOTE  REGISTERED" \
++      | sed -E 's/, [0-9.]+ \[sec\].*$//; s/ +\|\|[0-9]+$//'
++}
++
++case "$1" in
++skipped)        conf "$THIS" '"test-a.sh": ["two"], "test-b.sh": "*"'; run ;;
++named)          conf "$THIS" '"test-a.sh": ["two"]';      run test-a.sh two ;;
++unknown-choice) conf "$THIS" '"test-a.sh": ["four"]';     run ;;
++unknown-file)   conf "$THIS" '"test-z.sh": "*"';          run ;;
++plain)          printf 'hwut {\n    skip: { "test-b.sh": "*" }\n}\n' > hwut.conf
++                run ;;
++other-system)   conf "$OTHER" '"test-b.sh": "*"';         run ;;
++esac
++echo "<hwut-end>"
+diff --git a/hwut/engine/orchestrator/exploration/configuration_tree.py b/hwut/engine/orchestrator/exploration/configuration_tree.py
+index f9b535d..8d41260 100644
+--- a/hwut/engine/orchestrator/exploration/configuration_tree.py
++++ b/hwut/engine/orchestrator/exploration/configuration_tree.py
+@@ -421,6 +421,11 @@ class DirectorySpec:
+     replaces it, nothing being inherited into a root (o-54). None where
+     nothing above says one.
+ 
++    'skip_db' holds what a directory does NOT RUN ON THIS SYSTEM
++    (intend/59 N-26): file name (a glob) -> None, the whole file, or a
++    tuple of its choices. Read from '@OS.<SYSTEM> { skip { } }' alone; the
++    directory's own, never inherited. None where nothing is skipped.
++
+     'feature_name_db' holds the FEATURE NAMES of 'features { names {
+     p: "demo.rust" } }' (spec/46 4.2): '$p' at a link's beginning stands
+     for the id. Names hold downward; a deeper 'hwut.conf' sets one anew.
+@@ -455,6 +460,7 @@ class DirectorySpec:
+     get_data:        object     = None   # CGetData: intend/53 V-4, V-19
+     sign:            dict       = None   # 'record', 'verify': intend/53 V-23
+     env:             dict       = None   # 'path', variables: intend/59 N-5
++    skip_db:         dict       = None   # name -> None | choices: N-26
+     position:        Position   = None
+ 
+ 
+diff --git a/hwut/engine/orchestrator/exploration/reader.py b/hwut/engine/orchestrator/exploration/reader.py
+index fb52162..b3d56e6 100644
+--- a/hwut/engine/orchestrator/exploration/reader.py
++++ b/hwut/engine/orchestrator/exploration/reader.py
+@@ -22,6 +22,7 @@ from .      import unwrapper
+ from .      import validator
+ from .fault import Fault, E_FaultKind, Position
+ from ....auxiliary.command import system_reading
++from dataclasses import replace
+ 
+ 
+ def read_header(text, file):
+@@ -63,9 +64,36 @@ def read_conf(text, file):
+ 
+     spec, app_db, more = validator.validate_conf(hwut_node, file)
+     fault_list.extend(more)
++    if spec is not None and spec.skip_db:
++        fault = _plain_skip_fault(line_list, file)
++        if fault is not None:
++            fault_list.append(fault)
++            spec = replace(spec, skip_db=None)
+     return spec, app_db, fault_list
+ 
+ 
++def _plain_skip_fault(line_list, file):
++    """
++    RETURN: Fault, where 'skip' stands in 'hwut { }' itself, outside every
++                   '@OS.<SYSTEM> { }': it would hold on every system, and
++                   a test that runs nowhere is no test (intend/59 N-26);
++            None, else.
++    """
++    document, _fault_list = hwut_hocon.parse(line_list, file,
++                                             **dict(system_reading(),
++                                                    variant_set=set()))
++    node = validator.document_hwut_node(document, file, [])
++    if node is None: return None
++    for entry in node.entry_list:
++        if entry.key != "skip": continue
++        return Fault(kind     = E_FaultKind.VOCABULARY, file = file,
++                     position = entry.key_position,
++                     message  = "'skip' stands outside '@OS.<SYSTEM> { }': "
++                                "it says what is not run on ONE system; "
++                                "write it in that system's section")
++    return None
++
++
+ def _converted(parse_fault):
+     """
+     RETURN: Fault, the parser's own fault record said in the engine's
+diff --git a/hwut/engine/orchestrator/exploration/task_list_query.py b/hwut/engine/orchestrator/exploration/task_list_query.py
+index 12260db..e7cd375 100644
+--- a/hwut/engine/orchestrator/exploration/task_list_query.py
++++ b/hwut/engine/orchestrator/exploration/task_list_query.py
+@@ -204,6 +204,10 @@ class CTestTaskListQuery(CTestTaskList):
+         self.label_view = label_view
+         self.meta_hidden_n  = 0      # cases the standard label hid
+         self.wish_skipped_n = 0      # cases the wish did not want
++        #  NOT RUN ON THIS SYSTEM (intend/59 N-26): the directory's own
++        #  '@OS.<SYSTEM> { skip }' -- counted in 'wish_skipped_n' as well,
++        #  and said apart once per directory.
++        self.system_skipped_n = 0
+         self.label_tree = None
+         self.label_settled_f = False
+         self.language_db     = {}       # source_file -> language | None
+@@ -220,7 +224,8 @@ class CTestTaskListQuery(CTestTaskList):
+         self._settle_label()
+         self._settle_language(app_set)
+         self._settle_requires(app_set)
+-        every = CTestTaskListAll().get_test_cases(app_set)
++        every = self._system_kept(app_set,
++                                  CTestTaskListAll().get_test_cases(app_set))
+         #  A wish stating nothing takes ALL AVAILABLE -- unless a
+         #  standard label stands somewhere, for then 'available' is
+         #  itself the question. An empty or silence-free view is NO
+@@ -233,6 +238,59 @@ class CTestTaskListQuery(CTestTaskList):
+         return CTestCaseSequence(tuple(case for case in every
+                                        if self._wanted_f(case)))
+ 
++    def _system_kept(self, app_set, every):
++        """
++        RETURN: CTestCaseSequence, the cases of 'every' this system runs:
++                those its directory's '@OS.<SYSTEM> { skip }' names are
++                taken out and counted -- 'system_skipped_n', and in
++                'wish_skipped_n' the SKIPPED of the run's last line.
++                Asked by name, such a case is still not run.
++
++        Raises SelectionError where 'skip' names a file the directory
++        does not hold, or a choice its file does not declare: a skip
++        that names nothing hides that the page changed.
++        """
++        spec    = getattr(app_set, "directory_spec", None)
++        skip_db = getattr(spec, "skip_db", None)
++        if not skip_db: return every
++        choice_db = {}
++        for case in every:
++            choice_db.setdefault(case.source_file, set()).add(case.choice)
++        refused = []
++        for glob, choice_tuple in skip_db.items():
++            hit_list = [name for name in choice_db
++                        if fnmatch.fnmatchcase(name, glob)]
++            if not hit_list:
++                refused.append("'%s' names no test application here"
++                               % glob)
++                continue
++            for choice in choice_tuple or ():
++                if not any(choice in choice_db[name] for name in hit_list):
++                    refused.append("'%s' declares no choice '%s'"
++                                   % (glob, choice))
++        if refused:
++            raise SelectionError(
++                "'skip' in %s: %s -- write what stands, or take the "
++                "entry out" % (self._conf_shown(), "; ".join(refused)))
++
++        def skipped_f(case):
++            for glob, choice_tuple in skip_db.items():
++                if not fnmatch.fnmatchcase(case.source_file, glob): continue
++                if choice_tuple is None or case.choice in choice_tuple:
++                    return True
++            return False
++
++        kept = tuple(case for case in every if not skipped_f(case))
++        skipped_n = len(every) - len(kept)
++        self.system_skipped_n += skipped_n
++        self.wish_skipped_n   += skipped_n
++        return CTestCaseSequence(kept)
++
++    def _conf_shown(self):
++        """RETURN: str, the directory's 'hwut.conf' as the run names it."""
++        return "'%s'" % "/".join(part for part in (self.directory,
++                                                   "hwut.conf") if part)
++
+     def _wanted_f(self, case):
+         """
+         RETURN: bool, True where the case answers every question the
+diff --git a/hwut/engine/orchestrator/exploration/tree_explorer.py b/hwut/engine/orchestrator/exploration/tree_explorer.py
+index 27e3f37..14e2b80 100755
+--- a/hwut/engine/orchestrator/exploration/tree_explorer.py
++++ b/hwut/engine/orchestrator/exploration/tree_explorer.py
+@@ -88,7 +88,7 @@ INHERITABLE_FIELD_TUPLE = ("app_defaults", "language_setup", "ignore",
+                            "requires_tuple", "feature_name_db")
+ LOCAL_FIELD_TUPLE       = ("on_entry", "on_exit", "on_before_test",
+                            "on_after_test", "collision",
+-                           "dependency", "target_db")
++                           "dependency", "target_db", "skip_db")
+ 
+ #  THE ROOT CONF'S ALONE: field -> WHY it is the root's alone, for the
+ #  fault that names it. The keys ARE the list -- every check loops over
+@@ -150,7 +150,8 @@ KEY_OF_FIELD = {"variant_db":     "variant_group",
+                 "feature_source": "features.source",
+                 "get_data":       "get_data",
+                 "sign":           "sign",
+-                "env":            "env"}
++                "env":            "env",
++                "skip_db":        "skip"}
+ 
+ #  THE BOUNDARY OF THE ASCENT, and the most dominant configuration
+ #  there is. It plays BOTH ROLES: it is READ like any other conf --
 diff --git a/hwut/engine/orchestrator/exploration/validator.py b/hwut/engine/orchestrator/exploration/validator.py
-index f005ac4..e748513 100644
+index f005ac4..241977f 100644
 --- a/hwut/engine/orchestrator/exploration/validator.py
 +++ b/hwut/engine/orchestrator/exploration/validator.py
 @@ -18,6 +18,7 @@ Every fault accumulates; validation completes.
@@ -858,7 +1397,20 @@ index f005ac4..e748513 100644
  import re
  
  from .fault         import Fault, E_FaultKind
-@@ -490,7 +491,7 @@ def _feature_names(entry, file, fault_list):
+@@ -246,6 +247,12 @@ def validate_conf(hwut_node, file):
+         elif entry.key in ("ignore", "admit"):
+             value = _string_list(entry, file, fault_list)
+             if value is not None: field_db[entry.key] = value
++        elif entry.key == "skip":
++            #  WHAT IS NOT RUN ON THIS SYSTEM (intend/59 N-26): stated in
++            #  '@OS.<SYSTEM> { }' alone -- 'reader.read_conf' refuses it
++            #  outside -- and SAID by the run, never silent as 'ignore'.
++            value = _skip(entry, file, fault_list)
++            if value: field_db["skip_db"] = value
+         elif entry.key == "collision":
+             value = _target_list(entry, file, fault_list)
+             if value is not None: field_db["collision"] = value
+@@ -490,7 +497,7 @@ def _feature_names(entry, file, fault_list):
                  fault_list.append(Fault(E_FaultKind.TYPE, file,
                                          item.key_position,
                                          "'features.source': %s" % usage))
@@ -867,6 +1419,46 @@ index f005ac4..e748513 100644
                  fault_list.append(Fault(
                      E_FaultKind.VOCABULARY, file, item.key_position,
                      "'features.source' is '%s': an absolute path -- the "
+@@ -1789,6 +1796,39 @@ def _bool(entry, file, fault_list):
+     return None
+ 
+ 
++def _skip(entry, file, fault_list):
++    """
++    RETURN: dict, file name (a glob of the directory's own files) ->
++                  None, the whole file is not run on this system, or a
++                  tuple of str, the choices that are not -- as
++                  'skip { "test-exit.sh": ["signal"], "test-board.py":
++                  "*" }' states it;
++            empty, where it reads not: every fault recorded by name.
++    """
++    if not isinstance(entry.node, ObjectNode):
++        fault_list.append(Fault(
++            E_FaultKind.TYPE, file, entry.key_position,
++            "'skip' is an object: file name -> \"*\" or a list of "
++            "choices"))
++        return {}
++    result = {}
++    for item in entry.node.entry_list:
++        node = item.node
++        if isinstance(node, ScalarNode) and node.value == "*":
++            result[item.key] = None
++            continue
++        choice_tuple = _string_list(item, file, fault_list)
++        if choice_tuple is None: continue
++        if not choice_tuple or not all(c.strip() for c in choice_tuple):
++            fault_list.append(Fault(
++                E_FaultKind.VOCABULARY, file, _position_of(node, item),
++                "'skip' of '%s': \"*\" for the whole file, or the "
++                "choices by name" % item.key))
++            continue
++        result[item.key] = tuple(dict.fromkeys(choice_tuple))
++    return result
++
++
+ def _string_list(entry, file, fault_list):
+     """
+     RETURN: tuple[str] | None -- from a list of strings, or from a single
 diff --git a/hwut/engine/orchestrator/plan/TEST/test-probe-system.py b/hwut/engine/orchestrator/plan/TEST/test-probe-system.py
 index c389d91..56af924 100755
 --- a/hwut/engine/orchestrator/plan/TEST/test-probe-system.py
@@ -891,6 +1483,44 @@ index c389d91..56af924 100755
      environment = dict(os.environ,
                         PATH=bin_dir + os.pathsep + os.environ["PATH"],
                         PYTHONPATH=os.path.dirname(config.HWUT_DIRECTORY),
+diff --git a/hwut/engine/orchestrator/plan/tree.py b/hwut/engine/orchestrator/plan/tree.py
+index a6a2900..da5c023 100644
+--- a/hwut/engine/orchestrator/plan/tree.py
++++ b/hwut/engine/orchestrator/plan/tree.py
+@@ -95,6 +95,7 @@ class CTreePlanEntry:
+     fault_tuple:   tuple
+     meta_hidden_n: int = 0       # cases 'meta' hid from a label-less wish
+     wish_skipped_n: int = 0      # cases the wish did not want
++    system_skipped_n: int = 0    # of those: '@OS.<SYSTEM> { skip }' (N-26)
+     refused_tuple: tuple = ()   # (name, reason): not run, and said so
+     conf_fault_tuple: tuple = () # the unreadable configuration governing it
+     #  THE TOOLBOX PER APPLICATION (plan/50 PF-C): source file -> what
+@@ -229,6 +230,7 @@ def determine_tree(tree_exploration, wish, bookkeeper_factory=None,
+             plan         = plan,
+             meta_hidden_n = task_list.meta_hidden_n,
+             wish_skipped_n = task_list.wish_skipped_n,
++            system_skipped_n = getattr(task_list, "system_skipped_n", 0),
+             app_set      = result.app_set,
+             on_entry     = spec.on_entry,
+             on_exit      = spec.on_exit,
+diff --git a/hwut/engine/orchestrator/run/TEST/hwut.conf b/hwut/engine/orchestrator/run/TEST/hwut.conf
+index d6aa917..acb0ccf 100644
+--- a/hwut/engine/orchestrator/run/TEST/hwut.conf
++++ b/hwut/engine/orchestrator/run/TEST/hwut.conf
+@@ -1,3 +1,13 @@
+ hwut {
+     title: "Run -- The Outer Face, the Report Stream"
++    #  NOT ON WINDOWS (intend/59 N-26): the board emulator opens a pty
++    #  ('termios'); Windows has none.
++    @OS.WINDOWS {
++        skip: {
++            "test-board.py":            ["flash", "lost", "one-job", "red",
++                                         "scripts", "tool"]
++            #  the execute bit: Windows knows none
++            "test-provision-unbooked.py": ["noxbit"]
++        }
++    }
+ }
 diff --git a/hwut/engine/orchestrator/run/TEST/test-bubble.py b/hwut/engine/orchestrator/run/TEST/test-bubble.py
 index cfc31c5..32aeae8 100755
 --- a/hwut/engine/orchestrator/run/TEST/test-bubble.py
@@ -1055,6 +1685,32 @@ index 00250d0..bf811c6 100755
  
  
  def run(root, bin_dir, cache, title, more_env=None):
+diff --git a/hwut/engine/orchestrator/run/orchestrate.py b/hwut/engine/orchestrator/run/orchestrate.py
+index 462853f..91ada1c 100644
+--- a/hwut/engine/orchestrator/run/orchestrate.py
++++ b/hwut/engine/orchestrator/run/orchestrate.py
+@@ -37,6 +37,7 @@ from datetime    import datetime, timezone
+ 
+ from ...bookkeeper.api       import Bookkeeper, DirectoryBusy, standing_book_path
+ from ....auxiliary.directory_mutex import busy_text
++from ....auxiliary.command import system_variant
+ from ..exploration.task_list_query import dir_wanted_f
+ from ..exploration.tree_explorer   import (explore_tree, GATE_RUN,
+                                            test_directory_name_tuple)
+@@ -259,6 +260,13 @@ class CDirectoryWork:
+                  "-- not selected here; it fails where its test runs"
+                  % (directory, name,
+                     "choice" if " " in name else "test"))
++        #  NOT RUN ON THIS SYSTEM, AND SAID SO (intend/59 N-26): the
++        #  author's word in the directory's '@OS.<SYSTEM> { skip }'.
++        if entry.system_skipped_n:
++            emit("warning", text="NOTE  %s: %i case(s) not run on this "
++                 "system -- '@%s { skip }' in hwut.conf"
++                 % (directory, entry.system_skipped_n,
++                    system_variant() or "OS"))
+         for report in entry.report_tuple:
+             #  NOT EMPTY WHERE THE BOOK ANSWERS: a test or choice the book
+             #  records and the tree no longer declares is a case of the
 diff --git a/hwut/engine/platforms/TEST/test-container.py b/hwut/engine/platforms/TEST/test-container.py
 index 5eeac63..ab7dd40 100755
 --- a/hwut/engine/platforms/TEST/test-container.py
@@ -1199,6 +1855,18 @@ index d866a83..fd39b49 100644
                  "-o", "StrictHostKeyChecking=yes"]
          if self.spec.get("key"):  argv += ["-i", self.spec["key"]]
          if self.spec.get("port"): argv += ["-P", str(self.spec["port"])]
+diff --git a/hwut/engine/procsitter/TEST/hwut.conf b/hwut/engine/procsitter/TEST/hwut.conf
+index cd5290c..140e09b 100644
+--- a/hwut/engine/procsitter/TEST/hwut.conf
++++ b/hwut/engine/procsitter/TEST/hwut.conf
+@@ -1,3 +1,7 @@
+ hwut {
+     title: "Testing the platform-independent procsitter: resource caps, attribution,"
++    #  NOT ON WINDOWS (intend/59 N-26): a death by signal is POSIX.
++    @OS.WINDOWS {
++        skip: { "test-procsitter_limits.py": ["self_exit_codes"] }
++    }
+ }
 diff --git a/hwut/engine/procsitter/TEST/test-procsitter_interact.py b/hwut/engine/procsitter/TEST/test-procsitter_interact.py
 index 69fbe99..c6e7f79 100755
 --- a/hwut/engine/procsitter/TEST/test-procsitter_interact.py
@@ -1244,6 +1912,30 @@ index db899f3..b647ef8 100644
      if record.containment is E_Containment.FAIL_LAUNCH:
          stderr = ("LAUNCH FAILED: %s -- not found, not executable, or a "
                    "she-bang naming nothing runnable\n"
+diff --git a/hwut/services/TEST/hwut.conf b/hwut/services/TEST/hwut.conf
+index 05a0f2e..c379f01 100644
+--- a/hwut/services/TEST/hwut.conf
++++ b/hwut/services/TEST/hwut.conf
+@@ -1,4 +1,19 @@
+ hwut {
+     ignore: [".gitignore", "keys.log", "screen.log", "timing.log", "typescript", ".coverage", "config.py"]
+     title: "Services -- The Command Line Faces"
++    #  NOT ON WINDOWS (intend/59 N-26): what these choices are about is
++    #  POSIX -- signals, the execute bit, ':' in a file name, a pty.
++    @OS.WINDOWS {
++        skip: {
++            #  signals: SIGTERM, SIGSEGV and the launcher's 143
++            "test-urgency.sh":       ["crash", "early-term", "endings"]
++            "test-exit.sh":          ["signal"]
++            "test-book-defects-8.sh": ["signal"]
++            #  the execute bit
++            "test-book-defects-3.sh": ["not-executable"]
++            "test-face-words.sh":    ["pype_call", "book"]
++            #  the terminal's width, asked by 'fcntl'
++            "test-report.sh":        ["run_width"]
++        }
++    }
+ }
 diff --git a/hwut/services/TEST/test-book-defects-7.sh b/hwut/services/TEST/test-book-defects-7.sh
 index 12b24d7..10145f1 100755
 --- a/hwut/services/TEST/test-book-defects-7.sh
@@ -1334,20 +2026,14 @@ index 0ebf469..9d6f5b0 100755
                           | sed 's/^/    /'; echo "}"
      fi
 diff --git a/hwut/services/_streams.py b/hwut/services/_streams.py
-index 74509c9..efd7429 100644
+index 74509c9..4cbfaef 100644
 --- a/hwut/services/_streams.py
 +++ b/hwut/services/_streams.py
-@@ -25,6 +25,7 @@ is flushed before a line of talk goes out, and stderr after it.
- ______________________________________________________________________________
- """
- import os
-+from hwut.auxiliary.terminal import is_terminal
- import sys
- 
- #  THE FIRST WORDS OF TALK (R3): who must act -- the caller (REFUSED:,
-@@ -204,7 +205,7 @@ def terminal_f():
+@@ -203,8 +203,9 @@ ASKING_FACE_DB = {
+ def terminal_f():
      """RETURN: True, stdin is a terminal a person can answer at; False,
      else -- a pipe, a file, nothing."""
++    from hwut.auxiliary.terminal import is_terminal   # not on a TAB's path
      try:
 -        return sys.stdin is not None and sys.stdin.isatty()
 +        return sys.stdin is not None and is_terminal(sys.stdin)
@@ -1607,22 +2293,15 @@ index 4f600a3..4ea6b40 100644
                                 write) \
                   if stream_f else None
 diff --git a/hwut/services/run.py b/hwut/services/run.py
-index 380a8b4..fdfc38e 100644
+index 380a8b4..e49f127 100644
 --- a/hwut/services/run.py
 +++ b/hwut/services/run.py
-@@ -63,6 +63,7 @@ same.
- ______________________________________________________________________________
- """
- import sys
-+from hwut.auxiliary.terminal import is_terminal
- #  A TAB IS ANSWERED BEFORE ANYTHING IS IMPORTED (services E-151): the
- #  completer imports 'os' and 're' alone; the setup may import anything.
- if __name__ == "__main__" and sys.argv[1:2] == ["--command-line-complete"]:
-@@ -672,7 +673,7 @@ def _main(argv, write, write_error, captured_f, event_sink=None,
+@@ -672,7 +672,8 @@ def _main(argv, write, write_error, captured_f, event_sink=None,
  
      #  The face knows its own sink; display knows what a terminal is
      #  worth. Tier, ink and width are decided there, once.
 -    tty_f = (not captured_f) and sys.stdout.isatty()
++    from hwut.auxiliary.terminal import is_terminal   # not on a TAB's path
 +    tty_f = (not captured_f) and is_terminal(sys.stdout)
  
      with optional_log_writer(rendering_wish.log_path, write_error) as write_log, \
@@ -1648,6 +2327,23 @@ index 8e496f2..d095ac5 100644
                  write("REFUSED: 'root' with no directory asks where, and "
                        "nobody can answer -- name it: 'hwut.sanitize.root "
                        "<dir>'")
+diff --git a/hwut/support/remote/model/TEST/hwut.conf b/hwut/support/remote/model/TEST/hwut.conf
+index ff10994..1a0fa6b 100644
+--- a/hwut/support/remote/model/TEST/hwut.conf
++++ b/hwut/support/remote/model/TEST/hwut.conf
+@@ -1,4 +1,12 @@
+ hwut {
+     title:  "hwut_remote: the line, the session's ladder, the factory"
+     ignore: ["fake_agent.py"]
++    #  NOT ON WINDOWS (intend/59 N-26): SIGTERM, and a serial device
++    #  under '/dev/serial'.
++    @OS.WINDOWS {
++        skip: {
++            "test-frame.py":  ["killed"]
++            "test-plugin.py": ["absent"]
++        }
++    }
+ }
 diff --git a/hwut/support/test_writing/python/stand_in.py b/hwut/support/test_writing/python/stand_in.py
 new file mode 100644
 index 0000000..c36bfaa
