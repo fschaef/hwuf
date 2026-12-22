@@ -1,55 +1,62 @@
-# hwuf
+# hwurq
 
-Feature management -- the side-kick to [HWUT](https://github.com/fschaef/hwut)
-("ouf", as hwut is "out").
+Requirement management -- the side-kick to [HWUT](https://github.com/fschaef/hwut)
+("ürk" in French, "herk" in English, "hörk" in German).
 
-hwuf keeps the feature tree `HWUT_ROOT/FEATURES/` of a project: what the
-project promises, one text file per feature, generic features, details,
-attributes (`ATTRIBUTES.conf`, `MATRIX.csv`), retired features. From the
-tree it writes `HWUT_ROOT/feature_db.csv` -- the ReqIF id of every feature,
-kept across moves and renames, never reused -- and joins the tree with the
-verdicts of the test runs that link the features.
+hwurq keeps the requirement tree `HWUT_ROOT/REQUIREMENTS/` of a project:
+what the project promises, one text file per requirement, generic
+requirements, details, attributes (`ATTRIBUTES.conf`, `MATRIX.csv`), retired
+requirements. From the tree it writes `HWUT_ROOT/requirement_db.csv` -- the
+ReqIF id of every requirement, kept across moves and renames, never reused
+-- and joins the tree with the verdicts of the test runs that link the
+requirements.
 
-hwut runs the tests and checks the links against `feature_db.csv`. hwuf
+hwut runs the tests and checks the links against `requirement_db.csv`. hwurq
 imports no hwut module; it asks hwut through its faces only:
 
-| hwuf needs | hwut's face |
+| hwurq needs | hwut's face |
 |---|---|
-| the links and their verdicts | `hwut.features.report --format json` (`"format": 1`) |
-| the file of ids | `hwut.config.show --get features.source` |
-| links renamed after a move | `hwut.features.rename --list` |
-| a link removed | `hwut.sanitize.unlink_feature` |
+| the links and their verdicts | `hwut.requirements.report --format json` (`"format": 2`) |
+| the file of ids | `hwut.config.show --get requirements.source` |
+| links renamed after a move | `hwut.requirements.rename --list` |
+| a link removed | `hwut.sanitize.unlink_requirement` |
 
 hwut's faces are found in `$HWUT_BIN`, else on `PATH`.
 
 ## Faces
 
-    hwuf.init       FEATURES/ and its files begun
-    hwuf.tree       the tree, a subtree, '--list', '--doc', '--generic'
-    hwuf.find       a query over the tree
-    hwuf.set        attributes written to MATRIX.csv
-    hwuf.rename     a feature moved; feature_db.csv and the links follow
-    hwuf.retire     a feature withdrawn into RETIRED_FEATURES/
-    hwuf.matrix     the attributes as a table
-    hwuf.report     the tree with the verdicts; '--json', '--html', '--ods'
-    hwuf.compare    do all ports of a generic feature show the same
-    hwuf.proof      the runs that prove one feature
-    hwuf.open       a feature's file in the editor
-    hwuf.links      the links of the TEST directory here (hwut's table)
-    hwuf.sync       feature_db.csv written from the tree ('--force')
+    hwurq.init       REQUIREMENTS/ and its files begun
+    hwurq.tree       the tree, a subtree, '--list', '--doc', '--generic'
+    hwurq.find       a query over the tree
+    hwurq.set        attributes written to MATRIX.csv
+    hwurq.rename     a requirement moved; requirement_db.csv and the links follow
+    hwurq.retire     a requirement withdrawn into RETIRED_REQUIREMENTS/
+    hwurq.matrix     the attributes as a table
+    hwurq.report     the tree with the verdicts; '--json', '--html', '--ods'
+    hwurq.compare    do all ports of a generic requirement show the same
+    hwurq.proof      the runs that prove one requirement
+    hwurq.open       a requirement's file in the editor
+    hwurq.links      the links of the TEST directory here (hwut's table)
+    hwurq.sync       requirement_db.csv written from the tree ('--force')
 
-    hwuf.sanitize.propose / .apply      what hand edits left behind
-    hwuf.sanitize.feature / .rename / .retire / .matrix_forget
+    hwurq.sanitize.propose / .apply      what hand edits left behind
+    hwurq.sanitize.requirement / .rename / .retire / .matrix_forget
 
 Every face takes `--help`. Put `bin/` on `PATH`.
 
 ## A move by hand
 
-`feature_db.csv` is written anew whenever the tree changed -- except while
-a feature that a test links has vanished from the tree (moved or deleted
+`requirement_db.csv` is written anew whenever the tree changed -- except while
+a requirement that a test links has vanished from the tree (moved or deleted
 by hand). Then its row, and its ReqIF id, wait for
-`hwuf.sanitize.propose`, whose `rename` carries the id to the new place.
-`hwuf.sync --force` writes the file anyway; the id is then lost.
+`hwurq.sanitize.propose`, whose `rename` carries the id to the new place.
+`hwurq.sync --force` writes the file anyway; the id is then lost.
+
+## The names of before
+
+hwurq was `hwuf`, and a requirement a `feature`. The old names -- `FEATURES/`,
+`feature_db.csv`, `--feature-to-test`, a proposal's `feature` -- are refused,
+each naming its successor.
 
 ## Tests
 

@@ -1,0 +1,20 @@
+FAULT F-7: REQUIREMENTS/GENERIC_REQUIREMENTS/c1: a circle of derivation or membership: +c1 -> +c2 -> +c1 => cut the circle
+FAULT F-7: REQUIREMENTS/GENERIC_REQUIREMENTS/h/m.txt: member 'm' is named in '+h' and in its base '+g' => rename one
+FAULT F-1: REQUIREMENTS/GENERIC_REQUIREMENTS/loose.txt: GENERIC_REQUIREMENTS/ holds one directory per generic requirement, named '[A-Za-z0-9_]+' => move or rename it
+FAULT F-1: REQUIREMENTS/NOTES.txt: upper-case names in REQUIREMENTS/ are reserved to hwut => write the name in lower case
+FAULT F-1: REQUIREMENTS/a/README: no entry of a requirement directory -- 'this.txt', 'this-is-<G>.txt', '<m>-in-this.txt', '<name>.txt', '<name>/' => rename it ('-' -> '_') or move it out of REQUIREMENTS/
+FAULT F-8: REQUIREMENTS/a/con: 'con' is a name Windows reserves => choose another name
+FAULT F-8: REQUIREMENTS/a/foo.txt: 'Foo' and 'foo' name one requirement on a file system that ignores case => keep one name
+FAULT F-10: REQUIREMENTS/a/lab.txt: the detail '[l]' stands twice => a label is unique in its file
+FAULT F-11: REQUIREMENTS/a/marks.txt: '@nodoc' stands in no DOCUMENTS.conf => enter it in REQUIREMENTS/DOCUMENTS.conf
+FAULT F-11: REQUIREMENTS/a/marks.txt: '[[a.nothing]]' names no requirement -- nearest: 'k.other' => name an implementation or definition id
+FAULT F-1: REQUIREMENTS/a/my-thing.txt: no entry of a requirement directory -- 'this.txt', 'this-is-<G>.txt', '<m>-in-this.txt', '<name>.txt', '<name>/' => rename it ('-' -> '_') or move it out of REQUIREMENTS/
+FAULT F-2: REQUIREMENTS/b: 'this.txt' beside 'this-is-g.txt': two descriptions of one requirement => keep one
+FAULT F-3: REQUIREMENTS/d/this-is-nope.txt: '+nope' is no generic requirement -- nearest: 'h' => write GENERIC_REQUIREMENTS/nope/this.txt
+FAULT F-4: REQUIREMENTS/e/q-in-this.txt: an override in a directory that derives from no generic requirement => write 'this-is-<G>.txt' beside it, or rename it 'q.txt'
+FAULT F-5: REQUIREMENTS/f/m.txt: 'm' is named like a member of '+g' => write 'm-in-this.txt'
+FAULT F-4: REQUIREMENTS/f/mm-in-this.txt: '+g' has no direct member 'mm' -- nearest: 'm' => name a member of the generic requirement
+FAULT F-10: REQUIREMENTS/f2/m-in-this.txt: '[zz]' is no detail of '+g.m' => write a new detail into an addition file
+FAULT F-6: REQUIREMENTS/k/other: it is exactly '+g', adding nothing, and has no twin => name it 'g'
+FAULT F-9: RETIRED_REQUIREMENTS/a/old.txt: 'a.old' stands in REQUIREMENTS/ and in RETIRED_REQUIREMENTS/ => keep one
+<hwut-end>

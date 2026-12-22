@@ -1,0 +1,6 @@
+undescribed   NOTE: REQUIREMENTS/gateway: a requirement without description -- write 'this.txt'
+outside       NOTE  'gateway.forwarding.fwdd' is linked by a/TEST/test-a.sh [one]: names no requirement -- did you mean 'gateway.forwarding.fwd'?
+outside       NOTE  'gone' is linked by a/TEST/test-a.sh [one]: a RETIRED requirement -- no row in requirement_db.csv; unlink it => hwurq.sanitize.propose
+outside       NOTE  '+g.m' is linked by a/TEST/test-a.sh [one]: a definition -- links name implementations
+outside       NOTE  '$p.x' is linked by a/TEST/test-a.sh [one]: no 'hwut.conf' above names '$p'
+<hwut-end>

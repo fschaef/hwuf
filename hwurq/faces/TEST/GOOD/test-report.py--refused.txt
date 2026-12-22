@@ -1,0 +1,36 @@
+
+--- a directory that does not stand ---
+    REFUSED: the directory 'nowhere' does not exist
+    usage: hwurq.report [<query> | +<G>]... [--strict] [--count <condition>] [--columns <query>] [--requirement-to-test] [--html=<file>] [--ods=<file>] [--json=<file>] [--directory=<path>] [--help]
+status: REFUSED
+
+--- an unknown word ---
+    REFUSED: 'hwurq.report' does not take '--verbose'
+    usage: hwurq.report [<query> | +<G>]... [--strict] [--count <condition>] [--columns <query>] [--requirement-to-test] [--html=<file>] [--ods=<file>] [--json=<file>] [--directory=<path>] [--help]
+status: REFUSED
+
+--- '--test-to-requirement' is hwut's; '--code' is gone ---
+    REFUSED: '--test-to-requirement' is hwut's: the links per TEST directory => hwut.requirements.report --test-to-requirement
+status: REFUSED
+    REFUSED: '--code': the code of a requirement is not reported by hwurq -- hwut offers no face for it yet
+    usage: hwurq.report [<query> | +<G>]... [--strict] [--count <condition>] [--columns <query>] [--requirement-to-test] [--html=<file>] [--ods=<file>] [--json=<file>] [--directory=<path>] [--help]
+status: REFUSED
+
+--- the forest of before at the top ---
+    REFUSED: 'HWUT_ROOT/feature-forest.csv' at '<tree>' belongs to the requirement forest of before: the requirements stand in 'HWUT_ROOT/REQUIREMENTS/' now => move its blocks there, one file per requirement
+status: REFUSED
+
+--- a tree that states faults ---
+    REFUSED: FAULT F-2: REQUIREMENTS/engine: 'this.txt' beside 'this-is-nope.txt': two descriptions of one requirement => keep one
+FAULT F-1: REQUIREMENTS/engine/bad-name.txt: no entry of a requirement directory -- 'this.txt', 'this-is-<G>.txt', '<m>-in-this.txt', '<name>.txt', '<name>/' => rename it ('-' -> '_') or move it out of REQUIREMENTS/
+FAULT F-3: REQUIREMENTS/engine/this-is-nope.txt: '+nope' is no generic requirement => write GENERIC_REQUIREMENTS/nope/this.txt
+status: REFUSED
+
+--- no REQUIREMENTS/ at the top ---
+    REFUSED: no 'HWUT_ROOT/REQUIREMENTS/' stands at '<tree>' => hwurq.init
+status: REFUSED
+
+--- a tree no 'HWUT_ROOT/setup.conf' bounds ---
+    REFUSED: no 'HWUT_ROOT/setup.conf' at or above '<tree>' (the climb ends at the transient ground 'TMP/', hwut's E-24) => 'hwut.sanitize.root <dir>' makes the directory a project
+status: REFUSED
+<hwut-end>

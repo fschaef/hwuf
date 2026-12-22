@@ -1,0 +1,11 @@
+alpha                                written   alpha
+game                                 written   game
+game.bare                            written   game.bare
+game.bare.gravity                    written   game.bare.gravity
+game.lives                           written   game.lives
+game.physics                         written   game.physics
+game.physics.thrust                  written   game.physics.thrust
+NOTE: REQUIREMENTS/game/bare: a requirement without description -- write 'this.txt'
+-- no REQUIREMENTS/
+None
+<hwut-end>

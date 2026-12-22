@@ -1,0 +1,34 @@
+hits: gateway.forwarding.fwd gateway.forwarding.keeporder lonely
+1 requirement(s): review open -> approved
+    gateway.forwarding.keeporder
+1 requirement(s): review reviewed -> approved
+    gateway.forwarding.fwd
+1 requirement(s): review unchanged
+1 requirement(s): progress 50 -> 0
+    gateway.forwarding.fwd
+2 requirement(s): progress unchanged
+    HWUT_ROOT/REQUIREMENTS/MATRIX.csv:1: requirement ; review ; progress  ->  requirement                  ; review ; progress
+    HWUT_ROOT/REQUIREMENTS/MATRIX.csv:3: gateway.forwarding.fwd ; reviewed ; 50  ->  gateway.forwarding.fwd       ; approved ;
+    HWUT_ROOT/REQUIREMENTS/MATRIX.csv:4: lonely ; approved ;  ->  gateway.forwarding.keeporder ; approved ;
+    HWUT_ROOT/REQUIREMENTS/MATRIX.csv:5: + lonely                       ; approved ;
+    written HWUT_ROOT/REQUIREMENTS/MATRIX.csv
+--- HWUT_ROOT/REQUIREMENTS/MATRIX.csv
+requirement                  ; review ; progress
+# reviewed in the sprint review
+gateway.forwarding.fwd       ; approved ;
+gateway.forwarding.keeporder ; approved ;
+lonely                       ; approved ;
+-- a requirement added afterwards has no row
+new: None
+-- the default back drops a row of defaults only
+1 requirement(s): review approved -> open
+    lonely
+    HWUT_ROOT/REQUIREMENTS/MATRIX.csv:5: - lonely                       ; approved ;
+    written HWUT_ROOT/REQUIREMENTS/MATRIX.csv
+    written HWUT_ROOT/requirement_db.csv
+--- HWUT_ROOT/REQUIREMENTS/MATRIX.csv
+requirement                  ; review ; progress
+# reviewed in the sprint review
+gateway.forwarding.fwd       ; approved ;
+gateway.forwarding.keeporder ; approved ;
+<hwut-end>

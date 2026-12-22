@@ -1,0 +1,24 @@
+>>> the tree
+    REFUSED: 'HWUT_ROOT/': 'FEATURES/' is 'REQUIREMENTS/' now (intend/64) => rename them
+    exit 2
+>>> its generic part
+    REFUSED: 'HWUT_ROOT/': 'REQUIREMENTS/GENERIC_FEATURES/' is 'REQUIREMENTS/GENERIC_REQUIREMENTS/' now (intend/64) => rename them
+    exit 2
+>>> the retired
+    REFUSED: 'HWUT_ROOT/': 'RETIRED_FEATURES/' is 'RETIRED_REQUIREMENTS/' now (intend/64) => rename them
+    exit 2
+>>> the file of ids
+    REFUSED: 'HWUT_ROOT/': 'feature_db.csv' is 'requirement_db.csv' now (intend/64) => rename them
+    exit 2
+>>> --feature-to-test
+    REFUSED: '--feature-to-test' is '--requirement-to-test' now (intend/64)
+    usage: hwurq.report [<query> | +<G>]... [--strict] [--count <condition>] [--columns <query>] [--requirement-to-test] [--html=<file>] [--ods=<file>] [--json=<file>] [--directory=<path>] [--help]
+    exit 2
+>>> --test-to-feature
+    REFUSED: '--test-to-feature' is '--test-to-requirement' now (intend/64)
+    usage: hwurq.report [<query> | +<G>]... [--strict] [--count <condition>] [--columns <query>] [--requirement-to-test] [--html=<file>] [--ods=<file>] [--json=<file>] [--directory=<path>] [--help]
+    exit 2
+>>> a proposal of before
+    REFUSED: proposal.txt:1: 'feature' is 'requirement' now (intend/64) -- nothing is done
+    exit 2
+<hwut-end>

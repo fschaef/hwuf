@@ -1,7 +1,7 @@
-# Publishes the hwuf wheel to PyPI when a GitHub release is published.
-# PyPI side: Trusted Publisher with owner fschaef, repository hwuf,
+# Publishes the hwurq wheel to PyPI when a GitHub release is published.
+# PyPI side: Trusted Publisher with owner fschaef, repository hwurq,
 # workflow publish.yml, environment pypi. No token is stored anywhere.
-# The version is hwuf.__version__ ('hwuf/__init__.py'); raise it before
+# The version is hwurq.__version__ ('hwurq/__init__.py'); raise it before
 # each release, PyPI never takes a version twice.
 name: publish
 on:

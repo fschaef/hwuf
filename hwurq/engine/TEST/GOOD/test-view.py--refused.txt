@@ -1,0 +1,6 @@
+no tree   no 'HWUT_ROOT/REQUIREMENTS/' stands at '<root>' => hwurq.init
+of before 'HWUT_ROOT/feature-forest.csv' at '<root>' belongs to the requirement forest of before: the requirements stand in 'HWUT_ROOT/REQUIREMENTS/' now => move its blocks there, one file per requirement
+faults    FAULT F-2: REQUIREMENTS/a: 'this.txt' beside 'this-is-nope.txt': two descriptions of one requirement => keep one
+FAULT F-1: REQUIREMENTS/a/b-c.txt: no entry of a requirement directory -- 'this.txt', 'this-is-<G>.txt', '<m>-in-this.txt', '<name>.txt', '<name>/' => rename it ('-' -> '_') or move it out of REQUIREMENTS/
+FAULT F-3: REQUIREMENTS/a/this-is-nope.txt: '+nope' is no generic requirement => write GENERIC_REQUIREMENTS/nope/this.txt
+<hwut-end>

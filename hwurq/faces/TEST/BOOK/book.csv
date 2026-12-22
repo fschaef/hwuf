@@ -1,0 +1,22 @@
+# vut-register 5 generation:22 apps:2 marks:0=7,1=13
+test;choice;stain;test_id;choice_id
+test-faces.py;bubbles;;0;0
+;edit;;0;1
+;find;;0;2
+;generic;;0;3
+;init;;0;4
+;old;;0;6
+;tree;;0;5
+test-report.py;counts;;1;0
+;cut;;1;1
+;declared;;1;2
+;document;;1;3
+;empty;;1;4
+;feature_to_test;;1;5
+;generic;;1;6
+;json;;1;7
+;outside;;1;8
+;refused;;1;9
+;test_directory;;1;10
+;tree;;1;11
+;width;;1;12
