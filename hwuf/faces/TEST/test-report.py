@@ -1,7 +1,7 @@
 #! /usr/bin/env python3
 #  @hwut {
-#    title   = "hwuf.report"
-#    choices = ["tree", "test_directory", "feature_to_test", "generic", "document", "outside", "empty", "refused", "cut", "counts", "declared", "json", "width"]
+#    title:   "hwuf.report"
+#    choices: ["tree", "test_directory", "feature_to_test", "generic", "document", "outside", "empty", "refused", "cut", "counts", "declared", "json", "width"]
 #  }
 """SPDX-License: MIT; Project HWUF; (C) Frank-Rene Schaefer
 ______________________________________________________________________________
@@ -147,35 +147,37 @@ def fixture(root):
     _write(root, "HWUT_ROOT/setup.conf",
           "hwut {\n    get_data { revision:             \"fixture\"\n"
           "               local_changes_detect: \"\"\n"
-          "               local_changes_hint:   \"commit\" }\n}\n")
+          "               local_changes_hint:   \"commit\" }\n"
+          "    language-setup { shell { extensions:  [\".sh\"]\n"
+          "                             interpreter: \"$( sh )\" } }\n}\n")
     for path, text in FEATURE_DB.items():
         _write(root, "HWUT_ROOT/" + path, text)
     _write(root, "engine/compare/core/README.txt", "Pairing.\n")
     _write(root, "engine/compare/hwut.conf",
-           'hwut {\n    features { names = { c = "engine.compare" } }\n}\n')
+           'hwut {\n    features { names: { c: "engine.compare" } }\n}\n')
     _test(root, "engine/compare/core/TEST/test-pair.sh",
-          ['title    = "Pairing"',
-           'features = ["$c.core.line_pairing"]',
+          ['title:    "Pairing"',
+           'features: ["$c.core.line_pairing"]',
            'choices {', '    plain { }',
-           '    gap   { features = ["$c.core.line_pairing", '
+           '    gap   { features: ["$c.core.line_pairing", '
            '"$c.core.missing_side", "$c.core.missing_side:mark"] }',
-           '    odd   { features = [] }', '}'])
+           '    odd   { features: [] }', '}'])
     _test(root, "engine/compare/core/TEST/test-stray.sh",
-          ['title    = "Stray"',
-           'features = ["engine.compare.core.line_pairng", "old_pairing", '
+          ['title:    "Stray"',
+           'features: ["engine.compare.core.line_pairng", "old_pairing", '
            '"+port.send", "$x.core"]'])
     _test(root, "engine/compare/TEST/test-pages.sh",
-          ['title    = "Pages"',
-           'doc      = """',
+          ['title:    "Pages"',
+           'doc:      """',
            '    Judges whole pages, a small one and a large one.',
            '',
            '      "large" holds a thousand lines.',
            '    """',
-           'features = ["engine.compare.whole_page"]',
-           'choices = ["small", "large"]'])
+           'features: ["engine.compare.whole_page"]',
+           'choices: ["small", "large"]'])
     _test(root, "engine/compare/TEST/test-fresh.sh",
-          ['title    = "Fresh"', 'features = ["engine.compare.never_run"]'])
-    _test(root, "engine/plain/TEST/test-plain.sh", ['title = "Plain"'])
+          ['title:    "Fresh"', 'features: ["engine.compare.never_run"]'])
+    _test(root, "engine/plain/TEST/test-plain.sh", ['title: "Plain"'])
 
     core = Bookkeeper(os.path.join(root, "engine/compare/core/TEST"))
     core.note_accept("test-pair.sh", "plain")
@@ -279,17 +281,19 @@ def generic_fixture(root):
     _write(root, "HWUT_ROOT/setup.conf",
           "hwut {\n    get_data { revision:             \"fixture\"\n"
           "               local_changes_detect: \"\"\n"
-          "               local_changes_hint:   \"commit\" }\n}\n")
+          "               local_changes_hint:   \"commit\" }\n"
+          "    language-setup { shell { extensions:  [\".sh\"]\n"
+          "                             interpreter: \"$( sh )\" } }\n}\n")
     for path, text in GENERIC_DB.items():
         _write(root, "HWUT_ROOT/" + path, text)
     for port in ("can", "most"):
         _write(root, "%s/hwut.conf" % port,
-               'hwut {\n    features { names = { p = "gateway.%s" } }\n}\n'
+               'hwut {\n    features { names: { p: "gateway.%s" } }\n}\n'
                % port)
         _test(root, "%s/TEST/test-io.sh" % port,
-              ['title    = "IO"', 'choices {',
-               '    rx { features = ["$p.receive"] }',
-               '    tx { features = ["$p.send"] }', '}'])
+              ['title:    "IO"', 'choices {',
+               '    rx { features: ["$p.receive"] }',
+               '    tx { features: ["$p.send"] }', '}'])
         book = Bookkeeper(os.path.join(root, "%s/TEST" % port))
         book.note_accept("test-io.sh", "rx")
         book.note_accept("test-io.sh", "tx", equivalent_f=port == "can")
@@ -415,11 +419,13 @@ def run_outside():
         _write(root, "HWUT_ROOT/setup.conf",
           "hwut {\n    get_data { revision:             \"fixture\"\n"
           "               local_changes_detect: \"\"\n"
-          "               local_changes_hint:   \"commit\" }\n}\n")
+          "               local_changes_hint:   \"commit\" }\n"
+          "    language-setup { shell { extensions:  [\".sh\"]\n"
+          "                             interpreter: \"$( sh )\" } }\n}\n")
         os.makedirs(os.path.join(root, "HWUT_ROOT/FEATURES"))
-        _test(root, "a/TEST/test-a.sh", ['title = "A"'])
+        _test(root, "a/TEST/test-a.sh", ['title: "A"'])
         _test(root, "a/b/TEST/test-b.sh",
-              ['title = "B"', 'features = ["wanted"]'])
+              ['title: "B"', 'features: ["wanted"]'])
     def body():
         banner("an empty FEATURES/: the links stand outside")
         _page([])
@@ -436,7 +442,9 @@ def run_empty():
         _write(root, "HWUT_ROOT/setup.conf",
           "hwut {\n    get_data { revision:             \"fixture\"\n"
           "               local_changes_detect: \"\"\n"
-          "               local_changes_hint:   \"commit\" }\n}\n")
+          "               local_changes_hint:   \"commit\" }\n"
+          "    language-setup { shell { extensions:  [\".sh\"]\n"
+          "                             interpreter: \"$( sh )\" } }\n}\n")
         _write(root, "HWUT_ROOT/FEATURES/a.txt", "A.\n")
     def body():
         banner("no TEST directory below")
@@ -471,7 +479,7 @@ def run_refused():
         print("status: %s" % status.name)
     _in_tree(fixture, body)
     def rootless(root):
-        _test(root, "a/TEST/test-a.sh", ['title = "A"'])
+        _test(root, "a/TEST/test-a.sh", ['title: "A"'])
     def unbounded():
         banner("a tree no 'HWUT_ROOT/setup.conf' bounds")
         status = features.main([], write=lambda text: print(
@@ -588,7 +596,9 @@ def run_width():
         _write(root, "HWUT_ROOT/setup.conf",
           "hwut {\n    get_data { revision:             \"fixture\"\n"
           "               local_changes_detect: \"\"\n"
-          "               local_changes_hint:   \"commit\" }\n}\n")
+          "               local_changes_hint:   \"commit\" }\n"
+          "    language-setup { shell { extensions:  [\".sh\"]\n"
+          "                             interpreter: \"$( sh )\" } }\n}\n")
         _write(root, "HWUT_ROOT/FEATURES/GENERIC_FEATURES/port/this.txt",
                "A port.\n")
         for member in ("receive", "send", "errors"):
@@ -599,7 +609,7 @@ def run_width():
             _write(root, "HWUT_ROOT/FEATURES/bus/%s/this-is-port.txt" % name,
                    "Port %i.\n" % n)
             _test(root, "bus/%s/TEST/test-io.sh" % name,
-                  ['features = ["bus.%s.receive"]' % name])
+                  ['features: ["bus.%s.receive"]' % name])
         _write(root, "HWUT_ROOT/FEATURES/bus/this.txt", "The bus.\n")
 
     def body():

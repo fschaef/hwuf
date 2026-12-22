@@ -1,8 +1,8 @@
 #! /usr/bin/env python3
 #
 # @hwut {
-#     title      = "hwuf.init, tree, find, set, rename, retire on scratch trees"
-#     choices    = ["init", "tree", "bubbles", "generic", "find", "edit"]
+#     title:      "hwuf.init, tree, find, set, rename, retire on scratch trees"
+#     choices:    ["init", "tree", "bubbles", "generic", "find", "edit"]
 # }
 #
 """SPDX-License: MIT; Project HWUF; (C) Frank-Rene Schaefer

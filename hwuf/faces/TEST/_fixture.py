@@ -42,7 +42,9 @@ def tree(file_db=None):
     write(root, "HWUT_ROOT/setup.conf",
           "hwut {\n    get_data { revision:             \"fixture\"\n"
           "               local_changes_detect: \"\"\n"
-          "               local_changes_hint:   \"commit\" }\n}\n")
+          "               local_changes_hint:   \"commit\" }\n"
+          "    language-setup { shell { extensions:  [\".sh\"]\n"
+          "                             interpreter: \"$( sh )\" } }\n}\n")
     for path, text in (file_db or {}).items():
         write(root, path, text)
     return root
@@ -118,13 +120,13 @@ def gateway():
     linking features in its header, a conf whose application links one."""
     root = tree(dict(GATEWAY_DB, **{
         "gw/TEST/hwut.conf":
-            'hwut {\n    apps {\n        note.json { execute = '
-            '"cat $file"  features = ["gateway.forwarding.keep_order", '
+            'hwut {\n    apps {\n        "note.json" { execute: '
+            '"$( cat note.json )", features: ["gateway.forwarding.keep_order", '
             '"gateway.forwarding.fwd"] }\n    }\n}\n',
         "gw/TEST/note.json": "{}\n"}))
     test(root, "gw/TEST/test-fwd.sh",
-         ['features = ["gateway.forwarding.fwd", '
+         ['features: ["gateway.forwarding.fwd", '
           '"gateway.forwarding.keep_order:sender"]',
           'choices {', '    one { }',
-          '    two { features = ["gateway.forwarding.keep_order"] }', '}'])
+          '    two { features: ["gateway.forwarding.keep_order"] }', '}'])
     return root

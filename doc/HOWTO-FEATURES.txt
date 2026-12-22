@@ -36,8 +36,8 @@ ONE FILE PER FEATURE, in 'HWUT_ROOT/FEATURES/' (spec/46):
       HWUT_ROOT/FEATURES/gateway/forwarding/keep_order.txt
       HWUT_ROOT/FEATURES/gateway/buses/can/this-is-port.txt
       HWUT_ROOT/FEATURES/GENERIC_FEATURES/port/receive.txt
-      router/TEST/test-route.sh      features = ["gateway.forwarding.forward"]
-      can/TEST/test-frame.sh         features = ["$p.receive"]
+      router/TEST/test-route.sh      features: ["gateway.forwarding.forward"]
+      can/TEST/test-frame.sh         features: ["$p.receive"]
 
 The example is a CAN-MOST gateway; every excerpt is the output of that tree.
 
@@ -66,28 +66,28 @@ A test run LINKS to features in its '@hwut { }' block -- for the whole
 test, or per choice, where the choice's list replaces the test's:
 
     # @hwut {
-    #     title    = "Routing"
-    #     features = ["gateway.forwarding.forward"]
+    #     title: "Routing"
+    #     features: ["gateway.forwarding.forward"]
     #     choices {
     #         single { }
-    #         burst  { features = ["gateway.forwarding.forward",
+    #         burst  { features: ["gateway.forwarding.forward",
     #                              "gateway.forwarding.keep_order:sender"] }
     #     }
     # }
 
 A link names an IMPLEMENTATION ID (section 3), from any directory. A
 conf's application links the same way ('apps { delivery.json { ...
-features = ["..."] } }'). A run that links nothing, in a TEST directory
+features: ["..."] } }'). A run that links nothing, in a TEST directory
 whose other runs link, is NONSENSE? -- no failure, a question that
 'hwut.help' asks.
 
 NAMES. A 'hwut.conf' may name a prefix for its directory and below:
 
     hwut {
-        features { names = { p = "gateway.buses.can" } }
+        features { names: { p: "gateway.buses.can" } }
     }
 
-and a link begins with it: 'features = ["$p.receive"]'. A deeper
+and a link begins with it: 'features: ["$p.receive"]'. A deeper
 'hwut.conf' may set a name anew. '$' reads 'names' only, never the
 environment. Two ports that name 'p' each link with the same header
 text, so a test copied from one port into the other links correctly.
@@ -451,7 +451,7 @@ texts, and stored queries of 'HWUT_ROOT/labels.txt':
 
     $ hwuf.rename gateway.forwarding.keep_order gateway.forwarding.order --dry-run
     rename gateway.forwarding.keep_order -> gateway.forwarding.order
-        router/TEST/test-route.sh:7: #         burst  { features = ["gateway.forwarding.forward", "gateway.forwarding.keep_order:sender"] }  ->  #         burst  { features = ["gateway.forwarding.forward", "gateway.forwarding.order:sender"] }
+        router/TEST/test-route.sh:7: #         burst  { features: ["gateway.forwarding.forward", "gateway.forwarding.keep_order:sender"] }  ->  #         burst  { features: ["gateway.forwarding.forward", "gateway.forwarding.order:sender"] }
         HWUT_ROOT/FEATURES/PUBLISHED.csv:3: gateway.forwarding.keep_order ; REQ-4711  ->  gateway.forwarding.order ; REQ-4711
         move HWUT_ROOT/FEATURES/gateway/forwarding/keep_order.txt -> HWUT_ROOT/FEATURES/gateway/forwarding/order.txt
     dry run: nothing written
@@ -583,8 +583,8 @@ ______________________________________________________________________________
     HWUT_ROOT/FEATURES/ATTRIBUTES.conf       feature_attributes { <axis> { ... } }
     HWUT_ROOT/FEATURES/MATRIX.csv            feature ; <axis> ; ...
     HWUT_ROOT/RETIRED_FEATURES/              the retired, same structure
-    '@hwut { }' block                        features = ["<id>", "$<name>.<id>"]
-    'hwut.conf'                              features { names = { <name> = "<id>" } }
+    '@hwut { }' block                        features: ["<id>", "$<name>.<id>"]
+    'hwut.conf'                              features { names: { <name>: "<id>" } }
 
 The forest, the doc file and the map of before ('HWUT_ROOT/feature-forest.csv',
 'feature-doc.txt', 'feature-external-map.csv'), a TEST directory's

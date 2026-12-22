@@ -48,7 +48,9 @@ def tree(file_db=None, test_db=None, verdict_db=None):
     write(root, "HWUT_ROOT/setup.conf",
           "hwut {\n    get_data { revision:             \"fixture\"\n"
           "               local_changes_detect: \"\"\n"
-          "               local_changes_hint:   \"commit\" }\n}\n")
+          "               local_changes_hint:   \"commit\" }\n"
+          "    language-setup { shell { extensions:  [\".sh\"]\n"
+          "                             interpreter: \"$( sh )\" } }\n}\n")
     for path, text in sorted((file_db or {}).items()):
         if path.endswith("/"):
             os.makedirs(os.path.join(root, "HWUT_ROOT", path), exist_ok=True)
@@ -98,14 +100,14 @@ FEATURE_DB = {
 }
 
 TEST_DB = {
-    "gw/TEST/test-fwd.sh":    ['features = ["gateway.forwarding.fwd"]',
-                               'choices = ["one", "two"]'],
-    "gw/TEST/test-order.sh":  ['features = ["gateway.forwarding.keeporder", '
+    "gw/TEST/test-fwd.sh":    ['features: ["gateway.forwarding.fwd"]',
+                               'choices: ["one", "two"]'],
+    "gw/TEST/test-order.sh":  ['features: ["gateway.forwarding.keeporder", '
                                '"gateway.forwarding"]'],
-    "gw/TEST/test-plain.sh":  ['choices = ["x"]'],
-    "bus/TEST/test-bus.sh":   ['features = ["gateway.buses.decode", '
+    "gw/TEST/test-plain.sh":  ['choices: ["x"]'],
+    "bus/TEST/test-bus.sh":   ['features: ["gateway.buses.decode", '
                                '"lonely"]'],
-    "bus/TEST/test-typo.sh":  ['features = ["gateway.buses.decod", "old", '
+    "bus/TEST/test-typo.sh":  ['features: ["gateway.buses.decod", "old", '
                                '"+show.greet", "$p.fwd"]'],
 }
 

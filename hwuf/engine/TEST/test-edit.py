@@ -1,8 +1,8 @@
 #! /usr/bin/env python3
 #
 # @hwut {
-#     title      = "Editing the feature tree: set, rename, retire, sanitize"
-#     choices    = ["set", "rename", "generic", "retire", "refused", "sanitize"]
+#     title:      "Editing the feature tree: set, rename, retire, sanitize"
+#     choices:    ["set", "rename", "generic", "retire", "refused", "sanitize"]
 # }
 #
 """SPDX-License: MIT; Project HWUF; (C) Frank-Rene Schaefer
@@ -85,7 +85,7 @@ FILE_DB = dict(_feature_tree.FEATURE_DB, **{
                                       "[second] Second.\n"})
 
 TEST_DB = dict(_feature_tree.TEST_DB, **{
-    "gw/TEST/test-names.sh": ['features = ["$p.fwd", "$p.fwd:first", '
+    "gw/TEST/test-names.sh": ['features: ["$p.fwd", "$p.fwd:first", '
                               '"$p.keeporder"]']})
 
 GENERIC_DB = {
@@ -115,7 +115,7 @@ def gateway(file_db=None, test_db=None):
     root = _feature_tree.tree(file_db or FILE_DB, test_db or TEST_DB,
                               _feature_tree.VERDICT_DB)
     _feature_tree.write(root, "gw/TEST/hwut.conf",
-                        'hwut {\n    features { names = { p = '
+                        'hwut {\n    features { names: { p: '
                         '"gateway.forwarding" } }\n}\n')
     synced(tree_of(root))
     return root
@@ -199,11 +199,11 @@ def rename():
 
 def generic():
     """RETURN: None. A generic feature, and a member of one."""
-    test_db = {"d/TEST/test-a.sh": ['features = ["$p.compare.exact", '
+    test_db = {"d/TEST/test-a.sh": ['features: ["$p.compare.exact", '
                                     '"demo.py.run", "demo.py.compare.exact:x"]']}
     root = _feature_tree.tree(GENERIC_DB, test_db)
     _feature_tree.write(root, "d/TEST/hwut.conf",
-                        'hwut {\n    features { names = { p = "demo.rust" } }\n}\n')
+                        'hwut {\n    features { names: { p: "demo.rust" } }\n}\n')
     print("== +compare -> +cmp")
     show_plan(rename_planned(tree_of(root), "+compare", "+cmp"))
     listed(root, "HWUT_ROOT/FEATURES")
@@ -300,7 +300,7 @@ def sanitize():
     from hwuf.engine.sanitize \
         import proposal_list
     root = gateway(test_db=dict(TEST_DB, **{
-        "gw/TEST/test-new.sh": ['features = ["gateway.forwarding.reorder", '
+        "gw/TEST/test-new.sh": ['features: ["gateway.forwarding.reorder", '
                                 '"gateway.forwarding.fwd:second"]']}))
     subprocess.run("cd %s && git init -q . && git add -A && git -c "
                    "user.email=h@w -c user.name=hwut commit -qm one" % root,

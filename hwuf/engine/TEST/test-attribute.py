@@ -1,8 +1,8 @@
 #! /usr/bin/env python3
 #
 # @hwut {
-#     title      = "Declared state: ATTRIBUTES.conf, MATRIX.csv, comparisons"
-#     choices    = ["axes", "faults", "matrix", "compare"]
+#     title:      "Declared state: ATTRIBUTES.conf, MATRIX.csv, comparisons"
+#     choices:    ["axes", "faults", "matrix", "compare"]
 # }
 #
 """SPDX-License: MIT; Project HWUF; (C) Frank-Rene Schaefer

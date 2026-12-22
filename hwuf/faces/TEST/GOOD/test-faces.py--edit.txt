@@ -47,12 +47,12 @@
     [gw/TEST/hwut.conf]
     | hwut {
     |     apps {
-    |         note.json { execute = "cat $file"  features = ["gateway.forwarding.order", "gateway.forwarding.fwd"] }
+    |         "note.json" { execute: "$( cat note.json )", features: ["gateway.forwarding.order", "gateway.forwarding.fwd"] }
     |     }
     | }
     [gw/TEST/test-fwd.sh]
-    | #     features = ["gateway.forwarding.fwd", "gateway.forwarding.order:sender"]
-    | #         two { features = ["gateway.forwarding.order"] }
+    | #     features: ["gateway.forwarding.fwd", "gateway.forwarding.order:sender"]
+    | #         two { features: ["gateway.forwarding.order"] }
     [HWUT_ROOT/feature_db.csv]
     | reqif_id ; (feature)
     | REQ-0007 ; gateway

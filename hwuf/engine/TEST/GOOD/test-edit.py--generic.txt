@@ -27,7 +27,7 @@ rename +compare -> +cmp
 --- d/TEST/test-a.sh
 #! /bin/sh
 # @hwut {
-#     features = ["$p.cmp.exact", "demo.py.run", "demo.py.cmp.exact:x"]
+#     features: ["$p.cmp.exact", "demo.py.run", "demo.py.cmp.exact:x"]
 # }
 echo x
 --- HWUT_ROOT/FEATURES/MATRIX.csv
@@ -50,7 +50,7 @@ rename +cover.run -> +cover.go
 --- d/TEST/test-a.sh
 #! /bin/sh
 # @hwut {
-#     features = ["$p.cmp.exact", "demo.py.go", "demo.py.cmp.exact:x"]
+#     features: ["$p.cmp.exact", "demo.py.go", "demo.py.cmp.exact:x"]
 # }
 echo x
 --- HWUT_ROOT/FEATURES/MATRIX.csv

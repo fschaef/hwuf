@@ -20,19 +20,19 @@ rename gateway.forwarding -> gateway.relay
         written gw/TEST/test-order.sh
 --- gw/TEST/hwut.conf
 hwut {
-    features { names = { p = "gateway.relay" } }
+    features { names: { p: "gateway.relay" } }
 }
 --- gw/TEST/test-names.sh
 #! /bin/sh
 # @hwut {
-#     features = ["$p.fwd", "$p.fwd:first", "$p.keeporder"]
+#     features: ["$p.fwd", "$p.fwd:first", "$p.keeporder"]
 # }
 echo x
 --- gw/TEST/test-fwd.sh
 #! /bin/sh
 # @hwut {
-#     features = ["gateway.relay.fwd"]
-#     choices = ["one", "two"]
+#     features: ["gateway.relay.fwd"]
+#     choices: ["one", "two"]
 # }
 echo x
 --- HWUT_ROOT/FEATURES/MATRIX.csv
@@ -68,7 +68,7 @@ A frame is forwarded, as [[gateway.buses.decode]] reads it.
 --- gw/TEST/test-names.sh
 #! /bin/sh
 # @hwut {
-#     features = ["$p.fwd", "$p.fwd:one", "$p.keeporder"]
+#     features: ["$p.fwd", "$p.fwd:one", "$p.keeporder"]
 # }
 echo x
 --- HWUT_ROOT/feature_db.csv

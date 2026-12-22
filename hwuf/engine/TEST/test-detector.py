@@ -1,8 +1,8 @@
 #! /usr/bin/env python3
 #
 # @hwut {
-#     title      = "The one detector: what the feature tree and the links disagree about"
-#     choices    = ["notes", "clean", "past", "generic"]
+#     title:      "The one detector: what the feature tree and the links disagree about"
+#     choices:    ["notes", "clean", "past", "generic"]
 # }
 #
 """SPDX-License: MIT; Project HWUF; (C) Frank-Rene Schaefer
@@ -54,12 +54,12 @@ def notes():
                     "FEATURES/gateway/forwarding/fwd.txt": "Forwarded.\n",
                     "RETIRED_FEATURES/gone.txt": "Once.\n"},
                    test_db={"a/TEST/test-a.sh": [
-                                'features = ["gateway.forwarding.fwd", '
+                                'features: ["gateway.forwarding.fwd", '
                                 '"gateway.forwarding.fwdd", "gone", '
                                 '"+g.m", "$p.x"]',
-                                'choices = ["one", "two"]'],
+                                'choices: ["one", "two"]'],
                             "b/TEST/test-b.sh": [
-                                'features = ["gateway.forwarding.fwdd"]']})
+                                'features: ["gateway.forwarding.fwdd"]']})
     _notes(root)
 
 
@@ -68,7 +68,7 @@ def clean():
     _notes(ft.tree({"FEATURES/gateway/this.txt": "The gateway.\n",
                     "FEATURES/gateway/fwd.txt": "Forwarded.\n"},
                    test_db={"a/TEST/test-a.sh": [
-                       'features = ["gateway.fwd"]']}))
+                       'features: ["gateway.fwd"]']}))
 
 
 def generic():
@@ -83,7 +83,7 @@ def generic():
                     "FEATURES/port/this-is-show.txt": "A port.\n",
                     "FEATURES/port/extra.txt": "Its own.\n"},
                    test_db={"a/TEST/test-a.sh": [
-                       'features = ["port.greet"]']}))
+                       'features: ["port.greet"]']}))
 
 
 def past():

@@ -1,8 +1,8 @@
 #! /usr/bin/env python3
 #
 # @hwut {
-#     title      = "The query of the feature tree: steps, filters, anchoring"
-#     choices    = ["steps", "filters", "details", "errors"]
+#     title:      "The query of the feature tree: steps, filters, anchoring"
+#     choices:    ["steps", "filters", "details", "errors"]
 # }
 #
 """SPDX-License: MIT; Project HWUF; (C) Frank-Rene Schaefer

@@ -23,13 +23,13 @@ retire gateway.relay.fwd:second
 --- gw/TEST/test-names.sh
 #! /bin/sh
 # @hwut {
-#     features = ["gateway.relay.fwd", "gateway.relay.fwd:first", "$p.keeporder"]
+#     features: ["gateway.relay.fwd", "gateway.relay.fwd:first", "$p.keeporder"]
 # }
 echo x
 --- gw/TEST/test-new.sh
 #! /bin/sh
 # @hwut {
-#     features = ["gateway.forwarding.reorder", "gateway.forwarding.fwd:second"]
+#     features: ["gateway.forwarding.reorder", "gateway.forwarding.fwd:second"]
 # }
 echo x
 --- HWUT_ROOT/FEATURES/MATRIX.csv

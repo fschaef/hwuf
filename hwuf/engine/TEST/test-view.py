@@ -1,8 +1,8 @@
 #! /usr/bin/env python3
 #
 # @hwut {
-#     title      = "The view of the features: the tree joined with the links"
-#     choices    = ["states", "cut", "refused", "generic"]
+#     title:      "The view of the features: the tree joined with the links"
+#     choices:    ["states", "cut", "refused", "generic"]
 # }
 #
 """SPDX-License: MIT; Project HWUF; (C) Frank-Rene Schaefer
@@ -125,10 +125,10 @@ GENERIC_DB = {
 }
 
 GENERIC_TEST_DB = {
-    "a/TEST/test-a.sh": ['features = ["$p.greet", "$p.greet:loud", '
+    "a/TEST/test-a.sh": ['features: ["$p.greet", "$p.greet:loud", '
                          '"$p.talk.ask"]'],
-    "b/TEST/test-b.sh": ['features = ["$p.greet", "+show.greet"]'],
-    "b/TEST/test-c.sh": ['features = ["$p.bye"]'],
+    "b/TEST/test-b.sh": ['features: ["$p.greet", "+show.greet"]'],
+    "b/TEST/test-c.sh": ['features: ["$p.bye"]'],
 }
 
 
@@ -140,7 +140,7 @@ def generic():
                     ("b/TEST", "test-b.sh", None): False})
     for port in ("a", "b"):
         ft.write(root, "%s/hwut.conf" % port,
-                 'hwut {\n    features { names = { p = "port_%s" } }\n}\n'
+                 'hwut {\n    features { names: { p: "port_%s" } }\n}\n'
                  % port)
     _printed(view_of(root))
 

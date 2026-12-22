@@ -1,8 +1,8 @@
 #! /usr/bin/env python3
 #
 # @hwut {
-#     title      = "The feature tree: FEATURES/, generic features, overrides, faults"
-#     choices    = ["read", "generic", "override", "faults", "details", "marks", "retired"]
+#     title:      "The feature tree: FEATURES/, generic features, overrides, faults"
+#     choices:    ["read", "generic", "override", "faults", "details", "marks", "retired"]
 # }
 #
 """SPDX-License: MIT; Project HWUF; (C) Frank-Rene Schaefer
