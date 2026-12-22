@@ -13,4 +13,4 @@ hwut reads, 'HWUT_ROOT/requirement_db.csv' (spec/47).
               'hwurq.sanitize.<command>' <=> 'faces/sanitize/<command>.py'
 ______________________________________________________________________________
 """
-__version__ = "0.0.1a1"
+__version__ = "0.0.1a2"
