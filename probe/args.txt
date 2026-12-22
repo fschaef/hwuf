@@ -1,1 +1,1 @@
---glob test-deploy.sh
+--glob test-deploy.sh --glob test-execute-per-choice.sh --glob test-same-call.py --glob test-target-stated.py --glob test-header-words.sh --glob test-execute.py --glob test-validator.py --glob test-cmd_scheme.py --glob test-play.sh --glob test-plan.py --glob test-start-stated.sh --glob test-refresh.py --glob delivery.json

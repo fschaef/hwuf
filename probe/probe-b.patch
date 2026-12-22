@@ -1,23 +1,2989 @@
+diff --git a/hwut/HWUT_ROOT/REQUIREMENTS/engine/orchestrator/exploration/execute_stated.txt b/hwut/HWUT_ROOT/REQUIREMENTS/engine/orchestrator/exploration/execute_stated.txt
+index 1ddb6327..28557e76 100644
+--- a/hwut/HWUT_ROOT/REQUIREMENTS/engine/orchestrator/exploration/execute_stated.txt
++++ b/hwut/HWUT_ROOT/REQUIREMENTS/engine/orchestrator/exploration/execute_stated.txt
+@@ -1,2 +1,2 @@
+-'execute' states the call verbatim at the root or in a choice with '$file', '$filestem' and '$choice'; an unknown '$word' is refused at validation and 'execute' beside 'interactive' at resolution.
+-RATIONALE R-68, R-82.
++'execute' states the call verbatim at the root or in a choice, '%' the source file's stem; '$file', '$filestem' and '$choice' are refused with their replacement, two choices with the same call are refused, 'execute' beside 'interactive' is refused at resolution.
++RATIONALE R-68, R-74, R-112.
+diff --git a/hwut/HWUT_ROOT/REQUIREMENTS/services/run/execute_expansion.txt b/hwut/HWUT_ROOT/REQUIREMENTS/services/run/execute_expansion.txt
+index f268927c..e15e221d 100644
+--- a/hwut/HWUT_ROOT/REQUIREMENTS/services/run/execute_expansion.txt
++++ b/hwut/HWUT_ROOT/REQUIREMENTS/services/run/execute_expansion.txt
+@@ -1,2 +1,2 @@
+-'execute' expands '$file', '$filestem' and '$choice' in the call; a placed '$choice' is not appended again and an unplaced one is the last argument.
+-exploration R-68.
++'execute' is started as stated: '%' is the source file's stem, '%%' one '%', and nothing is appended -- not the choice's name either.
++exploration R-68, R-74, R-112.
+diff --git a/hwut/adm/WORK/intend/59-native-every-os.txt b/hwut/adm/WORK/intend/59-native-every-os.txt
+index 3ae69b1e..bdf76933 100644
+--- a/hwut/adm/WORK/intend/59-native-every-os.txt
++++ b/hwut/adm/WORK/intend/59-native-every-os.txt
+@@ -426,9 +426,12 @@ o-14 RULED 2026-12-21: skipped -> N-35. A HOST OR CONTAINER SIMULATED BY
+      test-remote-host 4, test-toolbox-probe 2, test-container 2 (N-25
+      and N-23 brought them to the host's door).
+ 
+-o-15 A BUILT ARTIFACT THAT IS A SCRIPT. 'make' builds 'app', a '#!'
+-     script without extension; Windows starts no such file. test-deploy
+-     6, test-refresh 3.
++o-15 CLOSED 2026-12-22 (intend/66). A BUILT ARTIFACT THAT IS A SCRIPT.
++     'make' builds 'app', a '#!' script without extension; Windows starts
++     no such file. The call names the interpreter, as everywhere:
++     'execute: $"$( bash {build.target} x )"', one per choice.
++     test-deploy (6) is written so. test-refresh (3) builds a C program:
++     another cause, not looked at.
+ 
+ o-16 RULED 2026-12-21 (b) -> N-33, N-34. THE TEST WRITING SUPPORT OF C,
+      C++, GO AND RUST IS POSIX.
+diff --git a/hwut/adm/WORK/intend/66-execute-target.txt b/hwut/adm/WORK/intend/66-execute-target.txt
+index 067d8bb9..74fd657d 100644
+--- a/hwut/adm/WORK/intend/66-execute-target.txt
++++ b/hwut/adm/WORK/intend/66-execute-target.txt
+@@ -27,6 +27,20 @@ that is a script). Rewritten 2026-12-22. Frank-Rene:
+         aufruf der einer anderen choice entspricht durch copy paste und
+         nie wieder hinsehen."
+ 
++2026-12-22, after the defect was built:
++        "build und deploy sind operationen die eine app in den zustand
++        versetzen wo sie operieren kann. choices sind aktionen, die ich
++        einer app abverlange. also deploy verbieten."
++        "o-1 (a): in a coverage run hwut puts the coverage target where a
++        word of the call names the target."
++        "'build' and 'deploy' stated PER CHOICE are refused, naming the
++        root as their place."
++        "Lines marked (r) are built as they stand."
++
++BUILT 2026-12-22 on 10d62cb8: the defect first (merged), then the rest.
++What stands is exploration RATIONALE R-112; what was measured on the way,
++notes/66.
++
+ HWUCON IS NOT CHANGED BY THIS FILE.
+ 
+ Read against 546f65eb (main). (r): read out of a ruling, not confirmed.
+@@ -42,7 +56,7 @@ COMPONENTS CONCERNED:
+                                    coverage_dispatcher.py: a stated call
+   engine/operations/run            core.py: '_execute_argv'
+   auxiliary                        command.py: 'own_name_tuple'
+-  HWUT_ROOT/FEATURES               execute_stated, execute_expansion
++  HWUT_ROOT/REQUIREMENTS           execute_stated, execute_expansion
+   support/demo                     17 'hwut.conf' with '$file'
+   test pages                       every 'build' without 'target'
+   adm/WORK/intend/59               o-15 closes
+@@ -96,6 +110,14 @@ WHAT
+ 
+   6. TWO CHOICES OF ONE TEST WITH THE SAME CALL ARE REFUSED (below).
+ 
++  7. 'build' AND 'deploy' ARE THE APPLICATION'S. In a choice each is
++     refused, naming the root as its place.
++
++  8. IN A COVERAGE RUN a word of the call that names 'build.target' names
++     the coverage target instead (o-1 (a)): './shop.exe' runs
++     './shop.cov.exe'. A word is taken whole; one that carries the name as
++     mere data is exchanged too.
++
+ THE WHOLE, a shared part standing in 'given', the choice's word written
+ out (reads without fault on 546f65eb):
+ 
+@@ -200,15 +222,4 @@ GRAVEYARD
+ ------------------------------------------------------------------------------
+ OPEN
+ ------------------------------------------------------------------------------
+-o-1  A COVERAGE RUN AND A CALL THAT NAMES THE PRODUCT.
+-     A coverage run builds 'coverage_target' IN PLACE OF 'target'
+-     ('shop.cov.exe' for 'shop.exe'; coverage D-19). A stated call names
+-     'shop.exe' -- through '{build.target}' or written out -- and would
+-     start a program that this run neither built nor instrumented. Read in
+-     coverage_dispatcher.py, not measured. It exists today; it grows
+-     common when the call is stated per choice.
+-     (a) in a coverage run hwut puts the coverage target where a word of
+-         the call names the target: the tests stay as they are; a word that
+-         names the product as mere data is replaced too;
+-     (b) such a case is not measured, and a NOTE says so: nothing is
+-         guessed; no compiled test with a stated call is ever measured.
++(none: o-1 closed 2026-12-22 by WHAT 8)
+diff --git a/hwut/adm/WORK/notes/66.txt b/hwut/adm/WORK/notes/66.txt
+index 78f81fa1..1b48e178 100644
+--- a/hwut/adm/WORK/notes/66.txt
++++ b/hwut/adm/WORK/notes/66.txt
+@@ -1,59 +1,91 @@
+ ==============================================================================
+-notes/66 -- intend/66, THE DEFECT ALONE: a choice's own 'execute' runs
++notes/66 -- intend/66: THE CALL STATED IS THE CALL THAT RUNS
+ ==============================================================================
+-Measured 2026-12-22 on e441d02ffeaf42008f15e01508fac93c872528fd. Sandbox:
+-2 cores, no container engine.
++Two cuts. The defect ('execute' per choice) on e441d02f, merged; THE REST,
++2026-12-22, on 10d62cb8d3c953ea93e92e0971b0fda13c9c6a99. Sandbox: Linux, 2
++cores, no container engine. The rulings stand in R-112 (exploration).
+ 
+ ------------------------------------------------------------------------------
+-1  WHAT WAS WRONG
++1  WHAT CHANGED FOR WHOEVER WRITES A TEST
+ ------------------------------------------------------------------------------
+-  adapter.py took 'execute' from '_root_of', the first choice by name:
+-
+-    stated                                 ran before       runs now
+-    -------------------------------------  ---------------  --------------
+-    each choice its own                    the first's      its own
+-    root one, 'b' its own                  'b' the root's   'b' its own
+-    'a' one, 'b' and the root none         'b' ran 'a's     'b' by its
+-                                           call             language
+-    under coverage, each its own           the first's      its own
+-
+-  A GOOD file accepted before may record the wrong call and be green. In
+-  this tree no GOOD moved.
++  before                               now
++  -----------------------------------  ---------------------------------------
++  build: "make"                        refused; build { framework: "make",
++                                                        target: "..." }
++  build { framework: "make" }          refused: "'build' states no target"
++  build, deploy in a choice            refused; beside 'title'
++  $file $filestem $choice              refused, each naming its replacement
++  '%' in 'execute' reached the call    the stem; '%%' is one '%'
++  the choice appended to a stated      nothing appended
++    call
++  two choices, one call                refused, naming both
++  coverage: a call naming the product  names the coverage target
++    ran the uninstrumented one, or
++    none
++  config.show: 'build' and 'deploy'    at the root, the call in its '$( )',
++    under every choice, a call bare    '=> "shop.exe"' behind a '%'; reads
++                                       back
+ 
+ ------------------------------------------------------------------------------
+-2  WHAT IT IS NOW
++2  THE TREE BEFORE THE EDIT (10d62cb8)
+ ------------------------------------------------------------------------------
+-  TestChoiceConfiguration.execute    the choice's stated call, root merged
+-                                     and a selected variant over it
+-  configuration.execute_of           the one place that answers 'which call'
+-  TestConfiguration.execute          the application's: the root's, no
+-                                     longer the first choice's
+-  coverage_dispatcher                the tool is handed the choice's call
++  'build' without 'target', in a real specification ............. none
++    (every root explored: 0 faults of the new kinds)
++  the same, in fixtures inside pages ........................ 10 files
++  in manuals ................................................. 3 files
++  'build' or 'deploy' in a choice, in a real specification ...... none
++    in fixtures: test-validator.py (vocabulary, deploy)
++  '$file' in 'apps' ............................... 17 demonstrations
++  an 'execute' at the root that counted on the appended choice
++    support/remote/iverilog/TEST/test-sim.py ...................... 1
+ 
+-  '$file', '$filestem', '$choice', the default target and the appended
+-  choice stand as before.
++  THE MASS EDIT is 'adm/target_stated.py': run in 'hwut/', again after
++  every merge that brings older files; '--check' names what is left. By
++  hand: the pages whose subject is the word itself, two fixtures that break
++  the string over two lines (test-tree_plan.py, test-plan.py), test-sim.py.
+ 
+ ------------------------------------------------------------------------------
+-3  FOUND, NOT TOUCHED
++3  WHERE IT STANDS IN THE CODE
+ ------------------------------------------------------------------------------
+-  'build' PER CHOICE goes the same way: with 'target: "two.exe"' in 'slow'
+-  and "one.exe" in 'fast', 'slow' ran 'one.exe'. adapter.py ('_build_of',
+-  'build_caps') reads '_root_of'; plan/provision_build.py makes ONE build
+-  action per file and framework.
+-
+-  'deploy' PER CHOICE the same: 'slow' ran against what 'fast' flashed.
+-  plan/provision_deploy.py makes ONE deploy per file.
+-
+-  Both need the planner, and a ruling: two actions, or refused per choice.
++  explorer._target_refused      judged after root and 'app_defaults' are
++                                folded: a target may come from either
++  explorer._same_call_refused   whitespace shrunk; one fault per call
++  validator._execute            the three gone words, inside quotes too
++  configuration_tree            'stem_expanded' moved here from run/adapter:
++    .stem_expanded              exploration shows what the run starts
++  coverage_dispatcher           the exchange in every choice's call; the
++    ._call_naming               choice handed to the tool's scheme only for
++                                a call hwut derives
++  command.word_list             lost 'own_name_tuple'
+ 
+-  COVERAGE, PYTHON: a stated call '$( python3 test-p.py )' is handed to the
+-  tool as 'coverage run -- python3 test-p.py'; coverage.py takes 'python3'
+-  for the script and the run is 'incomplete'. Same before the fix.
++------------------------------------------------------------------------------
++4  EVERY MOVED GOOD, BY RULE
++------------------------------------------------------------------------------
++  A  nothing appended:
++       test-execute-per-choice.sh  own root none play variant coverage
++  B  the fixture states its target:
++       test-validator.py  conf deploy off;  test-detector_unwrapper.py star
++       test-header-words.sh  build (also C and the key's explanation)
++  C  'build' and 'deploy' are the root's:
++       test-namespace.py ('-' under 'choice');  test-validator.py
++       vocabulary deploy (cases moved to the root)
++  D  the words of 'execute' are gone:
++       test-cmd_scheme.py command;  test-execute.py stated refused
++       test-header-words.sh  execute
++  E  'build' is no name alone, in the fault's text:
++       test-validator.py  types
+ 
+ ------------------------------------------------------------------------------
+-4  FOR THE BINS, WHEN BLESSED
++5  FOUND, NOT TOUCHED
+ ------------------------------------------------------------------------------
+-  exploration RATIONALE R-68: 'root and per-choice' holds since intend/66.
+-  services/book: no word changes; what the manual promised is now true.
+-  Page: engine/orchestrator/run/TEST/test-execute-per-choice.sh, linked to
+-  'engine.orchestrator.exploration.execute_stated'.
++  COVERAGE, PYTHON: '$( python3 test-p.py a )' is handed to the tool as
++  'coverage run -- python3 test-p.py a'; coverage.py takes 'python3' for the
++  script, and the run is 'incomplete'. Older than this work, but a call per
++  choice makes it common: every interpreted test that states one.
++
++  A VARIANT THAT STATES 'execute' gives every choice one call. It is merged
++  after the check and is not refused ('test-execute-per-choice.sh variant'
++  pins it).
++
++  Requirement ids: none added; the new pages link standing ones. Two texts
++  amended (execute_stated, execute_expansion).
+diff --git a/hwut/adm/target_stated.py b/hwut/adm/target_stated.py
+new file mode 100644
+index 00000000..9477dfbf
+--- /dev/null
++++ b/hwut/adm/target_stated.py
+@@ -0,0 +1,100 @@
++"""SPDX-License: MIT; Project HWUT; (C) Frank-Rene Schaefer
++______________________________________________________________________________
++
++PURPOSE: The tree rewritten to intend/66 -- 'build' states its target, and
++         '$file' is written out.
++
++             python3 adm/target_stated.py [--check]
++
++DESCRIPTION
++       Two rules, over the TRACKED files below the current directory that
++       hold a specification: 'hwut.conf', and the files under a 'TEST'
++       directory but 'GOOD' and 'OUT'.
++
++         T-1  build: "make"      =>  build { framework: "make",
++                                             target: "app" }
++              'app' is what was built and started where no target stood:
++              the page behaves as before.
++         T-2  in a 'hwut.conf', below an entry '"<name>" {' of 'apps':
++              execute: "$( ... $file ... )"  =>  '<name>' in its place
++
++       IT MAY BE RUN AGAIN: neither right side holds its left side, so a
++       second run changes nothing. A file merged in later is brought over
++       by running it once more.
++
++       WHAT IT CANNOT SEE: a fixture whose string breaks between 'build:'
++       and its value. The census names such a page.
++
++       WHAT IT DOES NOT TOUCH: 'KEPT', the pages whose subject is the
++       refused form itself; 'execute' over several choices, which needs a
++       word per choice and was written by hand.
++
++EXIT STATUS: 0 -- done, or '--check' found nothing; 1 -- '--check' found
++a file to change.
++______________________________________________________________________________
++"""
++import re
++import subprocess
++import sys
++
++KEPT = ("engine/orchestrator/exploration/TEST/test-target-stated.py",)
++
++_BUILD_RE   = re.compile(r'\bbuild:( *)"(\w+)"')
++_ENTRY_RE   = re.compile(r'^\s*"([^"]+)"\s*\{')
++_EXECUTE_RE = re.compile(r'\bexecute:\s*\$?"')
++
++
++def subject_list():
++    """
++    RETURN: list[str], the tracked files that hold a specification, by
++            their path from here: every 'hwut.conf', and what stands
++            under a 'TEST' directory outside 'GOOD', 'OUT' and 'KEPT'.
++    """
++    name_list = subprocess.run(["git", "ls-files"], check=True, text=True,
++                               capture_output=True).stdout.splitlines()
++    return [name for name in name_list if name not in KEPT
++            and (name.split("/")[-1] == "hwut.conf" or "TEST" in name.split("/")[:-1])
++            and not {"GOOD", "OUT", "BOOK"} & set(name.split("/"))]
++
++
++def rewritten(name, text):
++    """
++    RETURN: str, 'text', the content of file 'name', after T-1 and T-2;
++            'text' itself where neither applies.
++    """
++    text = _BUILD_RE.sub(r'build { framework: "\2", target: "app" }', text)
++    if name.split("/")[-1] != "hwut.conf": return text
++    line_list, entry = text.splitlines(True), None
++    for i, line in enumerate(line_list):
++        match = _ENTRY_RE.match(line)
++        if match: entry = match.group(1)
++        if entry is not None and _EXECUTE_RE.search(line):
++            line_list[i] = re.sub(r"\$file\b", lambda _: entry, line)
++    return "".join(line_list)
++
++
++def main(argv):
++    """
++    RETURN: int, the exit status. Rewrites the files, naming each; with
++            '--check' names them only.
++    """
++    check_f, count = "--check" in argv, 0
++    for name in subject_list():
++        try:
++            with open(name, encoding="utf-8", newline="") as handle:
++                text = handle.read()
++        except (UnicodeDecodeError, IsADirectoryError):
++            continue
++        after = rewritten(name, text)
++        if after == text: continue
++        count += 1
++        print(name)
++        if not check_f:
++            with open(name, "w", encoding="utf-8", newline="") as handle:
++                handle.write(after)
++    print("%i file(s) %s" % (count, "to change" if check_f else "changed"))
++    return 1 if check_f and count else 0
++
++
++if __name__ == "__main__":
++    sys.exit(main(sys.argv[1:]))
+diff --git a/hwut/auxiliary/RATIONALE-command.txt b/hwut/auxiliary/RATIONALE-command.txt
+index bce5d51a..2d6fc864 100644
+--- a/hwut/auxiliary/RATIONALE-command.txt
++++ b/hwut/auxiliary/RATIONALE-command.txt
+@@ -162,6 +162,8 @@ DECISION  'call_line': a string that is ONE '$( <command line> )' as a
+           ('get_data'). Off its scheme is a fault where the tree is read.
+           The words inside are C-1's everywhere; 'execute' keeps its own
+           '$file', '$choice', '$filestem' ('word_list(own_name_tuple)').
++          AMENDED 2026-12-22 (exploration R-112): those three are gone,
++          'word_list' takes a line and nothing else.
+ COST      Every tree stating a call changed at once (o-3: no transition).
+           'piece_list' and 'command_list' retired; a handler shown is
+           its configuration's form ('directory_script.shown').
+diff --git a/hwut/auxiliary/command.py b/hwut/auxiliary/command.py
+index 63ac4447..ce02bb24 100644
+--- a/hwut/auxiliary/command.py
++++ b/hwut/auxiliary/command.py
+@@ -68,7 +68,6 @@ _SHELL_SIGN_DB = {
+ }
+ _VARIABLE_RE = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}")
+ _COMMAND_OPEN = "$("
+-_OWN_NAME_RE  = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+ _REMEDY = "'<interpreter> <script>'"
+ 
+ 
+@@ -115,12 +114,10 @@ def expand(text, env=NO_ENV, call_db=None):
+     return _VARIABLE_RE.sub(value, text)
+ 
+ 
+-def word_list(line, own_name_tuple=()):
++def word_list(line):
+     """
+     RETURN: list[str], the words of the command line 'line', quotes
+-                 fallen, '${NAME}' still standing, and '$<name>' for each
+-                 name of 'own_name_tuple' -- the words a key gives its own
+-                 call ('execute': '$file', '$choice', '$filestem')
++                 fallen, '${NAME}' still standing
+             raises CommandRefused, where the line holds shell syntax, a
+                  quote left open, or no word at all.
+     """
+@@ -142,14 +139,6 @@ def word_list(line, own_name_tuple=()):
+                 word = (word or "") + match.group(0)
+                 i    = match.end()
+                 continue
+-            own = next((name for name in own_name_tuple if c == "$"
+-                        and _OWN_NAME_RE.match(line, i + 1)
+-                        and _OWN_NAME_RE.match(line, i + 1).group(0) == name),
+-                       None)
+-            if own is not None:
+-                word = (word or "") + "$" + own
+-                i   += 1 + len(own)
+-                continue
+             if c in _SHELL_SIGN_DB:
+                 raise CommandRefused(
+                     "$ %s\n         %s is shell syntax -- hwut starts the "
+diff --git a/hwut/engine/configuration/build.py b/hwut/engine/configuration/build.py
+index f1609806..b0548c9b 100644
+--- a/hwut/engine/configuration/build.py
++++ b/hwut/engine/configuration/build.py
+@@ -18,4 +18,4 @@ class ConfigBuild:
+         "is built -- the source file is the test application"})
+     target:    str | None = field(default=None, metadata={"doc":
+         "what the build makes and the run calls, '%' the source file's "
+-        "stem (R-74); None: 'app' (o-48: it was 'executable')"})
++        "stem (R-74); stated wherever 'framework' is (intend/66)"})
+diff --git a/hwut/engine/configuration/runner.py b/hwut/engine/configuration/runner.py
+index caad6d96..eb724ff7 100644
+--- a/hwut/engine/configuration/runner.py
++++ b/hwut/engine/configuration/runner.py
+@@ -32,5 +32,6 @@ class ConfigRunner:
+         "reserved"})
+     execute:          str | None = field(default=None, metadata={"doc":
+         "the call itself, stated verbatim (R-68); None: the "
+-        "interpreter-derived call; '$file', '$choice' (empty for the "
+-        "choice-less call) and '$filestem' expand at the call"})
++        "interpreter-derived call, the choice's name appended. Nothing "
++        "is appended to a stated call; '%' in it is the source file's "
++        "stem (intend/66)"})
+diff --git a/hwut/engine/operations/configuration.py b/hwut/engine/operations/configuration.py
+index 18618617..39feaa75 100644
+--- a/hwut/engine/operations/configuration.py
++++ b/hwut/engine/operations/configuration.py
+@@ -124,7 +124,7 @@ def execute_of(configuration, choice_name):
+     RETURN: Sequence[str], the words of the STATED call ('execute',
+                            R-68) that starts choice 'choice_name' --
+                            its own where it has one, the application's
+-                           else; the choice's name is not appended yet.
++                           else; the call is whole, nothing is appended.
+             None, where neither states one: the source kind decides.
+     """
+     choice = configuration.choice_db.get(choice_name)
+diff --git a/hwut/engine/operations/run/core.py b/hwut/engine/operations/run/core.py
+index e795e87a..e417a4c7 100644
+--- a/hwut/engine/operations/run/core.py
++++ b/hwut/engine/operations/run/core.py
+@@ -86,7 +86,6 @@ DESCRIPTION
+ ______________________________________________________________________________
+ """
+ import codecs
+-import re
+ from   dataclasses import dataclass
+ from   pathlib     import Path
+ 
+@@ -156,48 +155,6 @@ STDOUT = "stdout"
+ STDERR = "stderr"
+ 
+ 
+-_EXECUTE_VARIABLE = re.compile(r"\$(file|choice|filestem)\b")
+-
+-
+-def _execute_argv(call, configuration, choice_name):
+-    """
+-    RETURN: list[str], 'call', the STATED one ('execute', R-68), with its
+-            framework variables expanded word by word:
+-
+-                $file      the source file, as the configuration names it
+-                $filestem  its base name without the extension
+-                $choice    the choice; EMPTY for the choice-less call
+-
+-            A word that expands to nothing is no argument. WHERE THE
+-            CALL NAMES '$choice' THE AUTHOR HAS PLACED IT, and it is
+-            not appended a second time; where it does not, the choice
+-            is the last argument, as for every other call.
+-
+-    MEASURED (audit r10, G-4): the validator admitted the three words
+-    and the call was handed over as written -- 'bash $file' ran a
+-    literal '$file'.
+-    """
+-    import os
+-    value_db = {
+-        "file":     str(configuration.source_file),
+-        "filestem": os.path.splitext(
+-                        os.path.basename(str(configuration.source_file)))[0],
+-        "choice":   "" if choice_name is None else str(choice_name),
+-    }
+-    placed_f = False
+-    argv     = []
+-    for word in (str(x) for x in call):
+-        placed_f = placed_f or any(m.group(1) == "choice" for m in
+-                                   _EXECUTE_VARIABLE.finditer(word))
+-        expanded = _EXECUTE_VARIABLE.sub(lambda m: value_db[m.group(1)],
+-                                         word)
+-        if expanded or not _EXECUTE_VARIABLE.search(word):
+-            argv.append(expanded)
+-    if choice_name is not None and not placed_f:
+-        argv.append(str(choice_name))
+-    return argv
+-
+-
+ def application_argv(configuration, choice_name):
+     """
+     RETURN: list[str], the command line of ONE call of the test
+@@ -209,11 +166,11 @@ def application_argv(configuration, choice_name):
+     A STATED CALL WINS (R-68): where the choice, or the application
+     for it, states 'execute' ('execute_of'), that argv IS the call and
+     the source kind decides nothing -- the author has said how the
+-    application is invoked.
++    application is invoked. NOTHING IS APPENDED to it (intend/66): what
++    selects the choice stands in the call.
+     """
+     call = execute_of(configuration, choice_name)
+-    if call is not None:
+-        return _execute_argv(call, configuration, choice_name)
++    if call is not None: return [str(word) for word in call]
+ 
+     kind = configuration.source_kind
+     if   kind is E_SourceKind.INTERPRETED:
+diff --git a/hwut/engine/orchestrator/exploration/RATIONALE.txt b/hwut/engine/orchestrator/exploration/RATIONALE.txt
+index 12ed962a..bfc9d5cb 100644
+--- a/hwut/engine/orchestrator/exploration/RATIONALE.txt
++++ b/hwut/engine/orchestrator/exploration/RATIONALE.txt
+@@ -1305,6 +1305,8 @@ DECISION  'execute', an ORDINARY test parameter (root and per-choice,
+           is refused at validation, naming it. 'execute' beside
+           'interactive' is REFUSED at resolution: the session
+           protocol assumes the runner; state one.
++          AMENDED BY R-112 (2026-12-22): the framework variables are gone;
++          '%' is the stem here as in 'build'.
+ COST      A key through relation, specification, validator, printer;
+           expansion is the runner's labour (test_run dispatcher,
+           owed).
+@@ -1813,6 +1815,8 @@ PINNED    'services/TEST/test-header-words.sh constraint,
+           constraint_refused' -- the word in a header, the face called.
+ 
+ R-82  'execute' EXPANDS '$file', '$filestem', '$choice'              (2026-10-07)
++      SUPERSEDED BY R-112 (2026-12-22): the three words are gone, nothing
++      is appended.
+ 
+ PROBLEM   R-68 named the three framework variables and the validator
+           admitted them. MEASURED (audit r10, G-4): the call was handed
+@@ -3149,3 +3153,51 @@ GRAVEYARD - '@OS.WINDOWS { ignore }': silent, and files only.
+           - 'not_here' as the key: SKIPPED is what the run says; the key
+             says the same word.
+ 
++
++R-112 THE CALL STATED IS THE CALL THAT RUNS; 'target' IS STATED  (2026-12-22)
++PROBLEM   Three mechanisms wrote into a configuration: HWUCON's relations,
++          '$file' '$filestem' '$choice' in 'execute' (R-82), '%' in names
++          (R-74). hwut appended the choice to a stated call unless
++          '$choice' stood in it. A target nobody stated was 'app'. 'build'
++          and 'deploy' were read in a choice, and every choice ran with the
++          first one's. MEASURED at 10d62cb8: '$file' stood in 17
++          configurations, each under the file's name; the other two in none.
++DECISION  Ruled 2026-12-21 and -22 (intend/66):
++          1  'build' states its target. 'build: "make"' is refused; a
++             framework without a target is judged where 'app_defaults' and
++             the header are folded ('explorer._target_refused').
++          2  '$file', '$filestem', '$choice' are refused, each naming what
++             to write.
++          3  A choice's own 'execute' runs; the root's holds for the rest.
++          4  Nothing is appended to a stated call.
++          5  '%' is hwut's one variable, put in when the tree is evaluated
++             -- never by HWUCON -- and holds in 'execute' too.
++          6  Two choices of one test with the same call are refused
++             ('explorer._same_call_refused'). Compared is the string,
++             whitespace shrunk; the call alone counts, not caps or
++             tolerance.
++          7  'build' and 'deploy' in a choice are refused: they bring the
++             application into the state where it can operate; a choice is
++             an action demanded of it.
++          8  Under coverage a word of the call that names 'build.target',
++             './' before it or not, names the coverage target.
++          9  'hwut.config.show' prints 'build' and 'deploy' at the root, a
++             call inside its '$( )', and behind a value with '%' what
++             hwut makes of it: '=> "shop.exe"' -- so that it reads back.
++COST      An 'execute' at the root over several choices, once the way to
++          say "this interpreter for all", is the same call for each and is
++          refused: a call per choice, the shared part in 'given'. Choices
++          apart in tolerance alone cannot share a call.
++          A word that carries the product's name as mere data is exchanged
++          under coverage too.
++          A variant that states 'execute' gives every choice one call; it
++          is applied after the check and is not refused.
++GRAVEYARD - '$target', a fourth word: a second symbol mechanism.
++          - '{name~}', HWUCON naming the key of an enclosing entry: it
++            would win back '$choice', which nothing used.
++          - Comparing the split words, or caps and tolerance as well.
++          - A default target: a name the author never wrote and must know.
++PINNED    'exploration/TEST/test-target-stated.py', 'test-same-call.py',
++          'test-execute.py'; 'run/TEST/test-execute-per-choice.sh' reads
++          what RAN; 'services/TEST/test-header-words.sh printed_call'.
++
+diff --git a/hwut/engine/orchestrator/exploration/README.txt b/hwut/engine/orchestrator/exploration/README.txt
+index 96e33722..1701078a 100644
+--- a/hwut/engine/orchestrator/exploration/README.txt
++++ b/hwut/engine/orchestrator/exploration/README.txt
+@@ -119,7 +119,7 @@ application, and its general parameters are that one call's parameters.
+ 
+ A STRING VALUE IS WRITTEN IN DOUBLE QUOTES:
+ 
+-    build:   "make",           choices: ["one", "two"]
++    title:   "parser",         choices: ["one", "two"]
+     numeric: 0.01,             regions: true
+ 
+ A bare token is a boolean ('true', 'false'), a number, or nothing
+@@ -136,29 +136,51 @@ naming a choice -- carries quotes.
+ ______________________________________________________________________________
+ 
+ One grammar unit. Every key below may appear at the root of a specification
+-and inside a choice, with the same meaning in both places -- with two
+-exceptions, marked AT THE ROOT ONLY, which are statements a single choice
+-cannot make.
++and inside a choice, with the same meaning in both places -- but those
++marked AT THE ROOT ONLY, which are statements a single choice cannot make.
+ 
+-    BUILD
+-        build       the build framework, named alone:
++THE APPLICATION IS PREPARED, THE CHOICE IS ASKED (R-112): 'build' and
++'deploy' bring the application into the state where it can operate; a choice
++is an action demanded of it. 'execute' says how it is called for that action.
+ 
+-                        build: "make"
++    THE CALL
++        execute     how the application is started: ONE call, '$( )'. Where
++                    none is stated, hwut calls it by its language or its
++                    build and appends the choice's name.
+ 
+-                    or the scope:
++                        build { framework: "make", target: "%.exe" }
++                        given { run: $"./{build.target} --quiet" }
++                        choices { fast { execute: $"$( {run} --mode fast )" }
++                                  slow { execute: $"$( {run} --mode slow )" } }
++
++                    THE CALL STATED IS THE CALL THAT RUNS: nothing is
++                    appended, not the choice's name either. '%' is the
++                    source file's stem (section 4.1). A program built or
++                    lying in the directory is called './<name>'; a bare
++                    name is searched on PATH.
++
++                    One at the root holds for the choices that state none.
++                    TWO CHOICES WITH THE SAME CALL ARE REFUSED, whitespace
++                    apart or not: the second would run, stay green and
++                    test what the first one tests.
++
++                    Under 'hwut.cov.run' a word of the call that names
++                    'build.target' names the coverage target instead.
++
++    BUILD (AT THE ROOT ONLY)
++        build       a scope:
+ 
+                         build {
+-                            framework  = "make"
+-                            target     = "special.exe"
++                            framework: "make"
++                            target:    "special.exe"
+                             caps { ... }
+                         }
+ 
+                     'framework'  the build framework
+                     'target'     what the build makes, and what the test
+                                  then runs unless 'execute' states the
+-                                 call; 'app' where unstated. Its name was
+-                                 'executable' until 2026-11-07: that word
+-                                 is refused, 'target' named (o-48)
++                                 call. Stated wherever 'framework' is, in
++                                 the header or in 'app_defaults'
+                     'caps'       the caps of the BUILD process
+ 
+                     '%' in 'framework' and 'target' is the SOURCE
+@@ -175,7 +197,7 @@ cannot make.
+                     whose platform does not announce one is refused, named,
+                     not counted (plan/bubble.py 'case_refusal').
+ 
+-    DEPLOY
++    DEPLOY (AT THE ROOT ONLY)
+         deploy      the command that puts the built image where the test
+                     reaches it -- a flash onto a board, a copy onto a
+                     target -- named alone:
+@@ -374,7 +396,8 @@ compiler or interpreter reads it.
+ 
+     /* @hwut {                              @hwut {
+      *     title: "Parser corner cases"        title: "Parser corner cases"
+-     *     build: "make"                       build: "make"
++     *     build { framework: "make"           build { framework: "make"
++     *             target: "app" }                     target: "app" }
+      *     choices {                           choices {
+      *         one { }                             one { }
+      *         two { tolerance { numeric_ratio: 0.05 } }               two { tolerance { numeric_ratio: 0.05 } }
+@@ -409,16 +432,20 @@ the test application is named under 'apps' in its directory's 'hwut.conf'
+ 4.1  '%' IS THE SOURCE FILE'S STEM
+ ______________________________________________________________________________
+ 
+-Wherever a NAME OR A COMMAND about one test application is stated, '%'
+-expands to the stem of its source file -- 'test-parse.c' gives
+-'test-parse' -- and '%%' is one literal '%'. It is admitted in:
++hwut'S ONE VARIABLE. '%' is the stem of the test application's source file
++-- 'test-parse.c' gives 'test-parse' -- and '%%' is one literal '%'. It
++holds in four keys:
+ 
+     build.framework                        header, 'apps'
+     build.target                           header, 'apps'
++    execute                                header, 'apps'      '$( ./%.exe )'
+     language-setup.<lang>.coverage_target  HWUT_ROOT/setup.conf     '%.cov.exe'
+ 
+-It is NOT admitted in 'target { }' of 'hwut.conf': a target is the
+-directory's word, and a directory has no stem. Nothing else expands it.
++Everywhere else it is an ordinary character. To HWUCON it is one here too:
++hwut puts the stem in when it evaluates the tree, after the relations are
++filled. So '$"$( ./{build.target} )"' reads '$( ./%.exe )' in the tree and
++starts './test-parse.exe'. A 'target { }' of 'hwut.conf' is the directory's
++word, and a directory has no stem.
+ 
+ 
+ 5  hwut.conf
+@@ -439,7 +466,7 @@ ______________________________________________________________________________
+         apps {
+             test-gen.c {
+                 title: "generated parser"
+-                build: "make"
++                build { framework: "make", target: "%.exe" }
+                 choices: ["one", "two"]
+             }
+         }
+diff --git a/hwut/engine/orchestrator/exploration/TEST/GOOD/test-cmd_scheme.py--command.txt b/hwut/engine/orchestrator/exploration/TEST/GOOD/test-cmd_scheme.py--command.txt
+index 0943fecf..66726f8e 100644
+--- a/hwut/engine/orchestrator/exploration/TEST/GOOD/test-cmd_scheme.py--command.txt
++++ b/hwut/engine/orchestrator/exploration/TEST/GOOD/test-cmd_scheme.py--command.txt
+@@ -1,11 +1,11 @@
+-## 'execute', '$file' '$choice' '$filestem' its own
+-    test-a.awk execute: 'awk -f $file -v c=$choice -v s=$filestem'
++## 'execute', '%' as written
++    test-a.awk execute: 'awk -f %.awk -v c=x -v s=%'
+ ## 'execute' bare: refused
+-    hwut.conf:3:18: TYPE: 'execute' is a call: write "$( awk -f $file )" (intend/65)
++    hwut.conf:3:18: TYPE: 'execute' is a call: write "$( awk -f test-a.awk )" (intend/65)
+ ## 'execute' a list: refused
+     hwut.conf:3:18: TYPE: 'execute' is one call, not a list: "$( <program> <argument>... )"
+-## 'execute' a '$word' it does not give: refused
+-    hwut.conf:3:18: TYPE: 'execute' knows '$file', '$choice' and '$filestem'; not: '$version'
++## 'execute' a '$word': refused
++    hwut.conf:3:18: TYPE: 'execute': $ awk -f test-a.awk $version '$' outside '${NAME}' is shell syntax -- hwut starts the program itself, no shell; for more: '<interpreter> <script>'
+ ## 'deploy' and 'deploy { flash }'
+     a.c deploy:  'python3 flash.py uut.img'
+     b.c deploy:  'cp app /tmp/x'
+diff --git a/hwut/engine/orchestrator/exploration/TEST/GOOD/test-detector_unwrapper.py--star.txt b/hwut/engine/orchestrator/exploration/TEST/GOOD/test-detector_unwrapper.py--star.txt
+index eb30d32d..30775470 100644
+--- a/hwut/engine/orchestrator/exploration/TEST/GOOD/test-detector_unwrapper.py--star.txt
++++ b/hwut/engine/orchestrator/exploration/TEST/GOOD/test-detector_unwrapper.py--star.txt
+@@ -3,6 +3,6 @@
+ marker at 1:4
+ line  1  stripped 4  |hwut {|
+ line  2  stripped 3  |    title: "Parser corner cases"|
+-line  3  stripped 3  |    build: "make"|
++line  3  stripped 3  |    build { framework: "make", target: "app" }|
+ line  4  stripped 3  |}|
+ <hwut-end>
+diff --git a/hwut/engine/orchestrator/exploration/TEST/GOOD/test-execute.py--refused.txt b/hwut/engine/orchestrator/exploration/TEST/GOOD/test-execute.py--refused.txt
+index 48b0e3c6..6f63674c 100644
+--- a/hwut/engine/orchestrator/exploration/TEST/GOOD/test-execute.py--refused.txt
++++ b/hwut/engine/orchestrator/exploration/TEST/GOOD/test-execute.py--refused.txt
+@@ -1,6 +1,27 @@
+ 
+---- an unknown '$word' ---
+-    test-a.py:2:19: TYPE: 'execute' knows '$file', '$choice' and '$filestem'; not: '$version'
++--- a '$word': $file ---
++    test-a.py:2:19: VOCABULARY: '$file' is no word of 'execute' any more: write the file's name, or '%' for its stem
++    applications: 0
++
++--- a '$word': $filestem.aux ---
++    test-a.py:2:19: VOCABULARY: '$filestem' is no word of 'execute' any more: write '%'
++    applications: 0
++
++--- a '$word': -v c=$choice ---
++    test-a.py:2:19: VOCABULARY: '$choice' is no word of 'execute' any more: state 'execute' in each choice, its word written out
++    applications: 0
++
++--- a '$word': '$file' ---
++    test-a.py:2:19: VOCABULARY: '$file' is no word of 'execute' any more: write the file's name, or '%' for its stem
++    applications: 0
++
++--- a '$word': $file $choice ---
++    test-a.py:2:19: VOCABULARY: '$file' is no word of 'execute' any more: write the file's name, or '%' for its stem
++    test-a.py:2:19: VOCABULARY: '$choice' is no word of 'execute' any more: state 'execute' in each choice, its word written out
++    applications: 0
++
++--- a '$word': --tag=$version ---
++    test-a.py:2:19: TYPE: 'execute': $ run --tag=$version '$' outside '${NAME}' is shell syntax -- hwut starts the program itself, no shell; for more: '<interpreter> <script>'
+     applications: 0
+ 
+ --- 'execute' beside 'interactive' ---
+diff --git a/hwut/engine/orchestrator/exploration/TEST/GOOD/test-execute.py--stated.txt b/hwut/engine/orchestrator/exploration/TEST/GOOD/test-execute.py--stated.txt
+index 8c77955b..01b4f5e1 100644
+--- a/hwut/engine/orchestrator/exploration/TEST/GOOD/test-execute.py--stated.txt
++++ b/hwut/engine/orchestrator/exploration/TEST/GOOD/test-execute.py--stated.txt
+@@ -1,6 +1,6 @@
+ 
+ --- root word holds; the choice's own word wins ---
+-    test-awk.py  one    execute='awk -f $file -v c=$choice'
+-    test-awk.py  two    execute='awk -f $filestem.aux'
++    test-awk.py  one    execute='awk -f %.py -v c=one'
++    test-awk.py  two    execute='awk -f %.aux'
+     faults: 0
+ <hwut-end>
+diff --git a/hwut/engine/orchestrator/exploration/TEST/GOOD/test-namespace.py.txt b/hwut/engine/orchestrator/exploration/TEST/GOOD/test-namespace.py.txt
+index 72234855..38d8f1e9 100644
+--- a/hwut/engine/orchestrator/exploration/TEST/GOOD/test-namespace.py.txt
++++ b/hwut/engine/orchestrator/exploration/TEST/GOOD/test-namespace.py.txt
+@@ -1,7 +1,7 @@
+ key                      root      root.def  dir       dir.def   dir.app   header    choice  
+-build                    -         +         -         +         +         +         +       
++build                    -         +         -         +         +         +         -       
+ caps                     -         +         -         +         +         +         +       
+-deploy                   -         +         -         +         +         +         +       
++deploy                   -         +         -         +         +         +         -       
+ requires                 .         +         .         +         +         +         -       
+ pype                     -         +         -         +         +         +         +       
+ tolerance                -         +         -         +         +         +         +       
+diff --git a/hwut/engine/orchestrator/exploration/TEST/GOOD/test-same-call.py--apart.txt b/hwut/engine/orchestrator/exploration/TEST/GOOD/test-same-call.py--apart.txt
+new file mode 100644
+index 00000000..f77bafce
+--- /dev/null
++++ b/hwut/engine/orchestrator/exploration/TEST/GOOD/test-same-call.py--apart.txt
+@@ -0,0 +1,5 @@
++## apart in the tolerance alone
++    test-a.sh:3:19: TYPE: 'b' makes the same call as 'a': "$( ./x )"
++## apart in the caps alone
++    test-a.sh:3:19: TYPE: 'b' makes the same call as 'a': "$( ./x )"
++<hwut-end>
+diff --git a/hwut/engine/orchestrator/exploration/TEST/GOOD/test-same-call.py--blanks.txt b/hwut/engine/orchestrator/exploration/TEST/GOOD/test-same-call.py--blanks.txt
+new file mode 100644
+index 00000000..0118f1f1
+--- /dev/null
++++ b/hwut/engine/orchestrator/exploration/TEST/GOOD/test-same-call.py--blanks.txt
+@@ -0,0 +1,5 @@
++## apart in blanks alone
++    test-a.sh:3:19: TYPE: 'b' makes the same call as 'a': "$( ./x --mode slow )"
++## inside a quoted word
++    test-a.sh:3:19: TYPE: 'b' makes the same call as 'a': "$( ./x 'a b' )"
++<hwut-end>
+diff --git a/hwut/engine/orchestrator/exploration/TEST/GOOD/test-same-call.py--pasted.txt b/hwut/engine/orchestrator/exploration/TEST/GOOD/test-same-call.py--pasted.txt
+new file mode 100644
+index 00000000..39a31918
+--- /dev/null
++++ b/hwut/engine/orchestrator/exploration/TEST/GOOD/test-same-call.py--pasted.txt
+@@ -0,0 +1,10 @@
++## twice
++    test-a.sh:3:22: TYPE: 'slow' makes the same call as 'fast': "$( ./x --mode fast )"
++## three times
++    test-a.sh:3:19: TYPE: 'b', 'c' make the same call as 'a': "$( ./x 1 )"
++## two pairs
++    test-a.sh:4:19: TYPE: 'c' makes the same call as 'a': "$( ./x 1 )"
++    test-a.sh:5:19: TYPE: 'd' makes the same call as 'b': "$( ./x 2 )"
++## '%' shown as the stem, the shared part in 'given'
++    test-a.sh:5:22: TYPE: 'slow' makes the same call as 'fast': "$( ./test-a.exe --quiet --mode fast )"
++<hwut-end>
+diff --git a/hwut/engine/orchestrator/exploration/TEST/GOOD/test-same-call.py--root.txt b/hwut/engine/orchestrator/exploration/TEST/GOOD/test-same-call.py--root.txt
+new file mode 100644
+index 00000000..beeb0296
+--- /dev/null
++++ b/hwut/engine/orchestrator/exploration/TEST/GOOD/test-same-call.py--root.txt
+@@ -0,0 +1,10 @@
++## in a header
++    test-a.sh:2:5: TYPE: 'b', 'c' make the same call as 'a': "$( ./x )"
++## under 'apps'
++    hwut.conf:2:25: TYPE: 'b' makes the same call as 'a': "$( cat a.txt )"
++## from 'app_defaults'
++    hwut.conf:1:23: TYPE: 'b' makes the same call as 'a': "$( ./x )"
++## one choice states its own
++    a: './x'
++    b: './x --own'
++<hwut-end>
+diff --git a/hwut/engine/orchestrator/exploration/TEST/GOOD/test-same-call.py--stands.txt b/hwut/engine/orchestrator/exploration/TEST/GOOD/test-same-call.py--stands.txt
+new file mode 100644
+index 00000000..8e803804
+--- /dev/null
++++ b/hwut/engine/orchestrator/exploration/TEST/GOOD/test-same-call.py--stands.txt
+@@ -0,0 +1,11 @@
++## calls that differ
++    fast: './x --mode fast'
++    slow: './x --mode slow'
++## no 'execute'
++    a: None
++    b: None
++## one choice
++    a: './x'
++## no choice
++    None: './x'
++<hwut-end>
+diff --git a/hwut/engine/orchestrator/exploration/TEST/GOOD/test-target-stated.py--folded.txt b/hwut/engine/orchestrator/exploration/TEST/GOOD/test-target-stated.py--folded.txt
+new file mode 100644
+index 00000000..be2af217
+--- /dev/null
++++ b/hwut/engine/orchestrator/exploration/TEST/GOOD/test-target-stated.py--folded.txt
+@@ -0,0 +1,6 @@
++## the target from 'app_defaults'
++    test-a.c None: framework 'make', target '%.exe'
++## a framework alone in 'app_defaults'
++    hwut.conf:1:23: TYPE: 'build' states no target: build { framework: "make", target: "<file>" }
++    test-b.c None: framework 'make', target 'b.exe'
++<hwut-end>
+diff --git a/hwut/engine/orchestrator/exploration/TEST/GOOD/test-target-stated.py--missing.txt b/hwut/engine/orchestrator/exploration/TEST/GOOD/test-target-stated.py--missing.txt
+new file mode 100644
+index 00000000..e662e59c
+--- /dev/null
++++ b/hwut/engine/orchestrator/exploration/TEST/GOOD/test-target-stated.py--missing.txt
+@@ -0,0 +1,7 @@
++## a string
++    test-a.c:1:31: TYPE: 'build' states its target: build { framework: "make", target: "<file>" }
++## a scope
++    test-a.c:2:12: TYPE: 'build' states no target: build { framework: "make", target: "<file>" }
++## under 'apps'
++    hwut.conf:3:15: TYPE: 'build' states no target: build { framework: "make", target: "<file>" }
++<hwut-end>
+diff --git a/hwut/engine/orchestrator/exploration/TEST/GOOD/test-target-stated.py--per-choice.txt b/hwut/engine/orchestrator/exploration/TEST/GOOD/test-target-stated.py--per-choice.txt
+new file mode 100644
+index 00000000..e60b0f74
+--- /dev/null
++++ b/hwut/engine/orchestrator/exploration/TEST/GOOD/test-target-stated.py--per-choice.txt
+@@ -0,0 +1,4 @@
++## 'build' and 'deploy' in a choice
++    test-a.c:3:16: VOCABULARY: 'build' cannot be a choice attribute: it prepares the test application => state it beside 'title'
++    test-a.c:4:16: VOCABULARY: 'deploy' cannot be a choice attribute: it prepares the test application => state it beside 'title'
++<hwut-end>
+diff --git a/hwut/engine/orchestrator/exploration/TEST/GOOD/test-validator.py--conf.txt b/hwut/engine/orchestrator/exploration/TEST/GOOD/test-validator.py--conf.txt
+index 6aea2333..df74a323 100644
+--- a/hwut/engine/orchestrator/exploration/TEST/GOOD/test-validator.py--conf.txt
++++ b/hwut/engine/orchestrator/exploration/TEST/GOOD/test-validator.py--conf.txt
+@@ -9,7 +9,7 @@ language 'python': interpreter 'python3.12 -u' coverage 'coverage'
+ app 'test-gen.c':
+ title    'generated parser'  language None  origin CONF  at 18:23
+ root:
+-    build = Build(framework='make', target=None, caps=None)
++    build = Build(framework='make', target='app', caps=None)
+ choice 'one':
+     (nothing stated)
+ choice 'two':
+diff --git a/hwut/engine/orchestrator/exploration/TEST/GOOD/test-validator.py--deploy.txt b/hwut/engine/orchestrator/exploration/TEST/GOOD/test-validator.py--deploy.txt
+index 11d2c773..a08c1b0b 100644
+--- a/hwut/engine/orchestrator/exploration/TEST/GOOD/test-validator.py--deploy.txt
++++ b/hwut/engine/orchestrator/exploration/TEST/GOOD/test-validator.py--deploy.txt
+@@ -2,7 +2,7 @@
+ --- the short form: a command ---
+ title    'T'  language None  origin HEADER  at 1:8
+ root:
+-    build = Build(framework='make', target=None, caps=None)
++    build = Build(framework='make', target='app', caps=None)
+     deploy = Deploy(flash='python3 -m hwut_remote serial --config-file max10.conf flash uut.sof --image-id-file TMP/image_id', caps=None)
+ choice -:
+     (nothing stated)
+@@ -14,15 +14,27 @@ root:
+ choice -:
+     (nothing stated)
+ 
+---- refused: an unknown key, a wrong shape, an empty command ---
++--- refused: an unknown key ---
+ title    'T'  language None  origin HEADER  at 1:8
+ root:
+     deploy = Deploy(flash='./copy.sh', caps=None)
+-choice 'one':
+-    (nothing stated)
+-choice 'two':
++choice -:
+     (nothing stated)
+ FAULT f.py:3:39: VOCABULARY: unknown key 'install' in 'deploy'; known: flash, caps
+-FAULT f.py:5:23: TYPE: 'deploy' is a command or a scope of 'flash' and 'caps'
+-FAULT f.py:6:23: TYPE: 'deploy' is a call: write "$( <program> <argument>... )" (intend/65)
++
++--- refused: a wrong shape ---
++title    'T'  language None  origin HEADER  at 1:8
++root:
++    (nothing stated)
++choice -:
++    (nothing stated)
++FAULT f.py:3:13: TYPE: 'deploy' is a command or a scope of 'flash' and 'caps'
++
++--- refused: an empty command ---
++title    'T'  language None  origin HEADER  at 1:8
++root:
++    (nothing stated)
++choice -:
++    (nothing stated)
++FAULT f.py:3:13: TYPE: 'deploy' is a call: write "$( <program> <argument>... )" (intend/65)
+ <hwut-end>
+diff --git a/hwut/engine/orchestrator/exploration/TEST/GOOD/test-validator.py--off.txt b/hwut/engine/orchestrator/exploration/TEST/GOOD/test-validator.py--off.txt
+index cce7ca57..942cb14a 100644
+--- a/hwut/engine/orchestrator/exploration/TEST/GOOD/test-validator.py--off.txt
++++ b/hwut/engine/orchestrator/exploration/TEST/GOOD/test-validator.py--off.txt
+@@ -1,8 +1,8 @@
+ 
+---- build named alone; analogy and constraints switched off ---
++--- a build; analogy and constraints switched off ---
+ title    'T'  language None  origin HEADER  at 1:8
+ root:
+-    build = Build(framework='make', target=None, caps=None)
++    build = Build(framework='make', target='app', caps=None)
+     tolerance = Tolerance(numeric_ratio=None, whitespace=None, regions=None, eq_pattern=None, nothing=None, analogy=(), constraints=(), constraint_module=None, comment=None, stderr_ignored=None)
+ choice -:
+     (nothing stated)
+diff --git a/hwut/engine/orchestrator/exploration/TEST/GOOD/test-validator.py--types.txt b/hwut/engine/orchestrator/exploration/TEST/GOOD/test-validator.py--types.txt
+index 1aca6aa5..81cd3d4a 100644
+--- a/hwut/engine/orchestrator/exploration/TEST/GOOD/test-validator.py--types.txt
++++ b/hwut/engine/orchestrator/exploration/TEST/GOOD/test-validator.py--types.txt
+@@ -9,7 +9,7 @@ choice 'one':
+ FAULT f.py:3:32: TYPE: 'numeric_ratio' is a relative ratio in [0..1]
+ FAULT f.py:3:49: TYPE: 'whitespace' must be a boolean
+ FAULT f.py:4:26: TYPE: 'analogy' names two markers, the opening and the closing; 3 given
+-FAULT f.py:5:14: TYPE: 'build' is a framework name or a scope of 'framework', 'target' and 'caps'
++FAULT f.py:5:14: TYPE: 'build' is a scope of 'framework', 'target' and 'caps'
+ FAULT f.py:6:47: TYPE: 'timeout_sec' must be a number
+ FAULT f.py:6:66: TYPE: 'memory_mb' must be greater than zero
+ FAULT f.py:7:15: VOCABULARY: unknown cap 'bandwidth'
+diff --git a/hwut/engine/orchestrator/exploration/TEST/GOOD/test-validator.py--vocabulary.txt b/hwut/engine/orchestrator/exploration/TEST/GOOD/test-validator.py--vocabulary.txt
+index 374d2abd..24c4513d 100644
+--- a/hwut/engine/orchestrator/exploration/TEST/GOOD/test-validator.py--vocabulary.txt
++++ b/hwut/engine/orchestrator/exploration/TEST/GOOD/test-validator.py--vocabulary.txt
+@@ -39,14 +39,18 @@ root:
+ choice -:
+     (nothing stated)
+ 
+---- a build framework no run can drive, both forms; '%' passes ---
++--- a build framework no run can drive ---
+ title    'T'  language None  origin HEADER  at 1:8
+ root:
++    build = Build(framework=None, target='app', caps=None)
++choice -:
++    (nothing stated)
++FAULT f.py:3:24: VOCABULARY: unknown build framework 'cmake'; known: make
++
++--- a build framework with '%' passes ---
++title    'T'  language None  origin HEADER  at 1:8
++root:
++    build = Build(framework='%-make', target='app', caps=None)
++choice -:
+     (nothing stated)
+-choice 'one':
+-    build = Build(framework=None, target=None, caps=None)
+-choice 'two':
+-    build = Build(framework='%-make', target=None, caps=None)
+-FAULT f.py:3:14: VOCABULARY: unknown build framework 'cmake'; known: make
+-FAULT f.py:5:34: VOCABULARY: unknown build framework 'scons'; known: make
+ <hwut-end>
+diff --git a/hwut/engine/orchestrator/exploration/TEST/test-cmd_scheme.py b/hwut/engine/orchestrator/exploration/TEST/test-cmd_scheme.py
+index 53204c92..b79e3698 100644
+--- a/hwut/engine/orchestrator/exploration/TEST/test-cmd_scheme.py
++++ b/hwut/engine/orchestrator/exploration/TEST/test-cmd_scheme.py
+@@ -22,9 +22,8 @@ commands   on_entry, on_exit, on_before_test, on_after_test, a target:
+            one call, a chain (a list); refused -- two calls in one
+            string, a bare string, text around a call, an empty list, a
+            list holding a bare string, shell syntax inside.
+-command    'execute' (its own '$file', '$choice', '$filestem'), 'deploy'
+-           and 'deploy { flash }': one call; refused -- bare, a list,
+-           a '$word' it does not give.
++command    'execute', 'deploy' and 'deploy { flash }': one call; refused
++           -- bare, a list, a '$word'.
+ prefix     'interpreter' of 'language-setup': one call; refused bare.
+ capture    'get_data.revision' and '.local_changes_detect': text, or one
+            call; refused -- text around a call, two calls.
+@@ -95,25 +94,25 @@ def commands():
+ 
+ 
+ def command():
+-    read("'execute', '$file' '$choice' '$filestem' its own",
++    read("'execute', '%' as written",
+          '    apps { "test-a.awk": { title: "A", choices: ["x"],\n'
+-         '        execute: "$( awk -f $file -v c=$choice -v s=$filestem )" } }')
++         '        execute: "$( awk -f %.awk -v c=x -v s=% )" } }')
+     read("'execute' bare: refused",
+          '    apps { "test-a.awk": { title: "A",\n'
+-         '        execute: "awk -f $file" } }')
++         '        execute: "awk -f test-a.awk" } }')
+     read("'execute' a list: refused",
+          '    apps { "test-a.awk": { title: "A",\n'
+-         '        execute: [ "$( awk -f $file )" ] } }')
+-    read("'execute' a '$word' it does not give: refused",
++         '        execute: [ "$( awk -f test-a.awk )" ] } }')
++    read("'execute' a '$word': refused",
+          '    apps { "test-a.awk": { title: "A",\n'
+-         '        execute: "$( awk -f $file $version )" } }')
++         '        execute: "$( awk -f test-a.awk $version )" } }')
+     read("'deploy' and 'deploy { flash }'",
+-         '    apps { "a.c": { title: "A", build: "make",\n'
++         '    apps { "a.c": { title: "A", build { framework: "make", target: "app" },\n'
+          '                    deploy: "$( python3 flash.py uut.img )" }\n'
+-         '           "b.c": { title: "B", build: "make",\n'
++         '           "b.c": { title: "B", build { framework: "make", target: "app" },\n'
+          '                    deploy { flash: "$( cp app /tmp/x )" } } }')
+     read("'deploy' bare: refused",
+-         '    apps { "a.c": { title: "A", build: "make",\n'
++         '    apps { "a.c": { title: "A", build { framework: "make", target: "app" },\n'
+          '                    deploy: "./flash.sh uut.img" } }')
+ 
+ 
+diff --git a/hwut/engine/orchestrator/exploration/TEST/test-detector_unwrapper.py b/hwut/engine/orchestrator/exploration/TEST/test-detector_unwrapper.py
+index ffafc556..9dd9bbe4 100755
+--- a/hwut/engine/orchestrator/exploration/TEST/test-detector_unwrapper.py
++++ b/hwut/engine/orchestrator/exploration/TEST/test-detector_unwrapper.py
+@@ -125,7 +125,7 @@ def test_star():
+     banner("star leader")
+     show('/* @hwut {\n'
+          ' *     title: "Parser corner cases"\n'
+-         ' *     build: "make"\n'
++         ' *     build { framework: "make", target: "app" }\n'
+          ' * } */\n'
+          'int main() { return 0; }\n')
+ 
+diff --git a/hwut/engine/orchestrator/exploration/TEST/test-execute.py b/hwut/engine/orchestrator/exploration/TEST/test-execute.py
+index d91e28f5..9afa7f44 100755
+--- a/hwut/engine/orchestrator/exploration/TEST/test-execute.py
++++ b/hwut/engine/orchestrator/exploration/TEST/test-execute.py
+@@ -16,10 +16,12 @@ CHOICES: stated, refused;
+ 
+ DESCRIPTION:
+ 
+-stated   'execute' at the root and inside a choice, the R-26 merging;
+-         '$file', '$choice' and '$filestem' pass validation.
++stated   'execute' at the root and inside a choice, the R-26 merging; '%'
++         passes as written.
+ 
+-refused  an unknown '$word' named at validation; 'execute' beside
++refused  a '$word' named at validation -- the three that were words of
++         'execute' until intend/66 with what is written instead, inside
++         quotes too, any other as shell syntax; 'execute' beside
+          'interactive' refused at resolution -- the file yields no
+          application.
+ ______________________________________________________________________________
+@@ -59,10 +61,10 @@ def test_stated():
+     result = explored({
+         "test-awk.py": '# @hwut {\n'
+                        '#     title:   "Awk"\n'
+-                       '#     execute: "$( awk -f $file -v c=$choice )"\n'
++                       '#     execute: "$( awk -f %.py -v c=one )"\n'
+                        '#     choices { one { }\n'
+                        '#               two { execute: '
+-                       '"$( awk -f $filestem.aux )" } }\n'
++                       '"$( awk -f %.aux )" } }\n'
+                        '# }\n'})
+     banner("root word holds; the choice's own word wins")
+     for app in result.app_set:
+@@ -75,18 +77,20 @@ def test_stated():
+ 
+ def test_refused():
+     """RETURN: None. The two refusals, by name."""
+-    banner("an unknown '$word'")
+-    result = explored({
+-        "test-a.py": '# @hwut { title: "A"\n'
+-                     '#        execute: "$( run $file --tag=$version )" }\n'})
+-    for fault in result.fault_list:
+-        print("    %s" % fault)
+-    print("    applications: %d" % len(result.app_set.app_db))
++    for word in ("$file", "$filestem.aux", "-v c=$choice", "'$file'",
++                 "$file $choice", "--tag=$version"):
++        banner("a '$word': %s" % word)
++        result = explored({
++            "test-a.py": '# @hwut { title: "A"\n'
++                         '#        execute: "$( run %s )" }\n' % word})
++        for fault in result.fault_list:
++            print("    %s" % fault)
++        print("    applications: %d" % len(result.app_set.app_db))
+ 
+     banner("'execute' beside 'interactive'")
+     result = explored({
+         "test-i.py": '# @hwut { title: "I", interactive: true\n'
+-                     '#        execute: "$( awk -f $file )"\n'
++                     '#        execute: "$( awk -f test-i.py )"\n'
+                      '#        choices: ["x"] }\n'})
+     for fault in result.fault_list:
+         print("    %s" % fault)
+diff --git a/hwut/engine/orchestrator/exploration/TEST/test-namespace.py b/hwut/engine/orchestrator/exploration/TEST/test-namespace.py
+index bd29c4f1..a09c92c8 100755
+--- a/hwut/engine/orchestrator/exploration/TEST/test-namespace.py
++++ b/hwut/engine/orchestrator/exploration/TEST/test-namespace.py
+@@ -55,7 +55,7 @@ VALUE_DB = {
+     "diff_display_parameters": "diff_display_parameters { margin: 0.2 }",
+     "same":                    "same: true",
+     "interactive":             "interactive: true",
+-    "execute":                 'execute: "$( ./$file )"',
++    "execute":                 'execute: "$( ./%.sh )"',
+     "output":                  'output: ["<stdout>"]',
+     "requirements":            'requirements: ["f"]',
+     "exit":                    "exit: 3",
+diff --git a/hwut/engine/orchestrator/exploration/TEST/test-same-call.py b/hwut/engine/orchestrator/exploration/TEST/test-same-call.py
+new file mode 100755
+index 00000000..60b67e2a
+--- /dev/null
++++ b/hwut/engine/orchestrator/exploration/TEST/test-same-call.py
+@@ -0,0 +1,123 @@
++#! /usr/bin/env python3
++#
++# @hwut {
++#     title:        "Two choices with the same 'execute' are refused"
++#     requirements: ["engine.orchestrator.exploration.execute_stated"]
++#     choices:      ["pasted", "blanks", "apart", "root", "stands"]
++# }
++#
++"""SPDX-License: MIT; Project HWUT; (C) Frank-Rene Schaefer
++______________________________________________________________________________
++
++PURPOSE: A CALL COPIED, AND NEVER LOOKED AT AGAIN (R-112): a choice that
++         makes another one's call runs, is accepted, stays green -- and
++         tests what the other one tests. Refused where it is read.
++
++CHOICES:
++
++pasted   the same call in two choices, in three; two pairs in one test;
++         '%' in it; filled by HWUCON from 'given'.
++blanks   calls apart in whitespace alone, beside '$(' and ')' too.
++apart    choices apart in caps or tolerance, one call: refused.
++root     an 'execute' at the root over two choices, in a header, under
++         'apps' and from 'app_defaults': one call for each, refused; one
++         choice of its own beside one that inherits: it stands.
++stands   calls that differ; choices without 'execute'; one choice; none.
++______________________________________________________________________________
++"""
++import os
++import sys
++import tempfile
++
++import config                                            # noqa: F401
++
++from hwut.auxiliary.remove_tree import remove_tree
++from hwut.engine.orchestrator.exploration.explorer import explore
++
++
++def shown(label, header, conf=None, name="test-a.sh"):
++    """RETURN: None. A directory with the one file 'name' -- '@hwut {
++    <header> }' in it, none where 'header' is None -- and the 'hwut.conf'
++    'conf', explored: its faults, or the call of every choice."""
++    print("## %s" % label)
++    directory = tempfile.mkdtemp(prefix="hwut_same_call_")
++    try:
++        with open(os.path.join(directory, name), "w") as handle:
++            if header is None: handle.write("data\n")
++            else: handle.write('@hwut { title: "T"\n%s }\n' % header)
++        if conf is not None:
++            with open(os.path.join(directory, "hwut.conf"), "w") as handle:
++                handle.write(conf)
++        result = explore(directory)
++    finally:
++        remove_tree(directory, ignore_errors=True)
++    for fault in result.fault_list: print("    %s" % fault)
++    for app in result.app_set:
++        for choice, parameters in app.choice_db.items():
++            print("    %s: %r" % (choice, parameters.execute))
++
++
++def pasted():
++    shown("twice", '    choices { fast { execute: "$( ./x --mode fast )" }\n'
++                   '              slow { execute: "$( ./x --mode fast )" } }')
++    shown("three times", '    choices { a { execute: "$( ./x 1 )" }\n'
++                         '              b { execute: "$( ./x 1 )" }\n'
++                         '              c { execute: "$( ./x 1 )" } }')
++    shown("two pairs", '    choices { a { execute: "$( ./x 1 )" }\n'
++                       '              b { execute: "$( ./x 2 )" }\n'
++                       '              c { execute: "$( ./x 1 )" }\n'
++                       '              d { execute: "$( ./x 2 )" } }')
++    shown("'%' shown as the stem, the shared part in 'given'",
++          '    build { framework: "make", target: "%.exe" }\n'
++          '    given { run: $"./{build.target} --quiet" }\n'
++          '    choices { fast { execute: $"$( {run} --mode fast )" }\n'
++          '              slow { execute: $"$( {run} --mode fast )" } }')
++
++
++def blanks():
++    shown("apart in blanks alone",
++          '    choices { a { execute: "$( ./x  --mode   slow )" }\n'
++          '              b { execute: "$(./x --mode slow)" } }')
++    shown("inside a quoted word",
++          """    choices { a { execute: "$( ./x 'a  b' )" }\n"""
++          """              b { execute: "$( ./x 'a b' )" } }""")
++
++
++def apart():
++    shown("apart in the tolerance alone",
++          '    choices { a { execute: "$( ./x )" }\n'
++          '              b { execute: "$( ./x )"\n'
++          '                  tolerance { whitespace: false } } }')
++    shown("apart in the caps alone",
++          '    choices { a { execute: "$( ./x )" }\n'
++          '              b { execute: "$( ./x )"\n'
++          '                  caps { platform { local { timeout_sec: 5 } } } } }')
++
++
++def root():
++    shown("in a header", '    execute: "$( ./x )"\n'
++                         '    choices: ["a", "b", "c"]')
++    shown("under 'apps'", None,
++          'hwut { apps { "a.txt" { title: "T"\n'
++          '                        execute: "$( cat a.txt )"\n'
++          '                        choices: ["a", "b"] } } }\n', "a.txt")
++    shown("from 'app_defaults'", '    choices: ["a", "b"]',
++          'hwut { app_defaults { execute: "$( ./x )" } }\n')
++    shown("one choice states its own", '    execute: "$( ./x )"\n'
++          '    choices { a { }\n'
++          '              b { execute: "$( ./x --own )" } }')
++
++
++def stands():
++    shown("calls that differ",
++          '    choices { fast { execute: "$( ./x --mode fast )" }\n'
++          '              slow { execute: "$( ./x --mode slow )" } }')
++    shown("no 'execute'", '    choices: ["a", "b"]')
++    shown("one choice", '    execute: "$( ./x )"\n    choices: ["a"]')
++    shown("no choice",  '    execute: "$( ./x )"')
++
++
++if __name__ == "__main__":
++    {"pasted": pasted, "blanks": blanks, "apart": apart, "root": root,
++     "stands": stands}[sys.argv[1]]()
++    print("<hwut-end>")
+diff --git a/hwut/engine/orchestrator/exploration/TEST/test-start-stated.sh b/hwut/engine/orchestrator/exploration/TEST/test-start-stated.sh
+index b108a094..1a008f92 100755
+--- a/hwut/engine/orchestrator/exploration/TEST/test-start-stated.sh
++++ b/hwut/engine/orchestrator/exploration/TEST/test-start-stated.sh
+@@ -72,7 +72,7 @@ apps-executable)   bare test-a
+                    printf 'hwut { apps { "test-a" { executable: true } } }\n' > hwut.conf ;;
+ apps-plain)        bare test-p
+                    printf 'hwut { apps { "test-p" { } } }\n' > hwut.conf ;;
+-execute)           page test-e.zz 'execute: "$( sh $file )"' ;;
++execute)           page test-e.zz 'execute: "$( sh test-e.zz )"' ;;
+ esac
+ run
+ echo "<hwut-end>"
+diff --git a/hwut/engine/orchestrator/exploration/TEST/test-target-stated.py b/hwut/engine/orchestrator/exploration/TEST/test-target-stated.py
+new file mode 100755
+index 00000000..7badb9cf
+--- /dev/null
++++ b/hwut/engine/orchestrator/exploration/TEST/test-target-stated.py
+@@ -0,0 +1,99 @@
++#! /usr/bin/env python3
++#
++# @hwut {
++#     title:        "'build' states its target; a choice states neither 'build' nor 'deploy'"
++#     requirements: ["engine.orchestrator.exploration.value_shape_refused"]
++#     choices {
++#         missing    { }
++#         folded     { }
++#         per-choice { requirements: ["engine.orchestrator.exploration.root_only_parameters"] }
++#     }
++# }
++#
++"""SPDX-License: MIT; Project HWUT; (C) Frank-Rene Schaefer
++______________________________________________________________________________
++
++PURPOSE: 'build' names what it makes (R-112). MEASURED before: a target not
++         stated was 'app', a name nobody had written; a 'build' or 'deploy'
++         in a choice was read, and every choice ran with the first one's.
++
++CHOICES:
++
++missing     the framework alone, as a string and as a scope: refused, in a
++            header and under 'apps'.
++folded      the target from 'app_defaults', the framework from the header:
++            whole. 'app_defaults' with a framework alone: refused where the
++            application adds no target.
++per-choice  'build' and 'deploy' in a choice: refused, the root named as
++            their place.
++______________________________________________________________________________
++"""
++import os
++import sys
++import tempfile
++
++import config                                            # noqa: F401
++
++from hwut.auxiliary.remove_tree import remove_tree
++from hwut.engine.orchestrator.exploration.explorer import explore
++
++
++def shown(label, file_db):
++    """RETURN: None. The directory of 'file_db' explored: its faults, and
++    the build of each application that stands."""
++    print("## %s" % label)
++    directory = tempfile.mkdtemp(prefix="hwut_target_")
++    try:
++        for name, content in file_db.items():
++            with open(os.path.join(directory, name), "w") as handle:
++                handle.write(content)
++        result = explore(directory)
++    finally:
++        remove_tree(directory, ignore_errors=True)
++    for fault in result.fault_list: print("    %s" % fault)
++    for app in result.app_set:
++        for choice in sorted(app.choice_db, key=str):
++            build = app.choice_db[choice].build
++            print("    %s %s: %s"
++                  % (app.source_file, choice,
++                     None if build is None else
++                     "framework %r, target %r"
++                     % (build.framework, build.target)))
++
++
++def missing():
++    shown("a string",
++          {"test-a.c": '/* @hwut { title: "A", build: "make" } */\n'})
++    shown("a scope",
++          {"test-a.c": '/* @hwut { title: "A"\n'
++                       '           build { framework: "make" } } */\n'})
++    shown("under 'apps'",
++          {"a.txt":     "data\n",
++           "hwut.conf": 'hwut { apps {\n'
++                        '    "a.txt" { title: "A"\n'
++                        '              build { framework: "make" } } } }\n'})
++
++
++def folded():
++    shown("the target from 'app_defaults'",
++          {"hwut.conf": 'hwut { app_defaults { build { target: "%.exe" } } }\n',
++           "test-a.c":  '/* @hwut { title: "A"\n'
++                        '           build { framework: "make" } } */\n'})
++    shown("a framework alone in 'app_defaults'",
++          {"hwut.conf": 'hwut { app_defaults { build { framework: "make" } } }\n',
++           "test-a.c":  '/* @hwut { title: "A" } */\n',
++           "test-b.c":  '/* @hwut { title: "B"\n'
++                        '           build { target: "b.exe" } } */\n'})
++
++
++def per_choice():
++    shown("'build' and 'deploy' in a choice",
++          {"test-a.c": '/* @hwut { title: "A"\n'
++                       '     choices {\n'
++                       '         one { build { framework: "make", target: "1.exe" } }\n'
++                       '         two { deploy: "$( cp two.img board )" } } } */\n'})
++
++
++if __name__ == "__main__":
++    {"missing": missing, "folded": folded, "per-choice": per_choice}[sys.argv[1]]()
++    print("<hwut-end>")
+diff --git a/hwut/engine/orchestrator/exploration/TEST/test-validator.py b/hwut/engine/orchestrator/exploration/TEST/test-validator.py
+index 345f6ad8..037c18b2 100755
+--- a/hwut/engine/orchestrator/exploration/TEST/test-validator.py
++++ b/hwut/engine/orchestrator/exploration/TEST/test-validator.py
+@@ -231,14 +231,15 @@ def test_vocabulary():
+            '@hwut {\n'
+            '    tolerance { numeric_ratio: 0.5 }\n'
+            '}\n')
+-    header("a build framework no run can drive, both forms; '%' passes",
++    header("a build framework no run can drive",
+            '@hwut {\n'
+            '    title:   "T"\n'
+-           '    build:   "cmake"\n'
+-           '    choices {\n'
+-           '        one { build { framework: "scons" } }\n'
+-           '        two { build { framework: "%-make" } }\n'
+-           '    }\n'
++           '    build { framework: "cmake", target: "app" }\n'
++           '}\n')
++    header("a build framework with '%' passes",
++           '@hwut {\n'
++           '    title:   "T"\n'
++           '    build { framework: "%-make", target: "app" }\n'
+            '}\n')
+ 
+ 
+@@ -249,7 +250,7 @@ def test_deploy():
+     header("the short form: a command",
+            '@hwut {\n'
+            '    title:   "T"\n'
+-           '    build:   "make"\n'
++           '    build { framework: "make", target: "app" }\n'
+            '    deploy:  "$( python3 -m hwut_remote serial --config-file '
+            'max10.conf flash uut.sof --image-id-file TMP/image_id )"\n'
+            '}\n')
+@@ -258,14 +259,20 @@ def test_deploy():
+            '    title:   "T"\n'
+            '    deploy { flash: "$( ./copy.sh )", caps { platform { local { timeout_sec: 600 } } } }\n'
+            '}\n')
+-    header("refused: an unknown key, a wrong shape, an empty command",
++    header("refused: an unknown key",
+            '@hwut {\n'
+            '    title:   "T"\n'
+            '    deploy { flash: "$( ./copy.sh )", install: "x" }\n'
+-           '    choices {\n'
+-           '        one { deploy: 5 }\n'
+-           '        two { deploy: "  " }\n'
+-           '    }\n'
++           '}\n')
++    header("refused: a wrong shape",
++           '@hwut {\n'
++           '    title:   "T"\n'
++           '    deploy: 5\n'
++           '}\n')
++    header("refused: an empty command",
++           '@hwut {\n'
++           '    title:   "T"\n'
++           '    deploy: "  "\n'
+            '}\n')
+ 
+ 
+@@ -297,10 +304,10 @@ def test_file_names():
+ def test_off():
+     """RETURN: None. Absence takes the default; off is written, in any
+     of its spellings."""
+-    header("build named alone; analogy and constraints switched off",
++    header("a build; analogy and constraints switched off",
+            '@hwut {\n'
+            '    title:       "T"\n'
+-           '    build:       "make"\n'
++           '    build { framework: "make", target: "app" }\n'
+            '    tolerance { analogy:     []\n'
+            '                constraints: false }\n'
+            '}\n')
+@@ -371,7 +378,7 @@ def test_conf():
+          '    apps {\n'
+          '        "test-gen.c" {\n'
+          '            title:   "generated parser"\n'
+-         '            build:   "make"\n'
++         '            build { framework: "make", target: "app" }\n'
+          '            choices: ["one", "two"]\n'
+          '        }\n'
+          '    }\n'
+diff --git a/hwut/engine/orchestrator/exploration/configuration_tree.py b/hwut/engine/orchestrator/exploration/configuration_tree.py
+index 7b6d58aa..d298c2a0 100644
+--- a/hwut/engine/orchestrator/exploration/configuration_tree.py
++++ b/hwut/engine/orchestrator/exploration/configuration_tree.py
+@@ -13,6 +13,7 @@ nothing was.
+ where fields carry underscores.
+ ______________________________________________________________________________
+ """
++import os
+ from dataclasses import dataclass, replace
+ from enum        import Enum, auto
+ 
+@@ -41,10 +42,10 @@ KEY_TO_FIELD = {
+     "exit":        "exit",
+ }
+ 
+-#  Stated at the ROOT only. Neither is a statement a single choice can
++#  Stated at the ROOT only. None is a statement a single choice can
+ #  make: 'same' is about the SET of choices, 'interactive' about the
+-#  file's front end.
+-ROOT_ONLY_KEY_SET = ("same", "interactive")
++#  file's front end, 'build' and 'deploy' prepare the application (R-112).
++ROOT_ONLY_KEY_SET = ("build", "deploy", "same", "interactive")
+ 
+ 
+ def _merged(mine, theirs):
+@@ -159,6 +160,20 @@ class Caps(_Scope):
+                      and getattr(self, name) is not None)
+ 
+ 
++def stem_expanded(text, source_file):
++    """
++    RETURN: str, 'text' with every '%' replaced by the STEM of
++            'source_file' -- 'test-parse.c' gives 'test-parse' -- and
++            '%%' by one literal '%' (R-74).
++
++    hwut'S ONE VARIABLE, put in when the tree is evaluated, never by
++    HWUCON; it holds in 'build.framework', 'build.target', 'execute' and
++    'coverage_target' (intend/66).
++    """
++    stem = os.path.splitext(os.path.basename(source_file))[0]
++    return text.replace("%%", "\0").replace("%", stem).replace("\0", "%")
++
++
+ #  THE FRAMEWORKS A RUN CAN DRIVE -- the one list; the run's adapter maps
+ #  each to its build system, and a header naming another is a fault at
+ #  the header (the book's D-23), never an assertion at the run.
+@@ -167,8 +182,9 @@ BUILD_FRAMEWORK_TUPLE = ("make",)
+ 
+ @dataclass(frozen=True, slots=True)
+ class Build(_Scope):
+-    """How the test application comes into being. 'build: "make"' is this
+-    record with 'framework' alone; the scope form states the rest.
++    """How the test application comes into being. 'framework' and
++    'target' are both stated (intend/66); a scope that states one of them
++    completes, or varies, what another states.
+ 
+     'caps' here caps the BUILD process; the caps at choice level cap the
+     RUN. One noun, one meaning, two places.
+diff --git a/hwut/engine/orchestrator/exploration/explorer.py b/hwut/engine/orchestrator/exploration/explorer.py
+index 1f44b488..2e9e6e32 100644
+--- a/hwut/engine/orchestrator/exploration/explorer.py
++++ b/hwut/engine/orchestrator/exploration/explorer.py
+@@ -24,7 +24,7 @@ from .fault         import Fault, E_FaultKind
+ from .              import provenance
+ from .configuration_tree import E_Origin
+ from .configuration_tree import (CTestApp, CTestAppSet, DirectorySpec,
+-                                 caps_platform_position_db,
++                                 caps_platform_position_db, stem_expanded,
+                             TestParameters)
+ 
+ 
+@@ -75,6 +75,64 @@ def _start_refused(app):
+                   "no interpreter for '%s': %s" % (app.source_file, remedy))]
+ 
+ 
++def _target_refused(app, spec, directory_spec):
++    """
++    RETURN: list[Fault], one fault where 'app' states a build framework
++            and neither it nor its directory's 'app_defaults' states the
++            'target' (intend/66); empty, else.
++    """
++    build = app.root.build if app.root is not None else None
++    if build is None or build.framework is None \
++       or build.target is not None: return []
++    file, position = _stated_at(spec, directory_spec, None, "build", app)
++    return [Fault(E_FaultKind.TYPE, file, position,
++                  "'build' states no target: build { framework: \"%s\", "
++                  "target: \"<file>\" }" % build.framework)]
++
++
++def _same_call_refused(app, spec, directory_spec):
++    """
++    RETURN: list[Fault], one fault per call that two or more choices of
++            'app' make, at the first choice that repeats it (intend/66);
++            empty where every stated call is made by one choice.
++
++    COPIED, AND NEVER LOOKED AT AGAIN: such a choice runs, is accepted
++    and stays green, and tests what another one tests. Compared is the
++    string with its whitespace shrunk. The call alone counts: choices
++    apart in caps or tolerance alone are refused too. A choice without
++    'execute' is not compared -- it gets its name.
++    """
++    choice_list_db = {}                    # shrunk call -> choices, as stated
++    for choice, parameters in app.choice_db.items():
++        if parameters.execute is None: continue
++        choice_list_db.setdefault(" ".join(parameters.execute.split()),
++                                  []).append(choice)
++    fault_list = []
++    for call, choice_list in choice_list_db.items():
++        if len(choice_list) < 2: continue
++        first, *again  = choice_list
++        file, position = _stated_at(spec, directory_spec, again[0],
++                                    "execute", app)
++        fault_list.append(Fault(
++            E_FaultKind.TYPE, file, position,
++            "%s %s the same call as '%s': \"$( %s )\""
++            % (", ".join("'%s'" % choice for choice in again),
++               "makes" if len(again) == 1 else "make", first,
++               stem_expanded(call, app.source_file))))
++    return fault_list
++
++
++def _stated_at(spec, directory_spec, choice, key, app):
++    """
++    RETURN: (str, Position), as '_written_at'; the file is the 'hwut.conf'
++            where the application is specified under its 'apps'.
++    """
++    file, position = _written_at(spec, directory_spec, choice, key, app)
++    if app.origin is E_Origin.CONF and file == app.source_file:
++        file = finder.CONF_NAME
++    return file, position
++
++
+ def _constraint_module_set(app_db, directory):
+     """
+     RETURN: set[str], the absolute path of every constraint module a choice
+@@ -298,6 +356,8 @@ def explore(directory, inherited=None):
+         app = _resolve(spec, directory_spec, directory)
+         pair_fault_list = _execute_interactive_refused(app) \
+                           + (_start_refused(app) if root_known_f else []) \
++                          + _target_refused(app, spec, directory_spec) \
++                          + _same_call_refused(app, spec, directory_spec) \
+                           + _constraint_module_refused(app, directory, spec,
+                                                        directory_spec)
+         if pair_fault_list:
+@@ -321,6 +381,8 @@ def explore(directory, inherited=None):
+         app = _resolve(spec, directory_spec, directory)
+         pair_fault_list = _execute_interactive_refused(app) \
+                           + (_start_refused(app) if root_known_f else []) \
++                          + _target_refused(app, spec, directory_spec) \
++                          + _same_call_refused(app, spec, directory_spec) \
+                           + _constraint_module_refused(app, directory, spec,
+                                                        directory_spec)
+         if pair_fault_list:
+diff --git a/hwut/engine/orchestrator/exploration/printer.py b/hwut/engine/orchestrator/exploration/printer.py
+index 46992e31..bc9b5e91 100644
+--- a/hwut/engine/orchestrator/exploration/printer.py
++++ b/hwut/engine/orchestrator/exploration/printer.py
+@@ -48,7 +48,7 @@ ______________________________________________________________________________
+ from ....hwucon.parser import key_text
+ from .relation      import RELATION, default_of, doc_of
+ from .configuration_tree import E_Origin, NO_LIMIT
+-from .configuration_tree import KEY_TO_FIELD, ROOT_ONLY_KEY_SET
++from .configuration_tree import KEY_TO_FIELD, ROOT_ONLY_KEY_SET, stem_expanded
+ from ....auxiliary.shown_path import shown_path
+ 
+ _INDENT      = "    "
+@@ -97,7 +97,7 @@ def app_text(app, no_default_f=False, provenance_f=False, gnu_f=False,
+                    % text.ljust(_VALUE_COLUMN)
+         pair_list.append((place, text))
+ 
+-    #  THE ROOT'S OWN WORDS ('same', 'interactive') stand where an author
++    #  THE ROOT'S OWN WORDS (ROOT_ONLY_KEY_SET) stand where an author
+     #  may write them -- once, beside the title -- not under every choice,
+     #  where the validator refuses them (X-PRINTED). The resolution gave
+     #  every choice the root's value; the first choice's is shown.
+@@ -105,7 +105,7 @@ def app_text(app, no_default_f=False, provenance_f=False, gnu_f=False,
+     pair_list.extend(_parameter_line_list(
+         app.choice_db[first], (app.origin_db or {}).get(first, {}), 1,
+         no_default_f, provenance_f, gnu_f, app_place, verbose_f,
+-        key_set=ROOT_ONLY_KEY_SET, doc_f=doc_f))
++        key_set=ROOT_ONLY_KEY_SET, doc_f=doc_f, source_file=app.source_file))
+ 
+     #  THE CHOICE LIST HAS A PROVENANCE OF ITS OWN -- the specification's
+     #  source, which is the application's 'origin' -- and it reads in
+@@ -126,7 +126,7 @@ def app_text(app, no_default_f=False, provenance_f=False, gnu_f=False,
+             app.choice_db[choice],
+             (app.origin_db or {}).get(choice, {}), 3, no_default_f,
+             provenance_f, gnu_f, app_place, verbose_f,
+-            key_set=_CHOICE_KEY_SET, doc_f=doc_f))
++            key_set=_CHOICE_KEY_SET, doc_f=doc_f, source_file=app.source_file))
+         pair_list.append((app_place, "%s}" % (_INDENT * 2)))
+     pair_list.append((app_place, "%s}" % _INDENT))
+     pair_list.append((app_place, "}"))
+@@ -149,7 +149,8 @@ def case_text(case, origin_db=None, no_default_f=False,
+                    + _parameter_line_list(case.parameters,
+                                           origin_db or {}, 1,
+                                           no_default_f, provenance_f,
+-                                          gnu_f, case_place, verbose_f)
++                                          gnu_f, case_place, verbose_f,
++                                          source_file=case.source_file)
+                    + [(case_place, "}")], case_place))
+ 
+ 
+@@ -161,7 +162,7 @@ _CHOICE_KEY_SET = tuple(key for key in KEY_TO_FIELD
+ def _parameter_line_list(parameters, origin_db, depth, no_default_f,
+                          provenance_f=False, gnu_f=False,
+                          enclosing_place=None, verbose_f=False,
+-                         key_set=None, doc_f=False):
++                         key_set=None, doc_f=False, source_file=None):
+     """
+     YIELD is a list here: [0] str | None  the line's PLACE, in the GNU
+                                           error format, where it has one
+@@ -175,7 +176,7 @@ def _parameter_line_list(parameters, origin_db, depth, no_default_f,
+     "nothing set here" is what every unwritten line already says.
+     'key_set' restricts the parameters to those named; all where None.
+     'doc_f': the explanation and the default above each parameter
+-    ('_doc_pair_list').
++    ('_doc_pair_list'). 'source_file': the test's, whose stem '%' is.
+     """
+     result = []
+     for key in KEY_TO_FIELD:
+@@ -191,8 +192,9 @@ def _parameter_line_list(parameters, origin_db, depth, no_default_f,
+             if no_default_f and _default_f(origin): continue
+             if effective is None and not verbose_f: continue
+             if doc_f: result.extend(_doc_pair_list(key, depth))
+-            result.append(_line(key, effective, origin, depth,
+-                                provenance_f, gnu_f))
++            result.append(_line(key, _as_written(key, effective), origin,
++                                depth, provenance_f, gnu_f,
++                                _made_text(key, effective, source_file)))
+             continue
+ 
+         #  THE CAPS ARE WRITTEN FOR A PLATFORM (plan/50 PF-5c): outside
+@@ -224,8 +226,9 @@ def _parameter_line_list(parameters, origin_db, depth, no_default_f,
+             if no_default_f and _default_f(origin): continue
+             if shown is None and not verbose_f: continue
+             if doc_f: inner_list.extend(_doc_pair_list(name, leaf_depth))
+-            inner_list.append(_line(member, shown, origin, leaf_depth,
+-                                    provenance_f, gnu_f))
++            inner_list.append(_line(member, _as_written(name, shown),
++                                    origin, leaf_depth, provenance_f, gnu_f,
++                                    _made_text(name, shown, source_file)))
+         if caps_f:
+             block_list = []
+             if inner_list:
+@@ -351,7 +354,36 @@ def _default_f(origin):
+     return origin is None or str(origin) == "default"
+ 
+ 
+-def _line(name, value, origin, depth, provenance_f=False, gnu_f=False):
++#  WHAT THE TREE HOLDS of a call is the line inside its '$( )': printed as
++#  a specification writes it, so it reads back (X-PRINTED).
++_CALL_KEY_SET = ("execute", "deploy.flash")
++#  THE KEYS '%' HOLDS IN (R-74, R-112), of those a header states.
++_STEM_KEY_SET = ("execute", "build.framework", "build.target")
++
++
++def _as_written(key, value):
++    """RETURN: the value of parameter 'key' as a specification writes it:
++    a call inside its '$( )', any other as it is."""
++    if key in _CALL_KEY_SET and isinstance(value, str):
++        return "$( %s )" % value
++    return value
++
++
++def _made_text(key, value, source_file):
++    """
++    RETURN: str,  '=> <value>', what hwut makes of 'value', the parameter
++                  'key' of the test in 'source_file', by putting in the
++                  stem for its '%';
++            None, where no '%' stands in it, or the file is not known.
++    """
++    if key not in _STEM_KEY_SET or source_file is None: return None
++    if not isinstance(value, str) or "%" not in value:  return None
++    return "=> %s" % value_text(_as_written(
++                         key, stem_expanded(value, source_file)))
++
++
++def _line(name, value, origin, depth, provenance_f=False, gnu_f=False,
++          made=None):
+     """
+     RETURN: [0] str | None, the line's PLACE where '--gnu' asks for one:
+                 'file:line:column:', which is where an editor's error
+@@ -360,16 +392,21 @@ def _line(name, value, origin, depth, provenance_f=False, gnu_f=False):
+                 provenance in a comment where that is where it belongs.
+ 
+     Without a flag, a value the author wrote HERE carries no comment: he
+-    is reading his own file.
++    is reading his own file. 'made' is what hwut makes of the value
++    ('_made_text'): it ends the comment, whatever the flag; '--gnu' has
++    none.
+     """
+     text = "%s%s: %s" % (_INDENT * depth, key_text(name), value_text(value))
+-    if origin is None: return (None, text)
++    if origin is None and made is None: return (None, text)
+ 
+     if gnu_f:
++        if origin is None: return (None, text)
+         place = origin.gnu_text()
+         return ("%s:" % place if origin.file else None, text)
+ 
+-    comment = _place_text(origin) if provenance_f else str(origin)
++    comment = "" if origin is None else \
++              _place_text(origin) if provenance_f else str(origin)
++    comment = "  ".join(part for part in (comment, made) if part)
+     if not comment: return (None, text)
+     #  A VALUE LONGER THAN THE COLUMN keeps two blanks before its
+     #  comment, so the comment never runs into it.
+diff --git a/hwut/engine/orchestrator/exploration/validator.py b/hwut/engine/orchestrator/exploration/validator.py
+index 259e6bf1..4b811570 100644
+--- a/hwut/engine/orchestrator/exploration/validator.py
++++ b/hwut/engine/orchestrator/exploration/validator.py
+@@ -46,7 +46,13 @@ _CAP_POSITIVE_SET   = {"timeout_sec":         float,
+                        "child_process_max_n": int,
+                        "disk_mb":             int,
+                        "file_handle_max_n":   int}
+-_EXECUTE_VARIABLE   = re.compile(r"\$(\w+)")
++#  THE WORDS 'execute' GAVE ITS CALL (R-82) ARE GONE (intend/66): each
++#  with what is written instead.
++_EXECUTE_GONE_DB    = {
++    "file":     "write the file's name, or '%' for its stem",
++    "filestem": "write '%'",
++    "choice":   "state 'execute' in each choice, its word written out",
++}
+ #  THE ROOT'S ACKNOWLEDGEMENT OF AN UNENFORCED CAP (R-80) IS STRUCK
+ #  (R-48, 2026-12-01): a refused key, naming its replacement.
+ PROCSITTER_STRUCK_TEXT = ("'procsitter' is struck (exploration R-48, "
+@@ -614,7 +620,16 @@ def _choices(entry, file, fault_list, choice_position_db=None):
+             if choice_position_db is not None:
+                 choice_position_db[choice.key] = position_db
+             for inner in choice.node.entry_list:
+-                if inner.key in ROOT_ONLY_KEY_SET:
++                if inner.key in ("build", "deploy"):
++                    #  THEY BRING THE APPLICATION into the state where it
++                    #  can operate; a choice is an action demanded of it
++                    #  (ruled 2026-12-22, intend/66).
++                    fault_list.append(Fault(
++                        E_FaultKind.VOCABULARY, file, inner.key_position,
++                        "'%s' cannot be a choice attribute: it prepares "
++                        "the test application => state it beside 'title'"
++                        % inner.key))
++                elif inner.key in ROOT_ONLY_KEY_SET:
+                     fault_list.append(Fault(
+                         E_FaultKind.VOCABULARY, file, inner.key_position,
+                         "'%s' cannot be a choice attribute"
+@@ -681,19 +696,8 @@ def _parameter(entry, parameter_db, file, fault_list, position_db=None):
+         value = _string(entry, file, fault_list)
+         if value is not None: parameter_db["pype"] = value
+     elif key == "execute":
+-        value = _calls(entry, file, fault_list, COMMAND,
+-                       own_name_tuple=EXECUTE_NAME_TUPLE)
+-        if value is not None:
+-            unknown = [name for name in _EXECUTE_VARIABLE.findall(value)
+-                       if name not in ("file", "choice", "filestem")]
+-            if unknown:
+-                fault_list.append(Fault(
+-                    E_FaultKind.TYPE, file, entry.node.position,
+-                    "'execute' knows '$file', '$choice' and "
+-                    "'$filestem'; not: %s"
+-                    % ", ".join("'$%s'" % name for name in unknown)))
+-            else:
+-                parameter_db["execute"] = value
++        value = _execute(entry, file, fault_list)
++        if value is not None: parameter_db["execute"] = value
+     elif key == "tolerance":
+         value = _tolerance(entry, file, fault_list)
+         if value is not None: parameter_db["tolerance"] = value
+@@ -744,6 +748,28 @@ def _parameter(entry, parameter_db, file, fault_list, position_db=None):
+             % (key, MOVED_INTO_TOLERANCE_DB[key])))
+ 
+ 
++def _execute(entry, file, fault_list):
++    """
++    RETURN: str,  the command line inside the one '$( )' of 'execute', '%'
++                  still standing;
++            None, else -- a fault recorded: it is no call, or it holds
++                  '$file', '$filestem' or '$choice', gone since intend/66.
++    """
++    node = entry.node
++    text = node.value if isinstance(node, ScalarNode) else None
++    gone = [name for name in _EXECUTE_GONE_DB
++            if isinstance(text, str)
++               and re.search(r"\$%s\b" % name, text)]
++    if gone:
++        for name in gone:
++            fault_list.append(Fault(
++                E_FaultKind.VOCABULARY, file, _position_of(node, entry),
++                "'$%s' is no word of 'execute' any more: %s"
++                % (name, _EXECUTE_GONE_DB[name])))
++        return None
++    return _calls(entry, file, fault_list, COMMAND)
++
++
+ def _output(entry, value, parameter_db, file, fault_list):
+     """RETURN: None. The 'output' subject list into 'parameter_db', or a
+     fault by name.
+@@ -834,20 +860,24 @@ def _framework_known_f(framework, file, position, fault_list):
+ 
+ def _build(entry, file, fault_list):
+     """
+-    RETURN: Build, from the framework named alone or from the scope.
+-            None, the value is neither (fault recorded).
++    RETURN: Build, from the scope. Whether a 'target' stands is judged
++                   where root and defaults are folded
++                   ('explorer._target_refused').
++            None, the value is no scope (fault recorded).
+     """
+     node = entry.node
+     if isinstance(node, ScalarNode) and isinstance(node.value, str):
+-        if not _framework_known_f(node.value, file,
+-                                  _position_of(node, entry), fault_list):
+-            return None
+-        return Build(framework=node.value)
++        #  NO FRAMEWORK ALONE (intend/66): the target was 'app' then, a
++        #  name nobody had written.
++        fault_list.append(Fault(
++            E_FaultKind.TYPE, file, _position_of(node, entry),
++            "'build' states its target: build { framework: \"%s\", "
++            "target: \"<file>\" }" % node.value))
++        return None
+     if not isinstance(node, ObjectNode):
+         fault_list.append(Fault(
+             E_FaultKind.TYPE, file, _position_of(node, entry),
+-            "'build' is a framework name or a scope of 'framework', "
+-            "'target' and 'caps'"))
++            "'build' is a scope of 'framework', 'target' and 'caps'"))
+         return None
+ 
+     field_db = {}
+@@ -1775,11 +1805,9 @@ CMD_SCHEME_DB = {
+     "get_data.revision":             CAPTURE,
+     "get_data.local_changes_detect": CAPTURE,
+ }
+-#  'execute' gives its call words of its own.
+-EXECUTE_NAME_TUPLE = ("file", "choice", "filestem")
+ 
+ 
+-def call_fault(key, text, scheme, own_name_tuple=()):
++def call_fault(key, text, scheme):
+     """
+     RETURN: str,  why 'text', the value (or one element) of 'key', is off
+                   its 'scheme' -- the remedy in it;
+@@ -1788,16 +1816,8 @@ def call_fault(key, text, scheme, own_name_tuple=()):
+     from ....auxiliary import command as command_line
+     try:
+         line = command_line.call_line(text, chain_f=(scheme == COMMANDS))
+-        if line is not None and own_name_tuple:
+-            unknown = [name for name in _EXECUTE_VARIABLE.findall(line)
+-                       if name not in own_name_tuple]
+-            if unknown:
+-                known = ["'$%s'" % name for name in own_name_tuple]
+-                return ("'%s' knows %s; not: %s"
+-                        % (key, ", ".join(known[:-1]) + " and " + known[-1],
+-                           ", ".join("'$%s'" % name for name in unknown)))
+         if line is not None:
+-            command_line.word_list(line, own_name_tuple)
++            command_line.word_list(line)
+     except command_line.CommandRefused as refusal:
+         return "'%s': %s" % (key, " ".join(part.strip() for part
+                                            in str(refusal).splitlines()))
+@@ -1807,7 +1827,7 @@ def call_fault(key, text, scheme, own_name_tuple=()):
+     return None
+ 
+ 
+-def _calls(entry, file, fault_list, scheme, key=None, own_name_tuple=()):
++def _calls(entry, file, fault_list, scheme, key=None):
+     """
+     RETURN: tuple[str], the elements of a COMMANDS value as written --
+                  one for a string, each of a list -- if every one is one
+@@ -1838,7 +1858,7 @@ def _calls(entry, file, fault_list, scheme, key=None, own_name_tuple=()):
+         element_list = (value,)
+     faulty_f = False
+     for element in element_list:
+-        said = call_fault(key, element, scheme, own_name_tuple)
++        said = call_fault(key, element, scheme)
+         if said is None: continue
+         fault_list.append(Fault(E_FaultKind.TYPE, file,
+                                 _position_of(node, entry), said))
+diff --git a/hwut/engine/orchestrator/plan/TEST/test-determine.py b/hwut/engine/orchestrator/plan/TEST/test-determine.py
+index d5a2a5bb..727eb02d 100755
+--- a/hwut/engine/orchestrator/plan/TEST/test-determine.py
++++ b/hwut/engine/orchestrator/plan/TEST/test-determine.py
+@@ -79,7 +79,7 @@ CONF = ('hwut {\n'
+ 
+ FILE_DB = {
+     "hwut.conf":     CONF,
+-    "test-a.py":     '# @hwut { title: "A", build: "make"\n'
++    "test-a.py":     '# @hwut { title: "A", build { framework: "make", target: "app" }\n'
+                      '#        choices: ["one", "two"] }\n',
+     "test-b.py":     '# @hwut { title: "B" }\n',
+     "test-c.py":     '# @hwut { title: "C" }\n',
+@@ -206,7 +206,7 @@ def test_misdep():
+ 
+ DEPLOY_FILE_DB = {
+     "hwut.conf":     'hwut { collision: ["test-board.py", "test-other.py"] }\n',
+-    "test-board.py": '# @hwut { title: "Board", build: "make"\n'
++    "test-board.py": '# @hwut { title: "Board", build { framework: "make", target: "app" }\n'
+                      '#        deploy: "$( python3 flash.py uut.img )"\n'
+                      '#        choices: ["one", "two"] }\n',
+     "test-copy.py":  '# @hwut { title: "Copy"\n'
+diff --git a/hwut/engine/orchestrator/plan/TEST/test-run_plan.py b/hwut/engine/orchestrator/plan/TEST/test-run_plan.py
+index 04517c42..707bc728 100755
+--- a/hwut/engine/orchestrator/plan/TEST/test-run_plan.py
++++ b/hwut/engine/orchestrator/plan/TEST/test-run_plan.py
+@@ -120,7 +120,7 @@ def tree_plan_of():
+             '    collision:  ["test-a.py two", "test-b.py"]\n'
+             '}\n',
+         "alpha/TEST/test-a.py":
+-            '# @hwut { title: "A", build: "make"\n'
++            '# @hwut { title: "A", build { framework: "make", target: "app" }\n'
+             '#         choices: ["one", "two"] }\n',
+         "alpha/TEST/test-b.py":  '# @hwut { title: "B" }\n',
+         "beta/TEST/test-a.py":   '# @hwut { title: "A of beta" }\n',
+diff --git a/hwut/engine/orchestrator/plan/TEST/test-tree_plan.py b/hwut/engine/orchestrator/plan/TEST/test-tree_plan.py
+index 120e8f40..ae40f4b2 100755
+--- a/hwut/engine/orchestrator/plan/TEST/test-tree_plan.py
++++ b/hwut/engine/orchestrator/plan/TEST/test-tree_plan.py
+@@ -62,8 +62,8 @@ def tree_of():
+     file_db = {
+         "alpha/TEST/hwut.conf":  'hwut { dependency { "test-b.py": '
+                                  '["test-a.py"] } }\n',
+-        "alpha/TEST/test-a.py":  '# @hwut { title: "A",  build: '
+-                                 '"make" }\n',
++        "alpha/TEST/test-a.py":  '# @hwut { title: "A",  build { '
++                                 'framework: "make", target: "app" } }\n',
+         "alpha/TEST/test-b.py":  '# @hwut { title: "B" }\n',
+         "beta/TEST/test-z.py":   '# @hwut { title: "Z" }\n',
+         #  ACCEPTED (E-41): a nominal per test, or the gate refuses it.
+diff --git a/hwut/engine/orchestrator/run/TEST/GOOD/test-execute-per-choice.sh--coverage-target.txt b/hwut/engine/orchestrator/run/TEST/GOOD/test-execute-per-choice.sh--coverage-target.txt
+new file mode 100644
+index 00000000..5eb76020
+--- /dev/null
++++ b/hwut/engine/orchestrator/run/TEST/GOOD/test-execute-per-choice.sh--coverage-target.txt
+@@ -0,0 +1,7 @@
++== hwut.run
++RAN: test-p.exe --of test-p.exe
++RAN: test-p.exe --log=./test-p.exe.log
++== hwut.cov.run
++RAN: test-p.cov.exe --of test-p.cov.exe
++RAN: test-p.cov.exe --log=./test-p.exe.log
++<hwut-end>
+diff --git a/hwut/engine/orchestrator/run/TEST/GOOD/test-execute-per-choice.sh--coverage.txt b/hwut/engine/orchestrator/run/TEST/GOOD/test-execute-per-choice.sh--coverage.txt
+index f4cdbd15..063b770b 100644
+--- a/hwut/engine/orchestrator/run/TEST/GOOD/test-execute-per-choice.sh--coverage.txt
++++ b/hwut/engine/orchestrator/run/TEST/GOOD/test-execute-per-choice.sh--coverage.txt
+@@ -1,3 +1,3 @@
+-RAN: mode=1 a
+-RAN: mode=2 b
++RAN: mode=1
++RAN: mode=2
+ <hwut-end>
+diff --git a/hwut/engine/orchestrator/run/TEST/GOOD/test-execute-per-choice.sh--none.txt b/hwut/engine/orchestrator/run/TEST/GOOD/test-execute-per-choice.sh--none.txt
+index d1f91e29..41beb4b5 100644
+--- a/hwut/engine/orchestrator/run/TEST/GOOD/test-execute-per-choice.sh--none.txt
++++ b/hwut/engine/orchestrator/run/TEST/GOOD/test-execute-per-choice.sh--none.txt
+@@ -1,3 +1,3 @@
+-RAN: own a
++RAN: own
+ RAN: b
+ <hwut-end>
+diff --git a/hwut/engine/orchestrator/run/TEST/GOOD/test-execute-per-choice.sh--own.txt b/hwut/engine/orchestrator/run/TEST/GOOD/test-execute-per-choice.sh--own.txt
+index f4cdbd15..063b770b 100644
+--- a/hwut/engine/orchestrator/run/TEST/GOOD/test-execute-per-choice.sh--own.txt
++++ b/hwut/engine/orchestrator/run/TEST/GOOD/test-execute-per-choice.sh--own.txt
+@@ -1,3 +1,3 @@
+-RAN: mode=1 a
+-RAN: mode=2 b
++RAN: mode=1
++RAN: mode=2
+ <hwut-end>
+diff --git a/hwut/engine/orchestrator/run/TEST/GOOD/test-execute-per-choice.sh--percent.txt b/hwut/engine/orchestrator/run/TEST/GOOD/test-execute-per-choice.sh--percent.txt
+new file mode 100644
+index 00000000..af2d0e31
+--- /dev/null
++++ b/hwut/engine/orchestrator/run/TEST/GOOD/test-execute-per-choice.sh--percent.txt
+@@ -0,0 +1,3 @@
++RAN: --stem=test-p 5%
++RAN: plain
++<hwut-end>
+diff --git a/hwut/engine/orchestrator/run/TEST/GOOD/test-execute-per-choice.sh--play.txt b/hwut/engine/orchestrator/run/TEST/GOOD/test-execute-per-choice.sh--play.txt
+index f4cdbd15..063b770b 100644
+--- a/hwut/engine/orchestrator/run/TEST/GOOD/test-execute-per-choice.sh--play.txt
++++ b/hwut/engine/orchestrator/run/TEST/GOOD/test-execute-per-choice.sh--play.txt
+@@ -1,3 +1,3 @@
+-RAN: mode=1 a
+-RAN: mode=2 b
++RAN: mode=1
++RAN: mode=2
+ <hwut-end>
+diff --git a/hwut/engine/orchestrator/run/TEST/GOOD/test-execute-per-choice.sh--root.txt b/hwut/engine/orchestrator/run/TEST/GOOD/test-execute-per-choice.sh--root.txt
+index 5243b881..3134c268 100644
+--- a/hwut/engine/orchestrator/run/TEST/GOOD/test-execute-per-choice.sh--root.txt
++++ b/hwut/engine/orchestrator/run/TEST/GOOD/test-execute-per-choice.sh--root.txt
+@@ -1,3 +1,3 @@
+-RAN: root a
+-RAN: own b
++RAN: root
++RAN: own
+ <hwut-end>
+diff --git a/hwut/engine/orchestrator/run/TEST/GOOD/test-execute-per-choice.sh--variant.txt b/hwut/engine/orchestrator/run/TEST/GOOD/test-execute-per-choice.sh--variant.txt
+index 1d8ed54b..b03e0405 100644
+--- a/hwut/engine/orchestrator/run/TEST/GOOD/test-execute-per-choice.sh--variant.txt
++++ b/hwut/engine/orchestrator/run/TEST/GOOD/test-execute-per-choice.sh--variant.txt
+@@ -1,3 +1,3 @@
+-RAN: variant a
+-RAN: variant b
++RAN: variant
++RAN: variant
+ <hwut-end>
+diff --git a/hwut/engine/orchestrator/run/TEST/hwut.conf b/hwut/engine/orchestrator/run/TEST/hwut.conf
+index 17106efa..ee505039 100644
+--- a/hwut/engine/orchestrator/run/TEST/hwut.conf
++++ b/hwut/engine/orchestrator/run/TEST/hwut.conf
+@@ -11,6 +11,7 @@ hwut {
+             #  the execute bit: Windows knows none
+             "test-provision-unbooked.py noxbit",
+             "test-execute-per-choice.sh coverage",
++            "test-execute-per-choice.sh coverage-target",
+             #  A HOST OR A CONTAINER THE PAGE SIMULATES (o-14, N-35): it is
+             #  built of POSIX parts -- sh stand-ins for ssh, podman and
+             #  uname, a sh that runs the commands sent
+diff --git a/hwut/engine/orchestrator/run/TEST/test-execute-per-choice.sh b/hwut/engine/orchestrator/run/TEST/test-execute-per-choice.sh
+index 243eafb9..982de3b0 100755
+--- a/hwut/engine/orchestrator/run/TEST/test-execute-per-choice.sh
++++ b/hwut/engine/orchestrator/run/TEST/test-execute-per-choice.sh
+@@ -4,7 +4,8 @@
+ # @hwut {
+ #     title:        "A choice's own 'execute' is the call that runs"
+ #     requirements: ["engine.orchestrator.exploration.execute_stated"]
+-#     choices:      ["own", "root", "none", "play", "variant", "coverage"]
++#     choices:      ["own", "root", "none", "play", "variant", "percent",
++#                    "coverage", "coverage-target"]
+ # }
+ #
+ # ---------------------------------------------------------------------------
+@@ -17,8 +18,8 @@
+ # nothing but the run itself could tell.
+ #
+ # THIS PAGE READS WHAT RAN. The program under test appends the words it
+-# was started with to 'ran.log', and only that file is printed; the last
+-# word is the choice, appended by hwut.
++# was started with to 'ran.log', and only that file is printed. Nothing
++# is appended to a stated call; a call hwut derives ends in the choice.
+ #
+ # CHOICES:
+ #   own        each choice states its call             -> each runs its own
+@@ -26,9 +27,15 @@
+ #   none       'a' states a call, 'b' and no root does -> 'b' by its language
+ #   play       'own', through 'hwut.play'
+ #   variant    a selected variant states a call        -> it wins everywhere
++#   percent    '%' is the source file's stem, '%%' one '%' (R-74)
+ #   coverage   'own', through 'hwut.cov.run'. The program is called by its
+ #              own name: coverage.py takes the first word of the call for
+ #              the script, and 'python3' is none.
++#   coverage-target
++#              the call names the product: under 'hwut.cov.run' the word is
++#              the coverage target (intend/66 o-1 (a)) -- './' kept, a word
++#              that only contains the name untouched. The first word shown
++#              is the program itself.
+ # ---------------------------------------------------------------------------
+ HERE=$(cd "$(dirname "$0")" && pwd)
+ export PYTHONPATH=$(cd "$HERE/../../../../.." && pwd)
+@@ -84,10 +91,24 @@ play)      page "$OWN"
+            face hwut.services.lib.run.play test-p.py b ;;
+ variant)   root 'variant_group { g { v { execute: "$( python3 test-p.py variant )" } } }'
+            page "$OWN"; face $RUN --variant=v ;;
++percent)   page 'choices { a { execute: "$( python3 %.py --stem=% 5%% )" }
++          b { execute: "$( python3 test-p.py plain )" } }'
++           face $RUN ;;
+ coverage)  root 'language-setup { python { extensions: [".py"], interpreter: "$( python3 )", coverage: "coverage" } }'
+            page "${OWN//python3 test-p.py/./test-p.py}"
+            face $RUN; rm TEST/ran.log
+            face hwut.services.lib.cov.run --plain --dont-ask --jobs=1 ;;
++coverage-target)
++           root 'language-setup { python { extensions: [".py"], interpreter: "$( python3 )", coverage: "coverage", coverage_target: "%.cov.exe" } }'
++           page 'build { framework: "make", target: "%.exe" }
++choices { a { execute: $"$( ./{build.target} --of {build.target} )" }
++          b { execute: $"$( ./{build.target} --log=./{build.target}.log )" } }'
++           sed -i.old 's/sys.argv\[1:\]/[os.path.basename(sys.argv[0])] + sys.argv[1:]/; s/^import sys/import os, sys/' TEST/test-p.py
++           rm TEST/test-p.py.old
++           printf '%%.exe: test-p.py\n\tcp test-p.py $@\n' > TEST/Makefile
++           echo "== hwut.run";     face $RUN; ran; rm TEST/ran.log
++           echo "== hwut.cov.run"
++           face hwut.services.lib.cov.run --plain --dont-ask --jobs=1 ;;
+ esac
+ ran
+ echo "<hwut-end>"
+diff --git a/hwut/engine/orchestrator/run/TEST/test-orchestrator.py b/hwut/engine/orchestrator/run/TEST/test-orchestrator.py
+index 10948701..9b5cc146 100755
+--- a/hwut/engine/orchestrator/run/TEST/test-orchestrator.py
++++ b/hwut/engine/orchestrator/run/TEST/test-orchestrator.py
+@@ -177,7 +177,7 @@ TWO_DIRECTORY_TREE = {
+     "alpha/TEST/hwut.conf": 'hwut { on_entry: "$( prep.sh )"\n'
+                             '       dependency { "test-b.py": '
+                             '["test-a.py"] } }\n',
+-    "alpha/TEST/test-a.py": '# @hwut { title: "A", build: "make" }\n',
++    "alpha/TEST/test-a.py": '# @hwut { title: "A", build { framework: "make", target: "app" } }\n',
+     "alpha/TEST/test-b.py": '# @hwut { title: "B" }\n',
+     "beta/TEST/test-z.py":  '# @hwut { title: "Z" }\n',
+ }
+diff --git a/hwut/engine/orchestrator/run/adapter.py b/hwut/engine/orchestrator/run/adapter.py
+index e5302301..e6b1da28 100644
+--- a/hwut/engine/orchestrator/run/adapter.py
++++ b/hwut/engine/orchestrator/run/adapter.py
+@@ -17,13 +17,13 @@ NO table of its own. The interpreter is the entry's word, else the
+ language's own name (R-10).
+ ______________________________________________________________________________
+ """
+-import os
+ import shlex
+ from dataclasses import replace
+ 
+ from ...bookkeeper.api  import StoreConfig
+ from ..exploration.selection import naming_of           # noqa: F401
+-from ..exploration.configuration_tree import BUILD_FRAMEWORK_TUPLE, NO_LIMIT
++from ..exploration.configuration_tree import (BUILD_FRAMEWORK_TUPLE, NO_LIMIT,
++                                              stem_expanded)
+ from ...operations.build_action  import BuildConfig, E_BuildSystem
+ from ...operations.configuration import (E_SourceKind,
+                                          TestChoiceConfiguration,
+@@ -31,7 +31,6 @@ from ...operations.configuration import (E_SourceKind,
+ from ...procsitter.api    import ProcsitterConfig
+ from ...operations.run.core import support_env
+ from ....auxiliary.command import word_list
+-from ..exploration.validator import EXECUTE_NAME_TUPLE
+ 
+ from ...bookkeeper.api    import CAPS_FIELD_DB as _CAPS_FIELD_DB
+ 
+@@ -41,16 +40,6 @@ _BUILD_SYSTEM_DB = {framework: E_BuildSystem(framework)
+ 
+ 
+ 
+-def stem_expanded(text, source_file):
+-    """
+-    RETURN: str, 'text' with every '%' replaced by the STEM of
+-            'source_file' -- 'test-parse.c' gives 'test-parse' -- and
+-            '%%' by one literal '%' (R-74).
+-    """
+-    stem = os.path.splitext(os.path.basename(source_file))[0]
+-    return text.replace("%%", "\0").replace("%", stem).replace("\0", "%")
+-
+-
+ def interpreter_of(language, language_setup):
+     """
+     RETURN: list[str], the argv prefix that runs a test of 'language':
+@@ -139,6 +128,7 @@ def test_configuration_of(app, directory, variant_tuple=(), variant_db=None,
+                                                      platform),
+                                             directory),
+                                  execute=_execute_of(parameters,
++                                                     app.source_file,
+                                                      variant_tuple,
+                                                      variant_db))
+                  for choice, parameters in app.choice_db.items()}
+@@ -170,33 +160,37 @@ def test_configuration_of(app, directory, variant_tuple=(), variant_db=None,
+         interactive    = any(p.interactive for p in
+                              app.choice_db.values()),
+         execute        = (None if app.root is None
+-                          else _execute_of(app.root, variant_tuple,
+-                                           variant_db)),
++                          else _execute_of(app.root, app.source_file,
++                                           variant_tuple, variant_db)),
+         store          = (StoreConfig(directory=directory,
+                                       record_timing=True)
+                           if timing_f else None))
+ 
+ 
+-def _execute_of(parameters, variant_tuple, variant_db):
++def _execute_of(parameters, source_file, variant_tuple, variant_db):
+     """
+     RETURN: tuple[str], the words of the call 'execute' states in
+                         'parameters', a selected variant's word over it
+-                        (E-9).
++                        (E-9); '%' in a word is the stem of
++                        'source_file' (R-74).
+             None, where neither states one.
+     """
+     if variant_tuple:
+         from ..exploration.variant import merged_parameters
+         parameters = merged_parameters(variant_tuple, variant_db, parameters)
+     if parameters.execute is None: return None
+-    return tuple(word_list(parameters.execute, EXECUTE_NAME_TUPLE))
++    return tuple(stem_expanded(word, source_file)
++                 for word in word_list(parameters.execute))
+ 
+ 
+ def _build_of(parameters, source_file):
+     """
+     RETURN: BuildConfig from the stated 'build' key, 'None' where none
+             stands. The framework word must be known; 'target' is the
+-            one target ('app' unstated). '%' in either is the source file's
+-            stem (R-74).
++            one target. '%' in either is the source file's stem (R-74).
++            raises VariantError, where no target is stated: exploration
++            refuses such an application, so a selected variant brought
++            the framework in.
+     """
+     stated = parameters.build
+     if stated is None or stated.framework is None: return None
+@@ -207,7 +201,12 @@ def _build_of(parameters, source_file):
+         raise ValueError("unknown build framework '%s' (from '%s'); "
+                          "known: %s" % (framework, stated.framework,
+                                         ", ".join(BUILD_FRAMEWORK_TUPLE)))
+-    target = stem_expanded(stated.target or "app", source_file)
++    if stated.target is None:
++        from ..exploration.variant import VariantError
++        raise VariantError("'%s': the selected variant states 'build { "
++                           "framework: \"%s\" }' and no 'target'"
++                           % (source_file, stated.framework))
++    target = stem_expanded(stated.target, source_file)
+     return BuildConfig(_BUILD_SYSTEM_DB[framework], [target])
+ 
+ 
+diff --git a/hwut/engine/orchestrator/run/coverage_dispatcher.py b/hwut/engine/orchestrator/run/coverage_dispatcher.py
+index f603b804..a31fec4c 100644
+--- a/hwut/engine/orchestrator/run/coverage_dispatcher.py
++++ b/hwut/engine/orchestrator/run/coverage_dispatcher.py
+@@ -43,7 +43,7 @@ from ...coverage.api                  import (OUTCOME_OK, CoverageConfig,
+                                               CoverageRefused,
+                                               CoverageTraceDb,
+                                               serving_framework)
+-from .adapter                         import stem_expanded
++from ..exploration.configuration_tree import stem_expanded
+ from .dispatcher                      import TestRunDispatcher
+ 
+ 
+@@ -84,7 +84,9 @@ def coverage_configuration_of(configuration, setup, entry):
+             it (coverage D-19):
+ 
+                 build    the language entry's 'coverage_target' ('%'
+-                         the stem) in place of the executable
++                         the stem) in place of the target
++                execute  the same exchange in every word of a stated
++                         call that names the target (intend/66 o-1)
+                 caps     the time caps lifted; the others as they stand
+ 
+             The CALL is made per run ('run_configuration_of'): it
+@@ -94,24 +96,49 @@ def coverage_configuration_of(configuration, setup, entry):
+             such a case is not run.
+     """
+     if setup.note is not None: return configuration
+-    build = configuration.build
++    build    = configuration.build
++    exchange = lambda call: call
+     if build is not None:
+-        build = BuildConfig(build.build_system,
+-                            [stem_expanded(entry.coverage_target,
+-                                           configuration.source_file)],
++        target          = build.target_list[0]
++        coverage_target = stem_expanded(entry.coverage_target,
++                                        configuration.source_file)
++        exchange        = lambda call: _call_naming(call, target,
++                                                    coverage_target)
++        build = BuildConfig(build.build_system, [coverage_target],
+                             build.argument_list, build.tool)
+     result = replace(configuration, build=build,
+                      caps=uncapped(configuration.caps),
+-                     choice_db={choice: stated if stated.caps is None
+-                                        else replace(
+-                                            stated,
+-                                            caps=uncapped(stated.caps))
++                     execute=exchange(configuration.execute),
++                     choice_db={choice: replace(
++                                    stated,
++                                    execute=exchange(stated.execute),
++                                    caps=None if stated.caps is None
++                                         else uncapped(stated.caps))
+                                 for choice, stated
+                                 in configuration.choice_db.items()},
+                      interactive=False)
+     return result
+ 
+ 
++def _call_naming(call, target, coverage_target):
++    """
++    RETURN: tuple[str], the words of 'call', each that names 'target' --
++                        as it is or behind './' -- naming
++                        'coverage_target' instead;
++            None, where 'call' is None.
++
++    A WORD, WHOLE: '--exe=./shop.exe' names no file of its own and stays.
++    A word that holds the product's name as mere data is exchanged too
++    (intend/66 o-1 (a)).
++    """
++    if call is None: return None
++    def exchanged(word):
++        lead = "./" if word.startswith("./") else ""
++        if os.path.normpath(word) != os.path.normpath(target): return word
++        return lead + coverage_target
++    return tuple(exchanged(word) for word in call)
++
++
+ def test_app_of(configuration):
+     """
+     RETURN: str, the test application as a coverage tool is handed it
+@@ -119,9 +146,7 @@ def test_app_of(configuration):
+             interpreted test -- WITHOUT its interpreter, which is the
+             tool's to choose -- the built target of a compiled one, the
+             file itself of an executable one. A STATED CALL (R-68) is
+-            handed over as stated, '$file' and '$filestem' expanded
+-            (G-4); '$choice' expands EMPTY here -- the tool's call
+-            scheme places the choice itself.
++            handed over whole.
+     """
+     if configuration.execute is not None:
+         return shlex.join(application_argv(configuration, None))
+@@ -146,28 +171,21 @@ def run_configuration_of(configuration, setup, choice):
+     """
+     RETURN: TestConfiguration of ONE coverage run: 'configuration' with
+             the tool's command line ('specify_command_line', D-39) as
+-            THE CALL (R-68), made from the call of 'choice' itself.
++            THE CALL (R-68), made from the call of 'choice' itself. The
++            choice's name stands where the tool's scheme places it; a
++            STATED call selects its choice itself and gets none
++            (intend/66).
+             'configuration' itself, where the tool is not on the
+             command line.
+-
+-    Raises CoverageRefused where the tool's command line does not end
+-    in the choice: the run appends the choice to the call, and a call
+-    that carries it elsewhere cannot be stated.
+     """
+-    own  = _called_as(configuration, choice,
+-                      execute_of(configuration, choice))
++    call = execute_of(configuration, choice)
++    own  = _called_as(configuration, choice, call)
+     argv = setup.reader.specify_command_line(setup.config.include,
+                                              setup.config.omit,
+                                              test_app_of(own),
+-                                             choice, setup.format_name)
++                                             choice if call is None else None,
++                                             setup.format_name)
+     if argv is None: return configuration
+-    argv = list(argv)
+-    if choice is not None:
+-        if not argv or argv[-1] != str(choice):
+-            raise CoverageRefused(
+-                "the call scheme of '%s' does not end in '{choice}': %s"
+-                % (setup.reader.name, " ".join(argv)))
+-        argv.pop()
+     return _called_as(configuration, choice, tuple(argv))
+ 
+ 
+diff --git a/hwut/services/TEST/GOOD/test-header-words.sh--build.txt b/hwut/services/TEST/GOOD/test-header-words.sh--build.txt
+index 6bc3e87c..08bf9cf2 100644
+--- a/hwut/services/TEST/GOOD/test-header-words.sh--build.txt
++++ b/hwut/services/TEST/GOOD/test-header-words.sh--build.txt
+@@ -1,20 +1,18 @@
+-build: "make"                                        => framework: "make" # app
++build { framework: "make", target: "app" }           => framework: "make" # app
+ app: "x.exe"                                         => test-w.sh:4:7: VOCABULARY: unknown key 'app'
+ "test-s.sh" {
+     title: "s"
+     language: "bash"                          # derived: extension -> 'language-setup'
++    build {
++        # the build system's call ('make', 'cmake', ...); None: nothing is
++        # built -- the source file is the test application -- default: null
++        framework: "make"                     # app
++        # what the build makes and the run calls, '%' the source file's stem
++        # (R-74); stated wherever 'framework' is (intend/66) -- default: null
++        target: "s.exe"                       # app
++    }
+     choices {                                 # app
+         - {
+-            build {
+-                # the build system's call ('make', 'cmake', ...); None:
+-                # nothing is built -- the source file is the test application
+-                # -- default: null
+-                framework: "make"             # app
+-                # what the build makes and the run calls, '%' the source
+-                # file's stem (R-74); None: 'app' (o-48: it was 'executable')
+-                # -- default: null
+-                target: "s.exe"               # app
+-            }
+         }
+     }
+ }
+diff --git a/hwut/services/TEST/GOOD/test-header-words.sh--execute.txt b/hwut/services/TEST/GOOD/test-header-words.sh--execute.txt
+index 644b2cfd..b77bb97a 100644
+--- a/hwut/services/TEST/GOOD/test-header-words.sh--execute.txt
++++ b/hwut/services/TEST/GOOD/test-header-words.sh--execute.txt
+@@ -1,9 +1,11 @@
+-== hwut.play test-placed.sh one --raw
+-    args: --stem=test-placed --pick one tail
+-== hwut.play test-placed.sh two --raw
+-    args: --stem=test-placed --pick two tail
+-== hwut.play test-unplaced.sh one --raw
+-    args: head one
++== hwut.play test-each.sh one --raw
++    args: --stem=test-each --pick one tail
++== hwut.play test-each.sh two --raw
++    args: --pick two 5%
++== hwut.play test-single.sh one --raw
++    args: head
+ == hwut.play test-none.sh --raw
+     args: end
++== hwut.play test-gone.sh --raw
++FAULT: test-gone.sh:4:16: VOCABULARY: '$file' is no word of 'execute' any more: write the file's name, or '%' for its stem
+ <hwut-end>
+diff --git a/hwut/services/TEST/GOOD/test-header-words.sh--printed_call.txt b/hwut/services/TEST/GOOD/test-header-words.sh--printed_call.txt
+new file mode 100644
+index 00000000..dafc6509
+--- /dev/null
++++ b/hwut/services/TEST/GOOD/test-header-words.sh--printed_call.txt
+@@ -0,0 +1,43 @@
++== hwut.config.show test-p.sh --no-default
++"test-p.sh" {
++    title: "p"
++    language: "bash"                          # derived: extension -> 'language-setup'
++    build {
++        framework: "make"                     # app
++        target: "%.exe"                       # app  => "test-p.exe"
++    }
++    deploy {
++        flash: "$( cp test-p.exe board )"     # app
++    }
++    choices {                                 # app
++        a {
++            execute: "$( ./%.exe -q --mode a )"  # => "$( ./test-p.exe -q --mode a )"
++        }
++        b {
++            execute: "$( ./%.exe -q --mode b )"  # => "$( ./test-p.exe -q --mode b )"
++        }
++    }
++}
++== hwut.config.show test-p.sh --no-default --provenance
++"test-p.sh" {
++    title: "p"
++    language: "bash"                          # derived: extension -> 'language-setup'
++    build {
++        framework: "make"                     # test-p.sh:4
++        target: "%.exe"                       # test-p.sh:4  => "test-p.exe"
++    }
++    deploy {
++        flash: "$( cp test-p.exe board )"     # test-p.sh:5
++    }
++    choices {                                 # app
++        a {
++            execute: "$( ./%.exe -q --mode a )"  # test-p.sh:7  $"$( {run} --mode a )"  => "$( ./test-p.exe -q --mode a )"
++        }
++        b {
++            execute: "$( ./%.exe -q --mode b )"  # test-p.sh:8  $"$( {run} --mode b )"  => "$( ./test-p.exe -q --mode b )"
++        }
++    }
++}
++== what was printed, written as a header, reads back
++the same specification
++<hwut-end>
 diff --git a/hwut/services/TEST/test-deploy.sh b/hwut/services/TEST/test-deploy.sh
-index 1bf3be54..1955d4c1 100755
+index 1bf3be54..873393df 100755
 --- a/hwut/services/TEST/test-deploy.sh
 +++ b/hwut/services/TEST/test-deploy.sh
-@@ -108,9 +108,16 @@ run() {
+@@ -71,6 +71,8 @@ esac
+ EOF
  
- #  THE NOMINAL, recorded with the device present.
- echo 0 > mode
--"$BIN/hwut.play" test-b.sh x --plain > /dev/null 2>&1
-+echo "PROBE tools: make=$(command -v make) bash=$(command -v bash) sh=$(command -v sh) printf=$(command -v printf)"
-+echo "PROBE make direct:"; make app 2>&1 | sed 's/^/PROBE   /'; echo "PROBE make rc=$? app=$(ls -l app 2>&1)"
-+rm -f app
-+echo "PROBE play x:"
-+"$BIN/hwut.play" test-b.sh x --plain 2>&1 | sed 's/^/PROBE   /'
-+echo "PROBE after play: $(ls TMP GOOD OUT 2>&1 | tr '\n' ' ')"
-+for f in TMP/build-*; do echo "PROBE build log $f:"; cat "$f" 2>&1 | sed 's/^/PROBE   /'; done
- "$BIN/hwut.play" test-b.sh y --plain > /dev/null 2>&1
--"$BIN/hwut.accept" test-b.sh > /dev/null 2>&1
-+"$BIN/hwut.accept" test-b.sh 2>&1 | sed 's/^/PROBE accept /'
-+echo "PROBE GOOD: $(ls -l GOOD 2>&1 | tr '\n' ' ')"
+ #  THE TEST: built by make (its target 'app'), deployed, then run.
++#  What is built is a script: the call names its interpreter, Windows starts
++#  none by its '#!' (intend/59 o-15).
+ cat > Makefile <<'EOF'
+ app:
+ 	@test ! -f broken
+@@ -79,8 +81,9 @@ app:
+ EOF
+ cat > test-b.sh <<'EOF'
+ #! /bin/bash
+-# @hwut { build: "make", deploy: "$( bash flash.sh uut.img )"
+-#         choices: ["x", "y"] }
++# @hwut { build { framework: "make", target: "app" }, deploy: "$( bash flash.sh uut.img )"
++#         choices { x { execute: $"$( bash {build.target} x )" }
++#                   y { execute: $"$( bash {build.target} y )" } } }
+ EOF
  
- case "$1" in
-     flashed) echo 0  > mode; run ;;
+ book() {         # test-b.sh's verdicts: choice, verdict, report -- as the
+diff --git a/hwut/services/TEST/test-header-words.sh b/hwut/services/TEST/test-header-words.sh
+index b91b0d03..d48c25af 100755
+--- a/hwut/services/TEST/test-header-words.sh
++++ b/hwut/services/TEST/test-header-words.sh
+@@ -17,6 +17,7 @@
+ #         namespace          { }
+ #         pattern_first      { requirements: ["services.run.pattern_before_number"] }
+ #         printed            { requirements: ["services.config.show_reads_back", "services.config.show_no_default", "services.config.show_provenance"] }
++#         printed_call       { requirements: ["services.config.show_reads_back", "services.config.show_provenance"] }
+ #         pype_fails         { requirements: ["services.run.pype_defect_fails"] }
+ #         region             { requirements: ["services.spec.block_found"] }
+ #         same               { requirements: ["services.run.same_nominal"] }
+@@ -40,11 +41,13 @@
+ # constraint_refused  a name the namespace does not hold: a FAULT with
+ #                     file, line and column, from 'hwut.run' and from
+ #                     'hwut.play' -- no traceback.
+-# execute             'execute' with '$file', '$filestem', '$choice'
+-#                     (exploration R-68, G-4): expanded in the call; a
+-#                     placed '$choice' is not appended again; an
+-#                     unplaced one is the last argument; the choice-less
+-#                     call drops the empty word.
++# execute             'execute' is started as stated (exploration R-68,
++#                     R-112): '%' the source file's stem, '%%' one '%',
++#                     nothing appended; '$file' is refused.
++# printed_call        'hwut.config.show' of a test that states 'build',
++#                     'deploy' and 'execute' (R-112): the two at the root,
++#                     a call inside its '$( )', and behind a value with
++#                     '%' what hwut makes of it; it reads back.
+ # same                'same: true' (exploration R-45, bookkeeper B-30,
+ #                     G-2): 'hwut.accept' writes ONE nominal for the
+ #                     test, 'hwut.run' judges every choice by it,
+@@ -170,20 +173,25 @@ case "$1" in
+         $PLAY test-typo.sh 2>&1 | shown | grep "FAULT\|Traceback\|nothing played" | cut -c1-74
+         echo "STATUS: ${PIPESTATUS[0]}" ;;
+     execute)
+-        page test-placed.sh \
+-             '#     title:   "placed"\n#     choices: ["one", "two"]\n#     execute: "$( bash $file --stem=$filestem --pick $choice tail )"\n' \
++        page test-each.sh \
++             '#     title:   "each"\n#     choices { one { execute: "$( bash %.sh --stem=% --pick one tail )" }\n#               two { execute: "$( bash test-each.sh --pick two 5%% )" } }\n' \
+              'echo "args: $*"'
+-        page test-unplaced.sh \
+-             '#     title:   "unplaced"\n#     choices: ["one"]\n#     execute: "$( bash $file head )"\n' \
++        page test-single.sh \
++             '#     title:   "single"\n#     choices: ["one"]\n#     execute: "$( bash test-single.sh head )"\n' \
+              'echo "args: $*"'
+         page test-none.sh \
+-             '#     title:   "no choice"\n#     execute: "$( bash $file $choice end )"\n' \
++             '#     title:   "no choice"\n#     execute: "$( bash test-none.sh end )"\n' \
+              'echo "args: $*"'
+-        for t in "test-placed.sh one" "test-placed.sh two" \
+-                 "test-unplaced.sh one" "test-none.sh"; do
++        for t in "test-each.sh one" "test-each.sh two" \
++                 "test-single.sh one" "test-none.sh"; do
+             echo "== hwut.play $t --raw"
+             $PLAY $t --raw 2>&1 | shown | grep "args:\|EMPTY\|FAULT" | head -1
+-        done ;;
++        done
++        page test-gone.sh \
++             '#     title:   "gone"\n#     execute: "$( bash $file )"\n' \
++             'echo "args: $*"'
++        echo "== hwut.play test-gone.sh --raw"
++        $PLAY test-gone.sh --raw 2>&1 | shown | grep "args:\|EMPTY\|FAULT" | head -1 ;;
+     same)
+         page test-same.sh \
+              '#     title:   "same"\n#     choices: ["a", "b"]\n#     same:    true\n' \
+@@ -283,10 +291,24 @@ case "$1" in
+         word 'tolerance { numeric_ratio: - 0.12 }' "$P"
+         word 'tolerance { numeric_ratio: + 0.12 }' "$P" ;;
+     build)
+-        word 'build: "make"' "framework\|:[0-9]*:"
++        word 'build { framework: "make", target: "app" }' "framework\|:[0-9]*:"
+         word 'app: "x.exe"' "framework\|:[0-9]*:"
+         page test-s.sh '#     title: "s"\n#     build { framework: "make", target: "s.exe" }\n' 'echo s'
+         $SHOW test-s.sh --no-default 2>&1 | shown ;;
++    printed_call)
++        page test-p.sh '#     title: "p"\n#     build { framework: "make", target: "%.exe" }\n#     deploy: "$( cp test-p.exe board )"\n#     given { run: $"./{build.target} -q" }\n#     choices { a { execute: $"$( {run} --mode a )" }\n#               b { execute: $"$( {run} --mode b )" } }\n' 'echo p'
++        for option in "--no-default" "--no-default --provenance"; do
++            echo "== hwut.config.show test-p.sh $option"
++            $SHOW test-p.sh $option 2>&1 | shown | grep -v "^ *#"
++        done
++        echo "== what was printed, written as a header, reads back"
++        { echo '#! /bin/bash'; echo '# @hwut {'
++          $SHOW test-p.sh --no-default | sed '1d;$d' | sed 's/^/# /'
++          echo '# }'; echo 'echo q'; } > test-q.sh
++        $SHOW test-q.sh --no-default 2>&1 | sed '1d' > q.txt
++        $SHOW test-p.sh --no-default 2>&1 | sed '1d' > p.txt
++        diff <(sed 's/ *#.*//' p.txt) <(sed 's/ *#.*//' q.txt) \
++            && echo "the same specification" || echo "DIFFERS" ;;
+     printed)
+         page test-p.sh '#     title: "p"\n#     caps { timeout_sec: 7 }\n#     choices: ["a"]\n' 'echo p'
+         echo "== hwut.config.show test-p.sh"
+diff --git a/hwut/services/TEST/test-plan.py b/hwut/services/TEST/test-plan.py
+index f1a4f049..e784e35d 100755
+--- a/hwut/services/TEST/test-plan.py
++++ b/hwut/services/TEST/test-plan.py
+@@ -70,7 +70,7 @@ FILE_DB = {
+                    '    collision:  ["test-net.py", "test-a.py two"]\n'
+                    '    dependency { "test-b.py": ["test-a.py one"] }\n'
+                    '}\n',
+-    "test-a.py":   '# @hwut { title: "A", build: "make"\n'
++    "test-a.py":   '# @hwut { title: "A", build { framework: "make", target: "app" }\n'
+                    '#        choices: ["one", "two"] }\n',
+     "test-b.py":   '# @hwut { title: "B" }\n',
+     "test-net.py": '# @hwut { title: "Net" }\n',
+@@ -234,8 +234,9 @@ def test_tree():
+                      'tools: ["ghdl"] } ]\n}\n')
+         page_db = {
+             "a/TEST/hwut.conf": 'hwut {\n    on_entry: "$(true)"\n}\n',
+-            "a/TEST/test-a.sh": '#! /bin/sh\n# @hwut { title: "a", build'
+-                                ': "make", choices { one {}, two {} } }\n',
++            "a/TEST/test-a.sh": '#! /bin/sh\n# @hwut { title: "a", build '
++                                '{ framework: "make", target: "app" }, '
++                                'choices { one {}, two {} } }\n',
+             "a/TEST/Makefile":  "test-a:\n\ttrue\n",
+             "a/TEST/test-s.sh": '#! /bin/sh\n# @hwut { title: "s", '
+                                 'interactive: true, choices { x {}, y {} } '
+diff --git a/hwut/services/TEST/test-play.sh b/hwut/services/TEST/test-play.sh
+index b9bcc951..4d92a3b2 100755
+--- a/hwut/services/TEST/test-play.sh
++++ b/hwut/services/TEST/test-play.sh
+@@ -199,7 +199,7 @@ why)
+     fixture
+     printf '#! /bin/bash\n# @hwut { title: "W" }\necho "all of it on stderr" >&2\nexit 3\n' \
+         > suite/TEST/test-wrong.sh
+-    printf '# @hwut {\n#     title:   "G"\n#     execute: "$( no-such-tool-xyz $file )"\n# }\necho hi\n' \
++    printf '# @hwut {\n#     title:   "G"\n#     execute: "$( no-such-tool-xyz test-gone.sh )"\n# }\necho hi\n' \
+         > suite/TEST/test-gone.sh
+     chmod +x suite/TEST/test-wrong.sh
+     face --directory=suite/TEST test-wrong.sh
+diff --git a/hwut/support/demo/bash/TEST/hwut.conf b/hwut/support/demo/bash/TEST/hwut.conf
+index a2743c5e..0712d49f 100644
+--- a/hwut/support/demo/bash/TEST/hwut.conf
++++ b/hwut/support/demo/bash/TEST/hwut.conf
+@@ -41,7 +41,7 @@ hwut {
+     #  A TEST WITHOUT A HEADER: its specification stands here.
+     apps {
+         "delivery.json" { title:    "Demo: a delivery note, given as data"
+-                        execute:  "$( bash shop.sh deliver $file )"
++                        execute:  "$( bash shop.sh deliver delivery.json )"
+                         tolerance { stderr_ignored: true }
+                         requirements: ["$p.conf.header_less_test", "$p.conf.execute", "$p.conf.choice_less", "$p.conf.app_defaults"] }
+     }
+diff --git a/hwut/support/demo/c/TEST/hwut.conf b/hwut/support/demo/c/TEST/hwut.conf
+index 5419375d..590b844c 100644
+--- a/hwut/support/demo/c/TEST/hwut.conf
++++ b/hwut/support/demo/c/TEST/hwut.conf
+@@ -38,7 +38,7 @@ hwut {
+     #  A TEST WITHOUT A HEADER: its specification stands here.
+     apps {
+         "delivery.json" { title:    "Demo: a delivery note, given as data"
+-                        execute:  "$( ./shop.exe deliver $file )"
++                        execute:  "$( ./shop.exe deliver delivery.json )"
+                         tolerance { stderr_ignored: true }
+                         requirements: ["$p.conf.header_less_test", "$p.conf.execute", "$p.conf.choice_less", "$p.conf.app_defaults"] }
+     }
+diff --git a/hwut/support/demo/cpp/TEST/hwut.conf b/hwut/support/demo/cpp/TEST/hwut.conf
+index 913cd817..efea4faf 100644
+--- a/hwut/support/demo/cpp/TEST/hwut.conf
++++ b/hwut/support/demo/cpp/TEST/hwut.conf
+@@ -40,7 +40,7 @@ hwut {
+     apps {
+         "delivery.json" { title:    "Demo: a delivery note, given as data"
+                         build    { framework: "make", target: "%.exe" }
+-                        execute:  "$( ./delivery.exe deliver $file )"
++                        execute:  "$( ./delivery.exe deliver delivery.json )"
+                         tolerance { stderr_ignored: true }
+                         requirements: ["$p.conf.header_less_test", "$p.conf.execute", "$p.conf.choice_less", "$p.conf.app_defaults"] }
+     }
+diff --git a/hwut/support/demo/erlang/TEST/hwut.conf b/hwut/support/demo/erlang/TEST/hwut.conf
+index cb1f2500..4315c9d2 100644
+--- a/hwut/support/demo/erlang/TEST/hwut.conf
++++ b/hwut/support/demo/erlang/TEST/hwut.conf
+@@ -39,7 +39,7 @@ hwut {
+     #  A TEST WITHOUT A HEADER: its specification stands here.
+     apps {
+         "delivery.json" { title:    "Demo: a delivery note, given as data"
+-                        execute:  "$( escript shop.erl deliver $file )"
++                        execute:  "$( escript shop.erl deliver delivery.json )"
+                         tolerance { stderr_ignored: true }
+                         requirements: ["$p.conf.header_less_test", "$p.conf.execute", "$p.conf.choice_less", "$p.conf.app_defaults"] }
+     }
+diff --git a/hwut/support/demo/fortran/TEST/README.txt b/hwut/support/demo/fortran/TEST/README.txt
+index 1522d0cb..376fc209 100644
+--- a/hwut/support/demo/fortran/TEST/README.txt
++++ b/hwut/support/demo/fortran/TEST/README.txt
+@@ -12,7 +12,7 @@ directory can say, each thing shown once
+ The Python demonstration ('../../python/TEST'), choice for choice, in
+ Fortran 2018 (gfortran 13), with the Fortran port of the test support.
+ Every test application is a '.f90' whose header ('! @hwut { }') is its
+-whole configuration -- 'build { framework: "make" }' among it: hwut runs
++whole configuration -- 'build { framework: "make", target: "%.exe" }' among it: hwut runs
+ the 'Makefile' here, which builds '<stem>.exe' from the source and the
+ support modules it uses. 'hwut.conf' is what the directory says. A file's
+ comment says what each of its choices shows. Where a run is seeded by the
+diff --git a/hwut/support/demo/fortran/TEST/hwut.conf b/hwut/support/demo/fortran/TEST/hwut.conf
+index a747ed15..4584d005 100644
+--- a/hwut/support/demo/fortran/TEST/hwut.conf
++++ b/hwut/support/demo/fortran/TEST/hwut.conf
+@@ -39,7 +39,7 @@ hwut {
+     #  A TEST WITHOUT A HEADER: its specification stands here.
+     apps {
+         "delivery.json" { title:    "Demo: a delivery note, given as data"
+-                        execute:  "$( ./shop.exe deliver $file )"
++                        execute:  "$( ./shop.exe deliver delivery.json )"
+                         tolerance { stderr_ignored: true }
+                         requirements: ["$p.conf.header_less_test", "$p.conf.execute", "$p.conf.choice_less", "$p.conf.app_defaults"] }
+     }
+diff --git a/hwut/support/demo/go/TEST/hwut.conf b/hwut/support/demo/go/TEST/hwut.conf
+index e50892b1..e14543aa 100644
+--- a/hwut/support/demo/go/TEST/hwut.conf
++++ b/hwut/support/demo/go/TEST/hwut.conf
+@@ -41,7 +41,7 @@ hwut {
+     #  A TEST WITHOUT A HEADER: its specification stands here.
+     apps {
+         "delivery.json" { title:    "Demo: a delivery note, given as data"
+-                        execute:  "$( ./shop.exe deliver $file )"
++                        execute:  "$( ./shop.exe deliver delivery.json )"
+                         tolerance { stderr_ignored: true }
+                         requirements: ["$p.conf.header_less_test", "$p.conf.execute", "$p.conf.choice_less", "$p.conf.app_defaults"] }
+     }
+diff --git a/hwut/support/demo/guile/TEST/hwut.conf b/hwut/support/demo/guile/TEST/hwut.conf
+index 99cecd9f..c1352d53 100644
+--- a/hwut/support/demo/guile/TEST/hwut.conf
++++ b/hwut/support/demo/guile/TEST/hwut.conf
+@@ -35,7 +35,7 @@ hwut {
+     #  A TEST WITHOUT A HEADER: its specification stands here.
+     apps {
+         "delivery.json" { title:    "Demo: a delivery note, given as data"
+-                        execute:  "$( guile --no-auto-compile shop.scm deliver $file )"
++                        execute:  "$( guile --no-auto-compile shop.scm deliver delivery.json )"
+                         tolerance { stderr_ignored: true }
+                         requirements: ["$p.conf.header_less_test", "$p.conf.execute", "$p.conf.choice_less", "$p.conf.app_defaults"] }
+     }
+diff --git a/hwut/support/demo/haskell/TEST/hwut.conf b/hwut/support/demo/haskell/TEST/hwut.conf
+index 90f19f0e..78bedf9c 100644
+--- a/hwut/support/demo/haskell/TEST/hwut.conf
++++ b/hwut/support/demo/haskell/TEST/hwut.conf
+@@ -38,7 +38,7 @@ hwut {
+     #  A TEST WITHOUT A HEADER: its specification stands here.
+     apps {
+         "delivery.json" { title:    "Demo: a delivery note, given as data"
+-                        execute:  "$( ./shop.exe deliver $file )"
++                        execute:  "$( ./shop.exe deliver delivery.json )"
+                         tolerance { stderr_ignored: true }
+                         requirements: ["$p.conf.header_less_test", "$p.conf.execute", "$p.conf.choice_less", "$p.conf.app_defaults"] }
+     }
+diff --git a/hwut/support/demo/java/TEST/hwut.conf b/hwut/support/demo/java/TEST/hwut.conf
+index f8ffed68..aa7d24e5 100644
+--- a/hwut/support/demo/java/TEST/hwut.conf
++++ b/hwut/support/demo/java/TEST/hwut.conf
+@@ -41,7 +41,7 @@ hwut {
+     #  A TEST WITHOUT A HEADER: its specification stands here.
+     apps {
+         "delivery.json" { title:    "Demo: a delivery note, given as data"
+-                        execute:  "$( ./shop.exe deliver $file )"
++                        execute:  "$( ./shop.exe deliver delivery.json )"
+                         tolerance { stderr_ignored: true }
+                         requirements: ["$p.conf.header_less_test", "$p.conf.execute", "$p.conf.choice_less", "$p.conf.app_defaults"] }
+     }
+diff --git a/hwut/support/demo/node/TEST/hwut.conf b/hwut/support/demo/node/TEST/hwut.conf
+index 47f018cc..ac87d963 100644
+--- a/hwut/support/demo/node/TEST/hwut.conf
++++ b/hwut/support/demo/node/TEST/hwut.conf
+@@ -34,7 +34,7 @@ hwut {
+     #  A TEST WITHOUT A HEADER: its specification stands here.
+     apps {
+         "delivery.json" { title:    "Demo: a delivery note, given as data"
+-                        execute:  "$( node shop.js deliver $file )"
++                        execute:  "$( node shop.js deliver delivery.json )"
+                         tolerance { stderr_ignored: true }
+                         requirements: ["$p.conf.header_less_test", "$p.conf.execute", "$p.conf.choice_less", "$p.conf.app_defaults"] }
+     }
+diff --git a/hwut/support/demo/perl/TEST/hwut.conf b/hwut/support/demo/perl/TEST/hwut.conf
+index 7ed10261..23b3099a 100644
+--- a/hwut/support/demo/perl/TEST/hwut.conf
++++ b/hwut/support/demo/perl/TEST/hwut.conf
+@@ -33,7 +33,7 @@ hwut {
+     #  A TEST WITHOUT A HEADER: its specification stands here.
+     apps {
+         "delivery.json" { title:    "Demo: a delivery note, given as data"
+-                        execute:  "$( perl shop.pl deliver $file )"
++                        execute:  "$( perl shop.pl deliver delivery.json )"
+                         tolerance { stderr_ignored: true }
+                         requirements: ["$p.conf.header_less_test", "$p.conf.execute", "$p.conf.choice_less", "$p.conf.app_defaults"] }
+     }
+diff --git a/hwut/support/demo/powershell/TEST/hwut.conf b/hwut/support/demo/powershell/TEST/hwut.conf
+index da9acdf5..0acc4c02 100644
+--- a/hwut/support/demo/powershell/TEST/hwut.conf
++++ b/hwut/support/demo/powershell/TEST/hwut.conf
+@@ -36,7 +36,7 @@ hwut {
+     #  A TEST WITHOUT A HEADER: its specification stands here.
+     apps {
+         "delivery.json" { title:    "Demo: a delivery note, given as data"
+-                        execute:  "$( pwsh -NoProfile shop.ps1 deliver $file )"
++                        execute:  "$( pwsh -NoProfile shop.ps1 deliver delivery.json )"
+                         tolerance { stderr_ignored: true }
+                         requirements: ["$p.conf.header_less_test", "$p.conf.execute", "$p.conf.choice_less", "$p.conf.app_defaults"] }
+     }
+diff --git a/hwut/support/demo/prolog/TEST/hwut.conf b/hwut/support/demo/prolog/TEST/hwut.conf
+index b40296b3..92267646 100644
+--- a/hwut/support/demo/prolog/TEST/hwut.conf
++++ b/hwut/support/demo/prolog/TEST/hwut.conf
+@@ -35,7 +35,7 @@ hwut {
+     #  A TEST WITHOUT A HEADER: its specification stands here.
+     apps {
+         "delivery.json" { title:    "Demo: a delivery note, given as data"
+-                        execute:  "$( swipl shop.pro deliver $file )"
++                        execute:  "$( swipl shop.pro deliver delivery.json )"
+                         tolerance { stderr_ignored: true }
+                         requirements: ["$p.conf.header_less_test", "$p.conf.execute", "$p.conf.choice_less", "$p.conf.app_defaults"] }
+     }
+diff --git a/hwut/support/demo/python/TEST/hwut.conf b/hwut/support/demo/python/TEST/hwut.conf
+index 80e33dd8..79881d3e 100644
+--- a/hwut/support/demo/python/TEST/hwut.conf
++++ b/hwut/support/demo/python/TEST/hwut.conf
+@@ -33,7 +33,7 @@ hwut {
+     #  A TEST WITHOUT A HEADER: its specification stands here.
+     apps {
+         "delivery.json" { title:    "Demo: a delivery note, given as data"
+-                        execute:  "$( python3 shop.py deliver $file )"
++                        execute:  "$( python3 shop.py deliver delivery.json )"
+                         tolerance { stderr_ignored: true }
+                         requirements: ["$p.conf.header_less_test", "$p.conf.execute", "$p.conf.choice_less", "$p.conf.app_defaults"] }
+     }
+diff --git a/hwut/support/demo/rust/TEST/hwut.conf b/hwut/support/demo/rust/TEST/hwut.conf
+index c034ab05..1cef8ad2 100644
+--- a/hwut/support/demo/rust/TEST/hwut.conf
++++ b/hwut/support/demo/rust/TEST/hwut.conf
+@@ -37,7 +37,7 @@ hwut {
+     #  A TEST WITHOUT A HEADER: its specification stands here.
+     apps {
+         "delivery.json" { title:    "Demo: a delivery note, given as data"
+-                        execute:  "$( ./shop.exe deliver $file )"
++                        execute:  "$( ./shop.exe deliver delivery.json )"
+                         tolerance { stderr_ignored: true }
+                         requirements: ["$p.conf.header_less_test", "$p.conf.execute", "$p.conf.choice_less", "$p.conf.app_defaults"] }
+     }
+diff --git a/hwut/support/demo/verilog/TEST/hwut.conf b/hwut/support/demo/verilog/TEST/hwut.conf
+index 8784f3de..02b57042 100644
+--- a/hwut/support/demo/verilog/TEST/hwut.conf
++++ b/hwut/support/demo/verilog/TEST/hwut.conf
+@@ -41,7 +41,7 @@ hwut {
+     #  A TEST WITHOUT A HEADER: its specification stands here.
+     apps {
+         "delivery.json" { title:    "Demo: a delivery note, given as data"
+-                        execute:  "$( ./shop.exe deliver $file )"
++                        execute:  "$( ./shop.exe deliver delivery.json )"
+                         tolerance { stderr_ignored: true }
+                         requirements: ["$p.conf.header_less_test", "$p.conf.execute", "$p.conf.choice_less", "$p.conf.app_defaults"] }
+     }
+diff --git a/hwut/support/demo/vhdl/TEST/hwut.conf b/hwut/support/demo/vhdl/TEST/hwut.conf
+index 9ae05f51..c1662255 100644
+--- a/hwut/support/demo/vhdl/TEST/hwut.conf
++++ b/hwut/support/demo/vhdl/TEST/hwut.conf
+@@ -37,7 +37,7 @@ hwut {
+     #  A TEST WITHOUT A HEADER: its specification stands here.
+     apps {
+         "delivery.json" { title:    "Demo: a delivery note, given as data"
+-                        execute:  "$( ./shop.exe deliver $file )"
++                        execute:  "$( ./shop.exe deliver delivery.json )"
+                         tolerance { stderr_ignored: true }
+                         requirements: ["$p.conf.header_less_test", "$p.conf.execute", "$p.conf.choice_less", "$p.conf.app_defaults"] }
+     }
+diff --git a/hwut/support/remote/README.txt b/hwut/support/remote/README.txt
+index 30168448..0460d23f 100644
+--- a/hwut/support/remote/README.txt
++++ b/hwut/support/remote/README.txt
+@@ -414,9 +414,8 @@ KEYS -- closed; an unknown key is refused
+                            max10.conf flash uut.sof --image-id-file
+                            TMP/image_id" }
+ 
+-    A build makes its 'target' (default 'app'; o-48) and the test then runs
+-    THAT, unless 'execute' states the call (R-68): a Python writer states
+-    it. The build runs where the Makefile stands, in the test directory.
++    A build makes its 'target' and the test then runs THAT, unless 'execute'
++    states the call (R-68): a Python writer states it. The build runs where the Makefile stands, in the test directory.
+ 
+     'deploy' mirrors 'build': the short form is the scope with its one
+     principal key, deploy { flash: "$( <command> )" }; the scope also takes
+diff --git a/hwut/support/remote/iverilog/TEST/test-sim.py b/hwut/support/remote/iverilog/TEST/test-sim.py
+index aa68b4b8..4d5aec8f 100644
+--- a/hwut/support/remote/iverilog/TEST/test-sim.py
++++ b/hwut/support/remote/iverilog/TEST/test-sim.py
+@@ -2,9 +2,8 @@
+ #
+ # @hwut {
+ #     title:   "Adder in simulation"
+-#     choices: [ "adder" ]
+ #     build   { framework: "make", target: "TMP/uut.vvp" }
+-#     execute: "$( python3 test-sim.py )"
++#     choices { adder { execute: "$( python3 test-sim.py adder )" } }
+ # }
+ #
+ """SPDX-License: MIT; Project HWUT; (C) Frank-Rene Schaefer
+diff --git a/hwut/support/test_writing/python/README-hwucon.txt b/hwut/support/test_writing/python/README-hwucon.txt
+index f7e65c4e..68ce5922 100644
+--- a/hwut/support/test_writing/python/README-hwucon.txt
++++ b/hwut/support/test_writing/python/README-hwucon.txt
+@@ -67,7 +67,7 @@ grammar: 'hwut/hwucon/grammar.txt'.
+ 2  STRINGS CARRY QUOTES
+ ______________________________________________________________________________
+ 
+-    build:   "make"                choices: ["one", "two"]
++    title:   "parser"              choices: ["one", "two"]
+     pype:    "strip.pype"          app:     "sub/dir/test.py"
+ 
+ Real HOCON admits the unquoted string and pays for it: an unquoted value
