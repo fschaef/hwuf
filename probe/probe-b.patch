@@ -18,10 +18,10 @@ index 6ff03318..b7613bca 100644
 +README section 5.1a; RATIONALE R-113.
 diff --git a/hwut/adm/WORK/intend/68-one-variant.txt b/hwut/adm/WORK/intend/68-one-variant.txt
 new file mode 100644
-index 00000000..cafdabd6
+index 00000000..e8490456
 --- /dev/null
 +++ b/hwut/adm/WORK/intend/68-one-variant.txt
-@@ -0,0 +1,48 @@
+@@ -0,0 +1,51 @@
 +==============================================================================
 +intend/68-one-variant -- THE VARIANTS ARE HWUCON'S, 'variant_group' GOES
 +==============================================================================
@@ -44,7 +44,8 @@ index 00000000..cafdabd6
 +                                   unwrapper.py: '@' is content
 +  engine/orchestrator/run          adapter.py, dispatcher.py,
 +                                   coverage_dispatcher.py lose the merge
-+  services                         hwut.run, hwut.cov.run: '--variant'
++  services                         hwut.run, hwut.cov.run, hwut.play,
++                                   hwut.config.show: '--variant'
 +  support/demo                     17 README.txt naming the key
 +
 +------------------------------------------------------------------------------
@@ -69,13 +70,15 @@ index 00000000..cafdabd6
 +     anything runs.
 +  5. (r) A selected variant that applied nowhere is a NOTE, no refusal: a
 +     narrowed run may hold no section for it.
-+  6. (r) 'hwut.play' and 'hwut.config.show' read for no variant, as before.
++  6. 'hwut.play' and 'hwut.config.show' take '--variant' too ("ja bitte",
++     2026-12-23): a fault that shows under one variant alone can be looked
++     at. Every other face reads for none.
 diff --git a/hwut/adm/WORK/notes/68.txt b/hwut/adm/WORK/notes/68.txt
 new file mode 100644
-index 00000000..4bbb809d
+index 00000000..5039b357
 --- /dev/null
 +++ b/hwut/adm/WORK/notes/68.txt
-@@ -0,0 +1,36 @@
+@@ -0,0 +1,40 @@
 +==============================================================================
 +notes/68 -- intend/68: ONE VARIANT, HWUCON'S
 +==============================================================================
@@ -96,6 +99,7 @@ index 00000000..4bbb809d
 +  two choices with one call under a      refused, as without a variant
 +    variant: unseen
 +  a variant that changed nothing: unseen a NOTE at the end of the run
++  'hwut.play', 'hwut.config.show': none  '--variant' as in 'hwut.run'
 +
 +  In the tree 'variant_group' stood in pages alone, in no project's
 +  'setup.conf'.
@@ -106,6 +110,9 @@ index 00000000..4bbb809d
 +  A HEADER WHOSE LINES ALL BEGIN WITH '@' LOST IT: 'unwrapper' took the '@'
 +  for a part of the comment sign ('#     @OS.WINDOWS {' read 'OS.WINDOWS {').
 +  '@' ends the comment sign now.
++
++  ONE CASE, ONE RECORDING, for every variant, as before: 'hwut.accept' after a
++  play for 'OPT.O3' blesses that run's output for the case.
 +
 +------------------------------------------------------------------------------
 +3  STANDING NAMES
@@ -310,7 +317,7 @@ index eeb0c5d4..0579ef16 100644
                                              **reading)
      if fault_list:
 diff --git a/hwut/engine/orchestrator/exploration/RATIONALE.txt b/hwut/engine/orchestrator/exploration/RATIONALE.txt
-index bfc9d5cb..57a60f25 100644
+index bfc9d5cb..8e953311 100644
 --- a/hwut/engine/orchestrator/exploration/RATIONALE.txt
 +++ b/hwut/engine/orchestrator/exploration/RATIONALE.txt
 @@ -1414,6 +1414,7 @@ GRAVEYARD Discovery of 'OUT/' -- retired: no missing-file verdict, and
@@ -330,7 +337,7 @@ index bfc9d5cb..57a60f25 100644
  GRAVEYARD - '$target', a fourth word: a second symbol mechanism.
            - '{name~}', HWUCON naming the key of an enclosing entry: it
              would win back '$choice', which nothing used.
-@@ -3201,3 +3200,34 @@ PINNED    'exploration/TEST/test-target-stated.py', 'test-same-call.py',
+@@ -3201,3 +3200,36 @@ PINNED    'exploration/TEST/test-target-stated.py', 'test-same-call.py',
            'test-execute.py'; 'run/TEST/test-execute-per-choice.sh' reads
            what RAN; 'services/TEST/test-header-words.sh printed_call'.
  
@@ -358,7 +365,9 @@ index bfc9d5cb..57a60f25 100644
 +          that does not know it.
 +          The selection is a state of the process, not a parameter: every
 +          reading of a run is made for one selection.
-+          Faces other than 'hwut.run' and 'hwut.cov.run' read for none.
++          Faces other than 'hwut.run', 'hwut.cov.run', 'hwut.play' and
++          'hwut.config.show' read for none. A case has ONE recording,
++          whatever variant it was read for.
 +GRAVEYARD - Exchanging the target's name in the call, as under coverage
 +            (R-112, 8), for 'variant_group' too: a patch on the second
 +            mechanism.
@@ -366,7 +375,7 @@ index bfc9d5cb..57a60f25 100644
 +          'run/TEST/test-execute-per-choice.sh variant' reads what RAN.
 +
 diff --git a/hwut/engine/orchestrator/exploration/README.txt b/hwut/engine/orchestrator/exploration/README.txt
-index 1701078a..302c2d4f 100644
+index 1701078a..d7daee87 100644
 --- a/hwut/engine/orchestrator/exploration/README.txt
 +++ b/hwut/engine/orchestrator/exploration/README.txt
 @@ -573,32 +573,39 @@ root, the choice. A value taken from 'app_defaults' reports its provenance
@@ -405,8 +414,8 @@ index 1701078a..302c2d4f 100644
 +    choices { fast { execute: $"$( ./{build.target} --mode fast )" }
 +              slow { execute: $"$( ./{build.target} --mode slow )" } }
 +
-+'--variant=OPT.O3,LOAD.SLOW' of 'hwut.run' and 'hwut.cov.run' says what is
-+read. The adapted value stands where the general one stands, so every
++'--variant=OPT.O3,LOAD.SLOW' of 'hwut.run', 'hwut.cov.run', 'hwut.play' and
++'hwut.config.show' says what is read. The adapted value stands where the general one stands, so every
 +relation below names it: the call above starts './shop-O3.exe'.
  
 -    two alternatives of ONE group      REFUSED, naming the group
@@ -424,7 +433,7 @@ index 1701078a..302c2d4f 100644
 -qualifying.
 +The namespace 'OS' is hwut's: it selects this system itself. An inner
 +'HWUT_ROOT/setup.conf' declares its own; nothing above reaches it. Every
-+face but these two reads for no variant.
++other face reads for no variant.
  
  
  5.2  TARGETS
@@ -1503,10 +1512,10 @@ index 00e12809..aebae4a8 100644
      return tuple(found)
  
 diff --git a/hwut/engine/orchestrator/run/TEST/GOOD/test-execute-per-choice.sh--variant.txt b/hwut/engine/orchestrator/run/TEST/GOOD/test-execute-per-choice.sh--variant.txt
-index b03e0405..310dd8e8 100644
+index b03e0405..888095e4 100644
 --- a/hwut/engine/orchestrator/run/TEST/GOOD/test-execute-per-choice.sh--variant.txt
 +++ b/hwut/engine/orchestrator/run/TEST/GOOD/test-execute-per-choice.sh--variant.txt
-@@ -1,3 +1,7 @@
+@@ -1,3 +1,9 @@
 -RAN: variant
 -RAN: variant
 +== hwut.run
@@ -1514,6 +1523,8 @@ index b03e0405..310dd8e8 100644
 +RAN: test-p.exe 2
 +== hwut.run --variant=OPT.O3
 +RAN: test-p-O3.exe 1
++RAN: test-p-O3.exe 2
++== hwut.play --variant=OPT.O3 test-p.py b
 +RAN: test-p-O3.exe 2
  <hwut-end>
 diff --git a/hwut/engine/orchestrator/run/TEST/hwut.conf b/hwut/engine/orchestrator/run/TEST/hwut.conf
@@ -1529,7 +1540,7 @@ index ee505039..93d549a1 100644
              #  built of POSIX parts -- sh stand-ins for ssh, podman and
              #  uname, a sh that runs the commands sent
 diff --git a/hwut/engine/orchestrator/run/TEST/test-execute-per-choice.sh b/hwut/engine/orchestrator/run/TEST/test-execute-per-choice.sh
-index 982de3b0..17b96e95 100755
+index 982de3b0..56033384 100755
 --- a/hwut/engine/orchestrator/run/TEST/test-execute-per-choice.sh
 +++ b/hwut/engine/orchestrator/run/TEST/test-execute-per-choice.sh
 @@ -26,7 +26,9 @@
@@ -1555,7 +1566,7 @@ index 982de3b0..17b96e95 100755
  ran() {                 # what ran, in the order of the choices
      if [ -f TEST/ran.log ]; then sed 's/^/RAN: /' TEST/ran.log
      else echo "NOTHING RAN"; cat face.log; fi
-@@ -89,8 +96,18 @@ none)      page 'choices { a { execute: "$( python3 test-p.py own )" }
+@@ -89,8 +96,20 @@ none)      page 'choices { a { execute: "$( python3 test-p.py own )" }
  play)      page "$OWN"
             face hwut.services.lib.run.play test-p.py a
             face hwut.services.lib.run.play test-p.py b ;;
@@ -1572,11 +1583,13 @@ index 982de3b0..17b96e95 100755
 +           printf '%%-O3.exe: test-p.py\n\tcp test-p.py $@\n%%.exe: test-p.py\n\tcp test-p.py $@\n' > TEST/Makefile
 +           echo "== hwut.run";     face $RUN; ran; rm TEST/ran.log
 +           echo "== hwut.run --variant=OPT.O3"
-+           face $RUN --variant=OPT.O3 ;;
++           face $RUN --variant=OPT.O3; ran; rm TEST/ran.log
++           echo "== hwut.play --variant=OPT.O3 test-p.py b"
++           face hwut.services.lib.run.play --variant=OPT.O3 test-p.py b ;;
  percent)   page 'choices { a { execute: "$( python3 %.py --stem=% 5%% )" }
            b { execute: "$( python3 test-p.py plain )" } }'
             face $RUN ;;
-@@ -103,8 +120,7 @@ coverage-target)
+@@ -103,8 +122,7 @@ coverage-target)
             page 'build { framework: "make", target: "%.exe" }
  choices { a { execute: $"$( ./{build.target} --of {build.target} )" }
            b { execute: $"$( ./{build.target} --log=./{build.target}.log )" } }'
@@ -1796,6 +1809,48 @@ index a77d7d92..2181d57c 100644
                                   timing_f=timing_f,
                                   despite_stain_f=despite_stain_f,
                                   force_run_f=force_run_f,
+diff --git a/hwut/services/TEST/GOOD/test-config-show.py--help.txt b/hwut/services/TEST/GOOD/test-config-show.py--help.txt
+index 548bf2f4..9a92affe 100644
+--- a/hwut/services/TEST/GOOD/test-config-show.py--help.txt
++++ b/hwut/services/TEST/GOOD/test-config-show.py--help.txt
+@@ -6,7 +6,7 @@ $ hwut.config.show --help
+ 
+     USAGE
+         hwut.config.show [<source file>] [--no-default] [--provenance] [--gnu]
+-                         [-v|--verbose]
++                         [-v|--verbose] [--variant=<ns.name,...>]
+                          [--directory=<path>] | hwut.config.show --root-conf-template | hwut.config.show --get requirements.source
+                          [--directory=<path>]
+ 
+@@ -32,6 +32,9 @@ $ hwut.config.show --help
+                             file and the line it stands on
+         --gnu               name it in the GNU error format,
+                             'file:line:column', which an editor jumps to
++        --variant=<NS>.<NAME>[,...]
++                            the configuration as it reads for these variants:
++                            '--variant=OPT.O3' applies '@OPT.O3 { ... }'
+         --directory=<path>  the directory to read; the current one else
+         --get requirements.source
+                             one value: the absolute path of the file of
+diff --git a/hwut/services/TEST/GOOD/test-config-show.py--refused.txt b/hwut/services/TEST/GOOD/test-config-show.py--refused.txt
+index 06f08ef0..a44c6764 100644
+--- a/hwut/services/TEST/GOOD/test-config-show.py--refused.txt
++++ b/hwut/services/TEST/GOOD/test-config-show.py--refused.txt
+@@ -2,12 +2,12 @@
+ --- an unknown option ---
+ $ hwut.config.show --frobnicate
+     REFUSED: unknown option(s): --frobnicate
+-    usage: hwut.config.show [<source file>] [--no-default] [--provenance] [--gnu] [-v|--verbose] [--directory=<path>] | hwut.config.show --root-conf-template | hwut.config.show --get requirements.source [--directory=<path>]
++    usage: hwut.config.show [<source file>] [--no-default] [--provenance] [--gnu] [-v|--verbose] [--variant=<ns.name,...>] [--directory=<path>] | hwut.config.show --root-conf-template | hwut.config.show --get requirements.source [--directory=<path>]
+     [status 2]
+ 
+ --- two source files ---
+ $ hwut.config.show test-a.py test-b.py
+     REFUSED: 2 source files named; 'hwut.config.show' reads one, or the directory
+-    usage: hwut.config.show [<source file>] [--no-default] [--provenance] [--gnu] [-v|--verbose] [--directory=<path>] | hwut.config.show --root-conf-template | hwut.config.show --get requirements.source [--directory=<path>]
++    usage: hwut.config.show [<source file>] [--no-default] [--provenance] [--gnu] [-v|--verbose] [--variant=<ns.name,...>] [--directory=<path>] | hwut.config.show --root-conf-template | hwut.config.show --get requirements.source [--directory=<path>]
+     [status 2]
+ <hwut-end>
 diff --git a/hwut/services/TEST/GOOD/test-cov_run.py--output.txt b/hwut/services/TEST/GOOD/test-cov_run.py--output.txt
 index 44740ff5..0a5bd4b5 100644
 --- a/hwut/services/TEST/GOOD/test-cov_run.py--output.txt
@@ -1818,6 +1873,33 @@ index 44740ff5..0a5bd4b5 100644
      |                     [-v|--verbose|--plain|--quiet|--silent]
      |                     [--colour|--no-colour] [--show-timing] [--show-jobs]
      |                     [--show-details] [--no-failure-summary] [--brief]
+diff --git a/hwut/services/TEST/GOOD/test-play.sh--refused.txt b/hwut/services/TEST/GOOD/test-play.sh--refused.txt
+index 754236c8..56d8ac0b 100644
+--- a/hwut/services/TEST/GOOD/test-play.sh--refused.txt
++++ b/hwut/services/TEST/GOOD/test-play.sh--refused.txt
+@@ -21,6 +21,7 @@ STDERR {
+     usage: hwut.play <test-app> [<choice>] [--raw] [--pyped] [--stderr] [--plain]
+                      [--all] [-p <platform>]... [--exclude-platform <platform>]...
+                      [--exclude-local] [--ignore=<cap>]... [--directory=<path>]
++                     [--variant=<path>]
+ }
+ --- two words too many
+ STATUS: 2
+@@ -31,6 +32,7 @@ STDERR {
+     usage: hwut.play <test-app> [<choice>] [--raw] [--pyped] [--stderr] [--plain]
+                      [--all] [-p <platform>]... [--exclude-platform <platform>]...
+                      [--exclude-local] [--ignore=<cap>]... [--directory=<path>]
++                     [--variant=<path>]
+ }
+ --- no application named at all
+ STATUS: 2
+@@ -41,5 +43,6 @@ STDERR {
+     usage: hwut.play <test-app> [<choice>] [--raw] [--pyped] [--stderr] [--plain]
+                      [--all] [-p <platform>]... [--exclude-platform <platform>]...
+                      [--exclude-local] [--ignore=<cap>]... [--directory=<path>]
++                     [--variant=<path>]
+ }
+ <hwut-end>
 diff --git a/hwut/services/lib/accept/keep.py b/hwut/services/lib/accept/keep.py
 index 4a9cf1a2..33155393 100644
 --- a/hwut/services/lib/accept/keep.py
@@ -1841,6 +1923,151 @@ index 4a9cf1a2..33155393 100644
      if spec is None or fault_list:
          return "the header would not read (%s)" % (
                     fault_list[0].message if fault_list else "no header")
+diff --git a/hwut/services/lib/config/TEST/GOOD/test-show.sh--variant.txt b/hwut/services/lib/config/TEST/GOOD/test-show.sh--variant.txt
+new file mode 100644
+index 00000000..a170abcb
+--- /dev/null
++++ b/hwut/services/lib/config/TEST/GOOD/test-show.sh--variant.txt
+@@ -0,0 +1,13 @@
++--- 
++    target: "%.exe"                       # test-v.c:2  => "test-v.exe"
++    execute: "$( ./%.exe 1 )"         # test-v.c:4  $"$( ./{build.target} 1 )"  => "$( ./test-v.exe 1 )"
++--- --variant=OPT.O3
++    target: "%-O3.exe"                    # test-v.c:3  => "test-v-O3.exe"
++    execute: "$( ./%-O3.exe 1 )"      # test-v.c:4  $"$( ./{build.target} 1 )"  => "$( ./test-v-O3.exe 1 )"
++--- --variant=OPT.O0
++    target: "%.exe"                       # test-v.c:2  => "test-v.exe"
++    execute: "$( ./%.exe 1 )"         # test-v.c:4  $"$( ./{build.target} 1 )"  => "$( ./test-v.exe 1 )"
++    NOTE: no section applied for variant(s) OPT.O0
++--- --variant=OPT.O9
++    REFUSED: no variant 'OPT.O9' is declared; 'HWUT_ROOT/setup.conf' declares OPT.O0, OPT.O3
++<hwut-end>
+diff --git a/hwut/services/lib/config/TEST/test-show.sh b/hwut/services/lib/config/TEST/test-show.sh
+index ddca82a8..39bd1b47 100755
+--- a/hwut/services/lib/config/TEST/test-show.sh
++++ b/hwut/services/lib/config/TEST/test-show.sh
+@@ -6,6 +6,7 @@
+ #     choices {
+ #         app_defaults { requirements: ["services.lib.config.show_defaults_merged"] }
+ #         provenance   { requirements: ["services.lib.config.show_provenance"] }
++#         variant      { requirements: ["engine.orchestrator.exploration.variant_selected"] }
+ #         stray        { requirements: ["services.lib.config.stray_parameter_refused"] }
+ #     }
+ # }
+@@ -21,6 +22,10 @@
+ #              whitespace; 'a', with no conf of its own, the root's alone.
+ # provenance   every value names the file it stands in: the root's as
+ #              'HWUT_ROOT/setup.conf:<n>', the directory's as 'hwut.conf:<n>'.
++# variant      '--variant=OPT.O3' shows the configuration as it reads for
++#              that variant, each value naming its place, the section's
++#              included; a name nobody declares is refused, one that
++#              applies nowhere is noted.
+ # stray        a test parameter written directly under 'hwut { }' in a
+ #              conf -- outside 'app_defaults' -- is REFUSED by name, not
+ #              silently dropped.
+@@ -60,6 +65,20 @@ provenance)
+     echo "--- b, each value naming its file"
+     leaves b/TEST/test-x.sh --provenance
+     ;;
++variant)
++    sed -i.old '1i variants [ @OPT [ O0, O3 ] ]' HWUT_ROOT/setup.conf
++    cat > a/TEST/test-v.c <<'EOF'
++/* @hwut { title: "V"
++ *     build { framework: "make", target: "%.exe"
++ *             @OPT.O3 { target: "%-O3.exe" } }
++ *     choices { a { execute: $"$( ./{build.target} 1 )" } } } */
++EOF
++    for option in "" --variant=OPT.O3 --variant=OPT.O0 --variant=OPT.O9; do
++        echo "--- $option"
++        $SHOW a/TEST/test-v.c --no-default --provenance $option 2>&1 \
++            | grep -E "target|execute|NOTE|REFUSED" | sed 's/^ */    /'
++    done
++    ;;
+ stray)
+     printf 'hwut {\n    tolerance { whitespace: false }\n}\n' > a/TEST/hwut.conf
+     echo "--- a test parameter directly under 'hwut { }' in a conf"
+diff --git a/hwut/services/lib/config/show.py b/hwut/services/lib/config/show.py
+index ef6ccd9d..a83858f9 100644
+--- a/hwut/services/lib/config/show.py
++++ b/hwut/services/lib/config/show.py
+@@ -12,6 +12,8 @@ PURPOSE: THE 'hwut.config.show' COMMAND LINE -- what the framework READ. It
+     --no-default                drop every value nobody stated
+     --provenance                name the place of every stated value
+     --gnu                       name it as 'file:line:column'
++    --variant=<NS>.<NAME>[,...] the configuration as it reads for these
++                                variants
+     --directory=<path>          where to read; the current one else
+     --root-conf-template        the 'HWUT_ROOT/setup.conf' the boundary face
+                                 would write -- the language table
+@@ -43,6 +45,8 @@ from   hwut.engine.orchestrator.exploration.tree_explorer \
+ from ....engine.orchestrator.plan.label import STANDARD_LABEL
+ from ..labels import _file
+ from hwut.auxiliary.shown_path import shown_path
++from ....auxiliary.command import (variants_selected, variants_idle_note,
++                                    VariantRefused)
+ from ....engine.bookkeeper.api import (Bookkeeper,
+                                                               TestIdFault)
+ from   ..._exit                                       import E_ExitCode
+@@ -50,7 +54,8 @@ from   ..._target                                     import entered
+ 
+ 
+ USAGE = "usage: hwut.config.show [<source file>] [--no-default] " \
+-        "[--provenance] [--gnu] [-v|--verbose] [--directory=<path>] | " \
++        "[--provenance] [--gnu] [-v|--verbose] " \
++        "[--variant=<ns.name,...>] [--directory=<path>] | " \
+         "hwut.config.show --root-conf-template | " \
+         "hwut.config.show --get requirements.source [--directory=<path>]"
+ 
+@@ -77,6 +82,9 @@ OPTIONS
+                         file and the line it stands on
+     --gnu               name it in the GNU error format,
+                         'file:line:column', which an editor jumps to
++    --variant=<NS>.<NAME>[,...]
++                        the configuration as it reads for these variants:
++                        '--variant=OPT.O3' applies '@OPT.O3 { ... }'
+     --directory=<path>  the directory to read; the current one else
+     --get requirements.source
+                         one value: the absolute path of the file of
+@@ -255,11 +263,14 @@ def main(argv=None, write=None):
+         return got(argv, write)
+ 
+     directory  = "."
++    variant    = ""
+     option_set = set()
+     name_list  = []
+     for argument in argv:
+         if argument.startswith("--directory="):
+             directory = argument[len("--directory="):]
++        elif argument.startswith("--variant="):
++            variant = argument[len("--variant="):]
+         elif argument.startswith("-"):
+             option_set.add(argument)
+         else:
+@@ -282,6 +293,15 @@ def main(argv=None, write=None):
+         write(USAGE)
+         return E_ExitCode.REFUSED
+ 
++    #  THE VARIANTS FIRST: every reading from here on is made for them
++    #  (intend/68).
++    try:
++        variants_selected(variant, directory)
++    except VariantRefused as refusal:
++        write("REFUSED: %s" % refusal)
++        write(USAGE)
++        return E_ExitCode.REFUSED
++
+     if "--show-ids" in option_set:
+         return show_register(directory, write)
+ 
+@@ -302,6 +322,8 @@ def main(argv=None, write=None):
+         write(str(fault))
+     if text:
+         write(text)
++    note = variants_idle_note()
++    if note is not None: write(note)
+     label_line_tuple, label_fault = labels_line_tuple(
+         directory, name_list[0] if name_list else None)
+     if label_fault is not None:
 diff --git a/hwut/services/lib/cov/run.py b/hwut/services/lib/cov/run.py
 index 930ac6fc..aae6f353 100644
 --- a/hwut/services/lib/cov/run.py
@@ -1915,6 +2142,73 @@ index 418fd9c7..ed9ee278 100644
          except (OSError, UnicodeDecodeError):
              return True
          return spec is None
+diff --git a/hwut/services/lib/run/play.py b/hwut/services/lib/run/play.py
+index 171b1550..2594562b 100644
+--- a/hwut/services/lib/run/play.py
++++ b/hwut/services/lib/run/play.py
+@@ -66,6 +66,10 @@ that name several cases are refused rather than guessed at -- but an
+ application with several choices, named without one, is ASKED for on
+ the terminal: a short menu, answered by index or name (E-189).
+ 
++'--variant=OPT.O3' plays the case as the configuration reads for that
++variant (exploration README 5.1a), and records THAT run: the case has one
++recording, whatever it was read for.
++
+ RECORD, LOOK, BLESS. 'hwut.play' and 'hwut.run' are the only faces
+ that run a test. 'hwut.diff', 'hwut.merge' and 'hwut.accept' read the
+ recording and run nothing -- so what is blessed is what was seen:
+@@ -117,6 +121,8 @@ from ....engine.orchestrator.plan.wish import (PLATFORM_HELP,
+                                                            with_targets)
+ from ....auxiliary.directory_mutex import (DirectoryBusy,
+                                                            MkdirMutex)
++from ....auxiliary.command import (variants_selected, variants_idle_note,
++                                    VariantRefused)
+ from ..._exit import E_ExitCode
+ from ..._target import entered
+ from .diff import reading_view
+@@ -141,7 +147,8 @@ PARSER = face_parser("hwut.play", "Run one choice now and show it.",
+ for _name in ("--raw", "--pyped", "--stderr", "--plain", "--all"):
+     PARSER.add_argument(_name, action="store_true")
+ PARSER.add_argument("--directory", default=None)
+-ARG_DB = {"--directory": True}
++PARSER.add_argument("--variant", default="", metavar="NS.NAME,...")
++ARG_DB = {"--directory": True, "--variant": True}
+ USAGE  = usage_of(PARSER, ARG_DB)
+ 
+ #  THE REGION BANNER. One shape wherever a stream is named, so a
+@@ -253,6 +260,14 @@ def main(argv=None, write=None):
+     found = entered(word_list, directory, write, USAGE)
+     if found is None: return E_ExitCode.REFUSED
+     directory, word_list = found
++    #  THE VARIANTS FIRST: every reading from here on is made for them
++    #  (intend/68), as 'hwut.run' does it.
++    try:
++        variants_selected(arguments.variant, directory)
++    except VariantRefused as refusal:
++        write("REFUSED: %s" % refusal)
++        write(USAGE)
++        return E_ExitCode.REFUSED
+     #  WHERE THE PLAY RUNS (spec/42; ruled 2026-11-03: "yes to play"): the
+     #  bubble governing the directory is decided as 'hwut.run' decides it.
+     elsewhere = _decided_elsewhere(directory, wish, arguments, word_list,
+@@ -280,6 +295,8 @@ def main(argv=None, write=None):
+         write("REFUSED: %s" % error)
+         return E_ExitCode.REFUSED
+     for line in found.warning_tuple: write(line)
++    note = variants_idle_note()
++    if note is not None: write(note)
+     result = found.result_db["."]
+     if not _faults_spare(found.fault_tuple, result.app_set, (source_file,),
+                          write):
+@@ -510,6 +527,8 @@ def _play_all(directory, wish, word_list, plain_f, stderr_f, raw_f,
+         write("REFUSED: %s" % error)
+         return E_ExitCode.REFUSED
+     for line in found.warning_tuple: write(line)
++    note = variants_idle_note()
++    if note is not None: write(note)
+     result = found.result_db["."]
+     if not _faults_spare(found.fault_tuple, result.app_set, (), write):
+         return E_ExitCode.FAULT
 diff --git a/hwut/services/run.py b/hwut/services/run.py
 index 2ea23151..5450c38e 100644
 --- a/hwut/services/run.py
