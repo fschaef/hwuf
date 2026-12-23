@@ -1,0 +1,1 @@
+FAILURES cases=0 groups=0

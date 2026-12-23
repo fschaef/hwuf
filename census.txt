@@ -1,0 +1,421 @@
+NOTE  adm/TEST: 4 case(s) not run on this system -- '@OS.WINDOWS { skip }' in hwut.conf
+DIR  adm/TEST                                                                 
+NOTE  the selection is empty: no test case answers the wish
+NOTE  adm/packaging/TEST: 2 case(s) not run on this system -- '@OS.WINDOWS { skip }' in hwut.conf
+DIR  adm/packaging/TEST                                                       
+NOTE  the selection is empty: no test case answers the wish
+DIR  bin/TEST                                                                 
+NOTE  the selection is empty: no test case answers the wish
+DIR  engine/bookkeeper/TEST                                                   
+NOTE  the selection is empty: no test case answers the wish
+DIR  engine/bookkeeper/test_run_info/TEST                                     
+NOTE  the selection is empty: no test case answers the wish
+DIR  engine/compare/TEST                                                      
+NOTE  the selection is empty: no test case answers the wish
+DIR  engine/compare/core/edit_operations/TEST                                 
+NOTE  the selection is empty: no test case answers the wish
+DIR  engine/compare/engine/TEST                                               
+NOTE  the selection is empty: no test case answers the wish
+DIR  engine/compare/feeder/TEST                                               
+NOTE  the selection is empty: no test case answers the wish
+DIR  engine/compare/reading/TEST                                              
+NOTE  the selection is empty: no test case answers the wish
+DIR  engine/compare/region/potpourri/TEST                                     
+NOTE  the selection is empty: no test case answers the wish
+DIR  engine/compare/region/potpourri/solver/TEST                              
+NOTE  the selection is empty: no test case answers the wish
+DIR  engine/configuration/TEST                                                
+NOTE  the selection is empty: no test case answers the wish
+DIR  engine/coverage/TEST                                                     
+NOTE  the selection is empty: no test case answers the wish
+DIR  engine/coverage/database/TEST                                            
+NOTE  the selection is empty: no test case answers the wish
+DIR  engine/coverage/readers/TEST                                             
+NOTE  the selection is empty: no test case answers the wish
+DIR  engine/display/TEST                                                      
+NOTE  the selection is empty: no test case answers the wish
+DIR  engine/operations/TEST                                                   
+NOTE  the selection is empty: no test case answers the wish
+DIR  engine/operations/consume/TEST                                           
+NOTE  the selection is empty: no test case answers the wish
+DIR  engine/operations/interaction/TEST                                       
+NOTE  the selection is empty: no test case answers the wish
+DIR  engine/operations/run/TEST                                               
+NOTE  the selection is empty: no test case answers the wish
+DIR  engine/orchestrator/plan/TEST                                            
+NOTE  the selection is empty: no test case answers the wish
+DIR  engine/orchestrator/scheduler/TEST                                       
+NOTE  the selection is empty: no test case answers the wish
+NOTE  engine/platforms/TEST: 2 case(s) not run on this system -- '@OS.WINDOWS { skip }' in hwut.conf
+DIR  engine/platforms/TEST                                                    
+NOTE  the selection is empty: no test case answers the wish
+NOTE  engine/procsitter/TEST: 1 case(s) not run on this system -- '@OS.WINDOWS { skip }' in hwut.conf
+DIR  engine/procsitter/TEST                                                   
+NOTE  the selection is empty: no test case answers the wish
+DIR  engine/protocol/TEST                                                     
+NOTE  the selection is empty: no test case answers the wish
+DIR  hwucon/TEST                                                              
+NOTE  the selection is empty: no test case answers the wish
+DIR  services/lib/labels/TEST                                                 
+NOTE  the selection is empty: no test case answers the wish
+DIR  services/lib/pype/TEST                                                   
+NOTE  the selection is empty: no test case answers the wish
+NOTE  services/lib/support/TEST: 11 case(s) not run on this system -- '@OS.WINDOWS { skip }' in hwut.conf
+DIR  services/lib/support/TEST                                                
+NOTE  the selection is empty: no test case answers the wish
+DIR  services/lib/viewers/keyed/TEST                                          
+NOTE  the selection is empty: no test case answers the wish
+NOTE  support/demo/bash/TEST: 4 case(s) not run on this system -- '@OS.WINDOWS { skip }' in hwut.conf
+DIR  support/demo/bash/TEST                                                   
+NOTE  the selection is empty: no test case answers the wish
+DIR  support/demo/c/TEST                                                      
+NOTE  the selection is empty: no test case answers the wish
+DIR  support/demo/cpp/TEST                                                    
+NOTE  the selection is empty: no test case answers the wish
+DIR  support/demo/erlang/TEST                                                 
+NOTE  the selection is empty: no test case answers the wish
+DIR  support/demo/fortran/TEST                                                
+NOTE  the selection is empty: no test case answers the wish
+DIR  support/demo/go/TEST                                                     
+NOTE  the selection is empty: no test case answers the wish
+DIR  support/demo/guile/TEST                                                  
+NOTE  the selection is empty: no test case answers the wish
+DIR  support/demo/haskell/TEST                                                
+NOTE  the selection is empty: no test case answers the wish
+DIR  support/demo/java/TEST                                                   
+NOTE  the selection is empty: no test case answers the wish
+DIR  support/demo/node/TEST                                                   
+NOTE  the selection is empty: no test case answers the wish
+DIR  support/demo/perl/TEST                                                   
+NOTE  the selection is empty: no test case answers the wish
+DIR  support/demo/powershell/TEST                                             
+NOTE  the selection is empty: no test case answers the wish
+DIR  support/demo/prolog/TEST                                                 
+NOTE  the selection is empty: no test case answers the wish
+DIR  support/demo/python/TEST                                                 
+NOTE  the selection is empty: no test case answers the wish
+DIR  support/demo/python-vterm/TEST                                           
+NOTE  the selection is empty: no test case answers the wish
+DIR  support/demo/rust/TEST                                                   
+NOTE  the selection is empty: no test case answers the wish
+DIR  support/demo/verilog/TEST                                                
+NOTE  the selection is empty: no test case answers the wish
+DIR  support/demo/vhdl/TEST                                                   
+NOTE  the selection is empty: no test case answers the wish
+DIR  support/remote/iverilog/TEST                                             
+NOTE  the selection is empty: no test case answers the wish
+NOTE  support/remote/model/TEST: 4 case(s) not run on this system -- '@OS.WINDOWS { skip }' in hwut.conf
+DIR  support/remote/model/TEST                                                
+NOTE  the selection is empty: no test case answers the wish
+DIR  support/test_writing/bash/TEST                                           
+NOTE  the selection is empty: no test case answers the wish
+DIR  support/test_writing/c/TEST                                              
+NOTE  the selection is empty: no test case answers the wish
+DIR  support/test_writing/cpp/TEST                                            
+NOTE  the selection is empty: no test case answers the wish
+DIR  support/test_writing/erlang/TEST                                         
+NOTE  the selection is empty: no test case answers the wish
+DIR  support/test_writing/fortran/TEST                                        
+NOTE  the selection is empty: no test case answers the wish
+DIR  support/test_writing/go/TEST                                             
+NOTE  the selection is empty: no test case answers the wish
+DIR  support/test_writing/guile/TEST                                          
+NOTE  the selection is empty: no test case answers the wish
+DIR  support/test_writing/haskell/TEST                                        
+NOTE  the selection is empty: no test case answers the wish
+DIR  support/test_writing/java/TEST                                           
+NOTE  the selection is empty: no test case answers the wish
+DIR  support/test_writing/node/TEST                                           
+NOTE  the selection is empty: no test case answers the wish
+DIR  support/test_writing/perl/TEST                                           
+NOTE  the selection is empty: no test case answers the wish
+DIR  support/test_writing/powershell/TEST                                     
+NOTE  the selection is empty: no test case answers the wish
+DIR  support/test_writing/prolog/TEST                                         
+NOTE  the selection is empty: no test case answers the wish
+DIR  support/test_writing/python/TEST                                         
+NOTE  the selection is empty: no test case answers the wish
+DIR  support/test_writing/rust/TEST                                           
+NOTE  the selection is empty: no test case answers the wish
+DIR  support/test_writing/verilog/TEST                                        
+NOTE  the selection is empty: no test case answers the wish
+DIR  support/test_writing/vhdl/TEST                                           
+NOTE  the selection is empty: no test case answers the wish
+DIR  auxiliary/TEST                                                           
+START test-command.py  env                                                 ||1
+      :                refused                                             ||2
+      :                resolve                                             ||3
+      :                systems                                             ||4
+END   :                resolve ..................................... [OK]  ||3
+START :                words                                               ||4
+END   :                env ......................................... [OK]  ||3
+DIR  engine/orchestrator/exploration/TEST                                     
+START test-namespace.py                                                    ||4
+DIR  auxiliary/TEST                                                           
+END   test-command.py  refused ..................................... [OK]  ||3
+DIR  engine/orchestrator/exploration/TEST                                     
+START test-variant.py  declared                                            ||4
+DIR  auxiliary/TEST                                                           
+END   test-command.py  systems ..................................... [OK]  ||3
+DIR  engine/orchestrator/exploration/TEST                                     
+START test-variant.py  refused                                             ||4
+DIR  auxiliary/TEST                                                           
+END   test-command.py  words ....................................... [OK]  ||3
+DIR  engine/orchestrator/exploration/TEST                                     
+START test-variant.py  selected                                            ||4
+END   :                declared .................................... [OK]  ||3
+START :                vocabulary                                          ||4
+END   :                refused ..................................... [OK]  ||3
+NOTE  engine/orchestrator/run/TEST: 37 case(s) not run on this system -- '@OS.WINDOWS { skip }' in hwut.conf
+DIR  engine/orchestrator/run/TEST                                             
+START test-execute-per-choice.sh  none                                     ||4
+DIR  engine/orchestrator/exploration/TEST                                     
+END   test-variant.py  selected .................................... [OK]  ||3
+DIR  engine/orchestrator/run/TEST                                             
+START test-execute-per-choice.sh  own                                      ||4
+DIR  engine/orchestrator/exploration/TEST                                     
+END   test-variant.py  vocabulary .................................. [OK]  ||3
+DIR  engine/orchestrator/run/TEST                                             
+START test-execute-per-choice.sh  percent                                  ||4
+DIR  engine/orchestrator/exploration/TEST                                     
+END   test-namespace.py ............................................ [OK]  ||3
+DIR  engine/orchestrator/run/TEST                                             
+START test-execute-per-choice.sh  play                                     ||4
+END   :                           none ............................. [OK]  ||3
+START :                           root                                     ||4
+END   :                           own .............................. [OK]  ||3
+NOTE  services/TEST: 22 case(s) not run on this system -- '@OS.WINDOWS { skip }' in hwut.conf
+DIR  services/TEST                                                            
+START test-cmdline.py  case                                                ||4
+DIR  engine/orchestrator/run/TEST                                             
+END   test-execute-per-choice.sh  percent .......................... [OK]  ||3
+DIR  services/TEST                                                            
+START test-cmdline.py  completion                                          ||4
+END   :                case ........................................ [OK]  ||3
+START :                faces                                               ||4
+END   :                completion .................................. [OK]  ||3
+START :                listed                                              ||4
+END   :                listed ...................................... [OK]  ||3
+START :                parser                                              ||4
+DIR  engine/orchestrator/run/TEST                                             
+END   test-execute-per-choice.sh  root ............................. [OK]  ||3
+DIR  services/TEST                                                            
+START test-cmdline.py  phantom                                             ||4
+END   :                parser ...................................... [OK]  ||3
+START :                prefix                                              ||4
+END   :                phantom ..................................... [OK]  ||3
+START :                threshold                                           ||4
+DIR  engine/orchestrator/run/TEST                                             
+END   test-execute-per-choice.sh  play ............................. [OK]  ||3
+NOTE  REGISTERED test-execute-per-choice.sh none: a nominal stands and the register had no entry -- accepted outside the book (E-41)
+NOTE  REGISTERED test-execute-per-choice.sh own: a nominal stands and the register had no entry -- accepted outside the book (E-41)
+NOTE  REGISTERED test-execute-per-choice.sh percent: a nominal stands and the register had no entry -- accepted outside the book (E-41)
+NOTE  REGISTERED test-execute-per-choice.sh root: a nominal stands and the register had no entry -- accepted outside the book (E-41)
+NOTE  REGISTERED test-execute-per-choice.sh play: a nominal stands and the register had no entry -- accepted outside the book (E-41)
+DIR  services/TEST                                                            
+START test-config-show.py  above                                           ||4
+END   test-cmdline.py  prefix ...................................... [OK]  ||3
+START test-cov_run.py  config                                              ||4
+END   test-cmdline.py  threshold ................................... [OK]  ||3
+START test-machine-contract.sh  about                                      ||4
+END   test-config-show.py  above ................................... [OK]  ||3
+START :                    directory                                       ||4
+END   :                    directory ............................... [OK]  ||3
+START :                    faults                                          ||4
+END   :                    faults .................................. [OK]  ||3
+START :                    file                                            ||4
+END   :                    file .................................... [OK]  ||3
+START :                    help                                            ||4
+END   test-machine-contract.sh  about .............................. [OK]  ||3
+START :                         affected                                   ||4
+END   test-config-show.py  help .................................... [OK]  ||3
+START :                    labels                                          ||4
+END   :                    labels .................................. [OK]  ||3
+START :                    made                                            ||4
+END   :                    made .................................... [OK]  ||3
+START :                    refused                                         ||4
+END   :                    refused ................................. [OK]  ||3
+START test-machine-contract.sh  no-terminal                                ||4
+END   test-cov_run.py  config ...................................... [OK]  ||3
+START :                deviation                                           ||4
+END   test-cmdline.py  faces ....................................... [OK]  ||3
+START test-machine-contract.sh  query-exit                                 ||4
+END   :                         affected ........................... [OK]  ||3
+START :                         streams                                    ||4
+END   test-cov_run.py  deviation ................................... [OK]  ||3
+START :                door                                                ||4
+END   :                door ........................................ [OK]  ||3
+START :                gcov                                                ||4
+END   test-machine-contract.sh  no-terminal ........................ [OK]  ||3
+START :                         structure                                  ||4
+END   :                         query-exit ......................... [OK]  ||3
+START :                         words                                      ||4
+END   test-cov_run.py  gcov ........................................ [OK]  ||3
+START :                output                                              ||4
+END   test-machine-contract.sh  streams ............................ [OK]  ||3
+START test-play.sh  build                                                  ||4
+END   :             build .......................................... [OK]  ||3
+START :             pyped                                                  ||4
+END   test-cov_run.py  output ...................................... [OK]  ||3
+START :                real                                                ||4
+END   test-machine-contract.sh  words .............................. [OK]  ||3
+START test-play.sh  reading                                                ||4
+END   test-cov_run.py  real ........................................ [OK]  ||3
+START :                run                                                 ||4
+END   test-play.sh  pyped .......................................... [OK]  ||3
+START :             refused                                                ||4
+END   :             reading ........................................ [OK]  ||3
+START :             silent                                                 ||4
+END   test-cov_run.py  run ......................................... [OK]  ||3
+START :                stage                                               ||4
+END   :                stage ....................................... [OK]  ||3
+START :                trace                                               ||4
+END   test-play.sh  silent ......................................... [OK]  ||3
+START :             solo                                                   ||4
+END   :             refused ........................................ [OK]  ||3
+START :             stderr                                                 ||4
+END   test-machine-contract.sh  structure .......................... [OK]  ||3
+START test-play.sh  why                                                    ||4
+END   test-cov_run.py  trace ....................................... [OK]  ||3
+START :                unmeasurable                                        ||4
+END   test-play.sh  solo ........................................... [OK]  ||3
+DIR  services/lib/config/TEST                                                 
+START test-show.sh  app_defaults                                           ||4
+DIR  services/TEST                                                            
+END   test-play.sh  stderr ......................................... [OK]  ||3
+DIR  services/lib/config/TEST                                                 
+START test-show.sh  provenance                                             ||4
+DIR  services/TEST                                                            
+END   test-play.sh  why ............................................ [OK]  ||3
+DIR  services/lib/config/TEST                                                 
+START test-show.sh  stray                                                  ||4
+END   :             provenance ..................................... [OK]  ||3
+START :             variant                                                ||4
+END   :             app_defaults ................................... [OK]  ||3
+DIR  services/lib/features/TEST                                               
+START test-faces.py  db                                                    ||4
+DIR  services/TEST                                                            
+END   test-cov_run.py  unmeasurable ................................ [OK]  ||3
+DIR  services/lib/features/TEST                                               
+END   test-faces.py  db ............................................ [OK]  ||2
+START :              label                                                 ||3
+      :              links                                                 ||4
+DIR  services/lib/config/TEST                                                 
+END   test-show.sh  stray .......................................... [OK]  ||3
+DIR  services/lib/features/TEST                                               
+START test-faces.py  old                                                   ||4
+END   :              label ......................................... [OK]  ||3
+START :              rename                                                ||4
+END   :              rename ........................................ [OK]  ||3
+START :              report                                                ||4
+DIR  services/lib/config/TEST                                                 
+END   test-show.sh  variant ........................................ [OK]  ||3
+NOTE  REGISTERED test-show.sh variant: a nominal stands and the register had no entry -- accepted outside the book (E-41)
+DIR  services/lib/features/TEST                                               
+START test-faces.py  sanitize                                              ||4
+END   :              report ........................................ [OK]  ||3
+      :              links ......................................... [OK]  ||2
+      :              old ........................................... [OK]  ||1
+      :              sanitize ...................................... [OK]  ||0
+
+==============================================================================
+DIRECTORIES                                            67 ok, 0 fail, 00:00:41
+------------------------------------------------------------------------------
+   +---. adm
+   |   +--- TEST . . . . . . . . . . . . . . . . . . . . .       [OK]      0/0
+   |   '--- packaging/TEST . . . . . . . . . . . . . . . .       [OK]      0/0
+   +--- auxiliary/TEST . . . . . . . . . . . . . . . . . .       [OK]      5/5
+   +--- bin/TEST . . . . . . . . . . . . . . . . . . . . .       [OK]      0/0
+   +---. engine
+   |   +---. bookkeeper
+   |   |   +--- TEST . . . . . . . . . . . . . . . . . . .       [OK]      0/0
+   |   |   '--- test_run_info/TEST . . . . . . . . . . . .       [OK]      0/0
+   |   +---. compare
+   |   |   +--- TEST . . . . . . . . . . . . . . . . . . .       [OK]      0/0
+   |   |   +--- core/edit_operations/TEST . . . . . . . . .      [OK]      0/0
+   |   |   +--- engine/TEST . . . . . . . . . . . . . . . .      [OK]      0/0
+   |   |   +--- feeder/TEST . . . . . . . . . . . . . . . .      [OK]      0/0
+   |   |   +--- reading/TEST . . . . . . . . . . . . . . .       [OK]      0/0
+   |   |   '---. region/potpourri
+   |   |       +--- TEST . . . . . . . . . . . . . . . . .       [OK]      0/0
+   |   |       '--- solver/TEST . . . . . . . . . . . . . .      [OK]      0/0
+   |   +--- configuration/TEST . . . . . . . . . . . . . .       [OK]      0/0
+   |   +---. coverage
+   |   |   +--- TEST . . . . . . . . . . . . . . . . . . .       [OK]      0/0
+   |   |   +--- database/TEST . . . . . . . . . . . . . . .      [OK]      0/0
+   |   |   '--- readers/TEST . . . . . . . . . . . . . . .       [OK]      0/0
+   |   +--- display/TEST . . . . . . . . . . . . . . . . .       [OK]      0/0
+   |   +---. operations
+   |   |   +--- TEST . . . . . . . . . . . . . . . . . . .       [OK]      0/0
+   |   |   +--- consume/TEST . . . . . . . . . . . . . . .       [OK]      0/0
+   |   |   +--- interaction/TEST . . . . . . . . . . . . .       [OK]      0/0
+   |   |   '--- run/TEST . . . . . . . . . . . . . . . . .       [OK]      0/0
+   |   +---. orchestrator
+   |   |   +--- exploration/TEST . . . . . . . . . . . . .       [OK]      5/5
+   |   |   +--- plan/TEST . . . . . . . . . . . . . . . . .      [OK]      0/0
+   |   |   +--- run/TEST . . . . . . . . . . . . . . . . .       [OK]      5/5
+   |   |   '--- scheduler/TEST . . . . . . . . . . . . . .       [OK]      0/0
+   |   +--- platforms/TEST . . . . . . . . . . . . . . . .       [OK]      0/0
+   |   +--- procsitter/TEST . . . . . . . . . . . . . . . .      [OK]      0/0
+   |   '--- protocol/TEST . . . . . . . . . . . . . . . . .      [OK]      0/0
+   +--- hwucon/TEST . . . . . . . . . . . . . . . . . . . .      [OK]      0/0
+   +---. services
+   |   +--- TEST . . . . . . . . . . . . . . . . . . . . .       [OK]    41/41
+   |   '---. lib
+   |       +--- config/TEST . . . . . . . . . . . . . . . .      [OK]      4/4
+   |       +--- features/TEST . . . . . . . . . . . . . . .      [OK]      7/7
+   |       +--- labels/TEST . . . . . . . . . . . . . . . .      [OK]      0/0
+   |       +--- pype/TEST . . . . . . . . . . . . . . . . .      [OK]      0/0
+   |       +--- support/TEST . . . . . . . . . . . . . . .       [OK]      0/0
+   |       '--- viewers/keyed/TEST . . . . . . . . . . . .       [OK]      0/0
+   '---. support
+       +---. demo
+       |   +--- bash/TEST . . . . . . . . . . . . . . . . .      [OK]      0/0
+       |   +--- c/TEST . . . . . . . . . . . . . . . . . .       [OK]      0/0
+       |   +--- cpp/TEST . . . . . . . . . . . . . . . . .       [OK]      0/0
+       |   +--- erlang/TEST . . . . . . . . . . . . . . . .      [OK]      0/0
+       |   +--- fortran/TEST . . . . . . . . . . . . . . .       [OK]      0/0
+       |   +--- go/TEST . . . . . . . . . . . . . . . . . .      [OK]      0/0
+       |   +--- guile/TEST . . . . . . . . . . . . . . . .       [OK]      0/0
+       |   +--- haskell/TEST . . . . . . . . . . . . . . .       [OK]      0/0
+       |   +--- java/TEST . . . . . . . . . . . . . . . . .      [OK]      0/0
+       |   +--- node/TEST . . . . . . . . . . . . . . . . .      [OK]      0/0
+       |   +--- perl/TEST . . . . . . . . . . . . . . . . .      [OK]      0/0
+       |   +--- powershell/TEST . . . . . . . . . . . . . .      [OK]      0/0
+       |   +--- prolog/TEST . . . . . . . . . . . . . . . .      [OK]      0/0
+       |   +--- python/TEST . . . . . . . . . . . . . . . .      [OK]      0/0
+       |   +--- python-vterm/TEST . . . . . . . . . . . . .      [OK]      0/0
+       |   +--- rust/TEST . . . . . . . . . . . . . . . . .      [OK]      0/0
+       |   +--- verilog/TEST . . . . . . . . . . . . . . .       [OK]      0/0
+       |   '--- vhdl/TEST . . . . . . . . . . . . . . . . .      [OK]      0/0
+       +---. remote
+       |   +--- iverilog/TEST . . . . . . . . . . . . . . .      [OK]      0/0
+       |   '--- model/TEST . . . . . . . . . . . . . . . .       [OK]      0/0
+       '---. test_writing
+           +--- bash/TEST . . . . . . . . . . . . . . . . .      [OK]      0/0
+           +--- c/TEST . . . . . . . . . . . . . . . . . .       [OK]      0/0
+           +--- cpp/TEST . . . . . . . . . . . . . . . . .       [OK]      0/0
+           +--- erlang/TEST . . . . . . . . . . . . . . . .      [OK]      0/0
+           +--- fortran/TEST . . . . . . . . . . . . . . .       [OK]      0/0
+           +--- go/TEST . . . . . . . . . . . . . . . . . .      [OK]      0/0
+           +--- guile/TEST . . . . . . . . . . . . . . . .       [OK]      0/0
+           +--- haskell/TEST . . . . . . . . . . . . . . .       [OK]      0/0
+           +--- java/TEST . . . . . . . . . . . . . . . . .      [OK]      0/0
+           +--- node/TEST . . . . . . . . . . . . . . . . .      [OK]      0/0
+           +--- perl/TEST . . . . . . . . . . . . . . . . .      [OK]      0/0
+           +--- powershell/TEST . . . . . . . . . . . . . .      [OK]      0/0
+           +--- prolog/TEST . . . . . . . . . . . . . . . .      [OK]      0/0
+           +--- python/TEST . . . . . . . . . . . . . . . .      [OK]      0/0
+           +--- rust/TEST . . . . . . . . . . . . . . . . .      [OK]      0/0
+           +--- verilog/TEST . . . . . . . . . . . . . . .       [OK]      0/0
+           '--- vhdl/TEST . . . . . . . . . . . . . . . . .      [OK]      0/0
+
+NOTE: 1 wallflower file(s) in TEST directories => "**/TMP/wallflowers.txt"
+      list:   hwut.sanitize.propose --wallflowers -o <file>
+      ignore: hwut.sanitize.apply <file>
+==============================================================================
+
+RESULTS: 67 ok, 0 fail, 2996 skip, 5 meta, 41.29 [sec], 44.01 [sec] total
+|o|                                   skip                                   |
+NOTE: verdicts for revision=4b0c34113a044a775e4c3ffd336ae091af129f25+changes
+      for clean revision: avoid untracked files and commit modifications
