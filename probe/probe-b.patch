@@ -1809,6 +1809,18 @@ index a77d7d92..2181d57c 100644
                                   timing_f=timing_f,
                                   despite_stain_f=despite_stain_f,
                                   force_run_f=force_run_f,
+diff --git a/hwut/services/TEST/GOOD/test-cmdline.py--faces.txt b/hwut/services/TEST/GOOD/test-cmdline.py--faces.txt
+index 00d71bd1..68e0df3c 100644
+--- a/hwut/services/TEST/GOOD/test-cmdline.py--faces.txt
++++ b/hwut/services/TEST/GOOD/test-cmdline.py--faces.txt
+@@ -1,6 +1,6 @@
+     hwut.services.accept                   exit 0  22  --fail --untested --pass --since=<value> --until=<value> --glob=<value> --exclude=<value> --dir=<value> --exclude-dir=<value> --wishlist=<file> -l=<value> --label=<value> --language=<value> --requires=<value> --faster-than=<value> --digest=<value> -f --force --whole --as-is --unlink --directory=<file>
+     hwut.services.plan                     exit 0  18  --fail --untested --pass --since=<value> --until=<value> --glob=<value> --exclude=<value> --dir=<value> --exclude-dir=<value> --wishlist=<file> -l=<value> --label=<value> --language=<value> --requires=<value> --faster-than=<value> --directory=<file> --deterministic --format=<enum>
+-    hwut.services.lib.run.play             exit 0  10  -p=<value> --exclude-platform=<value> --exclude-local --ignore=<value> --raw --pyped --stderr --plain --all --directory=<file>
++    hwut.services.lib.run.play             exit 0  11  -p=<value> --exclude-platform=<value> --exclude-local --ignore=<value> --raw --pyped --stderr --plain --all --directory=<file> --variant=<value>
+     hwut.services.rename                   exit 0   4  --dont-ask --directory=<file> --no-warning --silent
+     hwut.services.report                   exit 0  22  --fail --untested --pass --since=<value> --until=<value> --glob=<value> --exclude=<value> --dir=<value> --exclude-dir=<value> --wishlist=<file> -l=<value> --label=<value> --language=<value> --requires=<value> --faster-than=<value> --revision=<value> --format=<enum> --out=<file> --width=<value> --plain --color --directory=<file>
+     hwut.services.run                      exit 0  41  --fail --untested --pass --since=<value> --until=<value> --glob=<value> --exclude=<value> --dir=<value> --exclude-dir=<value> --wishlist=<file> -l=<value> --label=<value> --language=<value> --requires=<value> --faster-than=<value> -v --verbose --plain --quiet --silent --colour --no-colour --show-timing --show-jobs --show-details --no-failure-summary --brief --log=<file> -p=<value> --exclude-platform=<value> --exclude-local --ignore=<value> --no-store --timing --jobs=<value> --strategy=<value> --deterministic --lenient=<value> --abort-on-first-fail --directory=<file> --format=<enum>
 diff --git a/hwut/services/TEST/GOOD/test-config-show.py--help.txt b/hwut/services/TEST/GOOD/test-config-show.py--help.txt
 index 548bf2f4..9a92affe 100644
 --- a/hwut/services/TEST/GOOD/test-config-show.py--help.txt
@@ -1873,15 +1885,27 @@ index 44740ff5..0a5bd4b5 100644
      |                     [-v|--verbose|--plain|--quiet|--silent]
      |                     [--colour|--no-colour] [--show-timing] [--show-jobs]
      |                     [--show-details] [--no-failure-summary] [--brief]
+diff --git a/hwut/services/TEST/GOOD/test-machine-contract.sh--streams.txt b/hwut/services/TEST/GOOD/test-machine-contract.sh--streams.txt
+index d72d4198..e8ed0828 100644
+--- a/hwut/services/TEST/GOOD/test-machine-contract.sh--streams.txt
++++ b/hwut/services/TEST/GOOD/test-machine-contract.sh--streams.txt
+@@ -3,6 +3,7 @@ $ hwut.play --no-such-word [exit 2]
+   err| usage: hwut.play <test-app> [<choice>] [--raw] [--pyped] [--stderr] [--plain]
+   err|                  [--all] [-p <platform>]... [--exclude-platform <platform>]...
+   err|                  [--exclude-local] [--ignore=<cap>]... [--directory=<path>]
++  err|                  [--variant=<ns.name,...>]
+ $ hwut.diff --no-such-word [exit 2]
+   err| REFUSED: 'hwut.diff' does not take: --no-such-word
+ $ hwut.report --format xml [exit 2]
 diff --git a/hwut/services/TEST/GOOD/test-play.sh--refused.txt b/hwut/services/TEST/GOOD/test-play.sh--refused.txt
-index 754236c8..56d8ac0b 100644
+index 754236c8..772ebb09 100644
 --- a/hwut/services/TEST/GOOD/test-play.sh--refused.txt
 +++ b/hwut/services/TEST/GOOD/test-play.sh--refused.txt
 @@ -21,6 +21,7 @@ STDERR {
      usage: hwut.play <test-app> [<choice>] [--raw] [--pyped] [--stderr] [--plain]
                       [--all] [-p <platform>]... [--exclude-platform <platform>]...
                       [--exclude-local] [--ignore=<cap>]... [--directory=<path>]
-+                     [--variant=<path>]
++                     [--variant=<ns.name,...>]
  }
  --- two words too many
  STATUS: 2
@@ -1889,7 +1913,7 @@ index 754236c8..56d8ac0b 100644
      usage: hwut.play <test-app> [<choice>] [--raw] [--pyped] [--stderr] [--plain]
                       [--all] [-p <platform>]... [--exclude-platform <platform>]...
                       [--exclude-local] [--ignore=<cap>]... [--directory=<path>]
-+                     [--variant=<path>]
++                     [--variant=<ns.name,...>]
  }
  --- no application named at all
  STATUS: 2
@@ -1897,7 +1921,7 @@ index 754236c8..56d8ac0b 100644
      usage: hwut.play <test-app> [<choice>] [--raw] [--pyped] [--stderr] [--plain]
                       [--all] [-p <platform>]... [--exclude-platform <platform>]...
                       [--exclude-local] [--ignore=<cap>]... [--directory=<path>]
-+                     [--variant=<path>]
++                     [--variant=<ns.name,...>]
  }
  <hwut-end>
 diff --git a/hwut/services/lib/accept/keep.py b/hwut/services/lib/accept/keep.py
@@ -2129,6 +2153,32 @@ index 930ac6fc..aae6f353 100644
      for note in note_list:
          write("NOTE: %s" % note)
      return exit_code_of(fold(event_list))
+diff --git a/hwut/services/lib/features/TEST/GOOD/test-faces.py--db.txt b/hwut/services/lib/features/TEST/GOOD/test-faces.py--db.txt
+index 6afa33f5..f047dff1 100644
+--- a/hwut/services/lib/features/TEST/GOOD/test-faces.py--db.txt
++++ b/hwut/services/lib/features/TEST/GOOD/test-faces.py--db.txt
+@@ -32,7 +32,7 @@
+     exit 0
+ >>> hwut.config.show --get requirements.names
+     REFUSED: '--get requirements.names': the keys it answers are requirements.source
+-    usage: hwut.config.show [<source file>] [--no-default] [--provenance] [--gnu] [-v|--verbose] [--directory=<path>] | hwut.config.show --root-conf-template | hwut.config.show --get requirements.source [--directory=<path>]
++    usage: hwut.config.show [<source file>] [--no-default] [--provenance] [--gnu] [-v|--verbose] [--variant=<ns.name,...>] [--directory=<path>] | hwut.config.show --root-conf-template | hwut.config.show --get requirements.source [--directory=<path>]
+     exit 2
+ --- an absolute 'source' is a fault of the root conf ------------
+     'requirements.source' is '/etc/ids.csv': an absolute path -- the file is checked in with the tree => a path relative to 'HWUT_ROOT/'
+diff --git a/hwut/services/lib/features/TEST/GOOD/test-faces.py--old.txt b/hwut/services/lib/features/TEST/GOOD/test-faces.py--old.txt
+index 8fcbb252..bc28dfce 100644
+--- a/hwut/services/lib/features/TEST/GOOD/test-faces.py--old.txt
++++ b/hwut/services/lib/features/TEST/GOOD/test-faces.py--old.txt
+@@ -22,7 +22,7 @@
+     exit 2
+ >>> hwut.config.show --get features.source
+     REFUSED: '--get features.source': 'features.source' is 'requirements.source' now (intend/64)
+-    usage: hwut.config.show [<source file>] [--no-default] [--provenance] [--gnu] [-v|--verbose] [--directory=<path>] | hwut.config.show --root-conf-template | hwut.config.show --get requirements.source [--directory=<path>]
++    usage: hwut.config.show [<source file>] [--no-default] [--provenance] [--gnu] [-v|--verbose] [--variant=<ns.name,...>] [--directory=<path>] | hwut.config.show --root-conf-template | hwut.config.show --get requirements.source [--directory=<path>]
+     exit 2
+ --- the old key and sections ------------------------------------
+     HWUT_ROOT/setup.conf:2:5: VOCABULARY: 'features' is 'requirements' now (intend/64)
 diff --git a/hwut/services/lib/run/diff.py b/hwut/services/lib/run/diff.py
 index 418fd9c7..ed9ee278 100644
 --- a/hwut/services/lib/run/diff.py
@@ -2143,7 +2193,7 @@ index 418fd9c7..ed9ee278 100644
              return True
          return spec is None
 diff --git a/hwut/services/lib/run/play.py b/hwut/services/lib/run/play.py
-index 171b1550..2594562b 100644
+index 171b1550..c0441f4b 100644
 --- a/hwut/services/lib/run/play.py
 +++ b/hwut/services/lib/run/play.py
 @@ -66,6 +66,10 @@ that name several cases are refused rather than guessed at -- but an
@@ -2166,16 +2216,14 @@ index 171b1550..2594562b 100644
  from ..._exit import E_ExitCode
  from ..._target import entered
  from .diff import reading_view
-@@ -141,7 +147,8 @@ PARSER = face_parser("hwut.play", "Run one choice now and show it.",
+@@ -141,6 +147,7 @@ PARSER = face_parser("hwut.play", "Run one choice now and show it.",
  for _name in ("--raw", "--pyped", "--stderr", "--plain", "--all"):
      PARSER.add_argument(_name, action="store_true")
  PARSER.add_argument("--directory", default=None)
--ARG_DB = {"--directory": True}
 +PARSER.add_argument("--variant", default="", metavar="NS.NAME,...")
-+ARG_DB = {"--directory": True, "--variant": True}
+ ARG_DB = {"--directory": True}
  USAGE  = usage_of(PARSER, ARG_DB)
  
- #  THE REGION BANNER. One shape wherever a stream is named, so a
 @@ -253,6 +260,14 @@ def main(argv=None, write=None):
      found = entered(word_list, directory, write, USAGE)
      if found is None: return E_ExitCode.REFUSED

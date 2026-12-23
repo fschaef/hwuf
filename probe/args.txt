@@ -1,1 +1,1 @@
---glob test-variant.py --glob test-execute-per-choice.sh --glob test-namespace.py --glob test-show.sh --glob test-config-show.py --glob test-play.sh --glob test-cov_run.py --glob test-command.py
+--glob test-variant.py --glob test-execute-per-choice.sh --glob test-namespace.py --glob test-show.sh --glob test-config-show.py --glob test-play.sh --glob test-cov_run.py --glob test-command.py --glob test-cmdline.py --glob test-machine-contract.sh --glob test-faces.py
